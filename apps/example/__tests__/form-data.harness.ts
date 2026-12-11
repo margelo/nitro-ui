@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'nitro-ui-harness'
-import { BASE } from './testServer'
+import { BASE, rejectionOf } from './testServer'
 
-// FormData keeps entries in insertion order, and fetch sends it as multipart/form-data, which native networking
-// encodes. A Blob entry becomes a File, and a React Native file reference is kept for native networking to read.
+// FormData keeps entries in insertion order. A Request or Response encodes it as multipart/form-data in JavaScript
+// when it is read, and native networking encodes it itself when it is sent. formData() parses both encodings back.
 
 describe('FormData - entries', () => {
   it('keeps appended entries in order, including repeated names', () => {
@@ -148,7 +148,151 @@ describe('FormData - iteration', () => {
   })
 })
 
+describe('FormData - multipart bodies', () => {
+  function sampleForm() {
+    const form = new FormData()
+    form.append('title', 'Hello')
+    form.append('file', new File(['file body'], 'notes.txt', { type: 'text/plain' }))
+    return form
+  }
+
+  it('sets a multipart Content-Type with a boundary', () => {
+    const response = new Response(sampleForm())
+    expect(response.headers.get('content-type')).toMatch(/^multipart\/form-data; boundary=\S+$/)
+  })
+
+  it('encodes fields and files with the boundary from the Content-Type', async () => {
+    const response = new Response(sampleForm())
+    const boundary = response.headers.get('content-type')?.split('boundary=')[1]
+    expect(await response.text()).toBe(
+      `--${boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\nHello\r\n` +
+      `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="notes.txt"\r\nContent-Type: text/plain\r\n\r\nfile body\r\n` +
+      `--${boundary}--\r\n`,
+    )
+  })
+
+  it('gives a file without a type the octet-stream type', async () => {
+    const form = new FormData()
+    form.append('file', new Blob(['x']))
+    expect(await new Response(form).text()).toContain('filename="blob"\r\nContent-Type: application/octet-stream\r\n')
+  })
+
+  it('escapes quotes and line breaks in names and filenames', async () => {
+    const form = new FormData()
+    form.append('a"b\nc', new File(['x'], 'q"\r.txt'))
+    expect(await new Response(form).text()).toContain('name="a%22b%0D%0Ac"; filename="q%22%0D%0A.txt"')
+  })
+
+  it('turns line breaks in values into CRLF', async () => {
+    const form = new FormData()
+    form.append('text', 'a\nb\rc')
+    expect(await new Response(form).text()).toContain('\r\n\r\na\r\nb\r\nc\r\n')
+  })
+
+  it('reads back as the same entries with formData()', async () => {
+    const form = await new Response(sampleForm()).formData()
+    expect(form.get('title')).toBe('Hello')
+    const file = form.get('file')
+    expect(file).toBeInstanceOf(File)
+    if (!(file instanceof File)) return
+    expect(file.name).toBe('notes.txt')
+    expect(file.type).toBe('text/plain')
+    expect(await file.text()).toBe('file body')
+  })
+
+  it('copies the form, so later changes do not reach the body', async () => {
+    const form = new FormData()
+    form.append('a', '1')
+    const request = new Request('https://example.com', { method: 'POST', body: form })
+    form.append('b', '2')
+    expect(Array.from(await request.formData())).toEqual([['a', '1']])
+  })
+
+  it('cannot read a form with a React Native file reference in JavaScript', async () => {
+    const form = new FormData()
+    form.append('photo', { uri: 'file:///tmp/photo.jpg', name: 'photo.jpg' })
+    expect(await rejectionOf(new Response(form).text())).toBeInstanceOf(TypeError)
+  })
+})
+
+describe('FormData - parsing multipart', () => {
+  function multipart(body: string, contentType = 'multipart/form-data; boundary=XYZ') {
+    return new Response(body, { headers: { 'Content-Type': contentType } })
+  }
+
+  it('parses fields and files, unescaping quoted names', async () => {
+    const form = await multipart(
+      '--XYZ\r\nContent-Disposition: form-data; name="a%22b"\r\n\r\nvalue\r\n' +
+      '--XYZ\r\nContent-Disposition: form-data; name="f"; filename="x.bin"\r\nContent-Type: application/octet-stream\r\n\r\n\u0001\u0002\r\n' +
+      '--XYZ--\r\n',
+    ).formData()
+    expect(form.get('a"b')).toBe('value')
+    const file = form.get('f')
+    expect(file).toBeInstanceOf(File)
+    if (!(file instanceof File)) return
+    expect(file.name).toBe('x.bin')
+    expect(file.type).toBe('application/octet-stream')
+    expect(Array.from(await file.bytes())).toEqual([1, 2])
+  })
+
+  it('takes a quoted boundary', async () => {
+    const form = await multipart('--XYZ\r\nContent-Disposition: form-data; name="a"\r\n\r\n1\r\n--XYZ--\r\n', 'multipart/form-data; boundary="XYZ"').formData()
+    expect(form.get('a')).toBe('1')
+  })
+
+  it('parses an empty value', async () => {
+    const form = await multipart('--XYZ\r\nContent-Disposition: form-data; name="a"\r\n\r\n\r\n--XYZ--\r\n').formData()
+    expect(form.get('a')).toBe('')
+  })
+
+  const malformed: [string, string, string][] = [
+    ['no boundary in the body', 'nothing here', 'multipart/form-data; boundary=XYZ'],
+    ['no closing boundary', '--XYZ\r\nContent-Disposition: form-data; name="a"\r\n\r\n1\r\n', 'multipart/form-data; boundary=XYZ'],
+    ['a part without headers', '--XYZ\r\nno header\r\n--XYZ--\r\n', 'multipart/form-data; boundary=XYZ'],
+    ['a part without a field name', '--XYZ\r\nContent-Type: text/plain\r\n\r\n1\r\n--XYZ--\r\n', 'multipart/form-data; boundary=XYZ'],
+    ['a Content-Type without a boundary', '--XYZ--\r\n', 'multipart/form-data'],
+  ]
+  for (const [name, body, contentType] of malformed) {
+    it(`rejects ${name} with a TypeError`, async () => {
+      expect(await rejectionOf(multipart(body, contentType).formData())).toBeInstanceOf(TypeError)
+    })
+  }
+})
+
 describe('FormData - sent with fetch', () => {
+  // /echo returns the body native networking sent, with the Content-Type and boundary it chose.
+  it('arrives as the same fields and file bytes', async () => {
+    const form = new FormData()
+    form.append('title', 'Hello')
+    form.append('file', new File([new Uint8Array([0, 1, 2, 255])], 'data.bin', { type: 'application/octet-stream' }))
+    const response = await fetch(`${BASE}/echo`, { method: 'POST', body: form })
+    expect(response.headers.get('content-type')).toMatch(/^multipart\/form-data;/)
+    const received = await response.formData()
+    expect(received.get('title')).toBe('Hello')
+    const file = received.get('file')
+    expect(file).toBeInstanceOf(File)
+    if (!(file instanceof File)) return
+    expect(file.name).toBe('data.bin')
+    expect(Array.from(await file.bytes())).toEqual([0, 1, 2, 255])
+  })
+
+  it('is sent from a Request too', async () => {
+    const form = new FormData()
+    form.append('a', '1')
+    const response = await fetch(new Request(`${BASE}/echo`, { method: 'POST', body: form }))
+    expect(Array.from(await response.formData())).toEqual([['a', '1']])
+  })
+
+  it('sends URLSearchParams as a urlencoded form', async () => {
+    const params = new URLSearchParams()
+    params.append('q', 'two words')
+    const response = await fetch(`${BASE}/echo`, { method: 'POST', body: params })
+    expect(response.headers.get('content-type')).toBe('application/x-www-form-urlencoded;charset=UTF-8')
+    expect((await response.formData()).get('q')).toBe('two words')
+  })
+})
+
+describe('FormData - sent with fetch, as the server receives it', () => {
   async function send(form: FormData): Promise<unknown> {
     const response = await fetch(`${BASE}/post`, { method: 'POST', body: form })
     return response.json()

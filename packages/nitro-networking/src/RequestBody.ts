@@ -35,7 +35,14 @@ interface RequestSearchParams {
   toString(): string
 }
 
-export type RequestBody = string | ArrayBuffer | ArrayBufferView | RequestBlob | RequestSearchParams | RequestFormData | NativeFormData | null
+interface RequestStream {
+  getReader(): {
+    read(): Promise<{ done: true, value?: unknown } | { done: false, value: unknown }>
+    releaseLock(): void
+  }
+}
+
+export type RequestBody = string | ArrayBuffer | ArrayBufferView | RequestBlob | RequestSearchParams | RequestFormData | NativeFormData | RequestStream | null
 
 export interface NormalizedRequestBody {
   body?: string | ArrayBuffer
@@ -64,6 +71,32 @@ function readBlob(blob: RequestBlob): Promise<ArrayBuffer> {
     reader.onerror = () => reject(reader.error)
     reader.readAsArrayBuffer(blob)
   })
+}
+
+/** Native networking sends a complete body, so a stream is read to its end first. */
+async function readStream(stream: RequestStream): Promise<ArrayBuffer> {
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let length = 0
+  try {
+    for (;;) {
+      const result = await reader.read()
+      if (result.done) break
+      const chunk = result.value
+      if (!(chunk instanceof Uint8Array)) throw new TypeError('A body stream chunk must be a Uint8Array.')
+      chunks.push(chunk)
+      length += chunk.byteLength
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  const bytes = new Uint8Array(length)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes.buffer
 }
 
 function normalizeLines(value: string): string {
@@ -141,6 +174,7 @@ export function normalizeRequestBody(body: RequestBody): NormalizedRequestBody |
     const text = body.toString()
     return { body: text, contentType: 'application/x-www-form-urlencoded;charset=UTF-8' }
   }
+  if ('getReader' in body) return readStream(body).then((buffer) => ({ body: buffer }))
   if ('getParts' in body || ('forEach' in body && 'append' in body)) return normalizeFormData(body)
   if ('slice' in body && 'size' in body && 'type' in body) {
     const contentType = body.type || 'application/octet-stream'

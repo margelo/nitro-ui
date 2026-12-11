@@ -15,9 +15,9 @@ NitroUI runs your app’s JavaScript in Hermes on iOS and Android. Importing `ni
 | `requestAnimationFrame`, `cancelAnimationFrame` | Schedule or cancel a callback for an upcoming display refresh. |
 | `queueMicrotask` | Run a callback after the current JavaScript stack finishes. |
 | `URL`, `URLSearchParams` | Resolve URLs and read or change query parameters. |
-| `fetch`, `Headers` | Make HTTP requests with native networking. |
+| `fetch`, `Request`, `Response`, `Headers` | Make HTTP requests with native networking. |
 | `AbortController`, `AbortSignal` | Cancel a request or a pending body read. |
-| `Blob`, `File`, `FormData` | Build request bodies, including multipart forms. Blobs keep their bytes in JavaScript memory. |
+| `Blob`, `File`, `FormData` | Build request bodies and read binary or form responses. Blobs keep their bytes in JavaScript memory. |
 | `ReadableStream`, `WritableStream`, `TransformStream` | Read a response body as it arrives, or pipe data through a transform. |
 | `TextEncoderStream`, `TextDecoderStream` | Encode or decode text inside a stream pipeline. |
 | `TextEncoder`, `TextDecoder` | Convert between strings and UTF-8 bytes. |

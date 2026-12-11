@@ -4,6 +4,8 @@ import { Blob, File } from './Blob'
 import { fetch } from './fetch'
 import { FormData } from './FormData'
 import { Headers } from './Headers'
+import { Request } from './Request'
+import { Response } from './Response'
 import { TextDecoderStream, TextEncoderStream } from './TextStreams'
 
 export type {
@@ -12,7 +14,9 @@ export type {
   Blob,
   BlobPart,
   BlobPropertyBag,
+  BodyInit,
   FetchAbortSignal,
+  FetchOptions,
   FetchResponse,
   File,
   FilePropertyBag,
@@ -21,6 +25,11 @@ export type {
   FormDataFileReference,
   Headers,
   HeadersInit,
+  Request,
+  RequestInfo,
+  RequestInit,
+  Response,
+  ResponseInit,
   TextDecoderStream,
   TextEncoderStream,
 } from './globals'
@@ -29,6 +38,8 @@ export function installNetworkingGlobals(): void {
   globalThis.AbortController = AbortController
   globalThis.AbortSignal = AbortSignal
   globalThis.Headers = Headers
+  globalThis.Request = Request
+  globalThis.Response = Response
   globalThis.fetch = fetch
   globalThis.Blob = Blob
   globalThis.File = File

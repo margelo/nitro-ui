@@ -10,13 +10,19 @@ import type { Blob as RuntimeBlob, File as RuntimeFile } from './Blob'
 import type { fetch as runtimeFetch } from './fetch'
 import type { FormData as RuntimeFormData } from './FormData'
 import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
+import type { Request as RuntimeRequest, RequestInfo as RuntimeRequestInfo, RequestInit as RuntimeRequestInit } from './Request'
+import type { Response as RuntimeResponse, ResponseInit as RuntimeResponseInit } from './Response'
+import type { BodyInit as RuntimeBodyInit } from './Body'
 import type { TextDecoderStream as RuntimeTextDecoderStream, TextEncoderStream as RuntimeTextEncoderStream } from './TextStreams'
 
 export type { AbortController, AbortSignal, FetchAbortSignal } from './AbortController'
 export type { Blob, BlobPart, BlobPropertyBag, File, FilePropertyBag } from './Blob'
-export type { FetchResponse } from './fetch'
+export type { BodyInit } from './Body'
+export type { FetchOptions, FetchResponse } from './fetch'
 export type { FormData, FormDataEntryValue, FormDataFileReference } from './FormData'
 export type { Headers, HeadersInit } from './Headers'
+export type { Request, RequestInfo, RequestInit } from './Request'
+export type { Response, ResponseInit } from './Response'
 export type { TextDecoderStream, TextEncoderStream } from './TextStreams'
 
 export declare function installNetworkingGlobals(): void
@@ -55,6 +61,15 @@ declare global {
   type HeadersInit = RuntimeHeadersInit
   var Headers: typeof RuntimeHeaders
 
-  /** Fetches a string or URL with native networking and returns lazily readable response data. */
+  type BodyInit = RuntimeBodyInit
+  type RequestInfo = RuntimeRequestInfo
+  type RequestInit = RuntimeRequestInit
+  type Request = RuntimeRequest
+  var Request: typeof RuntimeRequest
+  type ResponseInit = RuntimeResponseInit
+  type Response = RuntimeResponse
+  var Response: typeof RuntimeResponse
+
+  /** Fetches a URL or Request with native networking and returns lazily readable response data. */
   var fetch: typeof runtimeFetch
 }

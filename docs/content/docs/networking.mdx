@@ -50,6 +50,8 @@ form.append('photo', { uri: photoUri, name: 'photo.jpg', type: 'image/jpeg' })
 const response = await fetch(uploadUrl, { method: 'POST', body: form })
 ```
 
+`fetch` also takes a `Request`, which libraries such as oRPC build themselves. Native networking sends a complete body, so it reads a `ReadableStream` request body to its end before the request starts, and it always follows redirects.
+
 ## Listen to a WebSocket
 
 Use the `WebSocket` export from `nitro-networking`. Add the package as a direct app dependency at the same version as your renderer.
