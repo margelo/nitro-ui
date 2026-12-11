@@ -23,4 +23,11 @@ export declare class NavigationTabs extends View {
   selectedIndex: number
   /** Observes the index of a tab the user selects in the native tab bar. */
   addOnTabSelectedListener(listener: (index: number) => void): ListenerSubscription
+  /**
+   * The height the native tab bar covers at the bottom of the tabs, in points.
+   * It includes the bottom safe area under the bar, and is `0` until the bar is laid out or while no bar shows at the bottom.
+   */
+  readonly tabBarHeight: number
+  /** Observes changes to {@linkcode tabBarHeight}, including rotation and window resizes. */
+  addOnTabBarHeightChangedListener(listener: (height: number) => void): ListenerSubscription
 }

@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callAndForget
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.*
 
@@ -30,6 +31,8 @@ private constructor(
   private var parentController: HybridViewController? = null
   private val screens = mutableListOf<HybridNavigationScreen>()
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
+  private val tabBarHeightListeners = mutableSetOf<Callback<(Double) -> Unit>>()
+  private var barHeight = 0.0
   private var selected = 0
   // Selecting a menu item from code calls the bar's listener like a tap does.
   private var selectingFromCode = false
@@ -64,7 +67,11 @@ private constructor(
     )
   }
 
+  override val tabBarHeight: Double
+    get() = barHeight
+
   private fun listenToBar() {
+    bar.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ -> updateTabBarHeight(bottom - top) }
     bar.setOnItemSelectedListener { item ->
       if (!selectingFromCode) {
         selected = item.itemId
@@ -178,6 +185,25 @@ private constructor(
         Unit
       }
     return ListenerSubscription(remove)
+  }
+
+  override fun addOnTabBarHeightChangedListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
+    tabBarHeightListeners.add(listener)
+    val remove: Callback<() -> Unit> =
+      Callback.native {
+        tabBarHeightListeners.remove(listener)
+        Unit
+      }
+    return ListenerSubscription(remove)
+  }
+
+  // The bar sits below the screens, so its height is all it covers at the bottom of the tabs.
+  private fun updateTabBarHeight(pixels: Int) {
+    val height = if (bar.visibility == View.VISIBLE) pixels / nativeState.density.toDouble() else 0.0
+    if (height == barHeight) return
+    barHeight = height
+    val current = tabBarHeightListeners.toList()
+    for (listener in current) listener.callAndForget(height)
   }
 
   private fun updateMenu() {

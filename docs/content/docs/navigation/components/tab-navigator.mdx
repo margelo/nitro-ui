@@ -35,6 +35,24 @@ export function AppTabs() {
 
 Each registered screen gets a tab. Its contents mount when the user first opens it by default. A tab can itself render a stack so its detail screens have their own back navigation. [Tab.Screen](/docs/navigation/components/tab-screen)
 
+## Read the tab bar height
+
+`useBottomTabBarHeight()` returns the height of the native tab bar in points and updates when it changes, such as on rotation. Call it in a screen of the navigator or in any screen nested in one. The height runs from the top of the bar to the bottom of the navigator, so it includes the bottom safe area under the bar.
+
+```tsx
+import { useBottomTabBarHeight } from 'nitro-ui-navigation'
+import { Text } from 'nitro-ui-renderer'
+
+function TabBarInfo() {
+  const tabBarHeight = useBottomTabBarHeight()
+  return <Text>{`The tab bar is ${Math.round(tabBarHeight)} points tall`}</Text>
+}
+```
+
+On iOS a screen extends under the bar, and the bottom inset from `useSafeAreaInsets()` already includes it. On Android the screen ends above the bar. To keep content clear of the bar, pad with the safe area insets on both platforms. [Safe areas](/docs/safe-areas)
+
+The height is `0` until the bar is first laid out, and while no bar shows at the bottom, such as on an iPad that shows its tabs at the top.
+
 ## Props
 
 | Prop | Type | Use |

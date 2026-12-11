@@ -58,10 +58,12 @@ namespace margelo::nitro::navigation {
     // Properties
     double getSelectedIndex();
     void setSelectedIndex(double selectedIndex);
+    double getTabBarHeight();
     // Methods
     void attachTo(const ::NitroUIRenderer::HybridViewControllerSpec_cxx& parent);
     void removeFromParent();
     ::NitroUINavigation::ListenerSubscription addOnTabSelectedListener(const Callback<void(double)>& listener);
+    ::NitroUINavigation::ListenerSubscription addOnTabBarHeightChangedListener(const Callback<void(double)>& listener);
     // Constructor
     static ::NitroUINavigation::HybridNavigationTabsSpec_cxx constructor();
 

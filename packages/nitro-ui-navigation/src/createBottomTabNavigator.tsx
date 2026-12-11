@@ -14,6 +14,7 @@ import type { TabBarImage } from './specs/NavigationScreen.nitro'
 import { NavigationTabs } from './specs/NavigationTabs.nitro'
 import type { TabNavigationOptions } from './TabNavigationOptions'
 import type { TabNavigationProp } from './TabNavigationProp'
+import { BottomTabsContext } from './useBottomTabBarHeight'
 
 type NavigatorProps = DefaultNavigatorOptions<
   ParamListBase, undefined, TabNavigationState<ParamListBase>,
@@ -75,7 +76,7 @@ function BottomTabNavigator(props: NavigatorProps) {
     )
   })
   const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
-  return render(content)
+  return render(<BottomTabsContext.Provider value={tabs}>{content}</BottomTabsContext.Provider>)
 }
 
 type TabTypeBag<ParamList extends ParamListBase> = {

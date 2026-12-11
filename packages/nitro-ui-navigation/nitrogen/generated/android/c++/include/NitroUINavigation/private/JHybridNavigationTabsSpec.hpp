@@ -72,12 +72,14 @@ namespace margelo::nitro::navigation {
     // Properties
     jdouble getSelectedIndex();
     void setSelectedIndex(jdouble selectedIndex);
+    jdouble getTabBarHeight();
 
   public:
     // Methods
     void attachTo(const jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart>& parent);
     void removeFromParent();
     jni::local_ref<JListenerSubscription> addOnTabSelectedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_double::JavaPart>>& listener);
+    jni::local_ref<JListenerSubscription> addOnTabBarHeightChangedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_double::JavaPart>>& listener);
 
   public:
     // Constructor and static members

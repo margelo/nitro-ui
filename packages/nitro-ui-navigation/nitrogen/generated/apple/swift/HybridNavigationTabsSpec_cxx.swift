@@ -144,6 +144,11 @@ public final class HybridNavigationTabsSpec_cxx: HybridViewSpec_cxx {
     __implementation.selectedIndex = selectedIndex
   }
 
+  public final func getTabBarHeight() -> Double {
+    let value = __implementation.tabBarHeight
+    return value
+  }
+
   // Methods
 
   public final func attachTo(parent: HybridViewControllerSpec_cxx) -> bridge.Result_void {
@@ -167,6 +172,18 @@ public final class HybridNavigationTabsSpec_cxx: HybridViewSpec_cxx {
   public final func addOnTabSelectedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnTabSelectedListener(listener: listener.load(as: margelo.nitro.navigation.swift_bridge.Callback_void_double.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func addOnTabBarHeightChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnTabBarHeightChangedListener(listener: listener.load(as: margelo.nitro.navigation.swift_bridge.Callback_void_double.self))
       withUnsafePointer(to: value) { pointer in
         margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
       }
