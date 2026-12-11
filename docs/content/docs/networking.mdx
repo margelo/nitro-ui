@@ -39,6 +39,17 @@ const response = await fetch(url, {
 })
 ```
 
+## Upload a form
+
+`FormData` sends fields and files as `multipart/form-data`. Append a `File` or `Blob` built in JavaScript, or, as in React Native, an object with the `uri`, `name` and `type` of a file on the device. Native networking reads that file when it sends the request. Leave out the `Content-Type` header so the request names its own boundary.
+
+```ts
+const form = new FormData()
+form.append('caption', caption)
+form.append('photo', { uri: photoUri, name: 'photo.jpg', type: 'image/jpeg' })
+const response = await fetch(uploadUrl, { method: 'POST', body: form })
+```
+
 ## Listen to a WebSocket
 
 Use the `WebSocket` export from `nitro-networking`. Add the package as a direct app dependency at the same version as your renderer.

@@ -8,12 +8,14 @@ import type {
 import type { AbortController as RuntimeAbortController, AbortSignal as RuntimeAbortSignal } from './AbortController'
 import type { Blob as RuntimeBlob, File as RuntimeFile } from './Blob'
 import type { fetch as runtimeFetch } from './fetch'
+import type { FormData as RuntimeFormData } from './FormData'
 import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
 import type { TextDecoderStream as RuntimeTextDecoderStream, TextEncoderStream as RuntimeTextEncoderStream } from './TextStreams'
 
 export type { AbortController, AbortSignal, FetchAbortSignal } from './AbortController'
 export type { Blob, BlobPart, BlobPropertyBag, File, FilePropertyBag } from './Blob'
 export type { FetchResponse } from './fetch'
+export type { FormData, FormDataEntryValue, FormDataFileReference } from './FormData'
 export type { Headers, HeadersInit } from './Headers'
 export type { TextDecoderStream, TextEncoderStream } from './TextStreams'
 
@@ -40,12 +42,14 @@ declare global {
   type AbortSignal = RuntimeAbortSignal
   var AbortSignal: typeof RuntimeAbortSignal
 
-  // @types/react declares an empty Blob interface for apps without DOM types. A type alias of the same name clashes
-  // with it, and with skipLibCheck TypeScript then drops the global silently, so this merges with it instead.
+  // @types/react declares empty Blob and FormData interfaces for apps without DOM types. A type alias of the same name
+  // clashes with them, and with skipLibCheck TypeScript then drops the global silently, so these merge with them instead.
   interface Blob extends RuntimeBlob {}
   var Blob: typeof RuntimeBlob
   type File = RuntimeFile
   var File: typeof RuntimeFile
+  interface FormData extends RuntimeFormData {}
+  var FormData: typeof RuntimeFormData
 
   type Headers = RuntimeHeaders
   type HeadersInit = RuntimeHeadersInit
