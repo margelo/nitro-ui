@@ -1,4 +1,5 @@
 import { serve, type ServerWebSocket } from 'bun'
+import { createHash } from 'node:crypto'
 import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
@@ -17,7 +18,8 @@ import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
-type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
+// `id` is set while `code` holds a built bundle.
+type BundleState = { code: string | Promise<BuildError>; id: string | undefined; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
 type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
 
@@ -119,13 +121,17 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
         // Rolldown doesn't wait for this callback, so /app.js must see the failure before it is formatted.
         const failure = buildFailure(result)
         bundle.code = failure
+        bundle.id = undefined
         broadcast(bundle, await failure)
         return console.error(result)
       }
       const recovering = typeof bundle.code !== 'string'
       const chunk = result.output[0]
       if (chunk?.map == null) throw new Error('App bundle has no source map.')
-      bundle.code = sourceMaps.add(chunk.code, chunk.map)
+      // A saved bundle with the same ID lets the dev client skip reloading when it connects.
+      const id = createHash('sha256').update(clientID).update('\0').update(chunk.code).digest('hex')
+      bundle.code = sourceMaps.add(`${chunk.code}\nglobalThis.__nitroBundleID = ${JSON.stringify(id)}\n`, chunk.map)
+      bundle.id = id
       // A failed first build needs a full bundle before HMR can work.
       if (recovering === true) broadcast(bundle, fullReload)
     },
@@ -156,7 +162,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
 function platformBundle(platform: BundlePlatform) {
   const existing = bundles.get(platform)
   if (existing !== undefined) return existing
-  const state: BundleState = { code: '', clients: new Map() }
+  const state: BundleState = { code: '', id: undefined, clients: new Map() }
   const bundle = Object.assign(state, { engine: startEngine(platform, state) })
   bundles.set(platform, bundle)
   return bundle
@@ -171,6 +177,15 @@ function requestPlatform(url: URL) {
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
+// A saved app bundle runs with the dev client saved next to it, so both are part of its ID.
+const clientID = createHash('sha256').update(clientCode).digest('hex')
+
+// HMR can leave the last full bundle stale, and a failed hot update keeps the last good one.
+async function buildLatestBundle(engine: DevEngine) {
+  const state = await engine.getBundleState()
+  if (state.lastErrorStage === 'Hmr') engine.triggerFullBuild()
+  await engine.ensureLatestBuildOutput()
+}
 
 const server = serve<Client>({
   port: devServerPort,
@@ -196,6 +211,8 @@ const server = serve<Client>({
       if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
+      // Connected reports the latest bundle's ID, so a client running a saved bundle can tell whether it is current.
+      await buildLatestBundle(engine)
       const id = crypto.randomUUID()
       await engine.registerClient(id)
       if (server.upgrade(request, { data: { id, bundle, ready: false, updates: [] } }) === true) return
@@ -222,12 +239,7 @@ const server = serve<Client>({
       const platform = requestPlatform(url)
       if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
       const bundle = platformBundle(platform)
-      const engine = await bundle.engine
-      // A failed hot update keeps the last good bundle, so build again to report the error.
-      const state = await engine.getBundleState()
-      if (state.lastErrorStage === 'Hmr') engine.triggerFullBuild()
-      // Generate the latest full bundle if HMR left the last output stale.
-      await engine.ensureLatestBuildOutput()
+      await buildLatestBundle(await bundle.engine)
       const code = bundle.code
       if (typeof code !== 'string') return Response.json(await code, { status: 500 })
       return new Response(code, {
@@ -241,7 +253,10 @@ const server = serve<Client>({
     idleTimeout: 0,
     open(socket) {
       socket.data.bundle.clients.set(socket.data.id, socket)
-      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
+      const bundleID = socket.data.bundle.id
+      const connected: Connected = bundleID === undefined
+        ? { type: 'Connected', clientId: socket.data.id }
+        : { type: 'Connected', clientId: socket.data.id, bundleID: bundleID }
       const payload = JSON.stringify(connected)
       socket.send(payload)
     },

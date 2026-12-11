@@ -134,7 +134,9 @@ function connect(reconnecting = false) {
       menu.setConnected(true)
       disconnectedShown = false
       toast.hide()
-      if (reconnecting || bundles.isSavedBundle()) return reload()
+      // A saved bundle keeps running when the server would send the same one.
+      const current = update.bundleID !== undefined && update.bundleID === globalThis.__nitroBundleID
+      if (reconnecting || (bundles.isSavedBundle() && current === false)) return reload()
       globalThis.__rolldown_runtime__.clientId = update.clientId
       socket.send(bundles.hasAppBundle() ? 'ready:app' : 'ready:empty').catch(console.error)
       return
