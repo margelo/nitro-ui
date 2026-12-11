@@ -143,6 +143,14 @@
   color: var(--ink);
 }
 
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay > * { pointer-events: auto; }
+
 .stage[data-duo] {
   /* One point of the Duo, so the open device is 54cqw wide. */
   --pt: calc(54cqw / 977);

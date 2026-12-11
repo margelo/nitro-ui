@@ -1,0 +1,200 @@
+---
+title: Home screen widgets
+description: Build iOS WidgetKit and Android Jetpack Glance widgets in TypeScript and JSX.
+---
+
+import { HomeScreenWidgetFigure } from '@/components/figures/widget-examples'
+
+<HomeScreenWidgetFigure />
+
+`nitro-ui-widgets` lets you write Home Screen and Lock Screen widgets, Live Activities, and system controls in TypeScript and JSX from a single codebase.
+
+Widget files use JSX, not React. There is no component state or `useEffect`. `timeline()` fetches data once, and `render(data, context)` produces a lightweight view tree per active environment variant. On iOS, `render()` runs synchronously inside SwiftUI `View.body` in a headless Hermes widget extension so WidgetKit archives every Light/Dark, Tinted/Vibrant, StandBy, and locale variant. On Android, widgets render dual light/dark view trees through Jetpack Glance with automatic headless WorkManager refreshes after process death.
+
+## Setup
+
+Install the package in your app:
+
+```sh
+bun add nitro-ui-widgets
+```
+
+Create a `widgets/` directory with one file per widget (`*.widget.tsx`), Live Activity (`*.activity.tsx`), or control (`*.control.ts`). Give `widgets/` its own `tsconfig.json` so JSX compiles against `nitro-ui-widgets` instead of React:
+
+```json title="widgets/tsconfig.json"
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  "compilerOptions": {
+    "jsxImportSource": "nitro-ui-widgets"
+  },
+  "include": ["."]
+}
+```
+
+Add the iOS widget extension target and prepare both native projects:
+
+```sh
+bun run nitro-ui add-widgets
+bun run nitro-ui prepare
+```
+
+`nitro-ui prepare` reads each widget's `kind`, `displayName`, `description`, `families`, `parameters`, `recommendations`, and background options directly from the syntax tree without running your code, so write those fields as literals.
+
+On iOS, `add-widgets` creates a `NitroUIWidgets` extension target linked to `NitroUIAppWidgets` and generates `NitroUIWidgetBundle.swift`. If your Xcode project differs from the starter template, configure the target by hand:
+
+- Link `NitroUIAppWidgets` from `.nitro/app`.
+- Run `"$NITRO_BUN_BINARY" "$NITRO_CLI_PATH" bundle --widgets --root "$NITRO_PROJECT_ROOT" --xcode` in a build phase before compiling Swift sources.
+- Base the extension's build configurations on `.nitro/NitroUI.xcconfig`.
+- Set `ios.widgetExtension` in `app.json` if the extension folder is not `NitroUIWidgets`, and include the generated `NitroUIWidgetBundle.swift` without adding a second `@main` `WidgetBundle`.
+
+For Android Gradle and registration setup, see the [Android widgets guide](/docs/widgets/android).
+
+## Writing a widget
+
+```tsx title="widgets/NextEvent.widget.tsx"
+import { Column, DateText, defineWidget, Text } from 'nitro-ui-widgets'
+
+interface EventData {
+  title: string
+  start: Date
+}
+
+export default defineWidget<EventData>({
+  kind: 'next-event',
+  displayName: { en: 'Next event', de: 'Nächstes Ereignis' },
+  description: 'Shows your next upcoming event.',
+  families: ['small', 'medium'],
+  backgroundGradient: {
+    colors: ['#3B2720', '#6B3018'],
+    direction: 'diagonal',
+  },
+  placeholder: { title: 'Team standup', start: new Date() },
+  async timeline() {
+    const start = new Date(Date.now() + 15 * 60_000)
+    return {
+      entries: [
+        {
+          date: new Date(),
+          url: '/events/standup',
+          relevance: { score: 85, duration: 900 },
+          data: { title: 'Team standup', start: start },
+        },
+      ],
+      refresh: start,
+    }
+  },
+  render(event) {
+    return (
+      <Column alignment="start" spacing={4} fillWidth fillHeight>
+        <Text variant="headline" color="#FBF3EA">{event.title}</Text>
+        <DateText date={event.start} format="relative" color="#F2A66B" />
+      </Column>
+    )
+  },
+})
+```
+
+### Definition options
+
+| Option | Purpose |
+| --- | --- |
+| `kind` | Stable identifier (`A-Z`, `a-z`, `0-9`, `.`, `_`, `-`). Changing it removes placed widgets from home screens. |
+| `displayName`, `description` | String or locale map such as `{ en: 'Scores', de: 'Spielstände' }`. |
+| `families` | Supported sizes: `'small'`, `'medium'`, `'large'`, `'extraLarge'`, `'accessoryCircular'`, `'accessoryRectangular'`, `'accessoryInline'`. |
+| `background` | Solid hex, semantic / Material You token, or adaptive `{ light, dark }` color pair for the container background. |
+| `backgroundGradient` | Linear, radial, or angular container background gradient (`colors`, optional `stops`, `kind`, `direction`). Stops also accept `{ light, dark }` pairs. |
+| `contentMarginsDisabled` | Set `true` for full-bleed edge-to-edge widget layouts (iOS 17+ and Android Glance). |
+| `containerBackgroundRemovable` | Set `false` to preserve the container background in iOS StandBy and vibrant modes. Defaults to `true`. |
+| `push` | Set `true` to enable iOS 26+ WidgetKit push token updates via `Widgets.addPushTokenListener`. |
+| `parameters` | User-editable configuration fields. See [Widget configuration](/docs/widgets/configuration). |
+| `recommendations` | Pre-configured Smart Stack suggestions (iOS 17+). |
+| `placeholder` | Synchronous fallback data for the widget gallery and redacted loading states. Must not perform I/O. |
+| `timeline(context)` | Returns `{ entries, refresh }` (`'atEnd'`, `'never'`, or a `Date`). Each entry may include `url` and `relevance`. |
+| `render(data, context)` | Synchronously returns the widget view tree for the live `context` (`family`, `size`, `configuration`, `colorScheme`, `renderingMode`, `showsContainerBackground`, `layoutDirection`, BCP-47 `locale`, `timeZone`, and `uses24HourClock`). |
+| `actions` | Handlers for interactive `<Button>` and `<Toggle>` controls. See [Buttons, toggles, and deep links](/docs/widgets/interactivity). |
+
+### Timeline deadlines and errors
+
+On iOS, `timeline()` has 10 seconds to resolve, or 2 seconds when `context.isPreview` is true in the widget gallery. If a timeline throws or times out, debug builds display the error message directly on the widget, while release builds log the failure, render the redacted placeholder, and ask WidgetKit to retry 15 minutes later.
+
+`timeline()` runs once per refresh, and `render(data, context)` runs synchronously for each active environment variant without repeating network or storage work. Keep `render()` pure and fast, keep timelines concise (debug builds warn above 30 entries), and use `<DateText format="relative" />` or `<DateText format="timer" />` for live countdowns instead of emitting per-minute entries.
+
+## Sharing data with the app
+
+On iOS, configure an App Group in `app.json` so the app and its widget extension share storage:
+
+```json title="app.json"
+{
+  "name": "MyApp",
+  "ios": {
+    "appGroup": "group.com.example.myapp"
+  }
+}
+```
+
+`nitro-ui prepare` writes entitlements for both targets, wires them into `.nitro/NitroUI.xcconfig`, and records the identifier in each `Info.plist`. On Android, `Widgets.setData` and `Widgets.getData` store data in app-private `SharedPreferences` and need no App Group.
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+
+// Write from the app (automatically reloads timelines and matching controls)
+Widgets.setData('next-event', { title: 'Standup', start: Date.now() + 900_000 })
+
+// Read inside timeline() or actions
+const raw = Widgets.getData('next-event')
+```
+
+`getData` returns `unknown` because an older app version may have written it. Validate the shape (for example with `zod`) before reading fields. Call `Widgets.removeData(kind)` to clear stored JSON and reload the widget, or `Widgets.reloadTimelines(kind)` / `Widgets.reloadAllTimelines()` to trigger a redraw directly.
+
+For larger or structured shared storage, open an MMKV instance from `nitro-mmkv` with `Widgets.appGroup`:
+
+```ts
+import { MMKV } from 'nitro-mmkv'
+import { Widgets } from 'nitro-ui-widgets'
+
+const shared = new MMKV({ id: 'widgets', appGroup: Widgets.appGroup })
+```
+
+Call `await Widgets.getPlacedWidgets()` to inspect which widget kinds and families the user has currently placed on their home screen.
+
+## Networking in widget extensions
+
+Widget bundles always include `console`, timers, `URL`, `TextEncoder`, and `TextDecoder`. To use `fetch`, `Headers`, and `AbortController` inside `timeline()`, import the fetch polyfill in that widget file:
+
+```tsx
+import 'nitro-ui-widgets/fetch'
+```
+
+`nitro-ui prepare` inspects widget imports and links only the Nitro native modules your widgets actually reference, keeping the iOS extension small and well below iOS's ~30 MB memory limit. Modules that cannot run inside an extension (such as `nitro-links` or `nitro-ui-renderer`) mark `"nitroUIAppExtension": false` in their `package.json`, and bundling fails if a widget imports one. Run `nitro-ui prepare` after adding a new native import to a widget.
+
+## Smart Stacks and WidgetKit push tokens
+
+Provide per-entry `relevance: { score, duration }` in `timeline()` so iOS Smart Stacks promote timely entries automatically. Combine that with static `recommendations` in `defineWidget` and call `Widgets.invalidateRecommendations()` when user data changes.
+
+To receive iOS 26+ WidgetKit push tokens for a widget with `push: true`, register a listener in your app:
+
+```ts
+const stop = Widgets.addPushTokenListener((event) => {
+  console.log('Widget push token:', event.token, event.widgets)
+})
+```
+
+Push updates recorded while the app was closed are queued in the App Group and delivered as soon as a listener attaches or the app becomes active.
+
+## Previewing and hot reload
+
+NitroUI includes a fullscreen interactive **Widget Preview** sheet built into the dev menu layer on both iOS and Android. No extra component imports or wrapper JSX are required.
+
+Open it in any of three ways while running `nitro-ui start`:
+
+- Press **`w`** in the `nitro-ui start` terminal.
+- Press **`⌘⇧W`** in the iOS Simulator.
+- Open the Dev Menu (**`m`** in the terminal or **`⌘M`** in Simulator) and tap **Open Widget Preview**.
+
+The preview sheet automatically discovers every `*.widget.tsx` file in your `widgets/` folder and presents them like the native iOS Add Widget gallery:
+
+- **Horizontal family carousel**: swipe left and right across every declared family (`small`, `medium`, `large`, `extraLarge`, and Lock Screen families) at native proportions, or open the **All** gallery grid to jump between widgets.
+- **Live interactivity**: tap `Button` and `Toggle` controls right inside the preview to execute their real `actions` handlers, update shared state, and re-render immediately. Tapping a `Link` or widget entry `url` displays the resolved deep link banner and logs the event.
+- **Modes, environment, and parameters**: switch between `timeline` and redacted `placeholder` views, toggle System, Light, and Dark color schemes, test iOS Rendering Modes (`Full Color`, `Accented`, `Vibrant`) and StandBy / Container Background removal, flip `LTR` / `RTL` layout direction, scrub multi-entry timelines, apply Smart Stack recommendations, and edit declared `parameters` live.
+
+While `nitro-ui start` is running, saving any file in `widgets/` live-reloads the open Widget Preview sheet and rebuilds the debug iOS extension bundle in the App Group so Home Screen widgets refresh too. Re-run `nitro-ui prepare` whenever you change build-time metadata such as `families`, `parameters`, or `kind`.

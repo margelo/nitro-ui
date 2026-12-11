@@ -1,0 +1,175 @@
+---
+title: Widget configuration
+description: Let users customize widgets with typed parameters, dynamic entities, and system pickers on iOS and Android.
+---
+
+import { WidgetConfigurationFigure } from '@/components/figures/widget-examples'
+
+<WidgetConfigurationFigure />
+
+Declare a literal `parameters` array in `defineWidget` to let users configure each placed widget instance.
+
+- On **iOS 17+**, `nitro-ui prepare` generates a native `AppIntent` and `AppEnum` / `AppEntity` types in `NitroUIWidgetBundle.swift`, powering the system **Edit Widget** sheet. On iOS 16, widgets render with their default values.
+- On **Android**, `nitro-ui prepare` generates a parameter schema JSON file and wires `NitroWidgetConfigActivity` with `APPWIDGET_CONFIGURE` and `reconfigurable`, letting users configure each placed widget when adding it or later via the launcher's reconfigure button.
+
+Both `timeline(context)` and `render(data, context)` receive `context.configuration`, strictly typed from your `parameters` declaration.
+
+## Parameter types
+
+| Type | Value in `context.configuration` | iOS UI | Android UI |
+| --- | --- | --- | --- |
+| `'string'` | `string` | Text input | `EditText` |
+| `'number'` | `number` | Numeric input | Signed decimal `EditText` |
+| `'boolean'` | `boolean` | Toggle switch | `Switch` |
+| `'date'` | `Date` | Native date picker | Date input (`YYYY-MM-DD`) |
+| `'url'` | `string` | URL field | URI `EditText` |
+| `'enum'` | Union of option `value`s | Picker (`AppEnum`) | `Spinner` |
+| `'enumArray'` | `ReadonlyArray<OptionValue>` | Multi-select picker | `CheckBox` list |
+| `'dynamic'` | `string \| undefined` | `AppEntity` picker from `setParameterOptions` | `Spinner` from `setParameterOptions` |
+| `'entity'` | `WidgetEntityOption \| undefined` | Rich `AppEntity` (title, subtitle, SF Symbol) from `setEntityOptions` | `Spinner` (title + subtitle) from `setEntityOptions` |
+| `'contact'` | `WidgetContactValue \| undefined` | System Contacts picker (`IntentPerson`) | Text input fallback |
+| `'location'` | `WidgetLocationValue \| undefined` | System Location picker (`CLPlacemark`) | Text input fallback |
+| `'file'` | `WidgetFileValue \| undefined` | System Files picker (`IntentFile`) | Text input fallback |
+
+A parameter without a `default` has `| undefined` in `context.configuration`. Runtime-managed parameters (`dynamic`, `entity`, `contact`, `location`, `file`) do not take a static `default`.
+
+## Example
+
+```tsx title="widgets/Sprint.widget.tsx"
+import { Column, defineWidget, Text } from 'nitro-ui-widgets'
+
+export default defineWidget({
+  kind: 'sprint-status',
+  displayName: { en: 'Sprint status', de: 'Sprint-Status' },
+  description: 'Tracks your active sprint.',
+  families: ['small', 'medium', 'large'],
+  parameters: [
+    { name: 'heading', title: 'Heading', type: 'string', default: 'Sprint' },
+    { name: 'goal', title: 'Goal', type: 'number', default: 10 },
+    { name: 'compact', title: 'Compact mode', type: 'boolean', default: false },
+    { name: 'launchDate', title: 'Launch date', type: 'date', default: '2026-01-01T00:00:00.000Z' },
+    { name: 'docsUrl', title: 'Docs URL', type: 'url', default: 'https://nitro.margelo.com' },
+    {
+      name: 'theme',
+      title: 'Theme',
+      type: 'enum',
+      default: 'clay',
+      options: [
+        { value: 'clay', title: 'Clay' },
+        { value: 'forest', title: 'Forest' },
+        { value: 'coast', title: 'Coast' },
+      ],
+    },
+    {
+      name: 'tags',
+      title: 'Tags',
+      type: 'enumArray',
+      default: ['ios'],
+      options: [
+        { value: 'ios', title: 'iOS' },
+        { value: 'android', title: 'Android' },
+      ],
+    },
+    { name: 'project', title: 'Project', type: 'dynamic' },
+    { name: 'workspace', title: 'Workspace', type: 'entity' },
+    { name: 'assignee', title: 'Assignee', type: 'contact' },
+    { name: 'office', title: 'Office', type: 'location' },
+    { name: 'brief', title: 'Brief', type: 'file' },
+  ] as const,
+  placeholder: { updatedAt: 'Now' },
+  timeline() {
+    return { entries: [{ date: new Date(), data: { updatedAt: 'Live' } }], refresh: 'never' }
+  },
+  render(_data, context) {
+    const config = context.configuration
+    return (
+      <Column alignment="start" spacing={4} fillWidth fillHeight>
+        <Text variant="headline">{config.heading}</Text>
+        <Text variant="caption" color="secondary">
+          {config.workspace?.title ?? 'No workspace'} · {config.tags.join(', ')}
+        </Text>
+        <Text variant="caption" color="secondary">
+          {config.assignee?.displayName ?? 'Unassigned'} · {config.office?.locality ?? 'Remote'}
+        </Text>
+      </Column>
+    )
+  },
+})
+```
+
+## Dynamic options and structured entities
+
+Populate `dynamic` parameters at runtime with `Widgets.setParameterOptions`. Edit Widget and Android's config activity list options in the order you pass them, and on iOS the first option is the default:
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+
+Widgets.setParameterOptions('sprint-status', 'project', [
+  { value: 'nitro-ui', title: 'NitroUI Core' },
+  { value: 'widgets', title: 'Widgets SDK' },
+])
+```
+
+Use `entity` parameters with `Widgets.setEntityOptions` when each choice needs a subtitle, an SF Symbol icon in iOS Edit Widget, or extra structured fields passed back into `context.configuration`:
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+
+Widgets.setEntityOptions('sprint-status', 'workspace', [
+  {
+    id: 'ws-core',
+    title: 'Nitro Core Team',
+    subtitle: 'Pro Plan · 12 members',
+    image: 'bolt.shield.fill',
+    fields: { tier: 'pro', members: 12, active: true },
+  },
+  {
+    id: 'ws-mobile',
+    title: 'Mobile Widgets',
+    subtitle: 'Enterprise · 28 members',
+    image: 'square.grid.2x2.fill',
+    fields: { tier: 'enterprise', members: 28, active: true },
+  },
+])
+```
+
+Inside `timeline()` and `render()`, `context.configuration.workspace` arrives as a typed `WidgetEntityOption`:
+
+```ts
+interface WidgetEntityOption {
+  id: string
+  title: string
+  subtitle?: string
+  image?: string
+  fields?: Readonly<Record<string, string | number | boolean>>
+}
+```
+
+## iOS system picker values
+
+When a user selects a value from a `contact`, `location`, or `file` parameter in iOS Edit Widget, the extension encodes the native `AppIntents` value into typed objects:
+
+- `WidgetContactValue`: `{ displayName: string; handle?: string; contactIdentifier?: string }`
+- `WidgetLocationValue`: `{ name?: string; locality?: string; country?: string; latitude?: number; longitude?: number }`
+- `WidgetFileValue`: `{ filename: string; url?: string; mimeType?: string; uti?: string }`
+
+If any widget or control declares a `location` parameter, `nitro-ui prepare` automatically emits `import CoreLocation` in `NitroUIWidgetBundle.swift`.
+
+## Localization
+
+`displayName`, `description`, and parameter or option titles accept either a plain string or a locale map such as `{ en: 'Scores', de: 'Spielstände' }`. On both platforms, widget names and descriptions follow the user's preferred language. For iOS App Intent parameter titles, Xcode extracts literal titles at build time, so `nitro-ui prepare` uses English if present or the first translation otherwise.
+
+## Smart Stack recommendations
+
+Suggest pre-configured widget variants in the iOS 17+ Smart Stack gallery using `recommendations`:
+
+```tsx
+recommendations: [
+  {
+    description: { en: 'Forest sprint goal', de: 'Wald-Sprintziel' },
+    configuration: { heading: 'Sprint', theme: 'forest', goal: 25, tags: ['ios', 'android'] },
+  },
+]
+```
+
+Call `Widgets.invalidateRecommendations()` when your app updates data that affects recommended configurations.
