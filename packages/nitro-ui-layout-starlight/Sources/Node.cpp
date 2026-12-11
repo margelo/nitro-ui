@@ -45,6 +45,14 @@ FloatSize measureView(void* context, const sl::Constraints& constraints, bool) {
   return {size.width, size.height};
 }
 
+float atLeastSolved(float rounded, float solved, float pixelsPerPoint) {
+  constexpr float tolerance = 0.01f;
+  const float solvedPixels = solved * pixelsPerPoint - tolerance;
+  if (rounded * pixelsPerPoint >= solvedPixels)
+    return rounded;
+  return std::ceil(solvedPixels) / pixelsPerPoint;
+}
+
 void apply(NLNode& node, const NLNode& root) {
   if (!node.IsDirty())
     return;
@@ -57,7 +65,14 @@ void apply(NLNode& node, const NLNode& root) {
     const auto& frame = node.GetLayoutResult();
     const float x = &node == &root ? 0.f : frame.offset_.X();
     const float y = &node == &root ? 0.f : frame.offset_.Y();
-    node.applyFrame(node.frameContext, x, y, frame.size_.width_, frame.size_.height_);
+    float width = frame.size_.width_;
+    float height = frame.size_.height_;
+    if (node.measure != nullptr) {
+      const float pixelsPerPoint = node.style.PhysicalPixelsPerLayoutUnit();
+      width = atLeastSolved(width, node.GetBorderBoundWidth(), pixelsPerPoint);
+      height = atLeastSolved(height, node.GetBorderBoundHeight(), pixelsPerPoint);
+    }
+    node.applyFrame(node.frameContext, x, y, width, height);
   }
   for (auto* child = node.FirstChild(); child; child = child->Next()) {
     apply(*static_cast<NLNode*>(child), root);
