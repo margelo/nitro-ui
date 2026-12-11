@@ -67,6 +67,16 @@ private constructor(
       contentSizeChanged()
     }
 
+  override var spellCheck: Boolean? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      // EditText marks misspellings only while suggestions are enabled.
+      val type = editor.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS.inv()
+      editor.inputType =
+        if (value == false) type or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS else type
+    }
+
   override val isFocused: Boolean
     get() = editor.hasFocus()
 

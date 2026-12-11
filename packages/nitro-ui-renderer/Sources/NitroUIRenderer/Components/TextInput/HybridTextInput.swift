@@ -55,6 +55,23 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
+  var spellCheck: Bool? {
+    get {
+      switch view.spellCheckingType {
+      case .yes: return true
+      case .no: return false
+      default: return nil
+      }
+    }
+    set {
+      switch newValue {
+      case true: view.spellCheckingType = .yes
+      case false: view.spellCheckingType = .no
+      case nil: view.spellCheckingType = .default
+      }
+    }
+  }
+
   var isFocused: Bool {
     return view.isFirstResponder
   }

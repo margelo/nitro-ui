@@ -74,6 +74,8 @@ namespace margelo::nitro::renderer {
     jni::local_ref<JOptional<JTextRange>> getMarkedTextRange();
     jni::local_ref<JOptional<jni::JString>> getPlaceholder();
     void setPlaceholder(const jni::local_ref<JOptional<jni::JString>>& placeholder);
+    jni::local_ref<JOptional<jni::JBoolean>> getSpellCheck();
+    void setSpellCheck(const jni::local_ref<JOptional<jni::JBoolean>>& spellCheck);
     jboolean getIsFocused();
 
   public:
