@@ -1,0 +1,1 @@
+cd packages/nitro-ui-renderer && mkdir -p "$EVIDENCE_DIR" && bun test --isolate test/window-size.test.tsx 2>&1 | tee "$EVIDENCE_DIR/window-size.log" | tail -n 60; echo "exit=${PIPESTATUS[0]}"; echo '--- full package suite ---'; bun test --isolate 2>&1 | tail -n 8
