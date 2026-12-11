@@ -383,6 +383,14 @@ observes the actual result; calling `setState` there does not decide the edit.
 />;
 ```
 
+Set `autoCorrect={false}` to stop the keyboard from correcting typed text, for
+example in username or code fields. Leaving it unset uses the platform default.
+On Android, `false` also turns off keyboard suggestions.
+
+```tsx
+<TextInput autoCorrect={false} placeholder="Username" />;
+```
+
 `defaultValue` sets the initial text; later changes are ignored. Use
 `ref.setText(text)` for programmatic changes. These calls bypass the decision
 callback and do not emit edit events. Keep decision callbacks synchronous and do

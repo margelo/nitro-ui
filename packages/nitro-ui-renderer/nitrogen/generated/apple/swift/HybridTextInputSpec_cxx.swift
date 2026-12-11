@@ -160,6 +160,15 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
     __implementation.placeholder = placeholder
   }
 
+  public final func getAutoCorrect() -> Bool? {
+    let value = __implementation.autoCorrect
+    return value
+  }
+
+  public final func setAutoCorrect(autoCorrect: Bool?) -> Void {
+    __implementation.autoCorrect = autoCorrect
+  }
+
   public final func getIsFocused() -> Bool {
     let value = __implementation.isFocused
     return value
