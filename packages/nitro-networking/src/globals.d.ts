@@ -14,6 +14,13 @@ import type { Request as RuntimeRequest, RequestInfo as RuntimeRequestInfo, Requ
 import type { Response as RuntimeResponse, ResponseInit as RuntimeResponseInit } from './Response'
 import type { BodyInit as RuntimeBodyInit } from './Body'
 import type { TextDecoderStream as RuntimeTextDecoderStream, TextEncoderStream as RuntimeTextEncoderStream } from './TextStreams'
+import type {
+  ProgressEvent as RuntimeProgressEvent,
+  XMLHttpRequest as RuntimeXMLHttpRequest,
+  XMLHttpRequestBodyInit as RuntimeXMLHttpRequestBodyInit,
+  XMLHttpRequestResponseType as RuntimeXMLHttpRequestResponseType,
+  XMLHttpRequestUpload as RuntimeXMLHttpRequestUpload,
+} from './XMLHttpRequest'
 
 export type { AbortController, AbortSignal, FetchAbortSignal } from './AbortController'
 export type { Blob, BlobPart, BlobPropertyBag, File, FilePropertyBag } from './Blob'
@@ -24,6 +31,7 @@ export type { Headers, HeadersInit } from './Headers'
 export type { Request, RequestInfo, RequestInit } from './Request'
 export type { Response, ResponseInit } from './Response'
 export type { TextDecoderStream, TextEncoderStream } from './TextStreams'
+export type { ProgressEvent, XMLHttpRequest, XMLHttpRequestBodyInit, XMLHttpRequestResponseType, XMLHttpRequestUpload } from './XMLHttpRequest'
 
 export declare function installNetworkingGlobals(): void
 
@@ -72,4 +80,13 @@ declare global {
 
   /** Fetches a URL or Request with native networking and returns lazily readable response data. */
   var fetch: typeof runtimeFetch
+
+  type ProgressEvent = RuntimeProgressEvent
+  type XMLHttpRequestBodyInit = RuntimeXMLHttpRequestBodyInit
+  type XMLHttpRequestResponseType = RuntimeXMLHttpRequestResponseType
+  type XMLHttpRequest = RuntimeXMLHttpRequest
+  /** Asynchronous XMLHttpRequest on native networking, for libraries that have no fetch transport. */
+  var XMLHttpRequest: typeof RuntimeXMLHttpRequest
+  type XMLHttpRequestUpload = RuntimeXMLHttpRequestUpload
+  var XMLHttpRequestUpload: typeof RuntimeXMLHttpRequestUpload
 }

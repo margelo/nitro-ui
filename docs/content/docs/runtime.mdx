@@ -21,7 +21,9 @@ NitroUI runs your app’s JavaScript in Hermes on iOS and Android. Importing `ni
 | `ReadableStream`, `WritableStream`, `TransformStream` | Read a response body as it arrives, or pipe data through a transform. |
 | `TextEncoderStream`, `TextDecoderStream` | Encode or decode text inside a stream pipeline. |
 | `TextEncoder`, `TextDecoder` | Convert between strings and UTF-8 bytes. |
+| `XMLHttpRequest` | Make asynchronous HTTP requests for libraries without a `fetch` transport, such as Firebase's Firestore and axios. `responseText` updates as the body arrives. |
 | `window`, `self` | Refer to the global object, as in React Native. Libraries that check for `window` run their client code. |
+| `navigator` | Identify the runtime. `product` and `userAgent` are both `NitroUI`. |
 
 For networking examples, <a id="fetch-a-response" href="/docs/networking#fetch-a-response">fetch a response</a> or <a id="listen-to-a-websocket" href="/docs/networking#listen-to-a-websocket">listen to a WebSocket</a>.
 

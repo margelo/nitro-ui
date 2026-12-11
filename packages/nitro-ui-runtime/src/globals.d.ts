@@ -19,6 +19,7 @@ export type {
   FormDataFileReference,
   Headers,
   HeadersInit,
+  ProgressEvent,
   Request,
   RequestInfo,
   RequestInit,
@@ -26,6 +27,10 @@ export type {
   ResponseInit,
   TextDecoderStream,
   TextEncoderStream,
+  XMLHttpRequest,
+  XMLHttpRequestBodyInit,
+  XMLHttpRequestResponseType,
+  XMLHttpRequestUpload,
 } from 'nitro-networking/installNetworkingGlobals'
 
 declare global {
@@ -85,6 +90,8 @@ declare global {
   var window: typeof globalThis
   /** The global object, as in web workers and React Native. */
   var self: typeof globalThis
+  /** Identifies the runtime. `userAgent` is set so browser checks that read it unguarded fall back to their defaults. */
+  var navigator: { readonly product: 'NitroUI', readonly userAgent: 'NitroUI' }
 
   /** Schedules a callback on the Hermes job queue. */
   var queueMicrotask: (callback: () => void) => void

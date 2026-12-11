@@ -27,6 +27,8 @@ globalThis.process = {
 // As in React Native, libraries that check `typeof window` to tell a client from a server see a client.
 globalThis.window = globalThis
 globalThis.self = globalThis
+// Libraries such as Firebase read navigator.userAgent once they find a window.
+globalThis.navigator = { product: 'NitroUI', userAgent: 'NitroUI' }
 
 const performance = new Performance()
 globalThis.performance = performance
