@@ -5,6 +5,7 @@ import { viewPropsSetters } from "../../ViewPropSetters";
 import { registerView } from "../../ViewRegistry";
 import type { SharedStyleProps, SharedViewProps } from "../View";
 import type { ColorValue } from "../../ColorValue";
+import type { StyleProp } from "../../CompiledStyle";
 import { applyStyleProps, imageStylePropSetters } from "../../StylePropSetters";
 
 /** A shadow cast by the painted alpha, in logical units. */
@@ -24,7 +25,7 @@ export type ImageStyleProps = SharedStyleProps & ImageFilterStyle & {
 };
 
 export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
-  PropertiesOf<ImageView, NativeView> & { style?: ImageStyleProps };
+  PropertiesOf<ImageView, NativeView> & { style?: StyleProp<ImageStyleProps, false, 'shared' | 'image'> };
 
 export const Image = registerView("Image", () => new ImageView(), {
   ...viewPropsSetters,
