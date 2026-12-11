@@ -475,7 +475,6 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
         }
         thumbStage.addView(
           buildWidgetCardView(activity, spec, firstFamily, result, maxWidthDp = 128f, maxHeightDp = 112f, interactive = false),
-          FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER),
         )
         card.addView(thumbStage, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 132f)))
         card.addView(TextView(activity).apply {
@@ -1174,6 +1173,7 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
 
     if (isLock) {
       val backdrop = FrameLayout(activity).apply {
+        layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
         background = rounded(Color.argb(176, 0, 0, 0), dp(activity, 18f).toFloat())
         setPadding(dp(activity, 16f), dp(activity, 12f), dp(activity, 16f), dp(activity, 12f))
       }
@@ -1210,10 +1210,7 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
       val maxWidthDp = (screenWidthDp - 64f).coerceAtLeast(150f)
       val maxHeightDp = if (families.any { it == "large" || it == "extraLarge" }) 328f else 172f
       val card = buildWidgetCardView(activity, widget, family, result, maxWidthDp, maxHeightDp, interactive = true)
-      holder.container.addView(
-        card,
-        FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER),
-      )
+      holder.container.addView(card)
     }
   }
 
