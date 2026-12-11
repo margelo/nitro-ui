@@ -72,9 +72,9 @@ internal fun NitroWidgetContent(
   background: String?,
   backgroundGradient: JSONObject? = null,
   contentMarginsDisabled: Boolean = false,
+  isDark: Boolean = (LocalContext.current.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES,
 ) {
   val context = LocalContext.current
-  val isDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
   var modifier = GlanceModifier.fillMaxSize()
   if (backgroundGradient == null) {
     modifier = modifier.background(background?.let { color(it) } ?: GlanceTheme.colors.widgetBackground)
@@ -82,7 +82,7 @@ internal fun NitroWidgetContent(
   entry?.url?.let { modifier = modifier.clickable(actionStartActivity(viewIntent(context, it))) }
   val contentPadding = if (contentMarginsDisabled) 0.dp else 16.dp
   if (backgroundGradient != null) {
-    val gradientColors = resolveGradientColors(context, backgroundGradient)
+    val gradientColors = resolveGradientColors(context.withNightMode(isDark), backgroundGradient)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
       Image(
         provider = ImageProvider(NitroDrawing.gradient(context, backgroundGradient, gradientColors)),

@@ -1,6 +1,7 @@
 package com.margelo.nitro.widgets
 
 import android.appwidget.AppWidgetManager
+import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
@@ -21,17 +22,47 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.atomic.AtomicBoolean
 
 class HybridAndroidWidgets : HybridAndroidWidgetsSpec() {
   companion object : HybridAndroidWidgetsSpec.Companion {
     @Volatile private var cachedContext: Context? = null
+    private val configCallbacksRegistered = AtomicBoolean(false)
+    @Volatile private var lastNightMode: Int = Configuration.UI_MODE_NIGHT_UNDEFINED
+    @Volatile private var lastLayoutDirection: Int = View.LAYOUT_DIRECTION_LTR
 
     internal fun initialize(context: Context) {
-      cachedContext = context.applicationContext
+      val appContext = context.applicationContext
+      cachedContext = appContext
+      registerConfigurationCallbacks(appContext)
     }
 
     private val context: Context
-      get() = cachedContext ?: AndroidHost.context.applicationContext.also { cachedContext = it }
+      get() = (cachedContext ?: AndroidHost.context.applicationContext.also { cachedContext = it }).also {
+        registerConfigurationCallbacks(it)
+      }
+
+    private fun registerConfigurationCallbacks(appContext: Context) {
+      if (!configCallbacksRegistered.compareAndSet(false, true)) return
+      val initial = appContext.resources.configuration
+      lastNightMode = initial.uiMode and Configuration.UI_MODE_NIGHT_MASK
+      lastLayoutDirection = initial.layoutDirection
+      appContext.registerComponentCallbacks(
+        object : ComponentCallbacks {
+          override fun onConfigurationChanged(newConfig: Configuration) {
+            val nightMode = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            val layoutDirection = newConfig.layoutDirection
+            if (nightMode != lastNightMode || layoutDirection != lastLayoutDirection) {
+              lastNightMode = nightMode
+              lastLayoutDirection = layoutDirection
+              NitroGlanceWidgets.updateAll(appContext)
+            }
+          }
+
+          override fun onLowMemory() = Unit
+        },
+      )
+    }
 
     override fun setTimelines(kind: String, json: String) {
       NitroWidgetStore.setTimelines(context, kind, json)

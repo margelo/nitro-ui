@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
@@ -76,16 +77,21 @@ class NitroGlanceWidget(private val kind: String) : GlanceAppWidget() {
         // composition, keyed on the store's revision, lets a new timeline reach a running session.
         val revision by NitroWidgetStore.revision.collectAsState()
         val timelines = remember(revision) { NitroWidgetStore.timelines(context, kind, appWidgetId) }
-        // A bump without a new timeline (the next-entry alarm) returns the same cached object, so the
-        // time is read here and passed in. Otherwise strong skipping would skip Content and keep the old entry.
+        // A bump without a new timeline (the next-entry alarm or a system appearance change) returns the
+        // same cached object, so time and night mode are read here and passed in. Otherwise strong
+        // skipping would skip Content and keep the old entry or color-scheme tree.
         val now = remember(revision) { System.currentTimeMillis() }
-        Content(timelines, now)
+        val isDark = remember(revision) {
+          (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        }
+        Content(timelines, now, isDark)
       }
     }
   }
 
   @Composable
-  private fun Content(timelines: NitroTimelines?, now: Long) {
+  private fun Content(timelines: NitroTimelines?, now: Long, isDark: Boolean) {
     val size = LocalSize.current
     val family = timelines?.family(size.width.value, size.height.value)
     val entry = family?.entry(now)
@@ -95,6 +101,7 @@ class NitroGlanceWidget(private val kind: String) : GlanceAppWidget() {
       background = timelines?.background,
       backgroundGradient = timelines?.backgroundGradient,
       contentMarginsDisabled = timelines?.contentMarginsDisabled == true,
+      isDark = isDark,
     )
   }
 }
@@ -146,6 +153,14 @@ internal object NitroGlanceWidgets {
         preview,
       )
     }.getOrDefault(false)
+  }
+
+  /** Redraws every placed widget across all registered kinds (e.g. after a system appearance change). */
+  fun updateAll(context: Context) {
+    NitroWidgetStore.bumpRevision()
+    for ((kind, _) in receivers(context)) {
+      update(context, kind)
+    }
   }
 
   /**
