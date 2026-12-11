@@ -62,8 +62,11 @@ declare global {
 
   /** Minimal process shim installed by `nitro-ui-runtime`. */
   var process: {
-    /** The runtime's environment string. */
-    env: string
+    /** Environment variables keyed by name. */
+    env: {
+      NODE_ENV: 'development' | 'production'
+      [key: string]: string | undefined
+    }
   }
 
   /** Hermes job queue support used by {@link queueMicrotask}. */
