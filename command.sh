@@ -1,0 +1,1 @@
+cd packages/bundler/perf-nitrostyles && ROUNDS=5 SAMPLES=20 ITER=1000 WARMUP=3000 bun compare.ts
