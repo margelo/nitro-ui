@@ -99,6 +99,13 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
   // Lists can defer their cell layout beyond the normal View layout pass.
   internal open val hasPendingLayout: Boolean get() = false
 
+  /**
+   * Whether this group measures and places its children from their Nitro frames alone, as [onMeasure] and [onLayout]
+   * here do. A child whose frame changed then needs no Android layout pass. A subclass counts as a native host until it
+   * says that it keeps this class's measuring and layout.
+   */
+  open val placesChildrenFromFrames: Boolean get() = javaClass == NitroViewGroup::class.java
+
   override var observeTouch: ((MotionEvent) -> Unit)? = null
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
