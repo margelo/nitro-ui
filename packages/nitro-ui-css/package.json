@@ -25,6 +25,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./runtime": {
+      "types": "./src/compilerRuntime.ts",
+      "default": "./src/compilerRuntime.ts"
+    },
     "./package.json": "./package.json"
   },
   "license": "MIT",

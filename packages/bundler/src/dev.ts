@@ -6,6 +6,7 @@ import { devServerDefine } from './buildOptions'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
+import { nitroStyles } from './nitroStyles'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
@@ -81,7 +82,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     input: entry,
     plugins: [
       clientRuntime, appPlugins(plugins, platform, 'development'),
-      inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform,
+      inlinePlatform(platform), nitroStyles(), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform,
     ],
     platform: 'neutral',
     resolve: {
