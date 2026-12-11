@@ -13,6 +13,15 @@ export * from '#nitro/ScrollView'
  */
 export type ContentInsetAdjustmentBehavior = 'automatic' | 'scrollableAxes' | 'never' | 'always'
 
+export interface ScrollToOptions {
+  /** Horizontal offset in logical units. Omit to keep the current horizontal offset. */
+  x?: number
+  /** Vertical offset in logical units. Omit to keep the current vertical offset. */
+  y?: number
+  /** Whether to animate the scroll. Defaults to false. */
+  animated?: boolean
+}
+
 @Android({
   language: 'kotlin',
   implementation: { className: 'HybridScrollView' },
@@ -43,4 +52,7 @@ export declare class ScrollView extends View {
    * @default false
    */
   isNestedScrollingEnabled?: boolean
+
+  /** Scrolls to the supplied offsets, clamped to the scrollable range. */
+  scrollTo(options: ScrollToOptions): void
 }

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { List, ListDataSource, type ListItem, type ListRenderers, TapGestureRecognizer, View, useSafeAreaInsets } from 'nitro-ui-renderer'
+import { List, ListDataSource, type ListItem, type ListRef, type ListRenderers, TapGestureRecognizer, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const RowColorContext = createContext(true)
@@ -75,6 +75,13 @@ function createExampleDataSource() {
 
 export function ListScreen() {
   const insets = useSafeAreaInsets()
+  const listRef = useRef<ListRef<RowTypes>>(null)
+  const scrollToRow50 = useCallback(() => {
+    listRef.current?.scrollToItem({ type: 'row', key: '50', alignment: 0.5, animated: true })
+  }, [])
+  const jumpToRow1 = useCallback(() => {
+    listRef.current?.scrollToItem({ type: 'row', key: '1', animated: false })
+  }, [])
   const [blueRows, setBlueRows] = useState(true)
   const [showFewerItems, setShowFewerItems] = useState(false)
   const [expandedRows, setExpandedRows] = useState(false)
@@ -206,6 +213,10 @@ export function ListScreen() {
               <MutationButton title={indicatorLabel} onPress={toggleIndicators} />
               <MutationButton title={anchorLabel} onPress={toggleAnchor} />
             </View>
+            <View layout={{ flexDirection: 'row' }}>
+              <MutationButton title="Animate to row 50" onPress={scrollToRow50} />
+              <MutationButton title="Jump to row 1" onPress={jumpToRow1} />
+            </View>
             <View layout={{ flexDirection: 'row', marginTop: 4 }}>
               <MutationButton title="Insert" onPress={insertRow} />
               <MutationButton title="Update" onPress={updateRow} />
@@ -215,6 +226,7 @@ export function ListScreen() {
             </View>
           </View>
           <List
+            ref={listRef}
             dataSource={dataSource}
             renderers={renderers}
             refreshControl={horizontal ? undefined : { refreshing: refreshing, onRefresh: refreshRows }}

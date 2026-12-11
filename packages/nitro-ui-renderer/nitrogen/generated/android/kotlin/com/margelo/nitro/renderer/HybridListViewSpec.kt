@@ -67,6 +67,10 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
+  abstract fun scrollToItemId(id: String, alignment: Double, animated: Boolean): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun setContentPadding(padding: EdgeInsets): Unit
 
   @DoNotStrip

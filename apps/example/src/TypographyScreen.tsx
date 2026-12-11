@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'nitro-ui-renderer'
+import { useMemo, useRef, useState } from 'react'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ScrollViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 import abel from './assets/fonts/Abel-Regular.ttf'
 
@@ -7,6 +7,8 @@ const preview = 'A custom font gives the same text a different voice.'
 const longText = 'The quick brown fox jumps over the lazy dog. This sentence continues beyond the available space.'
 
 export function TypographyScreen() {
+  const insets = useSafeAreaInsets()
+  const scrollRef = useRef<ScrollViewRef>(null)
   const [customFont, setCustomFont] = useState(true)
   const [expanded, setExpanded] = useState(false)
   const font = customFont ? abel : undefined
@@ -23,54 +25,71 @@ export function TypographyScreen() {
     return [gesture]
   }, [])
 
+  const scrollDown = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => scrollRef.current?.scrollTo({ x: 0, y: 240, animated: true })
+    return [gesture]
+  }, [])
+  const jumpToTop = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => scrollRef.current?.scrollTo({ y: 0, animated: false })
+    return [gesture]
+  }, [])
+
   return (
-    <ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-      <ScrollViewContent layout={{ padding: 20 }}>
-        <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
-        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
-        <Text
-          gestureRecognizers={fontToggle}
-          color="#2f7cf6"
-          layout={{ paddingVertical: 10 }}
-        >
-          {customFont ? 'Use system font' : 'Use bundled Abel font'}
-        </Text>
-        <View style={{ background: 0xeef2ffff }} layout={{ padding: 16, marginBottom: 12 }}>
-          <Text textAlign="center" font={font} fontSize={28} lineHeight={36} color={0x25315aff}>
-            {preview}
+    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <View layout={{ flexDirection: 'row', paddingHorizontal: 20, gap: 16 }}>
+        <Text layout={{ paddingVertical: 10 }} color="#2f7cf6" gestureRecognizers={scrollDown}>Animate down</Text>
+        <Text layout={{ paddingVertical: 10 }} color="#2f7cf6" gestureRecognizers={jumpToTop}>Jump to top</Text>
+      </View>
+      <ScrollView ref={scrollRef} contentInsetAdjustmentBehavior="never" layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+        <ScrollViewContent layout={{ padding: 20 }}>
+          <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
+          <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
+          <Text
+            gestureRecognizers={fontToggle}
+            color="#2f7cf6"
+            layout={{ paddingVertical: 10 }}
+          >
+            {customFont ? 'Use system font' : 'Use bundled Abel font'}
           </Text>
-        </View>
-        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>The same text using the system font</Text>
-        <Text fontSize={28} lineHeight={36}>{preview}</Text>
-        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, with an ellipsis</Text>
-        <View layout={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <Text font={abel} fontSize={22} numberOfLines={1} iosRenderer="core-text" ellipsizeMode="tail" layout={{ maxWidth: '70%' }}>
-            Alexandra from the Community Garden
-          </Text>
-          <Text fontSize={14} color="gray">2h</Text>
-        </View>
-        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, clipped</Text>
-        <Text font={abel} fontSize={22} numberOfLines={1} iosRenderer="core-text" ellipsizeMode="clip">
-          {longText}
-        </Text>
-        <Text
-          gestureRecognizers={linesToggle}
-          color="#2f7cf6"
-          layout={{ paddingVertical: 10 }}
-        >
-          {expanded ? 'Limit to two lines' : 'Show every line'}
-        </Text>
-        <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
-          {longText}
-        </Text>
-        <Text fontSize={14} color="gray" layout={{ marginTop: 20, marginBottom: 12 }}>Text alignment</Text>
-        {(['start', 'center', 'end', 'justify'] as const).map((align) => (
-          <View key={align} layout={{ marginBottom: 8 }}>
-            <Text fontSize={12} color="gray" layout={{ marginBottom: 2 }}>{align}</Text>
-            <Text fontSize={16} textAlign={align}>{longText}</Text>
+          <View style={{ background: 0xeef2ffff }} layout={{ padding: 16, marginBottom: 12 }}>
+            <Text textAlign="center" font={font} fontSize={28} lineHeight={36} color={0x25315aff}>
+              {preview}
+            </Text>
           </View>
-        ))}
-      </ScrollViewContent>
-    </ScrollView>
+          <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>The same text using the system font</Text>
+          <Text fontSize={28} lineHeight={36}>{preview}</Text>
+          <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, with an ellipsis</Text>
+          <View layout={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <Text font={abel} fontSize={22} numberOfLines={1} iosRenderer="core-text" ellipsizeMode="tail" layout={{ maxWidth: '70%' }}>
+              Alexandra from the Community Garden
+            </Text>
+            <Text fontSize={14} color="gray">2h</Text>
+          </View>
+          <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, clipped</Text>
+          <Text font={abel} fontSize={22} numberOfLines={1} iosRenderer="core-text" ellipsizeMode="clip">
+            {longText}
+          </Text>
+          <Text
+            gestureRecognizers={linesToggle}
+            color="#2f7cf6"
+            layout={{ paddingVertical: 10 }}
+          >
+            {expanded ? 'Limit to two lines' : 'Show every line'}
+          </Text>
+          <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
+            {longText}
+          </Text>
+          <Text fontSize={14} color="gray" layout={{ marginTop: 20, marginBottom: 12 }}>Text alignment</Text>
+          {(['start', 'center', 'end', 'justify'] as const).map((align) => (
+            <View key={align} layout={{ marginBottom: 8 }}>
+              <Text fontSize={12} color="gray" layout={{ marginBottom: 2 }}>{align}</Text>
+              <Text fontSize={16} textAlign={align}>{longText}</Text>
+            </View>
+          ))}
+        </ScrollViewContent>
+      </ScrollView>
+    </View>
   )
 }

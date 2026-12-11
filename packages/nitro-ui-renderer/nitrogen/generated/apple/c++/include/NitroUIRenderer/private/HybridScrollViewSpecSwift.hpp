@@ -66,6 +66,7 @@ namespace margelo::nitro::renderer {
     void setIsNestedScrollingEnabled(const swift::Optional<bool>& isNestedScrollingEnabled);
     // Methods
     void setOnScroll(const swift::Optional<Callback<void(const ::NitroUIRenderer::ScrollEvent&)>>& callback);
+    void scrollTo(const ::NitroUIRenderer::ScrollToOptions& options);
     // Constructor
     static ::NitroUIRenderer::HybridScrollViewSpec_cxx constructor();
 

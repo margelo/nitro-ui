@@ -1,6 +1,7 @@
 package com.margelo.nitro.renderer
 
 import com.margelo.nitro.core.Callback
+import kotlin.math.roundToInt
 
 class HybridScrollView private constructor(
   private val scrollView: NitroScrollView,
@@ -26,6 +27,17 @@ class HybridScrollView private constructor(
       field = value
       nativeState.view.isNestedScrollingEnabled = value == true
     }
+
+  override fun scrollTo(options: ScrollToOptions) {
+    require(options.x?.isFinite() != false && options.y?.isFinite() != false) {
+      "ScrollView offsets must be finite."
+    }
+    if (options.x == null && options.y == null) return
+    val density = nativeState.density
+    val x = options.x?.let { (it * density).roundToInt() }
+    val y = options.y?.let { (it * density).roundToInt() }
+    scrollView.scrollToOffset(x, y, options.animated == true)
+  }
 
   override fun setOnScroll(callback: Callback<(ScrollEvent) -> Unit>?) {
     // The scroll view keeps its horizontal offset on an inner scroller, so it reports both axes itself.

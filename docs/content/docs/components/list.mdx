@@ -116,6 +116,25 @@ Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to contro
 
 The optional `onScroll` callback receives the same `ScrollEvent` as `ScrollView`. Read `event.contentOffset.y` for a vertical list or `event.contentOffset.x` for a horizontal list. Both values use logical points. On Android the list tracks the distance consumed by RecyclerView. If a snapshot changes the height of the content above the viewport, the offset can stay relative to the previous content until the first row comes back into view. After a jump to a row that was not on screen, such as a far `anchorItem`, the offset is estimated from the average size of the visible rows, and becomes exact again once the first row is back in view.
 
+## Scroll to a row from JavaScript
+
+Attach a `ListRef<Rows>` to the list and call `scrollToItem` from an event handler. The row is identified by its `type` and `key`. Each call can scroll to the same row again. A missing row is ignored.
+
+```tsx
+import { useRef } from 'react'
+import { List, type ListRef } from 'nitro-ui-renderer'
+
+const listRef = useRef<ListRef<Rows>>(null)
+
+const showNote = (key: string) => {
+  listRef.current?.scrollToItem({ type: 'note', key: key, alignment: 0.5, animated: true })
+}
+
+<List ref={listRef} dataSource={notes} renderers={renderers} />
+```
+
+`alignment` uses the same range as `anchorItem`, from `0` (leading edge) to `1` (trailing edge). It defaults to `0`. Set `animated` to `true` for smooth scrolling or omit it to jump immediately. Scrolling to an existing row releases the current anchor.
+
 ## Keep scrolling work small
 
 A recycled cell still needs to render the next item. On iOS this binding runs synchronously on the main thread, and several cells can enter the viewport in one frame. Keep the row renderer focused on visible content. For example, reuse a date formatter across rows and defer building a context menu until it opens.
