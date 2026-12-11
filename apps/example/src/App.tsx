@@ -33,6 +33,7 @@ import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
+import { ListScrollToNewItemScreen, ScrollRestoreOnMountScreen } from './ScrollCommandsScreen';
 import homeIcon from './assets/icons/home.svg';
 import sidebarIcon from './assets/icons/sidebar.svg';
 import textIcon from './assets/icons/text.svg';
@@ -45,6 +46,8 @@ type Routes = {
   List: undefined
   ScrollView: undefined
   ScrollViewSheet: undefined
+  ListScrollToNewItem: undefined
+  ScrollRestoreOnMount: undefined
   LinearGradient: undefined
   Colors: undefined
   Appearance: undefined
@@ -179,6 +182,8 @@ function HomeScreen() {
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
           <Item text="Scroll view in a sheet" onTap={() => navigation.push('ScrollViewSheet')} />
+          <Item text="List: scroll to a new item" onTap={() => navigation.push('ListScrollToNewItem')} />
+          <Item text="Scroll view: restore offset on mount" onTap={() => navigation.push('ScrollRestoreOnMount')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
@@ -244,6 +249,8 @@ function ExamplesTab() {
               sheetGrabberVisible: true,
             }}
           />
+          <Stack.Screen name="ListScrollToNewItem" component={ListScrollToNewItemScreen} options={{ title: 'Scroll to a new item' }} />
+          <Stack.Screen name="ScrollRestoreOnMount" component={ScrollRestoreOnMountScreen} options={{ title: 'Restore offset on mount' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
