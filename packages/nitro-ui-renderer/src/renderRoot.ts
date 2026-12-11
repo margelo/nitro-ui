@@ -6,14 +6,13 @@ import { createElement } from "react";
 import { RootProviders } from "./RootProviders";
 
 /**
- * Mounts {@linkcode reactElement} into {@linkcode rootViewController}.
- * Pass {@linkcode window} so hooks such as {@linkcode useWindowSize} and {@linkcode useBreakpoint}
- * can observe the hosting window's dimensions.
+ * Mounts {@linkcode reactElement} into {@linkcode rootViewController} inside {@linkcode window},
+ * enabling window-scoped hooks such as {@linkcode useWindowSize} and {@linkcode useBreakpoint}.
  */
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
-  window?: Window,
+  window: Window,
 ) {
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
