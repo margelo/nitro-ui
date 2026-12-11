@@ -16,6 +16,7 @@ import {
   Toggle as SwiftUIToggle,
   VStack,
   ZStack,
+  type SwiftUIAdaptiveColor,
   type SwiftUIAlignment,
   type SwiftUIChild,
   type SwiftUIColor,
@@ -24,9 +25,10 @@ import {
   type SwiftUIFont,
   type SwiftUIFontWeight,
   type SwiftUIFrame,
-  type SwiftUIGradient,
+  type SwiftUIGradientInput,
   type SwiftUIRenderingMode,
   type SwiftUIShapeKind,
+  type SwiftUIStaticColor,
   type SwiftUITextStyle,
   type SwiftUIUnitPoint,
   type TextChild,
@@ -41,7 +43,11 @@ export type WidgetElement = SwiftUIElement
 /** `null`, `undefined` and booleans render nothing, so `cond && <Text />` works. */
 export type WidgetChild = SwiftUIChild
 export type { TextChild }
-/** A hex color (`#RRGGBB` or `#RRGGBBAA`) or a semantic color such as `primary`, `secondary` or `accent`. */
+/** A single hex color (`#RRGGBB` or `#RRGGBBAA`) or semantic color token. */
+export type StaticWidgetColor = SwiftUIStaticColor
+/** A `{ light, dark }` color pair that adapts natively between light and dark mode. */
+export type AdaptiveColor = SwiftUIAdaptiveColor
+/** A hex color (`#RRGGBB` or `#RRGGBBAA`), a semantic color such as `primary`, or an adaptive `{ light, dark }` pair. */
 export type WidgetColor = SwiftUIColor
 export type TextVariant = 'largeTitle' | 'title' | 'headline' | 'subheadline' | 'body' | 'callout' | 'footnote' | 'caption'
 export type FontWeight = SwiftUIFontWeight
@@ -307,7 +313,7 @@ const linearPoints: Record<NonNullable<WidgetGradient['direction']>, [SwiftUIUni
   diagonal: ['topLeading', 'bottomTrailing'],
 }
 
-function gradient(value: WidgetGradient | undefined): SwiftUIGradient | undefined {
+function gradient(value: WidgetGradient | undefined): SwiftUIGradientInput | undefined {
   if (value === undefined) return undefined
   const [defaultStart, defaultEnd] = linearPoints[value.direction ?? 'vertical']
   let stops: number[] | undefined

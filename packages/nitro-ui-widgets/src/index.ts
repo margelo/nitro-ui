@@ -1,5 +1,6 @@
 export { Box, Button, Capsule, Chart, Circle, Column, DateText, Divider, Gauge, Icon, Image, Link, List, ProgressBar, ProgressRing, Rectangle, Row, Spacer, Text, Toggle } from './components'
 export type {
+  AdaptiveColor,
   BoxAlignment,
   BoxProps,
   ButtonProps,
@@ -14,6 +15,7 @@ export type {
   RectangleProps,
   RenderingMode,
   ShapeProps,
+  StaticWidgetColor,
   WidgetGradient,
   ColumnProps,
   DateFormat,

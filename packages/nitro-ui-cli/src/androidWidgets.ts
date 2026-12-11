@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 import { bundle } from 'nitro-ui-bundler'
 import type { AppConfig } from './appConfig'
 import { directoryExists, isMissingFile, writeChanged } from './files'
-import type { ControlDeclaration, LocalizedString, WidgetDeclaration, WidgetParameter } from './widgets'
+import type { ControlDeclaration, LocalizedString, WidgetColorLiteral, WidgetDeclaration, WidgetParameter } from './widgets'
 
 // Android widgets live in the app's process and are drawn with Glance. Each kind needs a receiver
 // class, an appwidget-provider resource and a manifest entry, which prepare generates from the
@@ -47,8 +47,12 @@ function controlClassName(kind: string): string {
   return `Control${name}TileService`
 }
 
-function androidHexColor(value: string | undefined): string | undefined {
-  if (value === undefined || !value.startsWith('#')) return undefined
+function androidHexColor(value: WidgetColorLiteral | undefined): string | undefined {
+  if (value === undefined) return undefined
+  if (typeof value !== 'string') {
+    return androidHexColor(value.dark) ?? androidHexColor(value.light)
+  }
+  if (!value.startsWith('#')) return undefined
   const hex = value.slice(1)
   if (/^[0-9A-Fa-f]{6}$/.test(hex)) return `#${hex}`
   if (/^[0-9A-Fa-f]{8}$/.test(hex)) return `#${hex.slice(6, 8)}${hex.slice(0, 6)}`

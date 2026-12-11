@@ -1,5 +1,5 @@
 import { Platform } from 'nitro-ui-core'
-import { flattenTree } from 'nitro-ui-swiftui'
+import { flattenTree, serializeSwiftUIColor } from 'nitro-ui-swiftui'
 import { decodeAction } from './actions'
 import type { LocalizedString, Widget, WidgetParameter, WidgetRecommendation } from './defineWidget'
 import { AndroidWidgetPreview, type AndroidWidgetPreviewRenderResult } from './specs/AndroidWidgetPreview.nitro'
@@ -111,9 +111,18 @@ function serializeWidgets(widgets: ReadonlyArray<Widget>): string {
       displayName: resolveLocalized(widget.displayName),
       description: resolveLocalized(widget.description),
       families: widget.families,
-      background: widget.background,
-      backgroundGradient: widget.backgroundGradient,
+      background: widget.background === undefined ? undefined : serializeSwiftUIColor(widget.background),
+      backgroundGradient:
+        widget.backgroundGradient === undefined
+          ? undefined
+          : {
+              kind: widget.backgroundGradient.kind,
+              direction: widget.backgroundGradient.direction,
+              colors: widget.backgroundGradient.colors.map(serializeSwiftUIColor),
+              stops: widget.backgroundGradient.stops === undefined ? undefined : [...widget.backgroundGradient.stops],
+            },
       contentMarginsDisabled: widget.contentMarginsDisabled,
+      containerBackgroundRemovable: widget.containerBackgroundRemovable,
       parameters: widget.parameters.map((parameter) => serializeParameter(widget.kind, parameter)),
       recommendations: widget.recommendations.map(serializeRecommendation),
     })),
