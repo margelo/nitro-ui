@@ -1,0 +1,95 @@
+---
+title: Android widgets guide
+description: Configure Jetpack Glance widgets, headless WorkManager updates, pinning, runtime previews, and Material You theming on Android.
+---
+
+Android widgets run in your app's process and draw through Jetpack Glance (`androidx.glance:glance-appwidget`). The same `*.widget.tsx`, `*.control.ts`, and `*.activity.tsx` files you write for iOS work on Android without duplicating widget logic.
+
+## Gradle and entry point setup
+
+Declare the Kotlin Compose compiler plugin in your root `android/build.gradle.kts`:
+
+```kotlin title="android/build.gradle.kts"
+plugins {
+  id("org.jetbrains.kotlin.plugin.compose") version "2.2.0" apply false
+}
+```
+
+Register your widgets, controls, and Live Activities once when your app starts:
+
+```ts title="src/index.tsx"
+import { Widgets } from 'nitro-ui-widgets'
+import focusActivity from '../widgets/Focus.activity'
+import pulseControl from '../widgets/Pulse.control'
+import quietModeControl from '../widgets/QuietMode.control'
+import { exampleWidgets } from '../widgets/registry'
+
+Widgets.register(exampleWidgets, {
+  scheme: 'myapp',
+  controls: [pulseControl, quietModeControl],
+  activities: [focusActivity],
+})
+```
+
+Run `bun run nitro-ui prepare`. For every Android-compatible widget (`small`, `medium`, or `large`), control, and Live Activity, `nitro-ui prepare` automatically generates:
+
+- `NitroGlanceReceiver` subclasses and `appwidget-provider` XML descriptors with localized names, descriptions, and static `previewLayout` XML cards.
+- `NitroTileService` subclasses for `*.control.ts` files.
+- Parameter schema JSON files (`assets/NitroWidgetSchemas/<kind>.json`) for configurable widgets and controls.
+- A lightweight headless JS bundle (`assets/NitroWidgetBundle/widgets.js`) with Material Symbols resolved.
+- Manifest entries for widget receivers, `NitroWidgetConfigActivity` (`APPWIDGET_CONFIGURE` and `QS_TILE_PREFERENCES`), `NitroLiveUpdateActionReceiver`, and notification permissions (`POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`).
+
+## Sizing and timelines
+
+`Widgets.register` renders `small` (150x150 dp), `medium` (320x150 dp), and `large` (320x320 dp) timelines and stores them atomically in app-private storage. Each placed widget picks the rendered family closest to its actual launcher cell size (`SizeMode.Exact`) and advances through future timeline entries automatically via inexact alarms.
+
+## Headless background refreshes and actions
+
+When a user taps a widget `<Button>`, `<Toggle>`, Quick Settings Tile, or Live Update notification action button after Android has killed your app process (or after `am force-stop`), `NitroWidgetWorker` wakes up via `WorkManager`:
+
+1. Initializes `HybridAndroidWidgets` and reflectively initializes `StorageModule` (`nitro-mmkv`) if linked.
+2. Boots a short-lived Hermes runtime on the main Looper and evaluates `assets/NitroWidgetBundle/widgets.js`.
+3. Drains queued actions and renders updated timelines or tile states.
+4. Tears down the headless runtime cleanly once updates settle.
+
+Because `nitro-ui prepare` runs your configured `bundler.plugins` (including `nitro-ui-material-symbols/bundler`) when building `widgets.js`, Material Symbols and shared `MMKV` stores work identically in cold headless runs and foreground runs.
+
+## In-app widget pinning and Android 15+ runtime previews
+
+Check launcher support and prompt the user to pin a widget directly from inside your app:
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+
+if (Widgets.canPinWidgets) {
+  const pinned = await Widgets.requestPin('example-visuals')
+}
+```
+
+When a widget has rendered timelines, `Widgets.requestPin` composes a live Glance `RemoteViews` snapshot and attaches it via `AppWidgetManager.EXTRA_APPWIDGET_PREVIEW` so the native pin sheet displays the live widget.
+
+On **Android 15+ (API 35+)**, NitroUI also pushes live Glance-composed previews into the system widget picker via `AppWidgetManager.setWidgetPreview` automatically whenever a widget's timelines update. You can also trigger a preview refresh explicitly:
+
+```ts
+const updated = await Widgets.updatePreview('example-visuals')
+```
+
+`updatePreview` returns `true` on Android 15+ when the preview updates, and `false` on iOS or Android 14 and earlier (which fall back to the generated `previewLayout` XML card).
+
+## Material You dynamic colors
+
+Every Android widget renders inside `GlanceTheme`, which binds Android 12+ `DynamicThemeColorProviders` to the user's wallpaper colors. Using semantic tokens such as `primaryContainer`, `onPrimaryContainer`, `tertiaryContainer`, `onTertiaryContainer`, `surface`, `onSurface`, and `outline` styles text, containers, dividers, and gradients with Material You dynamic colors automatically. See [Views, theming, and assets](/docs/widgets/views#semantic-and-material-you-dynamic-colors) for the full token table.
+
+## Platform behavior summary
+
+| Feature | Android implementation |
+| --- | --- |
+| Multi-size layouts (`small`, `medium`, `large`) | Jetpack Glance (`SizeMode.Exact`) |
+| Scrollable `<List>` | Glance `LazyColumn` |
+| Live `<DateText format="timer" \| "relative" />` | Native Android `Chronometer` (`RemoteViews`) |
+| `<Toggle style="switch" \| "checkbox" />` | Glance `Switch` / `CheckBox` |
+| Gradients, `ProgressRing`, `Gauge`, `Chart` | Rendered into high-DPI bitmaps |
+| Per-widget settings (`parameters`) | Generated `NitroWidgetConfigActivity` (`APPWIDGET_CONFIGURE`, `reconfigurable`) |
+| Controls (`*.control.ts`) | `NitroTileService` Quick Settings Tiles + `ACTION_QS_TILE_PREFERENCES` |
+| Live Activities (`*.activity.tsx`) | Ongoing progress notifications (`ProgressStyle` on Android 16+) + inline `Notification.Action` buttons |
+| Lock Screen accessory families, Smart Stack recommendations, custom fonts | iOS only (ignored on Android) |
