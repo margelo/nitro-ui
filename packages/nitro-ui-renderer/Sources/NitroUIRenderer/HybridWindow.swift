@@ -1,8 +1,11 @@
+internal import Foundation
 internal import NitroModules
 internal import UIKit
 
 final class HybridWindow: HybridWindowSpec {
   let window: UIWindow
+  private var sizeSubscriptions: [UUID: ListenerSubscription] = [:]
+
   var screen: any HybridScreenSpec {
     return HybridScreen(screen: window.screen)
   }
@@ -30,13 +33,24 @@ final class HybridWindow: HybridWindowSpec {
     guard let window = window as? SplashScreenWindow else {
       throw RuntimeError("Observing window size changes requires a window created by NitroUI.")
     }
-    return window.addOnSizeChangedListener { size in
+    let id = UUID()
+    let subscription = window.addOnSizeChangedListener { size in
       do {
         try listener.callSync(size)
       } catch {
         UIErrorHandler.report(error)
       }
     }
+    sizeSubscriptions[id] = subscription
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.sizeSubscriptions.removeValue(forKey: id)
+      do {
+        try subscription.remove.callSync()
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+    return ListenerSubscription(remove: remove)
   }
   
   func makeKeyAndVisible() throws {
@@ -56,6 +70,15 @@ final class HybridWindow: HybridWindowSpec {
   }
 
   func dispose() {
+    let subscriptions = Array(sizeSubscriptions.values)
+    sizeSubscriptions.removeAll()
+    for subscription in subscriptions {
+      do {
+        try subscription.remove.callSync()
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
     let window = window as? SplashScreenWindow
     window?.hideSplashScreen()
   }

@@ -3,48 +3,47 @@ import type { Size } from './specs/Size'
 import type { Window } from './specs/Window.nitro'
 
 export interface WindowSizeStore {
-  readonly getSnapshot: () => Size
+  readonly getSnapshot: () => Readonly<Size>
   readonly subscribe: (onChange: () => void) => () => void
 }
 
 const stores = new WeakMap<Window, WindowSizeStore>()
 
-function isSameSize(left: Size, right: Size): boolean {
+function isSameSize(left: Readonly<Size>, right: Readonly<Size>): boolean {
   return left.width === right.width && left.height === right.height
 }
 
 function createWindowSizeStore(window: Window): WindowSizeStore {
-  let snapshot: Size | undefined
-  let taskSize: Size | undefined
+  let snapshot: Readonly<Size> | undefined
+  let hasTaskRead = false
   const subscribers = new Set<() => void>()
   let subscription: ListenerSubscription | undefined
 
-  const clearTaskSize = () => {
-    taskSize = undefined
+  const clearTaskRead = () => {
+    hasTaskRead = false
   }
 
-  const getSnapshot = (): Size => {
-    if (taskSize === undefined) {
+  const getSnapshot = (): Readonly<Size> => {
+    if (!hasTaskRead || snapshot === undefined) {
       const current = window.size
       if (snapshot === undefined || !isSameSize(current, snapshot)) {
         snapshot = current
       }
-      taskSize = snapshot
-      queueMicrotask(clearTaskSize)
+      if (!hasTaskRead) {
+        hasTaskRead = true
+        queueMicrotask(clearTaskRead)
+      }
     }
-    return taskSize
+    return snapshot
   }
 
   const subscribe = (onChange: () => void): (() => void) => {
     if (subscription === undefined) {
-      subscription = window.addOnSizeChangedListener((next) => {
-        if (snapshot !== undefined && isSameSize(next, snapshot)) return
-        const shouldScheduleClear = taskSize === undefined
-        snapshot = next
-        taskSize = snapshot
-        if (shouldScheduleClear) {
-          queueMicrotask(clearTaskSize)
-        }
+      subscription = window.addOnSizeChangedListener(() => {
+        // Treat the native resize event as an invalidation rather than deduping against `snapshot`.
+        // Another render in the same layout pass may have refreshed `snapshot` via `getSnapshot()`,
+        // so every subscriber must be notified to re-check its own snapshot via React's `Object.is`.
+        hasTaskRead = false
         for (const subscriber of [...subscribers]) {
           subscriber()
         }
@@ -56,7 +55,7 @@ function createWindowSizeStore(window: Window): WindowSizeStore {
       if (subscribers.size > 0) return
       subscription?.remove()
       subscription = undefined
-      taskSize = undefined
+      hasTaskRead = false
     }
   }
 

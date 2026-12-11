@@ -27,6 +27,7 @@ export declare class Window extends HybridObject {
   /**
    * Observes changes to this window's size, in points.
    * Remove the returned subscription when observation is no longer needed.
+   * @throws On iOS, if this window was not created by NitroUI (for example, a system window from {@linkcode WindowScene.windows}).
    */
   addOnSizeChangedListener(listener: (size: Size) => void): ListenerSubscription
   makeKeyAndVisible(): void

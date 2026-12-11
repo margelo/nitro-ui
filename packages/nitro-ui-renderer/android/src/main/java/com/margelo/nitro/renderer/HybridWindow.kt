@@ -16,24 +16,13 @@ private constructor(
   private val controller: HybridViewController,
 ) : HybridWindowSpec(), ActivityAttachment {
   private var isSplashScreenHeld = false
+  private var isDisposed = false
   private val sizeListeners = mutableSetOf<Callback<(Size) -> Unit>>()
   private var observedView: View? = null
   private var lastSize = Size(0.0, 0.0)
-  private var lastWidthPx = -1
-  private var lastHeightPx = -1
-  private var lastDensity = 0.0
   private val layoutChangeListener =
-    View.OnLayoutChangeListener { view, left, top, right, bottom, _, _, _, _ ->
-      val widthPx = right - left
-      val heightPx = bottom - top
-      val density = view.resources.displayMetrics.density.toDouble()
-      if (widthPx == lastWidthPx && heightPx == lastHeightPx && density == lastDensity) {
-        return@OnLayoutChangeListener
-      }
-      lastWidthPx = widthPx
-      lastHeightPx = heightPx
-      lastDensity = density
-      emitSizeIfChanged(Size(widthPx / density, heightPx / density))
+    View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+      emitSizeIfChanged(view)
     }
   private val showOnStart = LifecycleEventObserver { _, event ->
     if (event == Lifecycle.Event.ON_START) makeKeyAndVisible()
@@ -65,6 +54,7 @@ private constructor(
   }
 
   override fun onActivityAttached(activity: FragmentActivity) {
+    if (isDisposed) return
     attachToContent(activity, emit = true)
   }
 
@@ -73,10 +63,17 @@ private constructor(
     observedView = null
   }
 
-  override fun dispose() {
+  fun close() {
+    if (isDisposed) return
+    isDisposed = true
+    AndroidHost.unregister(this)
     observedView?.removeOnLayoutChangeListener(layoutChangeListener)
     observedView = null
     sizeListeners.clear()
+  }
+
+  override fun dispose() {
+    close()
     super.dispose()
   }
 
@@ -85,14 +82,10 @@ private constructor(
     val content = activity.findViewById<View>(android.R.id.content)
     observedView = content
     content.addOnLayoutChangeListener(layoutChangeListener)
-    lastWidthPx = content.width
-    lastHeightPx = content.height
-    lastDensity = content.resources.displayMetrics.density.toDouble()
-    val measured = Size(lastWidthPx / lastDensity, lastHeightPx / lastDensity)
     if (emit) {
-      emitSizeIfChanged(measured)
+      emitSizeIfChanged(content)
     } else {
-      lastSize = measured
+      lastSize = measureSize(content)
     }
   }
 
@@ -101,8 +94,12 @@ private constructor(
     return Size(view.width / density, view.height / density)
   }
 
-  private fun emitSizeIfChanged(next: Size) {
-    if (lastSize.width == next.width && lastSize.height == next.height) return
+  private fun emitSizeIfChanged(view: View) {
+    val density = view.resources.displayMetrics.density.toDouble()
+    val width = view.width / density
+    val height = view.height / density
+    if (lastSize.width == width && lastSize.height == height) return
+    val next = Size(width, height)
     lastSize = next
     val current = sizeListeners.toList()
     for (listener in current) listener.callAndForget(next)

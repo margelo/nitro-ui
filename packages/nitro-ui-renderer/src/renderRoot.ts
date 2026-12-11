@@ -5,6 +5,11 @@ import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
 import { RootProviders } from "./RootProviders";
 
+/**
+ * Mounts {@linkcode reactElement} into {@linkcode rootViewController}.
+ * Pass {@linkcode window} so hooks such as {@linkcode useWindowSize} and {@linkcode useBreakpoint}
+ * can observe the hosting window's dimensions.
+ */
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
