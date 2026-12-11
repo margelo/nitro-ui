@@ -8,6 +8,21 @@ final class NativeContainerView: UIView, ShadowContentHost {
   private var opaqueFill = false
   var styledContent: UIView { shadowContent ?? self }
 
+  // CALayer draws its own border above its sublayers, so a child could never cover it. A view under the
+  // children draws it instead, which follows the container's size and takes part in UIKit animations.
+  private var borderView: UIView?
+
+  var borderWidth: CGFloat = 0 {
+    didSet {
+      updateBorder()
+      if !shadows.isEmpty { setNeedsLayout() }
+    }
+  }
+
+  var borderColor: CGColor? = UIColor.black.cgColor {
+    didSet { updateBorder() }
+  }
+
   var requestedCornerRadius: CGFloat = 0 {
     didSet { updateCornerRadius() }
   }
@@ -145,9 +160,34 @@ final class NativeContainerView: UIView, ShadowContentHost {
     shadowContent = nil
   }
 
+  private func updateBorder() {
+    guard borderWidth > 0 || borderView != nil else { return }
+    let layer = (borderView ?? addBorderView()).layer
+    layer.borderWidth = borderWidth
+    // Without a color the layer draws Core Animation's default black, as the container's own layer did.
+    layer.borderColor = borderColor ?? UIColor.black.cgColor
+  }
+
+  private func addBorderView() -> UIView {
+    let border = UIView()
+    // A border added inside an animation block must not grow in from an empty frame.
+    UIView.performWithoutAnimation {
+      border.frame = styledContent.bounds
+      border.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      border.isUserInteractionEnabled = false
+      // Above the gradient and inset shadows, below the children.
+      border.layer.zPosition = -0.5
+      applyCorners(to: border.layer)
+      styledContent.insertSubview(border, at: 0)
+    }
+    borderView = border
+    return border
+  }
+
   private func updateShadowGeometry() {
     guard !shadows.isEmpty else { return }
-    let next = BoxShadowGeometry(layer: styledContent.layer, displayScale: traitCollection.displayScale, opaqueFill: opaqueFill)
+    let next = BoxShadowGeometry(
+      layer: styledContent.layer, borderWidth: borderWidth, displayScale: traitCollection.displayScale, opaqueFill: opaqueFill)
     guard shadowGeometry != next else { return }
     shadowGeometry = next
     for shadow in shadows { shadow.update(next) }
@@ -176,10 +216,11 @@ final class NativeContainerView: UIView, ShadowContentHost {
     let content = styledContent.layer
     guard content.cornerRadius != effectiveRadius else { return }
     content.cornerRadius = effectiveRadius
-    updateBackgroundGradientCorners()
+    cornersDidChange()
   }
 
-  func updateBackgroundGradientCorners() {
+  func cornersDidChange() {
+    if let borderView { applyCorners(to: borderView.layer) }
     if !shadows.isEmpty { setNeedsLayout() }
     guard let gradientLayer = backgroundGradientLayer else { return }
     CATransaction.begin()
@@ -188,9 +229,9 @@ final class NativeContainerView: UIView, ShadowContentHost {
     CATransaction.commit()
   }
 
-  private func applyCorners(to gradientLayer: CAGradientLayer) {
-    gradientLayer.cornerRadius = styledContent.layer.cornerRadius
-    gradientLayer.maskedCorners = styledContent.layer.maskedCorners
-    gradientLayer.cornerCurve = styledContent.layer.cornerCurve
+  private func applyCorners(to layer: CALayer) {
+    layer.cornerRadius = styledContent.layer.cornerRadius
+    layer.maskedCorners = styledContent.layer.maskedCorners
+    layer.cornerCurve = styledContent.layer.cornerCurve
   }
 }

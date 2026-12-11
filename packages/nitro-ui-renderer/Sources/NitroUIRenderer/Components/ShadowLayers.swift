@@ -39,9 +39,9 @@ struct BoxShadowGeometry: Equatable {
   let displayScale: CGFloat
   let opaqueFill: Bool
 
-  init(layer: CALayer, displayScale: CGFloat, opaqueFill: Bool) {
+  init(layer: CALayer, borderWidth: CGFloat, displayScale: CGFloat, opaqueFill: Bool) {
     bounds = layer.bounds
-    borderWidth = layer.borderWidth
+    self.borderWidth = borderWidth
     cornerRadius = layer.cornerRadius
     maskedCorners = layer.maskedCorners
     cornerCurve = layer.cornerCurve

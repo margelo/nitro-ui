@@ -11,6 +11,15 @@ internal import NitroModules
 // Decomposes and edits a view's transform with Core Animation's transform key paths. Main thread only.
 private let transformLayer = CALayer()
 
+/// What draws a view's border: its layer, or a container, which keeps the border under its children.
+protocol BorderStyled: AnyObject {
+  var borderWidth: CGFloat { get set }
+  var borderColor: CGColor? { get set }
+}
+
+extension CALayer: BorderStyled {}
+extension NativeContainerView: BorderStyled {}
+
 public protocol View: AnyObject {
   associatedtype ViewType: UIView
   associatedtype AllowedChildrenType
@@ -55,6 +64,11 @@ public extension View {
     return view
   }
 
+  private var borderTarget: any BorderStyled {
+    if let container = view as? NativeContainerView { return container }
+    return styledContent.layer
+  }
+
   var backgroundColor: Double? {
     guard let color = view.backgroundColor else {
       return nil
@@ -92,16 +106,15 @@ public extension View {
   
   var borderWidth: Double? {
     get {
-      return styledContent.layer.borderWidth
+      return borderTarget.borderWidth
     }
     set {
-      styledContent.layer.borderWidth = newValue ?? 0
-      (view as? NativeContainerView)?.setNeedsLayout()
+      borderTarget.borderWidth = newValue ?? 0
     }
   }
   
   var borderColor: Double? {
-    guard let color = styledContent.layer.borderColor else {
+    guard let color = borderTarget.borderColor else {
       return nil
     }
     let uiColor = UIColor(cgColor: color)
@@ -113,14 +126,14 @@ public extension View {
   
   func setBorderColor(color: Double?) throws {
     guard let color else {
-      styledContent.layer.borderColor = nil
+      borderTarget.borderColor = nil
       return;
     }
     
     guard let rgba = UInt32(exactly: color) else {
       throw RuntimeError("Invalid background color \(color): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
     }
-    styledContent.layer.borderColor = UIColor(rgba: rgba).cgColor
+    borderTarget.borderColor = UIColor(rgba: rgba).cgColor
   }
   
   var cornerRadius: Double {
@@ -129,7 +142,7 @@ public extension View {
     }
     set {
       styledContent.layer.cornerRadius = newValue
-      (view as? NativeContainerView)?.updateBackgroundGradientCorners()
+      (view as? NativeContainerView)?.cornersDidChange()
     }
   }
 
@@ -149,7 +162,7 @@ public extension View {
         mask.formUnion(cornerMask)
       }
       styledContent.layer.maskedCorners = mask
-      (view as? NativeContainerView)?.updateBackgroundGradientCorners()
+      (view as? NativeContainerView)?.cornersDidChange()
     }
   }
 
@@ -161,7 +174,7 @@ public extension View {
     set {
       let curve = newValue.toUICornerCurve()
       styledContent.layer.cornerCurve = curve
-      (view as? NativeContainerView)?.updateBackgroundGradientCorners()
+      (view as? NativeContainerView)?.cornersDidChange()
     }
   }
 
