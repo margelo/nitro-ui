@@ -31,6 +31,7 @@ import { Platform } from 'nitro-ui-core';
 import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
+import { NotebookScreen, SharedElementTransitionsScreen, type SharedElementRoutes } from './SharedElementTransitionsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
 import homeIcon from './assets/icons/home.svg';
@@ -55,7 +56,7 @@ type Routes = {
   Modal: undefined
   NestedModal: undefined
   SheetOptions: undefined
-} & ImageRoutes
+} & ImageRoutes & SharedElementRoutes
 
 type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: undefined }
 const NestedModalStack = createStackNavigator<NestedModalRoutes>();
@@ -168,6 +169,7 @@ function HomeScreen() {
         >
           <Item text="Scroll content offsets" onTap={() => navigation.push('ScrollContentOffset')} />
           <Item text="Images" onTap={() => navigation.push('Images')} />
+          <Item text="Shared element transitions" onTap={() => navigation.push('SharedElementTransitions')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
@@ -223,6 +225,16 @@ function ExamplesTab() {
             name="ImageDetail"
             component={ImageDetailScreen}
             options={({ route }) => ({ title: 'Image', sharedElementId: route.params.imageId })}
+          />
+          <Stack.Screen
+            name="SharedElementTransitions"
+            component={SharedElementTransitionsScreen}
+            options={{ title: 'Shared element transitions' }}
+          />
+          <Stack.Screen
+            name="Notebook"
+            component={NotebookScreen}
+            options={({ route }) => ({ sharedElementId: route.params.coverId })}
           />
           <Stack.Screen name="Typography" component={TypographyScreen} />
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />

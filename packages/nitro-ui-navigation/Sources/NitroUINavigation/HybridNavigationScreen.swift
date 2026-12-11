@@ -237,7 +237,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
     controller.preferredTransition = .zoom(options: options) { context in
       guard let root = context.sourceViewController.viewIfLoaded else { return nil }
-      return NavigationSharedElementView.findElement(in: root, id: id)
+      return NavigationSharedElementView.findZoomSource(in: root, id: id)
     }
   }
 
