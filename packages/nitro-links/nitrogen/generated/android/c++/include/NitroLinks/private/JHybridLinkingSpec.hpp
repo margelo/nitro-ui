@@ -12,11 +12,22 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <NitroLinks/private/JHybridLinkingSpecJavaPart.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroLinks/private/JListenerSubscription.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Promise.hpp>
+#include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroLinks/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroLinks/private/JHybridLinkingSpec.hpp>
+#include <memory>
+#include <NitroModules/JNIConverter+HybridObject.hpp>
+// Forward declaration of `JHybridLinkingSpec` to properly resolve imports.
+namespace margelo::nitro::links { class JHybridLinkingSpec; }
 
 namespace margelo::nitro::links {
 
@@ -66,10 +77,14 @@ namespace margelo::nitro::links {
 
   public:
     // Methods
-
+    jni::local_ref<JListenerSubscription> addOnURLReceivedListener(const jni::local_ref<JCallback<margelo::nitro::links::JCallback_void_std__string::JavaPart>>& listener);
 
   public:
     // Constructor and static members
+    static std::shared_ptr<JHybridLinkingSpec> constructor();
+    static jni::local_ref<JTypedPromise<jni::local_ref<JOptional<jni::JString>>>> getInitialURL();
+    static jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> canOpenURL(const jni::local_ref<jni::JString>& url);
+    static jni::local_ref<JTypedPromise<void>> openSettings();
     static jni::local_ref<JTypedPromise<void>> openURL(const jni::local_ref<jni::JString>& url);
 
   protected:

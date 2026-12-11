@@ -57,7 +57,13 @@ namespace margelo::nitro::links {
 
     // Properties
     // Methods
+    ::NitroLinks::ListenerSubscription addOnURLReceivedListener(const Callback<void(const swift::String&)>& listener);
+    // Constructor
+    static ::NitroLinks::HybridLinkingSpec_cxx constructor();
     // Static methods
+    static Promise<swift::Optional<swift::String>> getInitialURL();
+    static Promise<bool> canOpenURL(const swift::String& url);
+    static Promise<void> openSettings();
     static Promise<void> openURL(const swift::String& url);
 
   protected:

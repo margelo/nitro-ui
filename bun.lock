@@ -15,6 +15,7 @@
     "apps/example": {
       "name": "nitro-ui-example",
       "dependencies": {
+        "nitro-links": "workspace:*",
         "nitro-mmkv": "workspace:*",
         "nitro-networking": "workspace:*",
         "nitro-ui-core": "workspace:*",

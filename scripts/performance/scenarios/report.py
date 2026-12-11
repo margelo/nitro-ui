@@ -49,6 +49,7 @@ DIAGNOSTICS += ["processPssBytes", *("images" + suffix for suffix in PHOTO_MEMOR
 # device, so the readings describe the trade and do not decide the comparison.
 DIAGNOSTICS += ["hardwareImages" + suffix for suffix in ("ElapsedMs", "ProcessCpuMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["hardwareImages" + suffix for suffix in (*FRAME_SUFFIXES, *PHOTO_MEMORY)]
+DIAGNOSTICS += ["links" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions", *FRAME_SUFFIXES)]
 
 
 def scroll_coverage(pairs):

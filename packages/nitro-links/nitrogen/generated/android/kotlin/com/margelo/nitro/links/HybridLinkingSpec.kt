@@ -12,6 +12,7 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.links.HybridLinking
 import com.margelo.nitro.core.HybridObject
 
@@ -31,7 +32,9 @@ abstract class HybridLinkingSpec: HybridObject() {
 
 
   // Methods
-
+  @DoNotStrip
+  @Keep
+  abstract fun addOnURLReceivedListener(listener: Callback<(url: String) -> Unit>): ListenerSubscription
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
@@ -62,6 +65,15 @@ abstract class HybridLinkingSpec: HybridObject() {
 
 
     // Static Methods
+    /** Creates an instance for JavaScript's `new Linking(...)`. */
+    fun constructor(): HybridLinking
+
+    fun getInitialURL(): Promise<String?>
+
+    fun canOpenURL(url: String): Promise<Boolean>
+
+    fun openSettings(): Promise<Unit>
+
     fun openURL(url: String): Promise<Unit>
   }
 
@@ -71,7 +83,36 @@ abstract class HybridLinkingSpec: HybridObject() {
     private val implementationCompanion: Companion
       get() = HybridLinking
 
+    // Constructor
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun constructor_cxx(): HybridLinkingSpec {
+      return HybridLinking.constructor()
+    }
+
     // Static methods
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun getInitialURL_cxx(): Promise<String?> {
+      return HybridLinking.getInitialURL()
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun canOpenURL_cxx(url: String): Promise<Boolean> {
+      return HybridLinking.canOpenURL(url)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun openSettings_cxx(): Promise<Unit> {
+      return HybridLinking.openSettings()
+    }
+
     @JvmStatic
     @DoNotStrip
     @Keep

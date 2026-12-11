@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import NitroLinksAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridLinkingSpec over to C++.
@@ -129,7 +130,60 @@ public final class HybridLinkingSpec_cxx {
 
   // Methods
 
+  public final func addOnURLReceivedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnURLReceivedListener(listener: listener.load(as: margelo.nitro.links.swift_bridge.Callback_void_swift__String.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  // Constructor
+
+  public class func constructor() -> bridge.Result_void_ {
+    do {
+      let value = try HybridLinking()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
   // Static methods
+
+  public class func getInitialURL(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridLinking.getInitialURL()
+      __outResult.initializeMemory(as: margelo.nitro.links.swift_bridge.Promise_swift__Optional_swift__String_.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func canOpenURL(url: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridLinking.canOpenURL(url: url)
+      __outResult.initializeMemory(as: margelo.nitro.links.swift_bridge.Promise_bool.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func openSettings(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridLinking.openSettings()
+      __outResult.initializeMemory(as: margelo.nitro.links.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 
   public class func openURL(url: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {

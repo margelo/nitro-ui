@@ -28,7 +28,10 @@
 
 
 #include <NitroLinks/private/HybridLinkingSpec_cxx-Swift.hpp>
-#include <NitroModules/Promise.hpp>
+#include <NitroModules/Callback.hpp>
+#include <NitroLinks/private/ListenerSubscription-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroModules/Promise.hpp>
 #include <NitroModules/Result.hpp>

@@ -90,7 +90,7 @@ export function App() {
 
 An Activity initializer is optional. Use one when a module needs the host Activity or must initialize an SDK before JavaScript calls it. For example, `nitro-mmkv` initializes its storage directory from the application context.
 
-Implement `NitroActivityInitializer` on a Kotlin `object`. The host calls `onCreate` on the main thread for **each Activity instance**, before starting JavaScript or reattaching a retained session. Activity recreation can happen in the same process, so check whether process-wide setup has already run.
+Implement `NitroActivityInitializer` on a Kotlin `object`. The host calls `onCreate` on the main thread for **each Activity instance**, before starting JavaScript or reattaching a retained session. Activity recreation can happen in the same process, so check whether process-wide setup has already run. Override `onNewIntent` to receive intents delivered to a running Activity, such as deep links, and `onDestroy` to release a reference to the Activity. Both are optional.
 
 ```kotlin title="StorageModule.kt"
 package com.margelo.nitro.storage

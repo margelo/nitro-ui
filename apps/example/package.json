@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "react": "^19.3.0",
+    "nitro-links": "workspace:*",
     "nitro-ui-core": "workspace:*",
     "nitro-mmkv": "workspace:*",
     "nitro-ui-navigation": "workspace:*",

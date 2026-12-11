@@ -2,9 +2,11 @@ package com.margelo.nitroui.example
 
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Debug
 import android.os.Handler
@@ -23,8 +25,11 @@ import android.view.inspector.WindowInspector
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ScrollView
+import android.widget.TextView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 import com.callstack.performanceanalytics.ThreadBenchmark
+import com.margelo.nitro.links.LinksModule
+import com.margelo.nitroui.runtime.NitroActivity
 import java.util.UUID
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
@@ -35,7 +40,7 @@ import kotlin.math.abs
 import kotlin.math.min
 import org.json.JSONObject
 
-/** Drives a mounted Nitro view on the Android main looper: one native edit or move per vsync, or one tap per round of photos. */
+/** Drives a mounted Nitro view on the Android main looper: one native edit, move or link per vsync, or one tap per round of photos. */
 class BenchmarkInteraction : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val pending = goAsync()
@@ -70,6 +75,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
     "self-sizing-input" -> textEdits(root, deadline, selfSizing = true)
     "scroll" -> scrollDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
+    "links" -> linkDeliveries(root)
     else -> error("Unknown interaction")
   }
   val window: ThreadBenchmark.Result
@@ -266,6 +272,23 @@ private fun photoRounds(root: View, deadline: Long): Gesture {
       put("nativeHeapBytes", memory.getMemoryStat("summary.native-heap").toLong() * 1024)
       put("graphicsBytes", memory.getMemoryStat("summary.graphics").toLong() * 1024)
     }
+  })
+}
+
+// Keep in step with scenarios/links.tsx.
+private const val LINKS = 24
+
+/** Hands one link per frame to nitro-links, as NitroActivity does for each link opened while the app runs. */
+private fun linkDeliveries(root: View): Gesture {
+  var context = root.findViewById<View>(android.R.id.content).context
+  while (context !is NitroActivity) context = (context as ContextWrapper).baseContext
+  val activity = context
+  val last = "nitroui-example://items/$LINKS"
+  return Gesture(LINKS, { index ->
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("nitroui-example://items/${index + 1}"))
+    LinksModule.onNewIntent(activity, intent)
+  }, {
+    check(root.descendants().filterIsInstance<TextView>().any { it.text.toString() == last }) { "The screen does not show the last link" }
   })
 }
 
