@@ -6,20 +6,25 @@ interface ConfigurableData {
 }
 
 const themeColors: Record<'indigo' | 'emerald' | 'amber', { accent: WidgetColor; surface: WidgetColor }> = {
-  indigo: { accent: '#818CF8', surface: '#1E1B4B' },
-  emerald: { accent: '#34D399', surface: '#064E3B' },
-  amber: { accent: '#FBBF24', surface: '#451A03' },
+  indigo: { accent: { light: '#4F46E5', dark: '#818CF8' }, surface: { light: '#EEF2FF', dark: '#1E1B4B' } },
+  emerald: { accent: { light: '#059669', dark: '#34D399' }, surface: { light: '#ECFDF5', dark: '#064E3B' } },
+  amber: { accent: { light: '#D97706', dark: '#FBBF24' }, surface: { light: '#FFFBEB', dark: '#451A03' } },
 }
+
+const primaryInk: WidgetColor = { light: '#0F172A', dark: '#F9FAFB' }
+const secondaryInk: WidgetColor = { light: '#475569', dark: '#CBD5E1' }
+const mutedInk: WidgetColor = { light: '#64748B', dark: '#9CA3AF' }
+const dividerInk: WidgetColor = { light: '#E2E8F0', dark: '#374151' }
 
 export default defineWidget({
   kind: 'example-configurable',
   displayName: { en: 'Configurable Params', de: 'Konfigurierbar' },
   description: {
-    en: 'Tests string, number, boolean, enum, optional enum, and dynamic Edit Widget parameters.',
-    de: 'Testet Text-, Zahlen-, Bool-, Enum- und dynamische Widget-Parameter.',
+    en: 'Tests adaptive light/dark colors, live environment rendering, and Edit Widget parameters.',
+    de: 'Testet adaptive Hell/Dunkel-Farben, Live-Umgebung und Widget-Parameter.',
   },
   families: ['small', 'medium', 'large'],
-  background: '#111827',
+  background: { light: '#F8FAFC', dark: '#111827' },
   push: true,
   parameters: [
     { name: 'heading', title: { en: 'Heading', de: 'Titel' }, type: 'string', default: 'Nitro' },
@@ -85,7 +90,7 @@ export default defineWidget({
           date: now,
           url: `/widgets/configurable/${encodeURIComponent(context.configuration.theme)}`,
           relevance: { score: context.configuration.compact ? 40 : 85, duration: 3600 },
-          data: { updatedLabel: `Rendered ${time} (${context.colorScheme ?? 'auto'} / ${context.locale ?? 'sys'})` },
+          data: { updatedLabel: time },
         },
       ],
       refresh: 'never',
@@ -103,6 +108,11 @@ export default defineWidget({
     const compactLabel = config.compact ? 'true' : 'false'
     const tagsLabel = config.tags.length > 0 ? config.tags.join(',') : 'none'
     const launchLabel = config.launchDate.toISOString().slice(0, 10)
+    const schemeLabel = context.colorScheme ?? 'auto'
+    const modeLabel = context.renderingMode ?? 'fullColor'
+    const bgLabel = context.showsContainerBackground === false ? 'no-bg' : 'bg'
+    const dirLabel = context.layoutDirection ?? 'ltr'
+    const envSummary = `${schemeLabel} · ${modeLabel} · ${bgLabel} · ${dirLabel}`
 
     if (context.family === 'small') {
       return (
@@ -112,21 +122,21 @@ export default defineWidget({
               {config.heading}
             </Text>
             <Spacer />
-            <Text variant="caption" color="#9CA3AF">
-              {config.theme}
+            <Text variant="caption" color={mutedInk}>
+              {schemeLabel}
             </Text>
           </Row>
-          <Text variant="title" weight="bold" monospaced color="#F9FAFB">
+          <Text variant="title" weight="bold" monospaced color={primaryInk}>
             {config.goal}
           </Text>
-          <Text variant="caption" color="#CBD5E1" maxLines={1}>
-            Offset: {config.offset}
+          <Text variant="caption" color={secondaryInk} maxLines={1}>
+            Mode: {modeLabel} ({bgLabel})
           </Text>
-          <Text variant="caption" color="#94A3B8" maxLines={1}>
+          <Text variant="caption" color={mutedInk} maxLines={1}>
             Project: {projectLabel}
           </Text>
           <Spacer />
-          <Text variant="caption" color="#64748B" maxLines={1}>
+          <Text variant="caption" color={mutedInk} maxLines={1}>
             Tags: {tagsLabel} | {launchLabel}
           </Text>
         </Column>
@@ -141,25 +151,25 @@ export default defineWidget({
               {config.heading}
             </Text>
             <Spacer />
-            <Text variant="caption" color="#F9FAFB" background={palette.surface} cornerRadius={6} padding={4}>
+            <Text variant="caption" color={primaryInk} background={palette.surface} cornerRadius={6} padding={4}>
               {config.theme} / {badgeLabel}
             </Text>
           </Row>
-          <Divider color="#374151" />
+          <Divider color={dividerInk} />
           <Row alignment="center" spacing={10} fillWidth>
             <Column alignment="start" spacing={3} fillWidth>
-              <Text variant="caption" color="#9CA3AF">
+              <Text variant="caption" color={mutedInk}>
                 Goal: {config.goal} (offset {config.offset})
               </Text>
-              <Text variant="caption" color="#9CA3AF">
-                Compact: {compactLabel}
+              <Text variant="caption" color={mutedInk} maxLines={1}>
+                {envSummary}
               </Text>
             </Column>
             <Column alignment="end" spacing={3}>
-              <Text variant="caption" color="#9CA3AF">
+              <Text variant="caption" color={mutedInk}>
                 Dynamic Project
               </Text>
-              <Text variant="footnote" weight="semibold" color="#F9FAFB" maxLines={1}>
+              <Text variant="footnote" weight="semibold" color={primaryInk} maxLines={1}>
                 {projectLabel}
               </Text>
             </Column>
@@ -175,41 +185,41 @@ export default defineWidget({
             {config.heading}
           </Text>
           <Spacer />
-          <Text variant="caption" color="#9CA3AF">
-            {data.updatedLabel}
+          <Text variant="caption" color={mutedInk} maxLines={1}>
+            {data.updatedLabel} · {schemeLabel} · {context.locale ?? 'sys'}
           </Text>
         </Row>
-        <Divider color="#374151" />
+        <Divider color={dividerInk} />
         <Column alignment="start" spacing={6} fillWidth padding={10} background={palette.surface} cornerRadius={12}>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
-              string (heading)
+            <Text variant="footnote" color={secondaryInk}>
+              environment
             </Text>
             <Spacer />
-            <Text variant="footnote" weight="semibold" color="#FFFFFF">
-              {config.heading}
+            <Text variant="caption" monospaced weight="semibold" color={primaryInk} maxLines={1}>
+              {envSummary}
             </Text>
           </Row>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
+            <Text variant="footnote" color={secondaryInk}>
               number (goal / offset)
             </Text>
             <Spacer />
-            <Text variant="footnote" monospaced weight="semibold" color="#FFFFFF">
+            <Text variant="footnote" monospaced weight="semibold" color={primaryInk}>
               {config.goal} / {config.offset}
             </Text>
           </Row>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
+            <Text variant="footnote" color={secondaryInk}>
               boolean (compact)
             </Text>
             <Spacer />
-            <Text variant="footnote" monospaced weight="semibold" color="#FFFFFF">
+            <Text variant="footnote" monospaced weight="semibold" color={primaryInk}>
               {compactLabel}
             </Text>
           </Row>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
+            <Text variant="footnote" color={secondaryInk}>
               enum (theme)
             </Text>
             <Spacer />
@@ -218,38 +228,38 @@ export default defineWidget({
             </Text>
           </Row>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
+            <Text variant="footnote" color={secondaryInk}>
               optional enum (badge)
             </Text>
             <Spacer />
-            <Text variant="footnote" weight="semibold" color="#FFFFFF">
+            <Text variant="footnote" weight="semibold" color={primaryInk}>
               {badgeLabel}
             </Text>
           </Row>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
+            <Text variant="footnote" color={secondaryInk}>
               dynamic (project)
             </Text>
             <Spacer />
-            <Text variant="footnote" weight="semibold" color="#FFFFFF">
+            <Text variant="footnote" weight="semibold" color={primaryInk}>
               {projectLabel}
             </Text>
           </Row>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
+            <Text variant="footnote" color={secondaryInk}>
               entity (workspace)
             </Text>
             <Spacer />
-            <Text variant="footnote" weight="semibold" color="#FFFFFF" maxLines={1}>
+            <Text variant="footnote" weight="semibold" color={primaryInk} maxLines={1}>
               {workspaceLabel}
             </Text>
           </Row>
           <Row alignment="center" fillWidth>
-            <Text variant="footnote" color="#CBD5E1">
+            <Text variant="footnote" color={secondaryInk}>
               contact / location / file
             </Text>
             <Spacer />
-            <Text variant="caption" color="#CBD5E1" maxLines={1}>
+            <Text variant="caption" color={secondaryInk} maxLines={1}>
               {assigneeLabel} · {officeLabel} · {attachmentLabel}
             </Text>
           </Row>
