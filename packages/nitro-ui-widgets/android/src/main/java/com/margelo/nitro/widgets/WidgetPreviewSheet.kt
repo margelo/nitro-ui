@@ -51,6 +51,7 @@ private typealias AndroidPreviewRenderFn = (
   colorScheme: String,
   entryIndex: Int,
   configurationJson: String,
+  environmentJson: String,
 ) -> Promise<AndroidWidgetPreviewRenderResult>
 
 private typealias AndroidPreviewActionFn = (kind: String, encodedAction: String, value: Boolean?) -> Promise<String>
@@ -92,6 +93,7 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
   private var showGallery: Boolean = false
   private var mode: String = "timeline"
   private var appearance: String = "system"
+  private var layoutDirection: String = "ltr"
   private var entryIndex: Int = 0
   private val configurations = mutableMapOf<String, MutableMap<String, String>>()
   private val rendered = mutableMapOf<String, AndroidWidgetPreviewRenderResult>()
@@ -767,6 +769,15 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
       topMargin = dp(activity, 8f)
     })
 
+    // Layout direction pills
+    card.addView(segmentedRow(activity, listOf("ltr" to "LTR", "rtl" to "RTL"), layoutDirection, pillBg, accent, labelPrimary) { next ->
+      layoutDirection = next
+      rebuildBody()
+      refreshWidget(widget.kind)
+    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+      topMargin = dp(activity, 8f)
+    })
+
     return card
   }
 
@@ -1163,6 +1174,7 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
           onLink = { url -> recordLink(url, widget.kind) },
         ),
       )
+      renderedView.layoutDirection = if (layoutDirection == "rtl") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
       card.addView(renderedView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     } else {
       card.setBackgroundColor(if (effectiveDark(activity)) Color.parseColor("#27272A") else Color.WHITE)
@@ -1244,9 +1256,17 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
     renderTokens[key] = token
     val configJson = JSONObject(configurations[kind] ?: emptyMap<String, String>()).toString()
     val scheme = effectiveColorScheme(activity)
+    val envJson = runCatching {
+      JSONObject(HybridAndroidWidgets.currentEnvironmentJson(activity))
+        .put("renderingMode", "fullColor")
+        .put("showsContainerBackground", true)
+        .put("layoutDirection", layoutDirection)
+        .put("colorScheme", scheme)
+        .toString()
+    }.getOrDefault("{}")
 
     runCatching {
-      render(kind, family, mode, scheme, entryIndex, configJson)
+      render(kind, family, mode, scheme, entryIndex, configJson, envJson)
         .then { result ->
           mainHandler.post {
             if (renderTokens[key] != token || !isOpen) return@post
