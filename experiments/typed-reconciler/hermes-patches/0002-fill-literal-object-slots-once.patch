@@ -1,0 +1,62 @@
+diff --git a/lib/VM/StaticH.cpp b/lib/VM/StaticH.cpp
+index e124793..bba4c23 100644
+--- a/lib/VM/StaticH.cpp
++++ b/lib/VM/StaticH.cpp
+@@ -1975,6 +1975,57 @@ static SHLegacyValue createObjectFromBuffer(
+   auto numProps = lv.clazz->getNumProperties();
+   lv.obj = JSObject::create(runtime, parent, lv.clazz);
+ 
++#ifdef SH_INLINE_PRSTORE
++  // JSObject::create allocates an object of this size and its property storage
++  // in the young generation, and nothing below allocates. So the slots need no
++  // write barrier, and their addresses stay valid while they are filled.
++  if (LLVM_LIKELY(numProps <= JSObject::maxYoungGenAllocationPropCount())) {
++    NoAllocScope noAlloc{runtime};
++    SHLegacyValue objValue = lv.obj.getHermesValue();
++    struct {
++      void put(HermesValue hv) {
++        *slot = hv;
++        // Slots continue in the property storage after the direct ones.
++        slot = ++i == HERMESVM_DIRECT_PROPERTY_SLOTS ? indirect : slot + 1;
++      }
++      void visitStringID(StringID id) {
++        put(HermesValue::encodeStringValue(runtime.getStringPrimFromSymbolID(
++            SymbolID::unsafeCreate(unit->symbols[id]))));
++      }
++      void visitNumber(double d) {
++        put(HermesValue::encodeTrustedNumberValue(d));
++      }
++      void visitNull() {
++        put(HermesValue::encodeNullValue());
++      }
++      void visitUndefined() {
++        put(HermesValue::encodeUndefinedValue());
++      }
++      void visitBool(bool b) {
++        put(HermesValue::encodeBoolValue(b));
++      }
++
++      Runtime &runtime;
++      SHUnit *unit;
++      SHGCSmallHermesValue *slot;
++      SHGCSmallHermesValue *indirect;
++      size_t i;
++    } fill{
++        runtime,
++        unit,
++        _sh_prslot(&runtime, objValue, 0),
++        numProps > HERMESVM_DIRECT_PROPERTY_SLOTS
++            ? _sh_prslot(&runtime, objValue, HERMESVM_DIRECT_PROPERTY_SLOTS)
++            : nullptr,
++        0};
++    llvh::ArrayRef fillBuffer{
++        unit->literal_val_buffer, unit->literal_val_buffer_size};
++    SerializedLiteralParser::parseValueBuffer(
++        fillBuffer.slice(valBufferOffset), numProps, fill);
++    return objValue;
++  }
++#endif
++
+   struct {
+     void visitStringID(StringID id) {
+       auto shv = SmallHermesValue::encodeStringValue(
