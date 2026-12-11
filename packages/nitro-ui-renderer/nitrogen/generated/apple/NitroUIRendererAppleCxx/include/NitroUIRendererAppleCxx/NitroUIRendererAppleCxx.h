@@ -7,12 +7,25 @@
 
 #pragma once
 
-// Forward declaration of `HybridAnimatorSpec_cxx` to properly resolve imports.
-namespace NitroUIRenderer { class HybridAnimatorSpec_cxx; }
+// Forward declaration of `HybridAlertSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridAlertSpec_cxx; }
 #ifndef SWIFT_SWIFT_H
 namespace swift { template <class T> class Optional; }
 #endif
+#include <NitroModules/Promise.hpp>
+namespace swift { class String; }
+// Forward declaration of `AlertButtonStyle` to properly resolve imports.
+namespace NitroUIRenderer { class AlertButtonStyle; }
+// Forward declaration of `AlertButton` to properly resolve imports.
+namespace NitroUIRenderer { class AlertButton; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Array; }
+#endif
+// Forward declaration of `AlertOptions` to properly resolve imports.
+namespace NitroUIRenderer { class AlertOptions; }
 #include <NitroModules/Result.hpp>
+// Forward declaration of `HybridAnimatorSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridAnimatorSpec_cxx; }
 // Forward declaration of `HybridAppearanceSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridAppearanceSpec_cxx; }
 // Forward declaration of `ColorSchemeName` to properly resolve imports.
@@ -38,9 +51,6 @@ namespace NitroUIRenderer { class HybridViewSpec_cxx; }
 namespace NitroUIRenderer { class EdgeInsets; }
 // Forward declaration of `Corner` to properly resolve imports.
 namespace NitroUIRenderer { class Corner; }
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Array; }
-#endif
 // Forward declaration of `CornerCurve` to properly resolve imports.
 namespace NitroUIRenderer { class CornerCurve; }
 // Forward declaration of `Point3D` to properly resolve imports.
@@ -59,7 +69,6 @@ namespace NitroUIRenderer { class LinearGradientOptions; }
 namespace NitroUIRenderer { class BoxShadowOptions; }
 // Forward declaration of `HybridFontsSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridFontsSpec_cxx; }
-namespace swift { class String; }
 #include <NitroModules/ArrayBuffer.hpp>
 // Forward declaration of `GestureRecognizerState` to properly resolve imports.
 namespace NitroUIRenderer { class GestureRecognizerState; }
@@ -75,7 +84,6 @@ namespace NitroUIRenderer { class HybridImageSpec_cxx; }
 namespace NitroUIRenderer { class PixelFormat; }
 // Forward declaration of `RawPixelData` to properly resolve imports.
 namespace NitroUIRenderer { class RawPixelData; }
-#include <NitroModules/Promise.hpp>
 // Forward declaration of `ImageFormat` to properly resolve imports.
 namespace NitroUIRenderer { class ImageFormat; }
 // Forward declaration of `EncodedImageData` to properly resolve imports.
@@ -145,9 +153,11 @@ namespace NitroUIRenderer { class HybridViewControllerSpec_cxx; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace NitroUIRenderer { class ModifierKey; }
 #include <NitroModules/HybridObject.hpp>
+// Forward declaration of `HybridAlertSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridAlertSpecSwift; }
+#include <NitroModules/NitroDefines.hpp>
 // Forward declaration of `HybridAnimatorSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridAnimatorSpecSwift; }
-#include <NitroModules/NitroDefines.hpp>
 // Forward declaration of `HybridAppearanceSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridAppearanceSpecSwift; }
 // Forward declaration of `HybridApplicationSpecSwift` to properly resolve imports.
@@ -198,6 +208,22 @@ namespace margelo::nitro::renderer { class HybridScrollViewContentSpecSwift; }
 namespace margelo::nitro::renderer { class HybridViewControllerSpecSwift; }
 
 namespace margelo::nitro::renderer::swift_bridge {
+  using std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridAlertSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridAlertSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridAlertSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridAlertSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_swift__Optional_double_ = Promise<swift::Optional<double>>;
+  Promise_swift__Optional_double_ create_Promise_swift__Optional_double_();
+  void reject_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::exception_ptr error);
+  void listenRejected_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, const void* NON_NULL value);
+  void listen_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::function<void(const void* NON_NULL)> listener);
+  // Distinct specializations prevent duplicate Swift metadata across module headers.
+  struct ResultTag {};
+  using Result_void = Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridAnimatorSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridAnimatorSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_& value) {
@@ -205,9 +231,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(const std::shared_ptr<HybridObject>& value);
-  // Distinct specializations prevent duplicate Swift metadata across module headers.
-  struct ResultTag {};
-  using Result_void = Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridAppearanceSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridAppearanceSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_& value) {
