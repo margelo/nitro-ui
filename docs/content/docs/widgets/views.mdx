@@ -41,9 +41,40 @@ Every view except `Spacer` accepts:
 
 `Text` and `DateText` also support `variant` (`largeTitle`, `title`, `headline`, `subheadline`, `body`, `callout`, `footnote`, `caption`) which scales with system text size, fixed `size`, `weight`, `monospaced`, `fontFamily`, `gradient`, and `numericTransition` (animating digit changes between timeline entries on iOS).
 
-## Semantic and Material You dynamic colors
+## Semantic, adaptive, and Material You dynamic colors
 
-Every color prop (`color`, `background`, `fill`, `stroke`, `tint`, and `backgroundGradient.colors`) accepts `#RRGGBB`, `#RRGGBBAA`, standard palette names (`red`, `orange`, `yellow`, `green`, `mint`, `teal`, `blue`, `indigo`, `purple`, `pink`, `gray`, `white`, `black`, `clear`), or semantic / Material You dynamic tokens:
+Every color prop (`color`, `background`, `fill`, `stroke`, `tint`, `border.color`, `shadow.color`, and gradient `colors`) accepts:
+
+- Hex strings (`#RRGGBB` or `#RRGGBBAA`)
+- Standard palette names (`red`, `orange`, `yellow`, `green`, `mint`, `teal`, `blue`, `indigo`, `purple`, `pink`, `gray`, `white`, `black`, `clear`)
+- Semantic / Material You dynamic tokens (listed below)
+- Adaptive `{ light, dark }` pairs (such as `{ light: '#F8FAFC', dark: '#0F172A' }` or `{ light: 'surface', dark: '#111827' }`)
+
+Adaptive `{ light, dark }` pairs resolve natively via `UIColor(dynamicProvider:)` on iOS and Glance `ColorProvider(day, night)` on Android, so colors switch instantly with system Dark Mode without re-running `timeline()`. They also work in `defineWidget`'s `background` and `backgroundGradient`, Live Activity colors, and control `tint`.
+
+```tsx
+export default defineWidget({
+  kind: 'adaptive-card',
+  displayName: 'Adaptive Card',
+  description: 'Adapts automatically to Light and Dark Mode.',
+  families: ['small', 'medium'],
+  background: { light: '#F8FAFC', dark: '#111827' },
+  placeholder: { title: 'Ready' },
+  timeline: () => ({ entries: [{ date: new Date(), data: { title: 'Ready' } }], refresh: 'never' }),
+  render(data, context) {
+    return (
+      <Column alignment="start" spacing={4} fillWidth fillHeight>
+        <Text variant="headline" color={{ light: '#0F172A', dark: '#F8FAFC' }}>
+          {data.title}
+        </Text>
+        <Text variant="caption" color="secondary">
+          {context.colorScheme} · {context.renderingMode}
+        </Text>
+      </Column>
+    )
+  },
+})
+```
 
 | Token | Android (Material You `GlanceTheme.colors`) | iOS (Adaptive system color) |
 | --- | --- | --- |
@@ -63,9 +94,23 @@ Every color prop (`color`, `background`, `fill`, `stroke`, `tint`, and `backgrou
 
 On Android 12+, Glance wraps every widget in `GlanceTheme`, so these tokens automatically adapt to the user's Material You wallpaper palette across text, containers, and gradient backgrounds.
 
-## Lock Screen, StandBy, and tinted modes (iOS)
+## Environment-aware rendering, Lock Screen, StandBy, and tinted modes
 
-WidgetKit renders widgets in three rendering modes: `fullColor` on the Home Screen, `accented` when the user tints their icons and widgets, and `vibrant` on the Lock Screen and in StandBy.
+`render(data, context)` receives live environment metadata on every render pass:
+
+| Context field | Values | Notes |
+| --- | --- | --- |
+| `colorScheme` | `'light' \| 'dark'` | Live system appearance. On iOS, WidgetKit evaluates `View.body` for both appearances. On Android, Glance stores both light and dark trees when they differ. |
+| `renderingMode` | `'fullColor' \| 'accented' \| 'vibrant'` | iOS rendering mode (`fullColor` on Home Screen, `accented` when tinted, `vibrant` on Lock Screen and StandBy). Always `'fullColor'` on Android. |
+| `showsContainerBackground` | `boolean` | `false` when WidgetKit removes the widget container background (such as StandBy or glass surfaces on iOS 17+). |
+| `layoutDirection` | `'ltr' \| 'rtl'` | Active layout direction for the widget's locale. |
+| `locale` | `string` | BCP-47 locale tag such as `'en-US'` or `'de-DE'`, ready for `Intl.DateTimeFormat` and `Intl.NumberFormat`. |
+| `timeZone` | `string` | Active IANA time zone identifier such as `'America/New_York'`. |
+| `uses24HourClock` | `boolean` | Whether the device prefers 24-hour time formatting. |
+
+Because `timeline()` runs once while `render(data, context)` runs synchronously inside SwiftUI `View.body` on iOS (and once per color scheme on Android), branching on `context.colorScheme`, `context.renderingMode`, or `context.showsContainerBackground` switches layouts, icons, and styles instantaneously without duplicating I/O.
+
+For declarative iOS mode styling, you can also combine context checks with view props:
 
 - Add `accentable` to views that should adopt the user's accent tint.
 - Use `renderingModes={['fullColor']}` to hide photos or saturated backgrounds when accented or vibrant.

@@ -9,7 +9,7 @@ import { HomeScreenWidgetFigure } from '@/components/figures/widget-examples'
 
 `nitro-ui-widgets` lets you write Home Screen and Lock Screen widgets, Live Activities, and system controls in TypeScript and JSX from a single codebase.
 
-Widget files use JSX, not React. There is no component state or `useEffect`: each timeline entry renders once into a lightweight view tree. On iOS, widgets render natively through SwiftUI (`nitro-ui-swiftui`) inside a headless Hermes widget extension. On Android, widgets render through Jetpack Glance with automatic headless WorkManager refreshes after process death.
+Widget files use JSX, not React. There is no component state or `useEffect`. `timeline()` fetches data once, and `render(data, context)` produces a lightweight view tree per active environment variant. On iOS, `render()` runs synchronously inside SwiftUI `View.body` in a headless Hermes widget extension so WidgetKit archives every Light/Dark, Tinted/Vibrant, StandBy, and locale variant. On Android, widgets render dual light/dark view trees through Jetpack Glance with automatic headless WorkManager refreshes after process death.
 
 ## Setup
 
@@ -101,8 +101,8 @@ export default defineWidget<EventData>({
 | `kind` | Stable identifier (`A-Z`, `a-z`, `0-9`, `.`, `_`, `-`). Changing it removes placed widgets from home screens. |
 | `displayName`, `description` | String or locale map such as `{ en: 'Scores', de: 'Spielstände' }`. |
 | `families` | Supported sizes: `'small'`, `'medium'`, `'large'`, `'extraLarge'`, `'accessoryCircular'`, `'accessoryRectangular'`, `'accessoryInline'`. |
-| `background` | Solid hex or semantic / Material You color for the container background. |
-| `backgroundGradient` | Linear, radial, or angular container background gradient (`colors`, optional `stops`, `kind`, `direction`). |
+| `background` | Solid hex, semantic / Material You token, or adaptive `{ light, dark }` color pair for the container background. |
+| `backgroundGradient` | Linear, radial, or angular container background gradient (`colors`, optional `stops`, `kind`, `direction`). Stops also accept `{ light, dark }` pairs. |
 | `contentMarginsDisabled` | Set `true` for full-bleed edge-to-edge widget layouts (iOS 17+ and Android Glance). |
 | `containerBackgroundRemovable` | Set `false` to preserve the container background in iOS StandBy and vibrant modes. Defaults to `true`. |
 | `push` | Set `true` to enable iOS 26+ WidgetKit push token updates via `Widgets.addPushTokenListener`. |
@@ -110,14 +110,14 @@ export default defineWidget<EventData>({
 | `recommendations` | Pre-configured Smart Stack suggestions (iOS 17+). |
 | `placeholder` | Synchronous fallback data for the widget gallery and redacted loading states. Must not perform I/O. |
 | `timeline(context)` | Returns `{ entries, refresh }` (`'atEnd'`, `'never'`, or a `Date`). Each entry may include `url` and `relevance`. |
-| `render(data, context)` | Returns the widget view tree for `context.family`, `context.size`, `context.configuration`, `context.colorScheme`, and `context.locale`. |
+| `render(data, context)` | Synchronously returns the widget view tree for the live `context` (`family`, `size`, `configuration`, `colorScheme`, `renderingMode`, `showsContainerBackground`, `layoutDirection`, BCP-47 `locale`, `timeZone`, and `uses24HourClock`). |
 | `actions` | Handlers for interactive `<Button>` and `<Toggle>` controls. See [Buttons, toggles, and deep links](/docs/widgets/interactivity). |
 
 ### Timeline deadlines and errors
 
 On iOS, `timeline()` has 10 seconds to resolve, or 2 seconds when `context.isPreview` is true in the widget gallery. If a timeline throws or times out, debug builds display the error message directly on the widget, while release builds log the failure, render the redacted placeholder, and ask WidgetKit to retry 15 minutes later.
 
-Every timeline entry is rendered up front. Keep timelines concise (debug builds warn above 30 entries) and use `<DateText format="relative" />` or `<DateText format="timer" />` for live countdowns instead of emitting per-minute entries.
+`timeline()` runs once per refresh, and `render(data, context)` runs synchronously for each active environment variant without repeating network or storage work. Keep `render()` pure and fast, keep timelines concise (debug builds warn above 30 entries), and use `<DateText format="relative" />` or `<DateText format="timer" />` for live countdowns instead of emitting per-minute entries.
 
 ## Sharing data with the app
 
@@ -195,6 +195,6 @@ The preview sheet automatically discovers every `*.widget.tsx` file in your `wid
 
 - **Horizontal family carousel**: swipe left and right across every declared family (`small`, `medium`, `large`, `extraLarge`, and Lock Screen families) at native proportions, or open the **All** gallery grid to jump between widgets.
 - **Live interactivity**: tap `Button` and `Toggle` controls right inside the preview to execute their real `actions` handlers, update shared state, and re-render immediately. Tapping a `Link` or widget entry `url` displays the resolved deep link banner and logs the event.
-- **Modes, appearance, and parameters**: switch between `timeline` and redacted `placeholder` views, toggle System, Light, and Dark color schemes, scrub multi-entry timelines, apply Smart Stack recommendations, and edit declared `parameters` live.
+- **Modes, environment, and parameters**: switch between `timeline` and redacted `placeholder` views, toggle System, Light, and Dark color schemes, test iOS Rendering Modes (`Full Color`, `Accented`, `Vibrant`) and StandBy / Container Background removal, flip `LTR` / `RTL` layout direction, scrub multi-entry timelines, apply Smart Stack recommendations, and edit declared `parameters` live.
 
 While `nitro-ui start` is running, saving any file in `widgets/` live-reloads the open Widget Preview sheet and rebuilds the debug iOS extension bundle in the App Group so Home Screen widgets refresh too. Re-run `nitro-ui prepare` whenever you change build-time metadata such as `families`, `parameters`, or `kind`.
