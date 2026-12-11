@@ -64,7 +64,10 @@
 #include <NitroWidgets/private/WidgetReloadPolicy-Swift.hpp>
 #include <NitroWidgets/private/WidgetTimeline-Swift.hpp>
 #include <NitroWidgets/private/WidgetSize-Swift.hpp>
+#include <NitroWidgets/private/WidgetRenderingMode-Swift.hpp>
+#include <NitroWidgets/private/WidgetLayoutDirection-Swift.hpp>
 #include <NitroWidgets/private/WidgetContext-Swift.hpp>
+#include <NitroWidgets/private/SwiftContainer_swift__Optional___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx_-Swift.hpp>
 #include <NitroWidgets/private/HybridWidgetsSpec_cxx-Swift.hpp>
 #include <NitroWidgets/private/PlacedWidget-Swift.hpp>
 #include <NitroWidgets/private/SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_-Swift.hpp>

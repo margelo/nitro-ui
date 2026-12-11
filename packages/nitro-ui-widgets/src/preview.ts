@@ -1,5 +1,5 @@
 import { Platform } from 'nitro-ui-core'
-import { flattenTree, serializeSwiftUIColor } from 'nitro-ui-swiftui'
+import { createSwiftUITree, flattenTree, serializeSwiftUIColor } from 'nitro-ui-swiftui'
 import { decodeAction } from './actions'
 import type { LocalizedString, Widget, WidgetParameter, WidgetRecommendation } from './defineWidget'
 import { AndroidWidgetPreview, type AndroidWidgetPreviewRenderResult } from './specs/AndroidWidgetPreview.nitro'
@@ -186,7 +186,7 @@ async function renderIOSWidget(
     }
   }
   try {
-    const timeline = await widget.timeline(context)
+    const timeline = await widget.describeEntries(context)
     const count = timeline.entries.length
     if (count === 0) {
       return { tree: widget.placeholder(context), redacted: true, entryCount: 0 }
@@ -197,7 +197,7 @@ async function renderIOSWidget(
       return { tree: widget.placeholder(context), redacted: true, entryCount: count }
     }
     return {
-      tree: entry.view,
+      tree: createSwiftUITree(entry.render(context)),
       redacted: false,
       url: entry.url,
       date: entry.date,
