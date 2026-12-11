@@ -30,6 +30,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./color": {
+      "types": "./src/ColorValue.ts",
+      "default": "./src/ColorValue.ts"
+    },
     "./hybrids": {
       "types": "./src/hybrids.ts",
       "default": "./src/hybrids.ts"

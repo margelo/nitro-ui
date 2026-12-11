@@ -325,14 +325,14 @@ function resolveResponsive(value: unknown, context: ResolveRuntimeContext): unkn
   return resolved
 }
 
-function packColorIfString(value: unknown): unknown {
+export function packColorIfString(value: unknown): unknown {
   if (typeof value === 'string') {
     return processColor(value)
   }
   return value
 }
 
-function packBackgroundValue(value: unknown): unknown {
+export function packBackgroundValue(value: unknown): unknown {
   if (typeof value === 'string') {
     return processColor(value)
   }
@@ -348,7 +348,7 @@ function packBackgroundValue(value: unknown): unknown {
   return value
 }
 
-function packBoxShadows(value: unknown): unknown {
+export function packBoxShadows(value: unknown): unknown {
   if (!Array.isArray(value)) return value
   return value.map((shadow: unknown) => {
     if (!isPlainRecord(shadow)) return shadow
@@ -358,7 +358,7 @@ function packBoxShadows(value: unknown): unknown {
   })
 }
 
-function packFilters(value: unknown): unknown {
+export function packFilters(value: unknown): unknown {
   if (!Array.isArray(value)) return value
   return value.map((item: unknown) => {
     if (!isPlainRecord(item)) return item

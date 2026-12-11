@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import {
+  COMPILED_STYLE,
   useOptionalBreakpoint,
   useOptionalSafeAreaInsets,
   type Breakpoints,
@@ -244,6 +245,29 @@ const MAX_STYLESHEET_CACHE_ENTRIES = 16
 const NOOP_UNSUBSCRIBE = () => {}
 const NOOP_SUBSCRIBE = () => NOOP_UNSUBSCRIBE
 const GET_EMPTY_STRING = () => ''
+const PRECOMPILED_DYNAMIC = Symbol('nitro.dynamicStyle')
+
+function isCompiledDescriptor(
+  value: unknown,
+): value is CompiledStyle<object, boolean, CompiledStyleTarget> {
+  return isRecord(value) && COMPILED_STYLE in value && Reflect.get(value, COMPILED_STYLE) === true
+}
+
+function isPrecompiledDynamicRule(
+  value: unknown,
+): value is (...args: never[]) => CompiledStyle<object, boolean, CompiledStyleTarget> {
+  return (
+    typeof value === 'function' &&
+    PRECOMPILED_DYNAMIC in value &&
+    Reflect.get(value, PRECOMPILED_DYNAMIC) === true
+  )
+}
+
+/** @internal Marks a compiler-emitted dynamic rule that already returns pre-split descriptors. */
+export function markPrecompiledDynamicRule<Fn extends (...args: never[]) => unknown>(fn: Fn): Fn {
+  Object.defineProperty(fn, PRECOMPILED_DYNAMIC, { value: true })
+  return fn
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -255,6 +279,9 @@ function isVariantRuleRuntime(value: unknown): value is RawVariantRuleRuntime {
 
 function scanRuleDeps(rule: unknown): number {
   if (typeof rule === 'function') {
+    return StyleDep.None
+  }
+  if (isCompiledDescriptor(rule)) {
     return StyleDep.None
   }
   if (!isRecord(rule)) return StyleDep.None
@@ -397,13 +424,22 @@ function compileSingleRule(
   context: ResolveRuntimeContext,
 ): CompiledRuleRuntimeValue {
   if (typeof rule === 'function') {
+    if (isPrecompiledDynamicRule(rule)) {
+      return rule
+    }
     return (...args: unknown[]) => {
       const result: unknown = Reflect.apply(rule, undefined, args)
+      if (isCompiledDescriptor(result)) {
+        return result
+      }
       if (!isRecord(result)) {
         return compileDeclarations([], context, false)
       }
       return compileDeclarations([result], context, false)
     }
+  }
+  if (isCompiledDescriptor(rule)) {
+    return rule
   }
   if (isVariantRuleRuntime(rule)) {
     return compileVariantRule(rule, context)

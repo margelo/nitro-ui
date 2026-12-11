@@ -1,5 +1,7 @@
 import { normalizeColor } from "./normalizeColor";
 
+export { normalizeColor };
+
 /**
  * A color: a 0xRRGGBBAA number, or a CSS color string such as `'red'`, `'#ff0000'`,
  * `'rgba(255, 0, 0, 0.5)'` or `'hsl(0, 100%, 50%)'`.
