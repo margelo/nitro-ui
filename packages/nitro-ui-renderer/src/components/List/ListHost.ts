@@ -7,10 +7,13 @@ import type { SharedViewProps } from '../View'
 import { processColor } from '../../ColorValue'
 import { listItemId } from './ListDataSource'
 
+/** A refresh control plus the number of pulls the native indicator has started. */
+export type ListHostRefreshControl = RefreshControl & { pulls: number }
+
 export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
   anchorItem?: { type: string; key: string; alignment?: number }
-  refreshControl?: RefreshControl
+  refreshControl?: ListHostRefreshControl
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
@@ -42,8 +45,10 @@ export const ListHost = registerView('ListView', (props) => {
     if (Number.isFinite(offset) === false) {
       throw new RangeError('List refreshControl progressViewOffset must be finite.')
     }
+    // A pull starts the native indicator, so apply `refreshing` again after one even if it is unchanged.
     if (previous?.onRefresh === value.onRefresh && previous.refreshing === value.refreshing &&
-        previous.tintColor === value.tintColor && (previous.progressViewOffset ?? 0) === offset) return
+        previous.tintColor === value.tintColor && (previous.progressViewOffset ?? 0) === offset &&
+        previous.pulls === value.pulls) return
     const tint = value.tintColor === undefined ? undefined : processColor(value.tintColor)
     list.setRefreshControl(value.onRefresh, value.refreshing, offset, tint)
   },
