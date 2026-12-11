@@ -5,27 +5,26 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroUISwiftUI
 internal import NitroModules
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct WidgetTimelineEntry {
+public struct WidgetTimelineEntry: Equatable, Hashable, Sendable {
   public let date: Double
-  public let view: (any HybridSwiftUITreeSpec)
+  public let entryId: String
   public let url: String?
   public let relevance: WidgetEntryRelevance?
 
-  public init(date: Double, view: (any HybridSwiftUITreeSpec), url: String?, relevance: WidgetEntryRelevance?) {
+  public init(date: Double, entryId: String, url: String?, relevance: WidgetEntryRelevance?) {
     self.date = date
-    self.view = view
+    self.entryId = entryId
     self.url = url
     self.relevance = relevance
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ date: Double, _ view: HybridSwiftUITreeSpec_cxx, _ url: String?, _ relevance: WidgetEntryRelevance?) -> Self {
-    return Self(date: date, view: view.getHybridSwiftUITreeSpec(), url: url, relevance: relevance)
+  public static func init_cxx(_ date: Double, _ entryId: String, _ url: String?, _ relevance: WidgetEntryRelevance?) -> Self {
+    return Self(date: date, entryId: entryId, url: url, relevance: relevance)
   }
 
   @_spi(NitroCxx)
@@ -34,8 +33,8 @@ public struct WidgetTimelineEntry {
   }
 
   @_spi(NitroCxx)
-  public borrowing func getView_cxx() -> HybridSwiftUITreeSpec_cxx {
-    return self.view.getCxxWrapper()
+  public borrowing func getEntryId_cxx() -> String {
+    return self.entryId
   }
 
   @_spi(NitroCxx)

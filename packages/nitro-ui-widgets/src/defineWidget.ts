@@ -176,12 +176,31 @@ export interface Widget {
   recommendations: ReadonlyArray<WidgetRecommendation>
   placeholder(context: WidgetContext): SwiftUITree
   timeline(context: WidgetContext): Promise<WidgetTimeline>
+  /** Renders a cached timeline entry synchronously with live host environment (`View.body` on iOS). */
+  renderEntry(entryId: string, context: WidgetContext): SwiftUITree | undefined
+  /** Produces timeline entries whose views can be rendered on demand for multiple environments (e.g. light and dark). */
+  describeEntries(context: WidgetContext): Promise<DescribedEntriesTimeline>
   /** The timeline as elements, before a platform turns them into native views. Android renders these. */
   describe(context: WidgetContext): Promise<DescribedTimeline>
   /** The placeholder as an element. */
   describePlaceholder(context: WidgetContext): JSXElement
   /** Runs an action, as the JSON its control encoded. */
   perform(action: string, value: boolean | undefined): Promise<void>
+}
+
+/** A timeline entry whose view can be rendered synchronously for any target `WidgetContext`. */
+export interface DescribedTimelineEntry {
+  date: number
+  url: string | undefined
+  relevance: WidgetEntryRelevance | undefined
+  render(context: WidgetContext): JSXElement
+}
+
+/** A timeline whose entries retain their data closures so views can be rendered per environment without re-running `timeline`. */
+export interface DescribedEntriesTimeline {
+  entries: Array<DescribedTimelineEntry>
+  reloadPolicy: WidgetTimeline['reloadPolicy']
+  reloadDate: number | undefined
 }
 
 /** A timeline whose entries are still elements. */
@@ -352,7 +371,12 @@ function configure<P extends ReadonlyArray<WidgetParameter>>(parameters: P | und
     size: context.size,
     isPreview: context.isPreview,
     colorScheme: context.colorScheme,
+    renderingMode: context.renderingMode,
+    showsContainerBackground: context.showsContainerBackground,
+    layoutDirection: context.layoutDirection,
     locale: context.locale,
+    timeZone: context.timeZone,
+    uses24HourClock: context.uses24HourClock,
     configuration: resolveConfiguration(parameters, context.configuration),
   }
 }
@@ -402,8 +426,24 @@ function toConfiguration<P extends ReadonlyArray<WidgetParameter>>(
   throw new Error('Widget configuration did not match the declared parameter types.')
 }
 
+const maxCachedEntryRenderers = 128
+
 /** Declares a widget. `nitro-ui prepare` reads the metadata, and the extension's JavaScript serves it. */
 export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> = []>(definition: WidgetDefinition<T, P>): Widget {
+  const entryRenderers = new Map<string, (context: WidgetContext) => SwiftUITree>()
+  let nextEntrySequence = 0
+
+  function cacheEntryRenderer(renderFn: (context: WidgetContext) => SwiftUITree): string {
+    nextEntrySequence += 1
+    const id = `${definition.kind}:${nextEntrySequence}`
+    entryRenderers.set(id, renderFn)
+    if (entryRenderers.size > maxCachedEntryRenderers) {
+      const oldest = entryRenderers.keys().next().value
+      if (oldest !== undefined) entryRenderers.delete(oldest)
+    }
+    return id
+  }
+
   return {
     kind: definition.kind,
     displayName: definition.displayName,
@@ -428,12 +468,16 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
     placeholder(widgetContext) {
       return render(this.describePlaceholder(widgetContext))
     },
-    async describe(widgetContext) {
+    renderEntry(entryId, widgetContext) {
+      const renderFn = entryRenderers.get(entryId)
+      if (renderFn === undefined) return undefined
+      return renderFn(widgetContext)
+    },
+    async describeEntries(widgetContext) {
       const context = configure(definition.parameters, widgetContext)
       const timeline = await definition.timeline(context)
-      // Every entry is rendered up front and kept in the extension's small memory budget.
       if (__DEV__ && timeline.entries.length > maxRecommendedEntries) {
-        console.warn(`The ${definition.kind} timeline has ${timeline.entries.length} entries. Each one is rendered ahead of time, so keep timelines under ${maxRecommendedEntries} entries and refresh more often instead.`)
+        console.warn(`The ${definition.kind} timeline has ${timeline.entries.length} entries. Keep timelines under ${maxRecommendedEntries} entries and refresh more often instead.`)
       }
       const entries = timeline.entries.map((entry) => {
         let url: string | undefined
@@ -442,9 +486,9 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
         }
         return {
           date: entry.date.getTime(),
-          element: definition.render(entry.data, context),
           url: url,
           relevance: entry.relevance,
+          render: (renderContext: WidgetContext) => definition.render(entry.data, configure(definition.parameters, renderContext)),
         }
       })
       if (timeline.refresh instanceof Date) {
@@ -452,11 +496,24 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
       }
       return { entries: entries, reloadPolicy: timeline.refresh, reloadDate: undefined }
     },
+    async describe(widgetContext) {
+      const described = await this.describeEntries(widgetContext)
+      return {
+        entries: described.entries.map((entry) => ({
+          date: entry.date,
+          element: entry.render(widgetContext),
+          url: entry.url,
+          relevance: entry.relevance,
+        })),
+        reloadPolicy: described.reloadPolicy,
+        reloadDate: described.reloadDate,
+      }
+    },
     async timeline(widgetContext) {
-      const described = await this.describe(widgetContext)
+      const described = await this.describeEntries(widgetContext)
       const entries = described.entries.map((entry) => ({
         date: entry.date,
-        view: render(entry.element),
+        entryId: cacheEntryRenderer((renderContext) => render(entry.render(renderContext))),
         url: entry.url,
         relevance: entry.relevance,
       }))

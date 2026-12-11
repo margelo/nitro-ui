@@ -5,17 +5,20 @@ package import NitroUISwiftUI
 /// Serves one widget kind. The widget extension's JavaScript creates one per widget.
 final class HybridWidgetProvider: HybridWidgetProviderSpec {
   typealias TimelineFunc = any Callback<(WidgetContext), any Promise<WidgetTimeline>>
+  typealias RenderFunc = any Callback<(String, WidgetContext), (any HybridSwiftUITreeSpec)?>
   typealias PlaceholderFunc = any Callback<(WidgetContext), any HybridSwiftUITreeSpec>
   typealias ActionFunc = any Callback<(String, Bool?), any Promise<Void>>
 
   let kind: String
   private let timelineCallback: TimelineFunc
+  private let renderCallback: RenderFunc
   private let placeholderCallback: PlaceholderFunc
   private let actionCallback: ActionFunc
 
-  init(kind: String, timeline: TimelineFunc, placeholder: PlaceholderFunc, action: ActionFunc) throws {
+  init(kind: String, timeline: TimelineFunc, render: RenderFunc, placeholder: PlaceholderFunc, action: ActionFunc) throws {
     self.kind = kind
     self.timelineCallback = timeline
+    self.renderCallback = render
     self.placeholderCallback = placeholder
     self.actionCallback = action
     try super.init()
@@ -29,6 +32,11 @@ final class HybridWidgetProvider: HybridWidgetProviderSpec {
   fileprivate func timeline(for context: WidgetContext) async throws -> WidgetTimeline {
     let promise = try timelineCallback.callSync(context)
     return try await promise.await()
+  }
+
+  @MainActor
+  fileprivate func render(entryId: String, for context: WidgetContext) throws -> (any HybridSwiftUITreeSpec)? {
+    return try renderCallback.callSync(entryId, context)
   }
 
   @MainActor
@@ -78,6 +86,10 @@ package enum WidgetProviders {
 
   package static func timeline(kind: String, context: WidgetContext) async throws -> WidgetTimeline {
     return try await provider(kind).timeline(for: context)
+  }
+
+  package static func render(kind: String, entryId: String, context: WidgetContext) throws -> (any HybridSwiftUITreeSpec)? {
+    return try provider(kind).render(entryId: entryId, for: context)
   }
 
   package static func perform(kind: String, action: String, value: Bool?) async throws {
