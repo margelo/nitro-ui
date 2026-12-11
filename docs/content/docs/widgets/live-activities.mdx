@@ -58,38 +58,38 @@ export default defineLiveActivity({
 
     return {
       url: '/widgets/activity',
-      background: '#0F172A',
-      keylineTint: '#38BDF8',
-      systemActionForegroundColor: '#38BDF8',
+      background: '#2A1D17',
+      keylineTint: '#FF7A33',
+      systemActionForegroundColor: '#FF7A33',
       lockScreen: (
         <Column alignment="start" spacing={8} padding={14} fillWidth>
           <Row alignment="center" fillWidth>
-            <Text variant="headline" color="#F8FAFC">{attrs.task}</Text>
+            <Text variant="headline" color="#FBF3EA">{attrs.task}</Text>
             <Spacer />
-            <DateText date={end} format="timer" color="#38BDF8" />
+            <DateText date={end} format="timer" color="#FF7A33" />
           </Row>
           <Row alignment="center" spacing={8} fillWidth>
-            <Text variant="caption" color="#CBD5E1">
+            <Text variant="caption" color="#CDBBAE">
               Step {state.step} of {state.totalSteps}
             </Text>
             <Spacer />
-            <Button action="toggleFocusNote" payload={{ step: state.step }} padding={6} background="#1E293B" cornerRadius={8}>
-              <Text variant="caption" weight="semibold" color="#38BDF8">Log</Text>
+            <Button action="toggleFocusNote" payload={{ step: state.step }} padding={6} background="#3B2A22" cornerRadius={8}>
+              <Text variant="caption" weight="semibold" color="#FF7A33">Log</Text>
             </Button>
           </Row>
-          <ProgressBar value={state.step} total={state.totalSteps} color="#38BDF8" />
+          <ProgressBar value={state.step} total={state.totalSteps} color="#FF7A33" />
         </Column>
       ),
       compact: {
-        leading: <Icon image={{ sfSymbol: 'bolt.fill' }} size={13} color="#38BDF8" />,
-        trailing: <DateText date={end} format="timer" width={42} color="#38BDF8" />,
+        leading: <Icon image={{ sfSymbol: 'bolt.fill' }} size={13} color="#FF7A33" />,
+        trailing: <DateText date={end} format="timer" width={42} color="#FF7A33" />,
       },
-      minimal: <Icon image={{ sfSymbol: 'bolt.fill' }} size={13} color="#38BDF8" />,
+      minimal: <Icon image={{ sfSymbol: 'bolt.fill' }} size={13} color="#FF7A33" />,
       expanded: {
-        leading: <Icon image={{ sfSymbol: 'bolt.fill' }} size={18} color="#38BDF8" />,
-        center: <Text variant="headline" color="#F8FAFC">{attrs.task}</Text>,
-        trailing: <Text variant="caption" color="#94A3B8">{state.step}/{state.totalSteps}</Text>,
-        bottom: <ProgressBar value={state.step} total={state.totalSteps} color="#38BDF8" />,
+        leading: <Icon image={{ sfSymbol: 'bolt.fill' }} size={18} color="#FF7A33" />,
+        center: <Text variant="headline" color="#FBF3EA">{attrs.task}</Text>,
+        trailing: <Text variant="caption" color="#B3A196">{state.step}/{state.totalSteps}</Text>,
+        bottom: <ProgressBar value={state.step} total={state.totalSteps} color="#FF7A33" />,
       },
     }
   },

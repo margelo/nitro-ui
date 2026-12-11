@@ -65,7 +65,7 @@ export default defineWidget<EventData>({
   description: 'Shows your next upcoming event.',
   families: ['small', 'medium'],
   backgroundGradient: {
-    colors: ['#0F172A', '#1E1B4B'],
+    colors: ['#3B2720', '#6B3018'],
     direction: 'diagonal',
   },
   placeholder: { title: 'Team standup', start: new Date() },
@@ -86,8 +86,8 @@ export default defineWidget<EventData>({
   render(event) {
     return (
       <Column alignment="start" spacing={4} fillWidth fillHeight>
-        <Text variant="headline" color="#F8FAFC">{event.title}</Text>
-        <DateText date={event.start} format="relative" color="#94A3B8" />
+        <Text variant="headline" color="#FBF3EA">{event.title}</Text>
+        <DateText date={event.start} format="relative" color="#F2A66B" />
       </Column>
     )
   },

@@ -53,10 +53,11 @@ export default defineWidget({
       name: 'theme',
       title: 'Theme',
       type: 'enum',
-      default: 'indigo',
+      default: 'clay',
       options: [
-        { value: 'indigo', title: 'Indigo' },
-        { value: 'emerald', title: 'Emerald' },
+        { value: 'clay', title: 'Clay' },
+        { value: 'forest', title: 'Forest' },
+        { value: 'coast', title: 'Coast' },
       ],
     },
     {
@@ -165,8 +166,8 @@ Suggest pre-configured widget variants in the iOS 17+ Smart Stack gallery using 
 ```tsx
 recommendations: [
   {
-    description: { en: 'Emerald Sprint Goal', de: 'Smaragd-Sprintziel' },
-    configuration: { heading: 'Sprint', theme: 'emerald', goal: 25, tags: ['ios', 'android'] },
+    description: { en: 'Forest sprint goal', de: 'Wald-Sprintziel' },
+    configuration: { heading: 'Sprint', theme: 'forest', goal: 25, tags: ['ios', 'android'] },
   },
 ]
 ```

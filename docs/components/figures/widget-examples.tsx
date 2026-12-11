@@ -1,217 +1,356 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Choices } from './component-example'
 import { DemoFigure } from './demo-figure'
 import styles from './widget-examples.module.css'
 
-type WidgetSizeOption = 'small' | 'medium' | 'large'
+type GlyphName =
+  | 'bolt' | 'sun' | 'moon' | 'check' | 'plus' | 'arrow' | 'lock' | 'unlock' | 'shield' | 'grid'
+  | 'calendar' | 'search' | 'wifi' | 'bluetooth' | 'flashlight' | 'timer' | 'notes' | 'photo' | 'compass' | 'book'
+
+// SF Symbol and Material Symbol stand-ins, drawn on a 24 point grid.
+const glyphs: Record<GlyphName, ReactNode> = {
+  bolt: <path d="M13.5 2 5 13.5h6.5L10.5 22 19 10.5h-6.5l1-8.5Z" fill="currentColor" stroke="none" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>,
+  moon: <path d="M20 14.6A8 8 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6Z" fill="currentColor" stroke="none" />,
+  check: <path d="m5.5 12.5 4 4 9-9.5" />,
+  plus: <path d="M12 5.5v13M5.5 12h13" />,
+  arrow: <path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15" />,
+  lock: <><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>,
+  unlock: <><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.8-1.2" /></>,
+  shield: <><path d="M12 3 5 6v5.5c0 4.2 3 7.6 7 9.5 4-1.9 7-5.3 7-9.5V6l-7-3Z" /><path d="m12.8 7.5-2.8 4.5h4l-2.8 4.5" /></>,
+  grid: <><rect x="4" y="4" width="7" height="7" rx="1.8" /><rect x="13" y="4" width="7" height="7" rx="1.8" /><rect x="4" y="13" width="7" height="7" rx="1.8" /><rect x="13" y="13" width="7" height="7" rx="1.8" /></>,
+  calendar: <><rect x="4" y="5" width="16" height="15.5" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
+  search: <><circle cx="11" cy="11" r="6" /><path d="m19.5 19.5-4-4" /></>,
+  wifi: <><path d="M3 9.5a13.5 13.5 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 16.4a4.4 4.4 0 0 1 6 0" /><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none" /></>,
+  bluetooth: <path d="m7 7.5 10 9-5 4.5v-18l5 4.5-10 9" />,
+  flashlight: <><path d="M8 3h8v4.5l-2 3V21h-4V10.5l-2-3V3Z" /><path d="M12 13.5v2" /></>,
+  timer: <><circle cx="12" cy="13.5" r="7.5" /><path d="M12 10v3.5l2.5 2M10 2.5h4" /></>,
+  notes: <path d="M7 8h10M7 12h10M7 16h6" />,
+  photo: <><path d="m3.5 18 5.5-6.5 4 4.5 3-3 4.5 5" /><circle cx="16" cy="7.5" r="2" /></>,
+  compass: <><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z" fill="currentColor" /></>,
+  book: <><path d="M5 5.5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2v-15Z" /><path d="M5 20.5a2 2 0 0 1 2-2h12" /></>,
+}
+
+function Glyph({ name, size = 12 }: { name: GlyphName; size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {glyphs[name]}
+    </svg>
+  )
+}
+
+// A warm coastal photo for the views figure, so it needs no image request.
+function CoastPhoto() {
+  const id = useId()
+  const sky = `${id}-sky`
+  return (
+    <svg aria-hidden="true" focusable="false" width="100%" height="100%" viewBox="0 0 160 64" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6dcc0" />
+          <stop offset="1" stopColor="#efbf94" />
+        </linearGradient>
+      </defs>
+      <rect width="160" height="64" fill={`url(#${sky})`} />
+      <circle cx="117" cy="25" r="9" fill="#e48a45" />
+      <path d="M0 38 28 25l22 8 27-14 33 16 20-6 30 9v26H0Z" fill="#c97a4c" opacity=".55" />
+      <path d="M0 44 24 35l26 7 30-12 28 13 22-5 30 8v18H0Z" fill="#b8410c" />
+      <path d="M0 49h160v7H0Z" fill="#265876" />
+      <path d="M10 52.5h20M56 52h28M112 53h24" stroke="#f6e6d4" strokeOpacity=".65" strokeLinecap="round" />
+      <path d="M0 56c30-4 54-3 80 0s56 4 80-1v9H0Z" fill="#3b2720" />
+    </svg>
+  )
+}
+
+// The open 270 degree arc of a circular Lock Screen gauge.
+function GaugeRing({ value }: { value: number }) {
+  const arc = 2 * Math.PI * 14 * 0.75
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 36 36" className={styles.gaugeRing}>
+      <circle cx="18" cy="18" r="14" strokeDasharray={`${arc} 100`} transform="rotate(135 18 18)" className={styles.gaugeTrack} />
+      <circle cx="18" cy="18" r="14" strokeDasharray={`${(arc * value) / 100} 100`} transform="rotate(135 18 18)" className={styles.gaugeValue} />
+    </svg>
+  )
+}
+
+function LockClock() {
+  return (
+    <div className={styles.lockClock} aria-hidden="true">
+      <span>Thursday, December 10</span>
+      <strong>9:41</strong>
+    </div>
+  )
+}
+
+function Progress({ value, total }: { value: number; total: number }) {
+  return (
+    <span className={styles.progress} aria-hidden="true">
+      <span style={{ width: `${(value / total) * 100}%` }} />
+    </span>
+  )
+}
+
+type WidgetFamily = 'small' | 'medium' | 'large'
+
+const homeApps = [
+  { name: 'Notes', glyph: 'notes', tone: 'ochre' },
+  { name: 'Calendar', glyph: 'calendar', tone: 'paper' },
+  { name: 'Photos', glyph: 'photo', tone: 'sage' },
+  { name: 'NitroUI', glyph: 'bolt', tone: 'espresso' },
+  { name: 'Maps', glyph: 'compass', tone: 'coast' },
+  { name: 'Books', glyph: 'book', tone: 'clay' },
+  { name: 'Clock', glyph: 'timer', tone: 'stone' },
+  { name: 'Weather', glyph: 'sun', tone: 'sand' },
+] as const satisfies ReadonlyArray<{ name: string; glyph: GlyphName; tone: string }>
+
+const agenda = [
+  { time: '11:30', title: 'Widgets review', tone: 'clay' },
+  { time: '14:00', title: 'Release cut', tone: 'sage' },
+  { time: '17:30', title: 'Coast walk', tone: 'ochre' },
+] as const
+
+function NextEventWidget({ family }: { family: WidgetFamily }) {
+  const now = (
+    <div className={styles.eventNow}>
+      {family !== 'large' && <span className={styles.eventDay}>Thursday</span>}
+      <strong className={styles.eventTitle}>Team standup</strong>
+      <span className={styles.eventWhen}>in 15 min</span>
+    </div>
+  )
+
+  let body: ReactNode
+  if (family === 'small') {
+    body = now
+  } else if (family === 'medium') {
+    body = (
+      <>
+        {now}
+        <ul className={styles.eventLater}>
+          {agenda.slice(0, 2).map(item => (
+            <li key={item.time}><span>{item.time}</span>{item.title}</li>
+          ))}
+        </ul>
+      </>
+    )
+  } else {
+    body = (
+      <>
+        <header className={styles.eventHeader}>
+          <strong>10</strong>
+          <span>Thursday<br />December</span>
+          <Glyph name="calendar" size={14} />
+        </header>
+        {now}
+        <ul className={styles.agenda}>
+          {agenda.map(item => (
+            <li key={item.time} data-tone={item.tone}><span>{item.title}</span><time>{item.time}</time></li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  return (
+    <article key={family} className={styles.eventWidget} data-family={family} aria-label={`Next event widget, ${family}`}>
+      {body}
+    </article>
+  )
+}
 
 export function HomeScreenWidgetFigure() {
-  const [family, setFamily] = useState<WidgetSizeOption>('medium')
-
-  let widgetSizeClass: string
-  if (family === 'small') widgetSizeClass = styles.widgetSmall
-  else if (family === 'medium') widgetSizeClass = styles.widgetMedium
-  else widgetSizeClass = styles.widgetLarge
+  const [family, setFamily] = useState<WidgetFamily>('medium')
+  const apps = family === 'large' ? homeApps.slice(0, 4) : homeApps
 
   return (
     <DemoFigure
       file="NextEvent.widget.tsx"
       label="Interactive Home Screen widget showing small, medium, and large layouts"
       caption="Switch widget sizes to see how a single defineWidget adapts across families."
+      stageClassName={styles.homeStage}
       controls={<Choices label="Widget family" options={['small', 'medium', 'large'] as const} value={family} onChange={setFamily} />}
       code={
         <>
           <span><b>defineWidget</b>({'{'}</span>
-          <span>{'  '}kind: <i>&apos;next-event&apos;</i>,</span>
           <span data-active={true}>{'  '}families: [<i>&apos;small&apos;</i>, <i>&apos;medium&apos;</i>, <i>&apos;large&apos;</i>],</span>
           <span>{'  '}backgroundGradient: {'{'}</span>
-          <span>{'    '}colors: [<i>&apos;#0F172A&apos;</i>, <i>&apos;#1E1B4B&apos;</i>],</span>
-          <span>{'    '}direction: <i>&apos;diagonal&apos;</i>,</span>
-          <span>{'  }'},</span>
-          <span data-active={true}>{'  '}render(event, {'{'} family: <i>&apos;{family}&apos;</i> {'}'}) {'{'}</span>
+          <span>{'    '}colors: [<i>&apos;#3B2720&apos;</i>, <i>&apos;#6B3018&apos;</i>],</span>
+          <span>{'  '}{'}'},</span>
+          <span data-active={true}>{'  '}render({'{'} title, start {'}'}, {'{'} family {'}'}) {'{'}</span>
           <span>{'    '}return &lt;<b>Column</b> spacing={'{4}'}&gt;</span>
-          <span>{'      '}&lt;<b>Text</b> variant=<i>&quot;headline&quot;</i>&gt;{'{event.title}'}&lt;/<b>Text</b>&gt;</span>
-          <span>{'      '}&lt;<b>DateText</b> format=<i>&quot;relative&quot;</i> /&gt;</span>
+          <span>{'      '}&lt;<b>Text</b> variant=<i>&quot;headline&quot;</i>&gt;{'{title}'}&lt;/<b>Text</b>&gt;</span>
+          <span>{'      '}&lt;<b>DateText</b> date={'{start}'} format=<i>&quot;relative&quot;</i> /&gt;</span>
+          <span data-active={family !== 'small'}>{'      '}{'{'}family !== <i>&apos;small&apos;</i> &amp;&amp; &lt;<b>Later</b> /&gt;{'}'}</span>
           <span>{'    '}&lt;/<b>Column</b>&gt;</span>
-          <span>{'  }'}</span>
+          <span>{'  '}{'}'},</span>
           <span>{'}'})</span>
         </>
       }
     >
-      <div className={styles.wallpaper}>
-        <div className={`${styles.widgetCard} ${widgetSizeClass}`}>
-          <div className={styles.widgetRow}>
-            <span className={styles.kicker} style={{ color: '#38bdf8' }}>Next Event</span>
-            <span className={styles.pill}>Smart Stack · 85</span>
-          </div>
-          <div>
-            <div className={styles.heading}>Design Standup</div>
-            <div className={`${styles.sub} ${styles.mono}`} style={{ color: '#a5b4fc' }}>in 14 min · 10:00 AM</div>
-          </div>
-          {family !== 'small' && (
-            <div className={styles.widgetRow} style={{ paddingTop: 4, borderTop: '1px solid #ffffff1c' }}>
-              <span className={styles.sub}>Room 4B · Mobile Core</span>
-              <span className={styles.pill} style={{ background: '#38bdf826', color: '#7dd3fc' }}>{family}</span>
-            </div>
-          )}
-          {family === 'large' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingTop: 4 }}>
-              <div className={styles.widgetRow} style={{ padding: '5px 7px', borderRadius: 8, background: '#ffffff12' }}>
-                <span>11:30 · Widgets Review</span>
-                <span className={styles.mono} style={{ opacity: 0.7 }}>30m</span>
-              </div>
-              <div className={styles.widgetRow} style={{ padding: '5px 7px', borderRadius: 8, background: '#ffffff12' }}>
-                <span>14:00 · Release Cut</span>
-                <span className={styles.mono} style={{ opacity: 0.7 }}>45m</span>
-              </div>
-            </div>
-          )}
-        </div>
-        <div className={styles.appGrid} aria-hidden="true">
-          {['Notes', 'Calendar', 'Photos', 'NitroUI'].map((name) => (
-            <div key={name} className={styles.appTile}>
-              <span className={styles.appIcon} />
-              <span className={styles.appLabel}>{name}</span>
-            </div>
+      <div className={`${styles.surface} ${styles.linen}`}>
+        <div className={styles.homeGrid}>
+          <NextEventWidget family={family} />
+          {apps.map(app => (
+            <span key={app.name} className={styles.appIcon} data-tone={app.tone} aria-hidden="true">
+              <Glyph name={app.glyph} size={16} />
+            </span>
           ))}
         </div>
+        <span className={styles.searchPill} aria-hidden="true"><Glyph name="search" size={9} />Search</span>
       </div>
     </DemoFigure>
   )
 }
 
-type ConfigTheme = 'indigo' | 'emerald' | 'amber'
-type ConfigTag = 'ios' | 'android' | 'widgets'
-type ActiveConfigField = 'theme' | 'tags' | 'workspace'
-
-const configPalettes: Record<ConfigTheme, { bg: string; accent: string }> = {
-  indigo: { bg: 'linear-gradient(135deg, #1e1b4b, #312e81)', accent: '#a5b4fc' },
-  emerald: { bg: 'linear-gradient(135deg, #064e3b, #065f46)', accent: '#6ee7b7' },
-  amber: { bg: 'linear-gradient(135deg, #451a03, #78350f)', accent: '#fcd34d' },
-}
-
-const entityChoices = [
-  { id: 'ws-core', title: 'Nitro Core Team', subtitle: 'Pro · 12 members', tier: 'pro' },
-  { id: 'ws-mobile', title: 'Mobile Widgets', subtitle: 'Enterprise · 28 members', tier: 'enterprise' },
+const configThemes = [
+  { value: 'clay', title: 'Clay' },
+  { value: 'forest', title: 'Forest' },
+  { value: 'coast', title: 'Coast' },
 ] as const
+type ConfigTheme = typeof configThemes[number]['value']
+
+const configTags = [
+  { value: 'ios', title: 'iOS' },
+  { value: 'android', title: 'Android' },
+  { value: 'widgets', title: 'Widgets' },
+] as const
+type ConfigTag = typeof configTags[number]['value']
+
+const workspaces = [
+  { id: 'ws-core', title: 'Nitro Core Team', subtitle: 'Pro Plan · 12 members', tier: 'Pro', glyph: 'shield' },
+  { id: 'ws-mobile', title: 'Mobile Widgets', subtitle: 'Enterprise · 28 members', tier: 'Enterprise', glyph: 'grid' },
+] as const
+type WorkspaceId = typeof workspaces[number]['id']
+
+type ConfigField = 'theme' | 'tags' | 'workspace'
 
 export function WidgetConfigurationFigure() {
-  const [theme, setTheme] = useState<ConfigTheme>('indigo')
+  const [theme, setTheme] = useState<ConfigTheme>('clay')
   const [tags, setTags] = useState<ReadonlyArray<ConfigTag>>(['ios', 'android'])
-  const [workspaceId, setWorkspaceId] = useState<'ws-core' | 'ws-mobile'>('ws-core')
-  const [activeField, setActiveField] = useState<ActiveConfigField>('theme')
+  const [workspaceId, setWorkspaceId] = useState<WorkspaceId>('ws-core')
+  const [activeField, setActiveField] = useState<ConfigField>('theme')
 
-  const palette = configPalettes[theme]
-  const workspace = entityChoices.find((item) => item.id === workspaceId) ?? entityChoices[0]
+  const workspace = workspaces.find(item => item.id === workspaceId) ?? workspaces[0]
+  const themeTitle = configThemes.find(item => item.value === theme)?.title ?? theme
+  const tagTitles = configTags.filter(item => tags.includes(item.value)).map(item => item.title)
 
   function toggleTag(tag: ConfigTag) {
     setActiveField('tags')
-    setTags((prev) => {
-      if (prev.includes(tag)) {
-        return prev.length > 1 ? prev.filter((item) => item !== tag) : prev
-      }
-      return [...prev, tag]
-    })
+    if (tags.includes(tag) === false) {
+      setTags([...tags, tag])
+    } else if (tags.length > 1) {
+      setTags(tags.filter(item => item !== tag))
+    }
   }
 
   return (
     <DemoFigure
       file="Sprint.widget.tsx"
-      label="Interactive widget configuration preview with enum, enumArray, and structured entity pickers"
-      caption="Adjust the parameters in the Edit Widget sheet to update context.configuration live."
+      label="Interactive widget configuration preview with enum, enumArray, and entity parameters"
+      caption="Change the parameters in the Edit Widget sheet to update context.configuration live."
+      stageClassName={styles.homeStage}
       code={
         <>
           <span>parameters: [</span>
-          <span data-active={activeField === 'theme'}>{'  '}{'{'} name: <i>&apos;theme&apos;</i>, type: <i>&apos;enum&apos;</i>, default: <i>&apos;{theme}&apos;</i> {'}'},</span>
-          <span data-active={activeField === 'tags'}>{'  '}{'{'} name: <i>&apos;tags&apos;</i>, type: <i>&apos;enumArray&apos;</i>, default: [{tags.map((t) => `'${t}'`).join(', ')}] {'}'},</span>
+          <span data-active={activeField === 'theme'}>{'  '}{'{'} name: <i>&apos;theme&apos;</i>, type: <i>&apos;enum&apos;</i>,</span>
+          <span data-active={activeField === 'theme'}>{'    '}options: themes, default: <i>&apos;clay&apos;</i> {'}'},</span>
+          <span data-active={activeField === 'tags'}>{'  '}{'{'} name: <i>&apos;tags&apos;</i>, type: <i>&apos;enumArray&apos;</i>,</span>
+          <span data-active={activeField === 'tags'}>{'    '}options: platforms, default: [<i>&apos;ios&apos;</i>] {'}'},</span>
           <span data-active={activeField === 'workspace'}>{'  '}{'{'} name: <i>&apos;workspace&apos;</i>, type: <i>&apos;entity&apos;</i> {'}'},</span>
-          <span>{'  '}{'{'} name: <i>&apos;assignee&apos;</i>, type: <i>&apos;contact&apos;</i> {'}'},</span>
-          <span>{'  '}{'{'} name: <i>&apos;office&apos;</i>, type: <i>&apos;location&apos;</i> {'}'},</span>
-          <span>] as const,</span>
-          <span>{' '}</span>
+          <span>] <b>as const</b>,</span>
           <span>render(_data, {'{'} configuration {'}'}) {'{'}</span>
-          <span data-active={activeField === 'workspace'}>{'  '}const ws = configuration.<b>workspace</b></span>
-          <span>{'  '}return &lt;<b>Text</b>&gt;{'{ws?.title}'}&lt;/<b>Text</b>&gt;</span>
+          <span data-active={activeField === 'theme'} className={styles.codeComment}>{'  '}{'// theme: '}&apos;{theme}&apos;</span>
+          <span data-active={activeField === 'tags'} className={styles.codeComment}>{'  '}{'// tags: ['}{tags.map(tag => `'${tag}'`).join(', ')}]</span>
+          <span data-active={activeField === 'workspace'} className={styles.codeComment}>{'  '}{'// workspace?.title: '}&apos;{workspace.title}&apos;</span>
+          <span>{'  '}return &lt;<b>Sprint</b> {'{...configuration}'} /&gt;</span>
           <span>{'}'}</span>
         </>
       }
     >
-      <div className={styles.wallpaper}>
-        <div className={`${styles.widgetCard} ${styles.widgetMedium}`} style={{ background: palette.bg, minHeight: 68 }}>
-          <div className={styles.widgetRow}>
-            <span className={styles.heading} style={{ color: palette.accent }}>{workspace.title}</span>
-            <span className={styles.pill}>{workspace.tier}</span>
+      <div className={`${styles.surface} ${styles.linen}`}>
+        <article className={styles.sprintWidget} data-theme={theme} aria-label="Sprint widget">
+          <div className={styles.sprintTop}>
+            <span className={styles.sprintIcon}><Glyph name={workspace.glyph} size={13} /></span>
+            <span className={styles.sprintTier}>{workspace.tier}</span>
           </div>
-          <div className={styles.widgetRow}>
-            <span className={styles.sub}>Tags: {tags.join(', ')}</span>
-            <span className={styles.sub}>{theme}</span>
-          </div>
-        </div>
+          <strong className={styles.sprintTitle}>{workspace.title}</strong>
+          <span className={styles.sprintMeta}>{tagTitles.join(' · ')}<span>{themeTitle}</span></span>
+        </article>
 
-        <div className={styles.sheet}>
-          <div className={styles.sheetHeader}>
-            <span>Edit Widget</span>
-            <span style={{ fontSize: 8, opacity: 0.6 }}>iOS / Android</span>
-          </div>
-          <div className={styles.sheetField}>
-            <span className={styles.fieldLabel}>Theme (enum)</span>
-            <div className={styles.chipRow}>
-              {(['indigo', 'emerald', 'amber'] as const).map((option) => (
+        <section className={styles.editSheet} aria-label="Edit Widget">
+          <header className={styles.editHeader}>Edit Widget</header>
+          <div className={styles.editRow}>
+            <span className={styles.editLabel}>Theme</span>
+            <div className={styles.themeSwatches} role="group" aria-label="Theme">
+              {configThemes.map(option => (
                 <button
-                  key={option}
+                  key={option.value}
                   type="button"
-                  className={styles.chip}
-                  aria-pressed={theme === option}
+                  data-theme={option.value}
+                  aria-label={option.title}
+                  aria-pressed={theme === option.value}
                   onClick={() => {
                     setActiveField('theme')
-                    setTheme(option)
+                    setTheme(option.value)
                   }}
-                >
-                  {option}
-                </button>
+                />
               ))}
             </div>
           </div>
-          <div className={styles.sheetField}>
-            <span className={styles.fieldLabel}>Tags (enumArray)</span>
-            <div className={styles.chipRow}>
-              {(['ios', 'android', 'widgets'] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={styles.chip}
-                  aria-pressed={tags.includes(option)}
-                  onClick={() => toggleTag(option)}
-                >
-                  {option}
-                </button>
-              ))}
+          <div className={styles.editField}>
+            <span className={styles.editLabel}>Tags</span>
+            <div className={styles.tagChips} role="group" aria-label="Tags">
+              {configTags.map(option => {
+                const selected = tags.includes(option.value)
+                return (
+                  <button key={option.value} type="button" aria-pressed={selected} onClick={() => toggleTag(option.value)}>
+                    {selected && <Glyph name="check" size={9} />}
+                    {option.title}
+                  </button>
+                )
+              })}
             </div>
           </div>
-          <div className={styles.sheetField}>
-            <span className={styles.fieldLabel}>Workspace (entity)</span>
-            {entityChoices.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={styles.entityOption}
-                aria-pressed={workspaceId === item.id}
-                onClick={() => {
-                  setActiveField('workspace')
-                  setWorkspaceId(item.id)
-                }}
-              >
-                <span>
-                  <strong style={{ display: 'block', fontSize: 9 }}>{item.title}</strong>
-                  <span style={{ fontSize: 7.5, opacity: 0.7 }}>{item.subtitle}</span>
-                </span>
-                <span style={{ fontSize: 9 }}>{workspaceId === item.id ? '✓' : ''}</span>
-              </button>
-            ))}
+          <div className={styles.editField}>
+            <span className={styles.editLabel}>Workspace</span>
+            <div role="group" aria-label="Workspace" className={styles.entityList}>
+              {workspaces.map(item => {
+                const selected = workspaceId === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={styles.entityRow}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setActiveField('workspace')
+                      setWorkspaceId(item.id)
+                    }}
+                  >
+                    <span className={styles.entityIcon}><Glyph name={item.glyph} size={12} /></span>
+                    <span className={styles.entityText}>
+                      <strong>{item.title}</strong>
+                      <small>{item.subtitle}</small>
+                    </span>
+                    <span className={styles.entityCheck}>{selected && <Glyph name="check" size={12} />}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </DemoFigure>
   )
@@ -224,258 +363,241 @@ interface TodoRow {
 }
 
 const initialTodos: ReadonlyArray<TodoRow> = [
-  { id: '1', title: 'Ship iOS WidgetKit', done: true },
+  { id: '1', title: 'Ship iOS widgets', done: true },
   { id: '2', title: 'Wire Android Glance', done: false },
 ]
 
+const quickTasks = ['Test headless worker', 'Update previews'] as const
+
+type TodoAction = 'toggle' | 'button' | 'link'
+
 export function WidgetInteractivityFigure() {
   const [items, setItems] = useState<ReadonlyArray<TodoRow>>(initialTodos)
-  const [activeCode, setActiveCode] = useState<'toggle' | 'button' | 'link'>('toggle')
-  const [eventBanner, setEventBanner] = useState('onAction: toggleItem ("1", true)')
+  const [action, setAction] = useState<TodoAction>('toggle')
+  const [readout, setReadout] = useState('Tap a task to run toggleItem')
 
-  function toggleItem(id: string) {
-    setActiveCode('toggle')
-    setItems((prev) =>
-      prev.map((item) => {
-        if (item.id !== id) return item
-        const next = item.done === false
-        setEventBanner(`onAction: toggleItem ("${id}", ${String(next)})`)
-        return { id: item.id, title: item.title, done: next }
-      }),
-    )
+  const full = items.length >= initialTodos.length + quickTasks.length
+  const doneCount = items.filter(item => item.done).length
+
+  function toggleItem(item: TodoRow) {
+    const done = item.done === false
+    setAction('toggle')
+    setItems(items.map(row => (row.id === item.id ? { id: row.id, title: row.title, done: done } : row)))
+    setReadout(`toggleItem · payload "${item.id}" · value ${String(done)}`)
   }
 
-  function addItem() {
-    setActiveCode('button')
-    setItems((prev) => {
-      if (prev.length >= 3) {
-        setEventBanner('onAction: addQuickTask (reset list)')
-        return initialTodos
-      }
-      const nextId = String(prev.length + 1)
-      setEventBanner(`onAction: addQuickTask (count=${prev.length + 1})`)
-      return [...prev, { id: nextId, title: 'Test headless worker', done: false }]
-    })
+  function addQuickTask() {
+    setAction('button')
+    const title = quickTasks[items.length - initialTodos.length]
+    if (full || title === undefined) {
+      setItems(initialTodos)
+      setReadout('addQuickTask · list reset')
+      return
+    }
+    const id = String(items.length + 1)
+    setItems([...items, { id: id, title: title, done: false }])
+    setReadout(`addQuickTask · ${items.length + 1} tasks`)
   }
 
   return (
     <DemoFigure
       file="Todos.widget.tsx"
       label="Interactive widget demonstrating Toggle checkboxes, Button actions, and deep Link routing"
-      caption="Tap checkboxes, Add Task, or Open List to trigger in-place widget actions and deep links."
+      caption="Check off tasks, add one, or open the list to see which action or deep link runs."
+      stageClassName={styles.homeStage}
       code={
         <>
           <span>actions: {'{'}</span>
-          <span data-active={activeCode === 'toggle'}>{'  '}<b>toggleItem</b>({'{'} payload, value {'}'}) {'{'}</span>
-          <span data-active={activeCode === 'toggle'}>{'    '}Widgets.setData(<i>&apos;todos&apos;</i>, update(payload, value))</span>
-          <span data-active={activeCode === 'toggle'}>{'  }'},</span>
-          <span data-active={activeCode === 'button'}>{'  '}<b>addQuickTask</b>() {'{'}</span>
-          <span data-active={activeCode === 'button'}>{'    '}Widgets.setData(<i>&apos;todos&apos;</i>, appendTask())</span>
-          <span data-active={activeCode === 'button'}>{'  }'},</span>
+          <span data-active={action === 'toggle'}>{'  '}<b>toggleItem</b>({'{'} payload, value {'}'}) {'{'}</span>
+          <span data-active={action === 'toggle'}>{'    '}Widgets.setData(<i>&apos;todos&apos;</i>, set(payload, value))</span>
+          <span>{'  '}{'}'},</span>
+          <span data-active={action === 'button'}>{'  '}<b>addQuickTask</b>() {'{'}</span>
+          <span data-active={action === 'button'}>{'    '}Widgets.setData(<i>&apos;todos&apos;</i>, appendTask())</span>
+          <span>{'  '}{'}'},</span>
           <span>{'},'}</span>
-          <span>render(data) {'{'}</span>
-          <span data-active={activeCode === 'toggle'}>{'  '}&lt;<b>Toggle</b> action=<i>&quot;toggleItem&quot;</i> style=<i>&quot;checkbox&quot;</i> /&gt;</span>
-          <span data-active={activeCode === 'button'}>{'  '}&lt;<b>Button</b> action=<i>&quot;addQuickTask&quot;</i>&gt;+ Add&lt;/<b>Button</b>&gt;</span>
-          <span data-active={activeCode === 'link'}>{'  '}&lt;<b>Link</b> url=<i>&quot;/todos&quot;</i>&gt;Open List&lt;/<b>Link</b>&gt;</span>
-          <span>{'}'}</span>
+          <span className={styles.codeComment}>{'// render(data)'}</span>
+          <span data-active={action === 'toggle'}>&lt;<b>Toggle</b> action=<i>&quot;toggleItem&quot;</i> payload={'{item.id}'}</span>
+          <span data-active={action === 'toggle'}>{'  '}isOn={'{item.done}'} style=<i>&quot;checkbox&quot;</i> /&gt;</span>
+          <span data-active={action === 'button'}>&lt;<b>Button</b> action=<i>&quot;addQuickTask&quot;</i>&gt;Add task&lt;/<b>Button</b>&gt;</span>
+          <span data-active={action === 'link'}>&lt;<b>Link</b> url=<i>&quot;/todos&quot;</i>&gt;Open list&lt;/<b>Link</b>&gt;</span>
         </>
       }
     >
-      <div className={styles.wallpaper}>
-        <div className={`${styles.widgetCard} ${styles.widgetLarge}`} style={{ background: 'linear-gradient(145deg, #1e1b4b, #312e81)' }}>
-          <div className={styles.widgetRow}>
-            <span className={styles.kicker} style={{ color: '#a5b4fc' }}>Interactive</span>
-            <span className={`${styles.pill} ${styles.mono}`}>{items.filter((i) => i.done).length}/{items.length}</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            {items.map((item) => (
-              <button key={item.id} type="button" className={styles.todoItem} onClick={() => toggleItem(item.id)}>
-                <span className={styles.checkBox} data-checked={item.done}>{item.done ? '✓' : ''}</span>
-                <span style={{ textDecoration: item.done ? 'line-through' : 'none', opacity: item.done ? 0.65 : 1 }}>
-                  {item.title}
-                </span>
-              </button>
+      <div className={`${styles.surface} ${styles.linen}`}>
+        <article className={styles.todoWidget} aria-label="Todos widget">
+          <header className={styles.todoHeader}>
+            <strong>Todos</strong>
+            <span>{doneCount} of {items.length} done</span>
+          </header>
+          <ul className={styles.todoList}>
+            {items.map(item => (
+              <li key={item.id}>
+                <button type="button" role="checkbox" aria-checked={item.done} className={styles.todoRow} onClick={() => toggleItem(item)}>
+                  <span className={styles.todoCheck}>{item.done && <Glyph name="check" size={10} />}</span>
+                  <span className={styles.todoTitle}>{item.title}</span>
+                </button>
+              </li>
             ))}
-          </div>
-          <div className={styles.widgetRow}>
-            <button type="button" className={styles.widgetBtn} style={{ flex: 1 }} onClick={addItem}>
-              {items.length >= 3 ? 'Reset' : '+ Add Task'}
+          </ul>
+          <footer className={styles.todoActions}>
+            <button type="button" className={styles.todoAdd} onClick={addQuickTask}>
+              <Glyph name="plus" size={11} />
+              {full ? 'Reset' : 'Add task'}
             </button>
             <button
               type="button"
-              className={`${styles.widgetBtn} ${styles.widgetBtnSecondary}`}
-              style={{ flex: 1 }}
+              className={styles.todoLink}
               onClick={() => {
-                setActiveCode('link')
-                setEventBanner('Linking: myapp://todos')
+                setAction('link')
+                setReadout('Opens myapp://todos')
               }}
             >
-              Open /todos ↗
+              Open list
+              <Glyph name="arrow" size={11} />
             </button>
-          </div>
-        </div>
-        <div className={styles.toast}>{eventBanner}</div>
+          </footer>
+        </article>
+        <output className={styles.readout} aria-live="polite">
+          <span>Last action</span>
+          {readout}
+        </output>
       </div>
     </DemoFigure>
   )
 }
 
 type ViewMode = 'Full Color' | 'Accented' | 'Lock Screen' | 'Material You'
-type WallpaperSwatch = 'indigo' | 'sage' | 'terracotta'
 
-const materialPalettes: Record<WallpaperSwatch, { surface: string; container: string; onContainer: string; tertiary: string; swatch: string }> = {
-  indigo: { surface: '#1e1b4b', container: '#3730a3', onContainer: '#e0e7ff', tertiary: '#0ea5e9', swatch: '#6366f1' },
-  sage: { surface: '#132a1e', container: '#1f4d36', onContainer: '#d1fae5', tertiary: '#84cc16', swatch: '#22c55e' },
-  terracotta: { surface: '#311a12', container: '#6b2f1a', onContainer: '#ffedd5', tertiary: '#f59e0b', swatch: '#ea580c' },
+const materialPalettes = [
+  { value: 'sage', title: 'Sage' },
+  { value: 'clay', title: 'Terracotta' },
+  { value: 'coast', title: 'Coastal' },
+] as const
+type MaterialPalette = typeof materialPalettes[number]['value']
+
+const weekBars = [42, 64, 50, 88, 70, 58, 76] as const
+
+function viewsStageClass(mode: ViewMode, palette: MaterialPalette): string {
+  if (mode === 'Full Color') return styles.homeStage
+  if (mode === 'Accented') return styles.tintStage
+  if (mode === 'Lock Screen') return styles.lockStage
+  if (palette === 'sage') return styles.sageStage
+  if (palette === 'clay') return styles.clayStage
+  return styles.coastStage
 }
 
 export function WidgetViewsThemingFigure() {
   const [mode, setMode] = useState<ViewMode>('Full Color')
   const [locked, setLocked] = useState(true)
-  const [swatch, setSwatch] = useState<WallpaperSwatch>('sage')
+  const [palette, setPalette] = useState<MaterialPalette>('sage')
 
-  const mat = materialPalettes[swatch]
   const accented = mode === 'Accented'
 
-  let cardBackground: string
-  let pillBackground: string
-  let pillColor: string
-  if (accented) {
-    cardBackground = 'linear-gradient(145deg, #27272a, #18181b)'
-    pillBackground = '#f9731633'
-    pillColor = '#fb923c'
+  let screen: ReactNode
+  if (mode === 'Lock Screen') {
+    screen = (
+      <div className={`${styles.surface} ${styles.lock}`}>
+        <LockClock />
+        <div className={styles.accessories}>
+          <div className={styles.accessoryGauge} aria-label="Steps gauge, 84 percent">
+            <GaugeRing value={84} />
+            <strong>84</strong>
+            <Glyph name="bolt" size={7} />
+          </div>
+          <div className={styles.accessoryRect}>
+            <span><Glyph name={locked ? 'lock' : 'unlock'} size={9} />Vault PIN</span>
+            {locked ? (
+              <strong className={styles.redacted} aria-label="PIN hidden while locked"><span /><span /><span /><span /></strong>
+            ) : (
+              <strong>4829</strong>
+            )}
+          </div>
+        </div>
+        <button type="button" className={styles.unlockButton} onClick={() => setLocked(locked === false)}>
+          <Glyph name={locked ? 'unlock' : 'lock'} size={11} />
+          {locked ? 'Unlock' : 'Lock'}
+        </button>
+      </div>
+    )
   } else if (mode === 'Material You') {
-    cardBackground = mat.surface
-    pillBackground = mat.container
-    pillColor = mat.onContainer
+    screen = (
+      <div className={`${styles.surface} ${styles.material}`} data-palette={palette}>
+        <span className={styles.glance} aria-hidden="true">Thu, Dec 10</span>
+        <article className={styles.materialWidget} aria-label="Visuals widget with Material You colors">
+          <span className={styles.materialBadge}>This week</span>
+          <strong className={styles.materialTitle}>Coast walk</strong>
+          <span className={styles.materialMeta}>12.4 km · 4 walks</span>
+          <span className={styles.bars} aria-hidden="true">
+            {weekBars.map((height, index) => <span key={index} style={{ height: `${height}%` }} />)}
+          </span>
+        </article>
+        <div className={styles.paletteRow}>
+          <span>Wallpaper colors</span>
+          <div role="group" aria-label="Wallpaper colors" className={styles.paletteSwatches}>
+            {materialPalettes.map(item => (
+              <button
+                key={item.value}
+                type="button"
+                data-palette={item.value}
+                aria-label={item.title}
+                aria-pressed={palette === item.value}
+                onClick={() => setPalette(item.value)}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    )
   } else {
-    cardBackground = 'linear-gradient(135deg, #0f172a, #1e1b4b)'
-    pillBackground = '#38bdf826'
-    pillColor = '#7dd3fc'
-  }
-
-  function barColor(index: number): string {
-    if (accented) return '#fb923c'
-    if (mode === 'Material You') return index % 2 === 0 ? mat.onContainer : mat.tertiary
-    return index % 2 === 0 ? '#38bdf8' : '#818cf8'
+    screen = (
+      <div className={`${styles.surface} ${accented ? styles.tinted : styles.linen}`}>
+        <article className={styles.visualsWidget} data-mode={accented ? 'accented' : 'fullColor'} aria-label={`Visuals widget, ${mode}`}>
+          <div className={styles.photo} aria-hidden="true"><div><CoastPhoto /></div></div>
+          <div className={styles.visualsHead}>
+            <strong>Coast walk</strong>
+            <span>12.4 km</span>
+          </div>
+          <span className={styles.bars} aria-hidden="true">
+            {weekBars.map((height, index) => <span key={index} style={{ height: `${height}%` }} />)}
+          </span>
+          <span className={styles.visualsNote}>{accented ? 'Photo hidden, text and chart tinted' : 'Full color on the Home Screen'}</span>
+        </article>
+      </div>
+    )
   }
 
   return (
     <DemoFigure
       file="Visuals.widget.tsx"
       label="Interactive widget views and theming showcase covering fullColor, accented, Lock Screen, and Material You"
-      caption="Switch rendering modes or Material You wallpaper palettes to inspect how views adapt natively."
+      caption="Switch rendering modes or Material You wallpaper colors to see how the same views adapt."
+      stageClassName={viewsStageClass(mode, palette)}
       controls={<Choices label="Rendering mode" options={['Full Color', 'Accented', 'Lock Screen', 'Material You'] as const} value={mode} onChange={setMode} />}
       code={
         <>
-          <span>&lt;<b>Column</b> background=<i>&quot;surface&quot;</i>&gt;</span>
+          <span>&lt;<b>Column</b> background=<i>&quot;surface&quot;</i> spacing={'{8}'}&gt;</span>
+          <span data-active={mode === 'Full Color' || accented}>{'  '}&lt;<b>Image</b> source={'{{'} asset: <i>&apos;coast.jpg&apos;</i> {'}}'}</span>
+          <span data-active={mode === 'Full Color' || accented}>{'    '}renderingModes={'{['}<i>&apos;fullColor&apos;</i>{']}'} /&gt;</span>
+          <span data-active={accented}>{'  '}&lt;<b>Text</b> accentable&gt;Coast walk&lt;/<b>Text</b>&gt;</span>
+          <span data-active={accented}>{'  '}&lt;<b>Chart</b> kind=<i>&quot;bar&quot;</i> points={'{week}'} accentable /&gt;</span>
           <span data-active={mode === 'Material You'}>{'  '}&lt;<b>Text</b> color=<i>&quot;onPrimaryContainer&quot;</i></span>
           <span data-active={mode === 'Material You'}>{'    '}background=<i>&quot;primaryContainer&quot;</i>&gt;</span>
-          <span>{'    '}Dynamic Badge</span>
+          <span data-active={mode === 'Material You'}>{'    '}This week</span>
           <span>{'  '}&lt;/<b>Text</b>&gt;</span>
-          <span data-active={mode === 'Full Color' || mode === 'Accented'}>{'  '}&lt;<b>Image</b> renderingModes={'{['}<i>&apos;fullColor&apos;</i>{']}'} /&gt;</span>
-          <span data-active={mode === 'Accented'}>{'  '}&lt;<b>Chart</b> kind=<i>&quot;bar&quot;</i> <b>accentable</b> /&gt;</span>
-          <span data-active={mode === 'Lock Screen'}>{'  '}&lt;<b>Text</b> <b>privacySensitive</b>&gt;PIN 4829&lt;/<b>Text</b>&gt;</span>
+          <span data-active={mode === 'Lock Screen'}>{'  '}&lt;<b>Gauge</b> value={'{84}'} style=<i>&quot;circular&quot;</i> /&gt;</span>
+          <span data-active={mode === 'Lock Screen'}>{'  '}&lt;<b>Text</b> privacySensitive&gt;{'{vault.pin}'}&lt;/<b>Text</b>&gt;</span>
           <span>&lt;/<b>Column</b>&gt;</span>
         </>
       }
     >
-      {mode === 'Lock Screen' ? (
-        <div className={`${styles.wallpaper} ${styles.lockWallpaper}`}>
-          <div className={styles.lockClock}>
-            <span className={styles.lockDate}>Thu, Dec 10</span>
-            <span className={styles.lockTime}>9:41</span>
-          </div>
-          <div className={styles.accessoryRow}>
-            <div className={styles.accessoryCircular}>84%</div>
-            <div className={styles.accessoryRect}>
-              <div className={styles.kicker}>Vault PIN</div>
-              <div className={`${styles.heading} ${styles.mono}`} style={{ marginTop: 2 }}>
-                {locked ? <span className={styles.redacted}>4829</span> : '4829'}
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            className={styles.widgetBtn}
-            style={{ marginTop: 'auto', background: '#ffffff24' }}
-            onClick={() => setLocked((prev) => prev === false)}
-          >
-            {locked ? 'Unlock to reveal privacySensitive' : 'Lock device to redact'}
-          </button>
-        </div>
-      ) : (
-        <div className={styles.wallpaper}>
-          <div
-            className={`${styles.widgetCard} ${styles.widgetLarge}`}
-            style={{ background: cardBackground }}
-          >
-            <div className={styles.widgetRow}>
-              <span
-                className={styles.pill}
-                style={{ background: pillBackground, color: pillColor }}
-              >
-                {mode === 'Material You' ? 'primaryContainer' : mode}
-              </span>
-              {mode === 'Full Color' && (
-                <span
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: 999,
-                    background: 'linear-gradient(135deg, #f43f5e, #fb923c)',
-                    border: '1.5px solid #38bdf8',
-                  }}
-                  title="Visible only in fullColor renderingMode"
-                />
-              )}
-            </div>
-            <div>
-              <div className={styles.heading} style={{ color: accented ? '#fb923c' : '#f8fafc' }}>
-                Visuals &amp; Charts
-              </div>
-              <div className={styles.sub}>
-                {accented ? 'Image hidden via renderingModes' : 'Shapes, gauges & dynamic tokens'}
-              </div>
-            </div>
-            <div className={styles.bars}>
-              {[42, 78, 56, 94, 68].map((pct, index) => (
-                <span
-                  key={index}
-                  className={styles.bar}
-                  style={{
-                    height: `${pct}%`,
-                    background: barColor(index),
-                  }}
-                />
-              ))}
-            </div>
-            {mode === 'Material You' && (
-              <div className={styles.widgetRow} style={{ paddingTop: 4 }}>
-                <span className={styles.sub}>Wallpaper:</span>
-                <div className={styles.swatchRow}>
-                  {(['sage', 'terracotta', 'indigo'] as const).map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-label={`Use ${item} wallpaper`}
-                      aria-pressed={swatch === item}
-                      className={styles.swatch}
-                      style={{ background: materialPalettes[item].swatch }}
-                      onClick={() => setSwatch(item)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {screen}
     </DemoFigure>
   )
 }
 
 type ActivitySurface = 'Lock Screen' | 'Dynamic Island' | 'Android Live Update'
+
+const focusSteps = 5
 
 export function LiveActivityFigure() {
   const [surface, setSurface] = useState<ActivitySurface>('Lock Screen')
@@ -491,42 +613,118 @@ export function LiveActivityFigure() {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (motion.matches) return
 
-    let timerA: number
-    let timerB: number
+    const timers: Array<number> = []
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting !== true) return
       observer.disconnect()
-      timerA = window.setTimeout(() => {
-        setSurface('Dynamic Island')
-        setExpanded(true)
-      }, 1400)
-      timerB = window.setTimeout(() => {
-        setExpanded(false)
-        setSurface('Lock Screen')
-      }, 3800)
+      timers.push(window.setTimeout(() => setSurface('Dynamic Island'), 1400))
+      timers.push(window.setTimeout(() => setExpanded(true), 2300))
+      timers.push(window.setTimeout(() => setExpanded(false), 4300))
+      timers.push(window.setTimeout(() => setSurface('Lock Screen'), 5200))
     }, { threshold: 0.4 })
     observer.observe(element)
-    return () => {
+
+    function stopPlayback() {
       observer.disconnect()
-      window.clearTimeout(timerA)
-      window.clearTimeout(timerB)
+      for (const timer of timers) window.clearTimeout(timer)
+    }
+
+    motion.addEventListener('change', stopPlayback)
+    return () => {
+      stopPlayback()
+      motion.removeEventListener('change', stopPlayback)
     }
   }, [autoplay])
 
-  const pct = Math.round((step / 5) * 100)
-
   function logStep() {
     setAutoplay(false)
-    setLogged((prev) => prev + 1)
-    setStep((prev) => (prev >= 5 ? 1 : prev + 1))
+    setLogged(logged + 1)
+    setStep(step >= focusSteps ? 1 : step + 1)
   }
+
+  const island = surface === 'Dynamic Island'
+  const minutesLeft = `${String(25 - step * 4).padStart(2, '0')}:40`
+
+  let screen: ReactNode
+  if (surface === 'Android Live Update') {
+    screen = (
+      <div className={`${styles.surface} ${styles.shade}`}>
+        <div className={styles.shadeHeader} aria-hidden="true">
+          <strong>9:41</strong>
+          <span>Thu, Dec 10</span>
+        </div>
+        <article className={styles.notification} aria-label="Deep work Live Update notification">
+          <div className={styles.notificationApp}>
+            <span className={styles.notificationIcon}><Glyph name="bolt" size={8} /></span>
+            Nitro Example · now
+          </div>
+          <div className={styles.notificationBody}>
+            <strong>Deep work</strong>
+            <span>Step {step} of {focusSteps} · {minutesLeft} left</span>
+          </div>
+          <span className={styles.segments} aria-hidden="true">
+            {Array.from({ length: focusSteps }, (_, index) => <span key={index} data-done={index < step} />)}
+          </span>
+          <div className={styles.notificationActions}>
+            <button type="button" onClick={logStep}>Log</button>
+          </div>
+        </article>
+      </div>
+    )
+  } else {
+    screen = (
+      <div className={`${styles.surface} ${styles.lock}`} data-dimmed={island}>
+        <LockClock />
+        {surface === 'Lock Screen' && (
+          <article className={styles.activityBanner} aria-label="Deep work Live Activity">
+            <div className={styles.activityTop}>
+              <span className={styles.activityIcon}><Glyph name="bolt" size={11} /></span>
+              <strong>Deep work</strong>
+              <time>{minutesLeft}</time>
+            </div>
+            <div className={styles.activityRow}>
+              <span>Step {step} of {focusSteps}</span>
+              <button type="button" onClick={logStep}>Log</button>
+            </div>
+            <Progress value={step} total={focusSteps} />
+          </article>
+        )}
+      </div>
+    )
+  }
+
+  const overlay = island ? (
+    <button
+      type="button"
+      className={styles.island}
+      data-expanded={expanded}
+      aria-expanded={expanded}
+      aria-label={expanded ? 'Collapse the Dynamic Island' : 'Expand the Dynamic Island'}
+      onClick={() => {
+        setAutoplay(false)
+        setExpanded(expanded === false)
+      }}
+    >
+      <span className={styles.islandLeading}><Glyph name="bolt" size={expanded ? 13 : 9} /></span>
+      <span className={styles.islandTrailing}>
+        {expanded ? <time>{minutesLeft}</time> : <IslandRing value={step} total={focusSteps} />}
+      </span>
+      <span className={styles.islandDetail}>
+        <strong>Deep work</strong>
+        <span>Step {step} of {focusSteps}</span>
+        <Progress value={step} total={focusSteps} />
+      </span>
+    </button>
+  ) : undefined
 
   return (
     <DemoFigure
       ref={figure}
       file="Focus.activity.tsx"
-      label="Interactive Live Activity showing iOS Lock Screen, Dynamic Island, and Android Live Updates"
-      caption="Tap Log on the Lock Screen or Android notification, or tap the Dynamic Island pill to expand it."
+      label="Interactive Live Activity showing the iOS Lock Screen, Dynamic Island, and Android Live Updates"
+      caption="Tap Log on the Lock Screen or Android notification, or tap the Dynamic Island to expand it."
+      stageClassName={surface === 'Android Live Update' ? styles.shadeStage : styles.lockStage}
+      overlay={overlay}
       onFocusCapture={() => setAutoplay(false)}
       onPointerDownCapture={() => setAutoplay(false)}
       controls={
@@ -534,7 +732,7 @@ export function LiveActivityFigure() {
           label="Activity surface"
           options={['Lock Screen', 'Dynamic Island', 'Android Live Update'] as const}
           value={surface}
-          onChange={(next) => {
+          onChange={next => {
             setAutoplay(false)
             setSurface(next)
           }}
@@ -544,293 +742,292 @@ export function LiveActivityFigure() {
         <>
           <span><b>defineLiveActivity</b>({'{'}</span>
           <span>{'  '}kind: <i>&apos;example-focus&apos;</i>,</span>
-          <span data-active={logged > 0}>{'  '}actions: {'{'} <b>toggleFocusNote</b>() {'{ ... }'} {'}'},</span>
-          <span>{'  '}render(attrs, state) {'{'}</span>
-          <span>{'    '}return {'{'}</span>
-          <span data-active={surface === 'Lock Screen'}>{'      '}systemActionForegroundColor: <i>&apos;#38BDF8&apos;</i>,</span>
-          <span data-active={surface === 'Lock Screen' || surface === 'Android Live Update'}>{'      '}lockScreen: &lt;<b>Button</b> action=<i>&quot;toggleFocusNote&quot;</i>&gt;Log&lt;/<b>Button</b>&gt;,</span>
-          <span data-active={surface === 'Dynamic Island' && expanded === false}>{'      '}compact: {'{'} leading: &lt;<b>Icon</b> /&gt;, trailing: &lt;<b>DateText</b> /&gt; {'}'},</span>
-          <span data-active={surface === 'Dynamic Island' && expanded}>{'      '}expanded: {'{'} bottom: &lt;<b>ProgressBar</b> value={'{'}{step}{'}'} /&gt; {'}'},</span>
-          <span>{'    }'}</span>
-          <span>{'  }'}</span>
+          <span data-active={logged > 0}>{'  '}actions: {'{'} <b>toggleFocusNote</b>() {'{ … }'} {'}'},</span>
+          <span>{'  '}render: (attrs, {'{'} step {'}'}) =&gt; ({'{'}</span>
+          <span data-active={island || surface === 'Android Live Update'}>{'    '}keylineTint: <i>&apos;#FF7A33&apos;</i>,</span>
+          <span data-active={surface !== 'Dynamic Island'}>{'    '}lockScreen: &lt;<b>Column</b>&gt;…&lt;<b>Button</b></span>
+          <span data-active={surface !== 'Dynamic Island'}>{'      '}action=<i>&quot;toggleFocusNote&quot;</i>&gt;Log&lt;/<b>Button</b>&gt;,</span>
+          <span data-active={island && expanded === false}>{'    '}compact: {'{'} leading: &lt;<b>Icon</b> /&gt;,</span>
+          <span data-active={island && expanded === false}>{'      '}trailing: &lt;<b>ProgressRing</b> value={'{step}'} /&gt; {'}'},</span>
+          <span data-active={island && expanded}>{'    '}expanded: {'{'} bottom: &lt;<b>ProgressBar</b></span>
+          <span data-active={island && expanded}>{'      '}value={'{step}'} total={'{5}'} /&gt; {'}'},</span>
+          <span>{'  '}{'})'},</span>
           <span>{'}'})</span>
         </>
       }
     >
-      {surface === 'Android Live Update' ? (
-        <div className={`${styles.wallpaper} ${styles.androidWallpaper}`}>
-          <div className={styles.kicker} style={{ opacity: 0.7 }}>Notification Shade · ProgressStyle</div>
-          <div className={styles.androidNotif}>
-            <div className={styles.widgetRow}>
-              <span className={styles.heading}>Deep Work Focus</span>
-              <span className={`${styles.sub} ${styles.mono}`} style={{ color: '#38bdf8' }}>{pct}%</span>
-            </div>
-            <div className={styles.sub}>Step {step} of 5 · Ongoing Live Update</div>
-            <div className={styles.progressTrack}>
-              <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-            </div>
-            <button type="button" className={styles.notifAction} onClick={logStep}>
-              Log ({logged})
-            </button>
-          </div>
-          {logged > 0 && (
-            <div className={styles.toast}>NitroLiveUpdateActionReceiver -&gt; step {step}</div>
-          )}
-        </div>
-      ) : (
-        <div className={`${styles.wallpaper} ${styles.lockWallpaper}`}>
-          {surface === 'Dynamic Island' ? (
-            <button
-              type="button"
-              className={`${styles.island} ${expanded ? styles.islandExpanded : styles.islandCompact}`}
-              onClick={() => {
-                setAutoplay(false)
-                setExpanded((prev) => prev === false)
-              }}
-            >
-              <div className={styles.widgetRow}>
-                <span style={{ color: '#38bdf8', fontWeight: 700 }}>⚡</span>
-                {expanded && <span className={styles.heading}>Deep Work</span>}
-                <span className={styles.mono} style={{ color: '#38bdf8', fontSize: 9 }}>
-                  {step}/5
-                </span>
-              </div>
-              {expanded && (
-                <>
-                  <div className={styles.progressTrack}>
-                    <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className={styles.sub}>Tap pill to collapse Dynamic Island</div>
-                </>
-              )}
-            </button>
-          ) : (
-            <div className={styles.lockClock}>
-              <span className={styles.lockDate}>Thu, Dec 10</span>
-              <span className={styles.lockTime}>9:41</span>
-            </div>
-          )}
-
-          {surface === 'Lock Screen' && (
-            <div className={`${styles.widgetCard} ${styles.widgetMedium}`} style={{ marginTop: 'auto', minHeight: 88 }}>
-              <div className={styles.widgetRow}>
-                <span className={styles.heading}>Deep Work Focus</span>
-                <span className={`${styles.sub} ${styles.mono}`} style={{ color: '#38bdf8' }}>12:40</span>
-              </div>
-              <div className={styles.widgetRow}>
-                <span className={styles.sub}>Step {step} of 5 {logged > 0 ? `· Logged ${logged}x` : ''}</span>
-                <button
-                  type="button"
-                  className={styles.notifAction}
-                  onClick={logStep}
-                >
-                  Log
-                </button>
-              </div>
-              <div className={styles.progressTrack}>
-                <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      {screen}
     </DemoFigure>
   )
 }
 
+function IslandRing({ value, total }: { value: number; total: number }) {
+  const length = 2 * Math.PI * 9
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className={styles.islandRing}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="9" strokeDasharray={`${(length * value) / total} ${length}`} transform="rotate(-90 12 12)" />
+    </svg>
+  )
+}
+
 type ControlPlatform = 'iOS Control Center' | 'Android Quick Settings'
+type ControlFocus = 'pulse' | 'quiet' | 'config'
+
+const decorativeControls = [{ glyph: 'wifi' }, { glyph: 'bluetooth' }, { glyph: 'flashlight' }, { glyph: 'timer' }] as const
 
 export function ControlsTileFigure() {
   const [platform, setPlatform] = useState<ControlPlatform>('iOS Control Center')
-  const [taps, setTaps] = useState(0)
+  const [count, setCount] = useState(0)
   const [step, setStep] = useState<1 | 5>(1)
   const [quiet, setQuiet] = useState(false)
-  const [focusLine, setFocusLine] = useState<'pulse' | 'quiet' | 'config'>('pulse')
+  const [focus, setFocus] = useState<ControlFocus>('pulse')
+
+  const ios = platform === 'iOS Control Center'
+  const showsQuiet = focus === 'quiet'
+
+  let code: ReactNode
+  if (showsQuiet) {
+    code = (
+      <>
+        <span><b>defineControl</b>({'{'}</span>
+        <span>{'  '}kind: <i>&apos;example-quiet-mode&apos;</i>,</span>
+        <span>{'  '}type: <i>&apos;toggle&apos;</i>, tint: <i>&apos;purple&apos;</i>,</span>
+        <span>{'  '}state() {'{'}</span>
+        <span>{'    '}const quiet = readQuietMode()</span>
+        <span data-active={true}>{'    '}return {'{'} isOn: quiet,</span>
+        <span data-active={true}>{'      '}icon: quiet ? <i>&apos;moon.fill&apos;</i> : <i>&apos;sun.max.fill&apos;</i>,</span>
+        <span data-active={true}>{'      '}status: quiet ? <i>&apos;Silenced&apos;</i> : <i>&apos;Active&apos;</i> {'}'}</span>
+        <span>{'  }'},</span>
+        <span data-active={true}>{'  '}<b>perform</b>(isOn) {'{'} <span className={styles.codeComment}>{`// ${String(quiet)}`}</span></span>
+        <span>{'    '}Widgets.setData(<i>&apos;example-quiet-mode&apos;</i>, isOn)</span>
+        <span>{'  }'},</span>
+        <span>{'}'})</span>
+      </>
+    )
+  } else {
+    code = (
+      <>
+        <span><b>defineControl</b>({'{'}</span>
+        <span>{'  '}kind: <i>&apos;example-pulse&apos;</i>,</span>
+        <span>{'  '}type: <i>&apos;button&apos;</i>, tint: <i>&apos;#D94A00&apos;</i>,</span>
+        <span data-active={focus === 'config'}>{'  '}promptsForUserConfiguration: <b>true</b>,</span>
+        <span data-active={focus === 'config'}>{'  '}parameters: [{'{'} name: <i>&apos;step&apos;</i>, type: <i>&apos;number&apos;</i>,</span>
+        <span data-active={focus === 'config'}>{'    '}default: 1 {'}'}] <b>as const</b>,</span>
+        <span data-active={focus === 'pulse'}>{'  '}state({'{'} configuration {'}'}) {'{'}</span>
+        <span data-active={focus === 'pulse'}>{'    '}return {'{'} title: <i>`Pulse (${'{count}'})`</i>,</span>
+        <span data-active={true}>{'      '}status: <i>`+${'{configuration.step}'}`</i> {'}'} <span className={styles.codeComment}>{`// +${step}`}</span></span>
+        <span>{'  '}{'}'},</span>
+        <span data-active={focus === 'pulse'}>{'  '}<b>perform</b>({'{'} configuration {'}'}) {'{ … }'},</span>
+        <span>{'}'})</span>
+      </>
+    )
+  }
 
   return (
     <DemoFigure
-      file="Pulse.control.ts"
-      label="Interactive Control Center and Android Quick Settings Tile demo"
-      caption="Tap Nitro Pulse or Quiet Mode, or toggle the step parameter to configure the control."
+      file={showsQuiet ? 'QuietMode.control.ts' : 'Pulse.control.ts'}
+      label="Interactive Control Center and Android Quick Settings tile demo"
+      caption="Tap Pulse or Quiet Mode, or change Pulse's step parameter to configure the control."
+      stageClassName={ios ? styles.lockStage : styles.shadeStage}
       controls={<Choices label="Control surface" options={['iOS Control Center', 'Android Quick Settings'] as const} value={platform} onChange={setPlatform} />}
-      code={
-        <>
-          <span><b>defineControl</b>({'{'}</span>
-          <span>{'  '}kind: <i>&apos;example-pulse&apos;</i>, type: <i>&apos;button&apos;</i>,</span>
-          <span data-active={focusLine === 'config'}>{'  '}promptsForUserConfiguration: <b>true</b>,</span>
-          <span>{'  '}push: <b>true</b>,</span>
-          <span data-active={focusLine === 'config'}>{'  '}parameters: [{'{'} name: <i>&apos;step&apos;</i>, default: {step} {'}'}],</span>
-          <span data-active={focusLine === 'pulse'}>{'  '}state({'{'} configuration {'}'}) {'{'}</span>
-          <span data-active={focusLine === 'pulse'}>{'    '}return {'{'} title: <i>`Pulse (${taps})`</i>, status: <i>`+${step}`</i> {'}'}</span>
-          <span>{'  }'},</span>
-          <span data-active={focusLine === 'quiet'}>{'  '}perform(isOn) {'{'} Widgets.setData(<i>&apos;quiet&apos;</i>, {String(quiet)}) {'}'}</span>
-          <span>{'}'})</span>
-        </>
-      }
+      code={code}
     >
-      <div className={`${styles.wallpaper} ${styles.controlWallpaper}`}>
-        <div className={styles.widgetRow}>
-          <span className={styles.kicker}>
-            {platform === 'iOS Control Center' ? 'Control Center' : 'Quick Settings'}
-          </span>
+      <div className={`${styles.surface} ${ios ? styles.controlCenter : styles.shade}`}>
+        {ios === false && (
+          <>
+            <div className={styles.shadeHeader} aria-hidden="true">
+              <strong>9:41</strong>
+              <span>Thu, Dec 10</span>
+            </div>
+            <span className={styles.brightness} aria-hidden="true"><span><Glyph name="sun" size={11} /></span></span>
+          </>
+        )}
+        <div className={ios ? styles.ccGrid : styles.qsGrid}>
           <button
             type="button"
-            className={styles.chip}
-            style={{ color: '#e2e8f0', borderColor: '#ffffff33' }}
+            className={ios ? styles.ccTile : styles.qsTile}
+            data-control="pulse"
+            data-on={count > 0}
             onClick={() => {
-              setFocusLine('config')
-              setStep((prev) => (prev === 1 ? 5 : 1))
+              setFocus('pulse')
+              setCount(count + step)
             }}
           >
-            Step: +{step}
-          </button>
-        </div>
-
-        <div className={styles.controlGrid}>
-          <button
-            type="button"
-            className={platform === 'iOS Control Center' ? `${styles.controlTile} ${styles.controlTilePulse}` : styles.qsTile}
-            data-on={platform === 'Android Quick Settings' && taps > 0}
-            onClick={() => {
-              setFocusLine('pulse')
-              setTaps((prev) => prev + step)
-            }}
-          >
-            <span style={{ fontSize: 14 }}>⚡</span>
-            <span>
-              <strong style={{ display: 'block', fontSize: 9.5 }}>Pulse ({taps})</strong>
-              <span style={{ fontSize: 8, opacity: 0.78 }}>+{step} per tap</span>
+            <span className={styles.tileIcon}><Glyph name="bolt" size={ios ? 13 : 12} /></span>
+            <span className={styles.tileText}>
+              <strong>Pulse ({count})</strong>
+              <small>+{step}</small>
             </span>
           </button>
-
           <button
             type="button"
-            className={platform === 'iOS Control Center' ? styles.controlTile : styles.qsTile}
+            role="switch"
+            aria-checked={quiet}
+            className={ios ? styles.ccTile : styles.qsTile}
+            data-control="quiet"
             data-on={quiet}
             onClick={() => {
-              setFocusLine('quiet')
-              setQuiet((prev) => prev === false)
+              setFocus('quiet')
+              setQuiet(quiet === false)
             }}
           >
-            <span style={{ fontSize: 14 }}>{quiet ? '🌙' : '☀️'}</span>
-            <span>
-              <strong style={{ display: 'block', fontSize: 9.5 }}>Quiet Mode</strong>
-              <span style={{ fontSize: 8, opacity: 0.82 }}>{quiet ? 'Silenced' : 'Active'}</span>
+            <span className={styles.tileIcon}><Glyph name={quiet ? 'moon' : 'sun'} size={ios ? 13 : 12} /></span>
+            <span className={styles.tileText}>
+              <strong>Quiet Mode</strong>
+              <small>{quiet ? 'Silenced' : 'Active'}</small>
             </span>
           </button>
+          {decorativeControls.map(item => (
+            <span key={item.glyph} className={ios ? styles.ccRound : styles.qsRound} aria-hidden="true">
+              <span className={styles.tileIcon}><Glyph name={item.glyph} size={12} /></span>
+            </span>
+          ))}
         </div>
-
-        <div className={styles.toast}>
-          {platform === 'iOS Control Center'
-            ? `ControlPushHandler: active · step=${step}`
-            : `NitroTileService: live update · step=${step}`}
+        <div className={ios ? styles.ccConfig : styles.qsConfig}>
+          <span>Pulse step</span>
+          <div role="group" aria-label="Pulse step">
+            {([1, 5] as const).map(value => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={step === value}
+                onClick={() => {
+                  setFocus('config')
+                  setStep(value)
+                }}
+              >
+                +{value}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </DemoFigure>
   )
 }
 
+type WorkerPhase = 'idle' | 'booting' | 'done' | 'pinned'
+
 export function AndroidWidgetsFigure() {
   const [seconds, setSeconds] = useState(595)
-  const [enabled, setEnabled] = useState(false)
-  const [workerPhase, setWorkerPhase] = useState<'idle' | 'booting' | 'done'>('idle')
+  const [quiet, setQuiet] = useState(false)
+  const [phase, setPhase] = useState<WorkerPhase>('idle')
   const [pinning, setPinning] = useState(false)
+  const bootTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setSeconds((prev) => (prev <= 1 ? 600 : prev - 1))
+      setSeconds(previous => (previous <= 1 ? 600 : previous - 1))
     }, 1000)
-    return () => window.clearInterval(id)
+    return () => {
+      window.clearInterval(id)
+      window.clearTimeout(bootTimer.current)
+    }
   }, [])
 
-  const mins = String(Math.floor(seconds / 60)).padStart(2, '0')
-  const secs = String(seconds % 60).padStart(2, '0')
+  const chronometer = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 
-  function triggerHeadlessToggle() {
+  function toggleQuiet() {
+    const next = quiet === false
     setPinning(false)
-    setWorkerPhase('booting')
-    window.setTimeout(() => {
-      setEnabled((prev) => prev === false)
-      setWorkerPhase('done')
-    }, 380)
+    setPhase('booting')
+    window.clearTimeout(bootTimer.current)
+    bootTimer.current = window.setTimeout(() => {
+      setQuiet(next)
+      setPhase('done')
+    }, 600)
   }
 
-  let workerStatus: string
-  if (workerPhase === 'booting') workerStatus = 'NitroWidgetWorker booting Hermes...'
-  else if (workerPhase === 'done') workerStatus = `Redrawn headlessly (${enabled ? 'ON' : 'OFF'})`
-  else workerStatus = 'Tap ON/OFF to test cold refresh'
+  let status: string
+  if (phase === 'booting') status = 'Waking NitroWidgetWorker'
+  else if (phase === 'done') status = `Redrawn headlessly · Quiet ${quiet ? 'on' : 'off'}`
+  else if (phase === 'pinned') status = 'Pinned example-visuals'
+  else status = 'App process stopped'
 
   return (
     <DemoFigure
       file="src/index.tsx"
-      label="Interactive Android Jetpack Glance demo with live Chronometer, headless WorkManager, and widget pinning"
-      caption="Toggle the widget while the app is force-stopped, or test Widgets.requestPin()."
+      label="Interactive Android Glance demo with a live Chronometer, headless WorkManager refresh, and widget pinning"
+      caption="Flip the switch while the app process is stopped, or pin a widget with Widgets.requestPin()."
+      stageClassName={styles.androidStage}
       code={
         <>
-          <span data-active={workerPhase === 'idle' && pinning === false}><b>Widgets.register</b>(exampleWidgets, {'{'}</span>
+          <span data-active={phase === 'idle' && pinning === false}><b>Widgets.register</b>(exampleWidgets, {'{'}</span>
           <span>{'  '}scheme: <i>&apos;myapp&apos;</i>,</span>
           <span>{'  '}controls: [pulseControl, quietModeControl],</span>
           <span>{'  '}activities: [focusActivity],</span>
           <span>{'}'})</span>
           <span>{' '}</span>
-          <span data-active={pinning}>await <b>Widgets.requestPin</b>(<i>&apos;example-visuals&apos;</i>)</span>
+          <span data-active={pinning || phase === 'pinned'}>await <b>Widgets.requestPin</b>(<i>&apos;example-visuals&apos;</i>)</span>
           <span data-active={pinning}>await <b>Widgets.updatePreview</b>(<i>&apos;example-visuals&apos;</i>)</span>
           <span>{' '}</span>
-          <span data-active={workerPhase !== 'idle'}>{'// Cold tap -> NitroWidgetWorker boots Hermes'}</span>
-          <span data-active={workerPhase !== 'idle'}>{'// + StorageModule (MMKV) + Material Symbols'}</span>
+          <span data-active={phase === 'booting' || phase === 'done'} className={styles.codeComment}>{'// Cold taps wake NitroWidgetWorker, which'}</span>
+          <span data-active={phase === 'booting' || phase === 'done'} className={styles.codeComment}>{'// boots Hermes and redraws the widget.'}</span>
         </>
       }
     >
-      <div className={`${styles.wallpaper} ${styles.androidWallpaper}`}>
-        <div className={`${styles.widgetCard} ${styles.widgetMedium}`} style={{ minHeight: 62 }}>
-          <div className={styles.widgetRow}>
-            <span className={styles.kicker} style={{ color: '#38bdf8' }}>Chronometer</span>
-            <span className={`${styles.heading} ${styles.mono}`} style={{ color: '#34d399' }}>
-              {mins}:{secs}
-            </span>
+      <div className={`${styles.surface} ${styles.android}`}>
+        <div className={styles.glanceHeader} aria-hidden="true">
+          <strong>Thursday, Dec 10</strong>
+          <span>Focus block until 10:00</span>
+        </div>
+        <article className={styles.focusWidget} aria-label="Focus widget">
+          <div className={styles.focusTime}>
+            <span><Glyph name="timer" size={10} />Focus</span>
+            <strong>{chronometer}</strong>
           </div>
-          <div className={styles.widgetRow}>
-            <span className={styles.sub}>Glance RemoteViews · Live tick</span>
+          <div className={styles.focusSwitch}>
+            <span aria-hidden="true">Quiet</span>
             <button
               type="button"
-              className={styles.widgetBtn}
-              style={{ background: enabled ? '#059669' : '#312e81', padding: '4px 9px' }}
-              onClick={triggerHeadlessToggle}
+              role="switch"
+              aria-checked={quiet}
+              aria-label="Quiet"
+              className={styles.m3Switch}
+              data-busy={phase === 'booting'}
+              onClick={toggleQuiet}
             >
-              {enabled ? 'ON' : 'OFF'}
+              <span>{quiet && <Glyph name="check" size={8} />}</span>
             </button>
           </div>
-        </div>
+        </article>
+        <output className={styles.workerPill} data-phase={phase} aria-live="polite">
+          <span aria-hidden="true" />
+          {status}
+        </output>
 
-        <div className={styles.workerLog}>
-          <div>PID: {workerPhase === 'idle' ? 'dead (force-stopped)' : 'headless WorkManager'}</div>
-          <div>
-            State: <strong>{workerStatus}</strong>
-          </div>
-        </div>
+        <button type="button" className={styles.pinButton} onClick={() => setPinning(true)}>
+          <Glyph name="plus" size={11} />
+          Pin widget
+        </button>
 
-        {pinning ? (
-          <div className={styles.sheet} style={{ marginTop: 'auto' }}>
-            <div className={styles.sheetHeader}>
-              <span>Add to Home screen</span>
-              <span style={{ fontSize: 8, opacity: 0.6 }}>API 35 preview</span>
-            </div>
-            <div className={styles.sub} style={{ opacity: 0.85 }}>
-              EXTRA_APPWIDGET_PREVIEW rendered live from Glance.
-            </div>
-            <button type="button" className={styles.widgetBtn} onClick={() => setPinning(false)}>
-              Add automatically
-            </button>
+        {pinning && (
+          <div className={styles.scrim}>
+            <section className={styles.pinSheet} aria-label="Add to Home screen">
+              <span className={styles.sheetHandle} aria-hidden="true" />
+              <strong>Add to Home screen</strong>
+              <div className={styles.pinPreview} aria-hidden="true">
+                <span className={styles.pinPreviewTitle}>Coast walk<small>12.4 km</small></span>
+                <span className={styles.bars}>
+                  {weekBars.map((height, index) => <span key={index} style={{ height: `${height}%` }} />)}
+                </span>
+              </div>
+              <span className={styles.pinCaption}>Visuals · 4 × 2 · Live preview</span>
+              <div className={styles.pinActions}>
+                <button type="button" onClick={() => setPinning(false)}>Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPinning(false)
+                    setPhase('pinned')
+                  }}
+                >
+                  Add
+                </button>
+              </div>
+            </section>
           </div>
-        ) : (
-          <button
-            type="button"
-            className={styles.widgetBtn}
-            style={{ marginTop: 'auto', background: '#0284c7' }}
-            onClick={() => setPinning(true)}
-          >
-            Pin Widget (requestPin)
-          </button>
         )}
       </div>
     </DemoFigure>
