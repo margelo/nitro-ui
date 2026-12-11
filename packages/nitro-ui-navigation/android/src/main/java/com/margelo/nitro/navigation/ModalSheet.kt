@@ -32,6 +32,7 @@ class ModalSheet : BottomSheetDialogFragment() {
   lateinit var onUserDismiss: () -> Unit
   private lateinit var handle: BottomSheetDragHandleView
   private lateinit var toolbar: Toolbar
+  private lateinit var actions: HeaderActions
   private lateinit var content: FragmentContainerView
   private var defaultShape: ShapeAppearanceModel? = null
   private val back =
@@ -62,6 +63,7 @@ class ModalSheet : BottomSheetDialogFragment() {
     handleLayout.gravity = Gravity.CENTER_HORIZONTAL
     root.addView(handle, handleLayout)
     toolbar = Toolbar(context)
+    actions = HeaderActions(toolbar)
     val density = resources.displayMetrics.density
     val toolbarHeight = (56 * density).toInt()
     val toolbarLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight)
@@ -176,6 +178,7 @@ class ModalSheet : BottomSheetDialogFragment() {
 
   fun updateHeader() {
     toolbar.title = screen.title ?: ""
+    actions.update(screen.headerRightItems)
     toolbar.visibility = if (screen.headerShown) View.VISIBLE else View.GONE
     back.isEnabled = screen.onAndroidBackPress != null
   }

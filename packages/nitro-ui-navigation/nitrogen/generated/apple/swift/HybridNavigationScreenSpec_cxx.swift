@@ -193,6 +193,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.headerTintColor = headerTintColor
   }
 
+  public final func getHeaderRightItems() -> [NativeHeaderButton] {
+    let value = __implementation.headerRightItems
+    return value
+  }
+
+  public final func setHeaderRightItems(headerRightItems: [NativeHeaderButton]) -> Void {
+    __implementation.headerRightItems = headerRightItems
+  }
+
   public final func getSharedElementId() -> String? {
     let value = __implementation.sharedElementId
     return value

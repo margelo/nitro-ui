@@ -62,6 +62,12 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   override var presentation: ScreenPresentation = ScreenPresentation.CARD
 
+  override var headerRightItems: Array<NativeHeaderButton> = emptyArray()
+    set(value) {
+      field = value
+      onOptionsChanged?.invoke()
+    }
+
   internal var onOptionsChanged: (() -> Unit)? = null
 
   override var tabBarImage: TabBarImage? = null

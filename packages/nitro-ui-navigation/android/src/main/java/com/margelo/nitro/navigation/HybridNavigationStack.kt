@@ -396,7 +396,7 @@ private constructor(
     val canGoBack = index >= minimumScreens
     val action = if (canGoBack && active) onToolbarBack else null
     val visibilityChanged = surface.updateHeader(
-      screen.title, screen.headerTintArgb, screen.headerShown, canGoBack, action,
+      screen.title, screen.headerTintArgb, screen.headerShown, screen.headerRightItems, canGoBack, action,
     )
     val gesture = backGesture
     if (visibilityChanged && gesture?.phase == BackGesturePhase.TRACKING &&

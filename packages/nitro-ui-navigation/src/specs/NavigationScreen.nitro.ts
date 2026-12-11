@@ -7,6 +7,18 @@ export * from '#nitro/NavigationScreen'
 /** An image shown in the native tab bar. */
 export type TabBarImage = Image | ImageLoader
 
+/** A button in the native navigation bar. */
+export interface NativeHeaderButton {
+  /** The button's text, or its accessibility label when it shows an icon. */
+  label: string
+  /** The button's icon. */
+  image: TabBarImage | undefined
+  /** The SF Symbol shown on iOS, in place of {@linkcode image}. */
+  sfSymbol: string | undefined
+  disabled: boolean
+  onPress: () => void
+}
+
 /** How a stack shows a screen: pushed onto it, or presented as a sheet over the screens below. */
 export type ScreenPresentation = 'card' | 'modal'
 
@@ -35,6 +47,8 @@ export declare class NavigationScreen extends View {
   title: string | undefined
   /** The color of the navigation bar title and back button as an unsigned 32-bit 0xRRGGBBAA sRGB number. Defaults to the system color. */
   headerTintColor: number | undefined
+  /** Buttons at the trailing edge of the navigation bar, in reading order. */
+  headerRightItems: NativeHeaderButton[]
   /** Identifies the view pair used when entering and leaving this screen. */
   sharedElementId: string | undefined
   /** The native tab bar image. */

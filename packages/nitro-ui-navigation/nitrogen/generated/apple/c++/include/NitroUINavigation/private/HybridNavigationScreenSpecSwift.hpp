@@ -69,6 +69,8 @@ namespace margelo::nitro::navigation {
     void setTitle(const swift::Optional<swift::String>& title);
     swift::Optional<double> getHeaderTintColor();
     void setHeaderTintColor(const swift::Optional<double>& headerTintColor);
+    swift::Array<::NitroUINavigation::NativeHeaderButton> getHeaderRightItems();
+    void setHeaderRightItems(const swift::Array<::NitroUINavigation::NativeHeaderButton>& headerRightItems);
     swift::Optional<swift::String> getSharedElementId();
     void setSharedElementId(const swift::Optional<swift::String>& sharedElementId);
     swift::Optional<::NitroUINavigation::TabBarImage_cxx> getTabBarImage();

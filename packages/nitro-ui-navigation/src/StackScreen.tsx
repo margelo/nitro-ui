@@ -1,5 +1,6 @@
-import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
+import { nativeHeaderButtons, type HeaderButton } from './HeaderOptions'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
@@ -10,6 +11,7 @@ export function StackScreen({
   title,
   headerShown,
   headerTintColor,
+  headerRightItems,
   presentation,
   onAndroidBackPress,
   androidBackTransition,
@@ -26,6 +28,7 @@ export function StackScreen({
   title: string
   headerShown: boolean
   headerTintColor: ColorValue | undefined
+  headerRightItems?: HeaderButton[]
   presentation: ScreenPresentation
   onAndroidBackPress?: () => void
   androidBackTransition?: AndroidBackTransition
@@ -40,6 +43,7 @@ export function StackScreen({
 }) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
+  const nativeHeaderRightItems = useMemo(() => nativeHeaderButtons(headerRightItems), [headerRightItems])
   useLayoutEffect(() => {
     if (onAndroidBackPress === undefined) return
     screen.onAndroidBackPress = onAndroidBackPress
@@ -57,6 +61,7 @@ export function StackScreen({
         title={title}
         headerShown={headerShown}
         headerTintColor={headerTintColor}
+        headerRightItems={nativeHeaderRightItems}
         presentation={presentation}
         sharedElementId={sharedElementId}
         sheetAllowedDetents={sheetAllowedDetents}

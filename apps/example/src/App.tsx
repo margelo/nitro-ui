@@ -33,6 +33,7 @@ import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
+import { HeaderItemsScreen } from './HeaderItemsScreen';
 import homeIcon from './assets/icons/home.svg';
 import sidebarIcon from './assets/icons/sidebar.svg';
 import textIcon from './assets/icons/text.svg';
@@ -55,6 +56,7 @@ type Routes = {
   Modal: undefined
   NestedModal: undefined
   SheetOptions: undefined
+  HeaderItems: undefined
 } & ImageRoutes
 
 type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: undefined }
@@ -66,6 +68,9 @@ const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
 function ModalScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
+  useLayoutEffect(() => {
+    navigation.setOptions({ headerRightItems: [{ type: 'button', label: 'Done', onPress: () => navigation.goBack() }] });
+  }, [navigation]);
   return (
     <ScrollView>
       <ScrollViewContent>
@@ -183,6 +188,7 @@ function HomeScreen() {
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
+          <Item text="Header items" onTap={() => navigation.push('HeaderItems')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -244,6 +250,7 @@ function ExamplesTab() {
               sheetGrabberVisible: true,
             }}
           />
+          <Stack.Screen name="HeaderItems" component={HeaderItemsScreen} options={{ title: 'Header items' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />

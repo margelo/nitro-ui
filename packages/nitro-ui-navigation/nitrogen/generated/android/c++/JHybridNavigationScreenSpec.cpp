@@ -21,10 +21,12 @@
 #include <NitroUINavigation/private/JAndroidBackTransitionInput.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroUINavigation/private/JNativeHeaderButton.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <memory>
 
@@ -47,6 +49,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("androidBackTransition", &JHybridNavigationScreenSpec::getAndroidBackTransition, &JHybridNavigationScreenSpec::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
       clazz.registerHybridProperty("headerTintColor", &JHybridNavigationScreenSpec::getHeaderTintColor, &JHybridNavigationScreenSpec::setHeaderTintColor);
+      clazz.registerHybridProperty("headerRightItems", &JHybridNavigationScreenSpec::getHeaderRightItems, &JHybridNavigationScreenSpec::setHeaderRightItems);
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
@@ -152,6 +155,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setHeaderTintColor(const jni::local_ref<JOptional<jni::JDouble>>& headerTintColor) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* headerTintColor */)>("setHeaderTintColor");
     __method(_javaPart, CxxPart::getClass(), headerTintColor);
+  }
+  jni::local_ref<jni::JArrayClass<JNativeHeaderButton>> JHybridNavigationScreenSpec::getHeaderRightItems() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JNativeHeaderButton>>()>("getHeaderRightItems");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderRightItems(const jni::local_ref<jni::JArrayClass<JNativeHeaderButton>>& headerRightItems) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JNativeHeaderButton>> /* headerRightItems */)>("setHeaderRightItems");
+    __method(_javaPart, CxxPart::getClass(), headerRightItems);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getSharedElementId() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getSharedElementId");

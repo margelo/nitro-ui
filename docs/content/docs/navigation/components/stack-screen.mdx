@@ -48,3 +48,21 @@ These fields go inside `options` or `screenOptions`.
 | `headerShown` | `boolean` | Show the native navigation bar. Defaults to `true`. |
 | `onAndroidBackPress` | `() => void` | Handle Android system Back while this screen is focused, including at the root of a stack. |
 | `sharedElementId` | `string` | Select the shared element for the transition into and out of this screen. Supported on iOS 18+ and Android. |
+| `headerRightItems` | `HeaderButton[]` | Buttons at the trailing edge of the navigation bar, in reading order. |
+
+### Header buttons
+
+Each button needs a `label`. Without an `icon` the button shows it, and with one it becomes the accessibility label. The `icon` takes the same values as `tabBarIcon`: an image on both platforms, or an SF Symbol on iOS. On Android, buttons that don't fit move into the overflow menu.
+
+```tsx
+navigation.setOptions({
+  headerRightItems: [
+    {
+      type: 'button',
+      label: 'Add',
+      icon: Platform.select({ ios: { sfSymbol: 'plus' }, android: addIcon }),
+      onPress: addNote,
+    },
+  ],
+})
+```

@@ -21,6 +21,7 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var androidBackTransition: (any Callback<(/* input */ AndroidBackTransitionInput), AndroidBackTransitionFrame>)? { get set }
   var title: String? { get set }
   var headerTintColor: Double? { get set }
+  var headerRightItems: [NativeHeaderButton] { get set }
   var sharedElementId: String? { get set }
   var tabBarImage: TabBarImage? { get set }
   var tabBarSFSymbol: String? { get set }

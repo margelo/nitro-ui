@@ -60,6 +60,7 @@
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/TabBarImage-Swift.hpp>
+#include <NitroUINavigation/private/NativeHeaderButton-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSplitSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>

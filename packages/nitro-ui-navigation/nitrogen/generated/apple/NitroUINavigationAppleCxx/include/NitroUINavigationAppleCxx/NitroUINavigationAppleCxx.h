@@ -57,6 +57,8 @@ namespace NitroUIRenderer { class HybridImageSpec_cxx; }
 namespace NitroUIRenderer { class HybridImageLoaderSpec_cxx; }
 // Forward declaration of `TabBarImage_cxx` to properly resolve imports.
 namespace NitroUINavigation { class TabBarImage_cxx; }
+// Forward declaration of `NativeHeaderButton` to properly resolve imports.
+namespace NitroUINavigation { class NativeHeaderButton; }
 // Forward declaration of `HybridNavigationSharedElementSpec_cxx` to properly resolve imports.
 namespace NitroUINavigation { class HybridNavigationSharedElementSpec_cxx; }
 // Forward declaration of `HybridNavigationSplitSpec_cxx` to properly resolve imports.

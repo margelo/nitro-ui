@@ -53,6 +53,12 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   private(set) var headerTint: UIColor?
   private var needsHeaderTintUpdate = false
 
+  var headerRightItems: [NativeHeaderButton] = [] {
+    didSet { needsHeaderItemsUpdate = true }
+  }
+
+  private var needsHeaderItemsUpdate = false
+
   var sharedElementId: String? {
     didSet {
       if #available(iOS 18, *), sharedElementId != oldValue {
@@ -99,6 +105,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
       needsHeaderTintUpdate = false
       try updateHeaderTint()
     }
+    if needsHeaderItemsUpdate {
+      needsHeaderItemsUpdate = false
+      try updateHeaderItems()
+    }
     if needsSheetUpdate {
       needsSheetUpdate = false
       try updateSheet()
@@ -128,6 +138,48 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     // The stack or split that shows the screen tints the back button for it.
     (parentReference as? HybridNavigationStack)?.headerTintChanged(in: controller)
     (parentReference as? HybridNavigationSplit)?.headerTintChanged(in: controller)
+  }
+
+  private func updateHeaderItems() throws {
+    // UIKit lists trailing items from the edge inward.
+    viewController.viewController.navigationItem.rightBarButtonItems = try headerRightItems.reversed().map(barButtonItem)
+  }
+
+  private func barButtonItem(_ button: NativeHeaderButton) throws -> UIBarButtonItem {
+    let onPress = button.onPress
+    let action = UIAction { _ in
+      do {
+        try onPress.callSync()
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+    let item = UIBarButtonItem(title: button.label, image: nil, primaryAction: action, menu: nil)
+    item.accessibilityLabel = button.label
+    item.isEnabled = !button.disabled
+    if let symbol = button.sfSymbol {
+      guard let image = UIImage(systemName: symbol) else {
+        throw RuntimeError("No SF Symbol named \"\(symbol)\" found.")
+      }
+      setImage(image, of: item)
+      return item
+    }
+    switch button.image {
+    case .first(let image):
+      setImage(image.uiImage, of: item)
+    case .second(let loader):
+      let promise = try loader.loadImage()
+      Task { @MainActor in
+        do {
+          setImage(try await promise.await().uiImage, of: item)
+        } catch {
+          UIErrorHandler.report(error)
+        }
+      }
+    case nil:
+      break
+    }
+    return item
   }
 
   /// The sheet's heights, where an empty list means the system's default, like no list.
@@ -244,4 +296,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   func setFrame(frame: Frame) throws {
     // UIKit positions the screen root during transitions. The layout engine positions its children.
   }
+}
+
+/// Shows the icon in place of the button's text, which stays its accessibility label.
+private func setImage(_ image: UIImage, of item: UIBarButtonItem) {
+  item.image = image
+  item.title = nil
 }

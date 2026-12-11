@@ -76,6 +76,12 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var headerRightItems: Array<NativeHeaderButton>
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var sharedElementId: String?
 
   @get:DoNotStrip

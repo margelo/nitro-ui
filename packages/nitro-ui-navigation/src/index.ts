@@ -10,6 +10,7 @@ export {
   type AndroidBackTransitionInput,
   type AndroidBackTransitionStyle,
 } from './specs/AndroidBackTransition'
+export type { HeaderButton } from './HeaderOptions'
 export { SharedElement, type SharedElementProps } from './SharedElement'
 export type { SplitNavigationOptions } from './SplitNavigationOptions'
 export type { SplitNavigationProp } from './SplitNavigationProp'

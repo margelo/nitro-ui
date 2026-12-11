@@ -19,6 +19,7 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
   private val toolbar = Toolbar(context)
   private val headerBackground =
     MaterialColors.getColor(context, android.R.attr.colorBackground, "NavigationStackScreen")
+  private val actions = HeaderActions(toolbar)
   private var navigationIconTint: Int? = null
   private var systemInsets = Insets.NONE
 
@@ -40,9 +41,11 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     title: String?,
     tint: Int?,
     shown: Boolean,
+    buttons: Array<NativeHeaderButton>,
     canGoBack: Boolean,
     onBack: View.OnClickListener?,
   ): Boolean {
+    actions.update(buttons)
     toolbar.title = headerTitle(title.orEmpty(), tint)
     if (canGoBack != (toolbar.navigationIcon != null) || (canGoBack && tint != navigationIconTint)) {
       if (canGoBack) {
