@@ -163,10 +163,12 @@ export function createNitroRenderer(rootView: View) {
       }
     },
 
-    finalizeInitialChildren() {
-      // Called when the render phase is finishing (next is committing it).
-      // Returning false for now as at this point i don't see that there is any additional work we'd like to do.
-      return false;
+    finalizeInitialChildren(_instance, _type, props) {
+      return props[committedProp] != null;
+    },
+
+    commitMount(instance, type, props) {
+      reconcilerViewRegistry.propSetters[type]?.[committedProp]?.(instance, props[committedProp]);
     },
 
     getRootHostContext() {
@@ -369,6 +371,10 @@ function insertBefore(parent: View, child: View, beforeChild: View): void {
   nitroLayout.NLInsertBefore(parentNode, childNode, beforeNode);
 }
 
+// A UIKit gesture recognizer belongs to one view, so attaching it moves it off the view that had it. React can render
+// a view and then discard it, for example when a transition suspends, so recognizers are attached in commitMount.
+const committedProp = "gestureRecognizers";
+
 const updatePropsOnView = ((
   view: View,
   type: ReconcilerElementType,
@@ -401,6 +407,9 @@ const updatePropsOnView = ((
   for (const key in props) {
     const propSetter = propSetters?.[key]
     if (propSetter == null) {
+      continue
+    }
+    if (prevProps === undefined && key === committedProp) {
       continue
     }
     const propValue = props[key]
