@@ -17,10 +17,10 @@ function sortBreakpoints<T extends Breakpoints>(
   for (const name in breakpoints) {
     if (!Object.prototype.hasOwnProperty.call(breakpoints, name)) continue
     const minWidth = breakpoints[name]
-    if (minWidth === undefined) continue
     if (__DEV__ && (typeof minWidth !== 'number' || !Number.isFinite(minWidth) || minWidth < 0)) {
       throw new Error(`Breakpoint "${name}" must be a non-negative finite number.`)
     }
+    if (minWidth === undefined) continue
     entries.push({ name: name, minWidth: minWidth })
   }
   if (entries.length === 0) {

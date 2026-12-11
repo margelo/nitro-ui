@@ -19,6 +19,7 @@ private constructor(
   private var isDisposed = false
   private val sizeListeners = mutableSetOf<Callback<(Size) -> Unit>>()
   private var observedView: View? = null
+  private var pendingShowLifecycle: Lifecycle? = null
   private var lastSize = Size(0.0, 0.0)
   private val layoutChangeListener =
     View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
@@ -59,6 +60,8 @@ private constructor(
   }
 
   override fun onActivityDetached() {
+    pendingShowLifecycle?.removeObserver(showOnStart)
+    pendingShowLifecycle = null
     observedView?.removeOnLayoutChangeListener(layoutChangeListener)
     observedView = null
   }
@@ -67,6 +70,8 @@ private constructor(
     if (isDisposed) return
     isDisposed = true
     AndroidHost.unregister(this)
+    pendingShowLifecycle?.removeObserver(showOnStart)
+    pendingShowLifecycle = null
     observedView?.removeOnLayoutChangeListener(layoutChangeListener)
     observedView = null
     sizeListeners.clear()
@@ -137,14 +142,17 @@ private constructor(
   }
 
   override fun makeKeyAndVisible() {
-    if (controller.fragment.isAdded) return
+    if (isDisposed || controller.fragment.isAdded) return
     val activity = AndroidHost.activity
     // Fragments can't change once the Activity has saved its state, so this waits for its next start.
     if (activity.supportFragmentManager.isStateSaved) {
+      pendingShowLifecycle?.removeObserver(showOnStart)
+      pendingShowLifecycle = activity.lifecycle
       activity.lifecycle.addObserver(showOnStart)
       return
     }
-    activity.lifecycle.removeObserver(showOnStart)
+    pendingShowLifecycle?.removeObserver(showOnStart)
+    pendingShowLifecycle = null
     val root = AndroidHost.rootContainer
     val transaction = activity.supportFragmentManager.beginTransaction()
     transaction.replace(root.id, controller.fragment)

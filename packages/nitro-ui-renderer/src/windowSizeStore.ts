@@ -39,6 +39,9 @@ function createWindowSizeStore(window: Window): WindowSizeStore {
 
   const subscribe = (onChange: () => void): (() => void) => {
     if (subscription === undefined) {
+      // Clear any pre-subscribe task read so React's post-subscribe snapshot check sees resizes
+      // that happened between render and subscription.
+      hasTaskRead = false
       subscription = window.addOnSizeChangedListener(() => {
         // Treat the native resize event as an invalidation rather than deduping against `snapshot`.
         // Another render in the same layout pass may have refreshed `snapshot` via `getSnapshot()`,
