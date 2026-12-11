@@ -4,6 +4,7 @@ import { useOnScroll } from "../hooks/useOnScroll";
 import type { LayoutStyleProps } from "../types/LayoutStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
+import { extractCompiledLayout } from "../CompiledStyle";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { SharedViewProps } from "./View";
@@ -61,11 +62,13 @@ export function ScrollView({ layout, onScroll, ref, ...props }: ScrollViewProps)
     if (view === null) throw new Error("ScrollView native view is not mounted.");
     return view;
   }, [nativeRef]);
+  const styleLayout = extractCompiledLayout(props.style);
   return (
     <ScrollViewHostComponent
       ref={nativeRef}
       layout={{
         ...defaultLayout,
+        ...styleLayout,
         ...layout,
       }}
       {...props}

@@ -1,5 +1,6 @@
 import { applyLayoutProps } from "./LayoutPropSetters";
 import { applyStyleProps, stylePropSetters } from "./StylePropSetters";
+import type { StyleProp } from "./CompiledStyle";
 import type { SharedStyleProps } from "./components/View";
 import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro";
 import type { LayoutStyleProps } from "./types/LayoutStyleProps";
@@ -11,7 +12,7 @@ export interface ViewPropsExtension {}
 
 export type ViewProps<Background = ColorValue> = ViewPropsExtension & {
   layout?: LayoutStyleProps;
-  style?: SharedStyleProps<Background>;
+  style?: StyleProp<SharedStyleProps<Background>>;
 
   // Gestures:
   /** Recognizers attached to this view. Each callback receives the view as its second argument. */

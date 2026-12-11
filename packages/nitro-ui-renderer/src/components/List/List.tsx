@@ -1,4 +1,5 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { extractCompiledLayout } from '../../CompiledStyle'
 import { useOnScroll } from '../../hooks/useOnScroll'
 import type { ScrollEvent } from '../../specs/ScrollEvent'
 import { RendererContext } from '../../contexts/RendererContext'
@@ -276,6 +277,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
     portals.push(portal)
   }
 
+  const styleLayout = extractCompiledLayout(viewProps.style)
   return (
     <>
       <ListHost
@@ -283,7 +285,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
         anchorItem={anchorItem}
         ref={attachList}
         horizontal={horizontal}
-        layout={{ flex: 1, overflow: 'hidden', ...layout }}
+        layout={{ flex: 1, overflow: 'hidden', ...styleLayout, ...layout }}
       />
       {portals}
     </>
