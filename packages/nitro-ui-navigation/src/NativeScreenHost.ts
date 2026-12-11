@@ -7,6 +7,7 @@ interface NativeScreenHostProps extends SharedViewProps {
   headerShown: boolean
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
+  preventNativeDismiss: boolean
   sharedElementId: string | undefined
   sheetAllowedDetents: number[] | undefined
   sheetInitialDetentIndex: number | undefined
@@ -27,6 +28,7 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   ...viewPropsSetters,
   headerShown: (screen, shown) => { screen.headerShown = shown },
   presentation: (screen, presentation) => { screen.presentation = presentation },
+  preventNativeDismiss: (screen, prevent) => { screen.preventNativeDismiss = prevent },
   title: (screen, title) => { screen.title = title },
   headerTintColor: (screen, color) => { screen.headerTintColor = color === undefined ? undefined : processColor(color) },
   sharedElementId: (screen, id) => { screen.sharedElementId = id },

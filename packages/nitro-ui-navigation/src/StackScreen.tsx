@@ -11,6 +11,7 @@ export function StackScreen({
   headerShown,
   headerTintColor,
   presentation,
+  preventNativeDismiss = false,
   onAndroidBackPress,
   androidBackTransition,
   sharedElementId,
@@ -27,6 +28,7 @@ export function StackScreen({
   headerShown: boolean
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
+  preventNativeDismiss?: boolean
   onAndroidBackPress?: () => void
   androidBackTransition?: AndroidBackTransition
   sharedElementId: string | undefined
@@ -58,6 +60,7 @@ export function StackScreen({
         headerShown={headerShown}
         headerTintColor={headerTintColor}
         presentation={presentation}
+        preventNativeDismiss={preventNativeDismiss}
         sharedElementId={sharedElementId}
         sheetAllowedDetents={sheetAllowedDetents}
         sheetInitialDetentIndex={sheetInitialDetentIndex}

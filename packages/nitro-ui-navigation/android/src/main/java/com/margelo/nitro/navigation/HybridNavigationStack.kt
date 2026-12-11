@@ -138,7 +138,7 @@ private constructor(
   ): PredictiveBackPreview? {
     if (incoming == null || displayedScreen !== outgoing || !content.isAttachedToWindow) return null
     // A custom back handler can veto the pop, and so can React in a split. Shared elements still use the fragment transition.
-    if (!popsOnBack || outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
+    if (!popsOnBack || outgoing.preventNativeDismiss || outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
     val swipeEdge = when (backEvent.swipeEdge) {
       BackEventCompat.EDGE_LEFT -> AndroidBackSwipeEdge.LEFT
       BackEventCompat.EDGE_RIGHT -> AndroidBackSwipeEdge.RIGHT
@@ -177,7 +177,8 @@ private constructor(
 
   private fun popTopScreen(animated: Boolean = true) {
     if (screens.size <= minimumScreens) return
-    if (!popsOnBack) {
+    // React decides whether the screen leaves, so a screen that prevents its removal stays until React removes it.
+    if (!popsOnBack || screens.last().preventNativeDismiss) {
       notifyPop(1)
       return
     }
@@ -500,6 +501,7 @@ private constructor(
       val sheet = ModalSheet()
       sheet.screen = screen
       sheet.onUserDismiss = { didDismissModal(sheet) }
+      sheet.onDismissPrevented = { notifyPop(screens.size - screens.indexOf(sheet.screen)) }
       sheet.showNow(manager, null)
       presentedModals.add(sheet)
     }

@@ -40,6 +40,13 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   var presentation: ScreenPresentation = .card
 
+  var preventNativeDismiss = false {
+    didSet {
+      guard preventNativeDismiss != oldValue else { return }
+      (parentReference as? HybridNavigationStack)?.preventNativeDismissChanged(in: self)
+    }
+  }
+
   var title: String? {
     get { return viewController.viewController.title }
     set { viewController.viewController.title = newValue }

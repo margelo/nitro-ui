@@ -1,6 +1,7 @@
 package com.margelo.nitro.navigation
 
 import android.app.Dialog
+import android.content.Context
 import android.content.DialogInterface
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -30,10 +31,13 @@ import com.margelo.nitro.core.callOnUI
 class ModalSheet : BottomSheetDialogFragment() {
   lateinit var screen: HybridNavigationScreen
   lateinit var onUserDismiss: () -> Unit
+  /** Called when the user tries to close a sheet whose screen prevents its removal. */
+  lateinit var onDismissPrevented: () -> Unit
   private lateinit var handle: BottomSheetDragHandleView
   private lateinit var toolbar: Toolbar
   private lateinit var content: FragmentContainerView
   private var defaultShape: ShapeAppearanceModel? = null
+  private var restingState = BottomSheetBehavior.STATE_EXPANDED
   private val back =
     object : OnBackPressedCallback(false) {
       override fun handleOnBackPressed() {
@@ -42,8 +46,18 @@ class ModalSheet : BottomSheetDialogFragment() {
     }
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-    val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+    val dialog = SheetDialog(requireContext(), theme)
     dialog.dismissWithAnimation = true
+    dialog.behavior.addBottomSheetCallback(
+      object : BottomSheetBehavior.BottomSheetCallback() {
+        override fun onStateChanged(bottomSheet: View, newState: Int) {
+          // Remembered so a prevented dismissal can put the sheet back where it was.
+          if (newState in restingStates) restingState = newState
+        }
+
+        override fun onSlide(bottomSheet: View, slideOffset: Float) {}
+      },
+    )
     // Back goes to the sheet's window while it's open, so the screen's own Back handler is listened for here.
     dialog.onBackPressedDispatcher.addCallback(this, back)
     return dialog
@@ -105,7 +119,8 @@ class ModalSheet : BottomSheetDialogFragment() {
       it.elevation = 0f
     }
     updateSheet()
-    dialog.behavior.state = openingState()
+    restingState = openingState()
+    dialog.behavior.state = restingState
   }
 
   /** Applies the screen's sheet heights, grabber and corners. */
@@ -178,5 +193,20 @@ class ModalSheet : BottomSheetDialogFragment() {
     toolbar.title = screen.title ?: ""
     toolbar.visibility = if (screen.headerShown) View.VISIBLE else View.GONE
     back.isEnabled = screen.onAndroidBackPress != null
+  }
+
+  private companion object {
+    val restingStates =
+      setOf(BottomSheetBehavior.STATE_EXPANDED, BottomSheetBehavior.STATE_HALF_EXPANDED, BottomSheetBehavior.STATE_COLLAPSED)
+  }
+
+  private inner class SheetDialog(context: Context, theme: Int) : BottomSheetDialog(context, theme) {
+    // Dragging the sheet away, tapping outside it and Back all cancel the dialog, so this is where a screen that prevents its removal stays.
+    override fun cancel() {
+      if (!screen.preventNativeDismiss) return super.cancel()
+      // A sheet dragged or swiped away is already hidden, so it goes back to where it rested.
+      if (behavior.state == BottomSheetBehavior.STATE_HIDDEN) behavior.state = restingState
+      onDismissPrevented()
+    }
   }
 }

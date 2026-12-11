@@ -17,6 +17,7 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var viewController: (any HybridViewControllerSpec) { get }
   var headerShown: Bool { get set }
   var presentation: ScreenPresentation { get set }
+  var preventNativeDismiss: Bool { get set }
   var onAndroidBackPress: (any Callback<(), Void>)? { get set }
   var androidBackTransition: (any Callback<(/* input */ AndroidBackTransitionInput), AndroidBackTransitionFrame>)? { get set }
   var title: String? { get set }
