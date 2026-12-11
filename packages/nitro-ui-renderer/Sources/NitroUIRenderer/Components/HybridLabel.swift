@@ -44,7 +44,35 @@ final class HybridLabel: HybridLabelSpec {
 
       return NLSize(width: measuredWidth, height: measuredHeight)
     })
+    // The accessibility audit checks this flag. The label applies a new setting itself in
+    // contentSizeCategoryDidChange(), which also requests layout, so the text gets a frame for its new size.
+    label.adjustsFontForContentSizeCategory = true
     try super.init()
+    label.onContentSizeCategoryChange = { [weak self] in
+      self?.contentSizeCategoryDidChange()
+    }
+  }
+
+  /// The Dynamic Type setting of the text on screen, or nil before it was first applied.
+  private var appliedContentSizeCategory: UIContentSizeCategory?
+
+  /// The setting to size the text for: the label's own once it is in a window, the app's before that.
+  private var contentSizeCategory: UIContentSizeCategory {
+    view.window != nil ? view.traitCollection.preferredContentSizeCategory
+      : UIApplication.shared.preferredContentSizeCategory
+  }
+
+  private func contentSizeCategoryDidChange() {
+    // The first afterUpdate() applies the setting, even when the label joins a window before it. Moving into a window
+    // also reports a trait change, which needs no work when the setting is the same.
+    guard let appliedContentSizeCategory, contentSizeCategory != appliedContentSizeCategory else { return }
+    needsTextUpdate = true
+    do {
+      try afterUpdate()
+    } catch {
+      UIErrorHandler.report(error)
+    }
+    invalidateLayout()
   }
 
   func setFrame(frame: Frame) throws {
@@ -122,13 +150,19 @@ final class HybridLabel: HybridLabelSpec {
       }
     }
 
-    let resolvedFont: UIFont
+    // Android sizes text in sp, so it follows the user's font scale. Dynamic Type is the same setting on iOS.
+    let metrics = UIFontMetrics.default
+    let baseFont: UIFont
     if let font {
-      resolvedFont = try AssetFonts.load(name: font, size: fontSize)
+      baseFont = try AssetFonts.load(name: font, size: fontSize)
     } else {
       let weight = fontWeight.toUIFontWeight()
-      resolvedFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
+      baseFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
     }
+    let category = contentSizeCategory
+    let traits = UITraitCollection(preferredContentSizeCategory: category)
+    let resolvedFont = metrics.scaledFont(for: baseFont, compatibleWith: traits)
+    let scaledLineHeight = lineHeight.map { metrics.scaledValue(for: $0, compatibleWith: traits) }
     let textColor = UIColor(rgba: rgba)
 
     switch iosRenderer {
@@ -136,9 +170,9 @@ final class HybridLabel: HybridLabelSpec {
       let paragraph = NSMutableParagraphStyle()
       paragraph.alignment = view.resolvedParagraphAlignment
       paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
-      if let lineHeight {
-        paragraph.minimumLineHeight = lineHeight
-        paragraph.maximumLineHeight = lineHeight
+      if let scaledLineHeight {
+        paragraph.minimumLineHeight = scaledLineHeight
+        paragraph.maximumLineHeight = scaledLineHeight
       }
       let attributes: [NSAttributedString.Key: Any] = [
         .font: resolvedFont,
@@ -157,10 +191,11 @@ final class HybridLabel: HybridLabelSpec {
                                  color: textColor.cgColor,
                                  alignment: view.paragraphAlignment,
                                  truncatesTail: ellipsizeMode == .tail,
-                                 lineHeight: lineHeight.map { CGFloat($0) })
+                                 lineHeight: scaledLineHeight)
       lineStyle = style
       showLine(style: style)
     }
+    appliedContentSizeCategory = category
     needsTextUpdate = false
   }
 
