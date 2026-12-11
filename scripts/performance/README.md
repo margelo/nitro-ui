@@ -6,6 +6,8 @@ The workflow builds the example app from the PR base and head. Each APK embeds t
 
 The repository has two kinds of benchmark. Use this harness for anything that involves native work, layout or presented frames. For the cost of framework JavaScript alone, such as a data structure or a comparison that runs per update, add a case to the [JS performance tests](js/README.md). They compile the code with Static Hermes and run on the CI runner without a device.
 
+The [composition fixture](composition/README.md) is a standalone check of the notifications a `TextInput` sends while only the composing range changes, on iOS and Android.
+
 ## Running the comparison
 
 The comparison runs automatically when a same-repository PR opens, reopens, or receives new commits. Each comparison runs on its own GitHub-hosted runner and leases its own phone, so comparisons of different PRs run in parallel. A newer push cancels the comparison still queued or running for the same PR. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. The npm SDK depends on `com.callstack:performance-analytics-android:0.2.1`. Gradle resolves it from Maven Central. ADC uses its own device credential. The run uploads its readings and SDK sessions as a workflow artifact that GitHub keeps for 30 days.
