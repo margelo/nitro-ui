@@ -8,13 +8,19 @@ export type WidgetFamily = 'small' | 'medium' | 'large' | 'extraLarge' | 'access
 
 export type WidgetColorScheme = 'light' | 'dark'
 
+/** Rendering mode reported by WidgetKit (`fullColor` on Home Screen, `accented` when tinted, `vibrant` on Lock Screen / StandBy). */
+export type WidgetRenderingMode = 'fullColor' | 'accented' | 'vibrant'
+
+/** Active text and layout direction reported by the host environment. */
+export type WidgetLayoutDirection = 'ltr' | 'rtl'
+
 /** A widget's size in points. */
 export interface WidgetSize {
   width: number
   height: number
 }
 
-/** Describes the widget that a timeline or placeholder renders for. */
+/** Describes the widget and live environment that a timeline, entry view, or placeholder renders for. */
 export interface WidgetContext {
   family: WidgetFamily
   size: WidgetSize
@@ -22,10 +28,20 @@ export interface WidgetContext {
   isPreview: boolean
   /** The values the user chose in Edit Widget, by parameter name, as strings. Empty for widgets without parameters. */
   configuration: Record<string, string>
-  /** Preferred color scheme reported by WidgetKit's environment variants, if available. */
+  /** Live color scheme (`light` or `dark`) when rendering a view for an active appearance variant. */
   colorScheme?: WidgetColorScheme
-  /** Current system locale identifier, such as `en_US`. */
+  /** Live widget rendering mode (`fullColor`, `accented`, or `vibrant`). */
+  renderingMode?: WidgetRenderingMode
+  /** Whether the host renders the widget's container background (`false` in StandBy or glass surfaces). */
+  showsContainerBackground?: boolean
+  /** Active layout direction (`ltr` or `rtl`). */
+  layoutDirection?: WidgetLayoutDirection
+  /** Current system BCP-47 locale identifier, such as `en-US`. */
   locale?: string
+  /** Current system IANA time zone identifier, such as `America/New_York`. */
+  timeZone?: string
+  /** Whether the device's clock prefers 24-hour time formatting. */
+  uses24HourClock?: boolean
 }
 
 /** Hints to Smart Stacks how relevant a timeline entry is and for how long. */
@@ -38,7 +54,8 @@ export interface WidgetEntryRelevance {
 export interface WidgetTimelineEntry {
   /** Milliseconds since the Unix epoch. */
   date: number
-  view: SwiftUITree
+  /** Stable identifier passed to `WidgetProvider.render` inside `View.body` with live SwiftUI `@Environment`. */
+  entryId: string
   /** An absolute URL the app opens when the widget is tapped while this entry shows. */
   url?: string
   /** Smart Stack relevance score for this entry. */
@@ -62,13 +79,15 @@ export interface WidgetTimeline {
 export declare class WidgetProvider extends HybridObject {
   /**
    * @param kind Matches the kind declared to WidgetKit at build time.
-   * @param timeline Renders every entry of a timeline ahead of time.
+   * @param timeline Produces timeline entry dates and caches entry data without pre-rendering views.
+   * @param render Synchronously renders a cached timeline entry inside SwiftUI `View.body` with live `@Environment`.
    * @param placeholder Renders without I/O, for the redacted placeholder and the gallery.
    * @param action Performs a `Button` or `Toggle` action, as the JSON its view encoded, with a toggle's new value.
    */
   public constructor(
     kind: string,
     timeline: (context: WidgetContext) => Promise<WidgetTimeline>,
+    render: (entryId: string, context: WidgetContext) => SwiftUITree | undefined,
     placeholder: (context: WidgetContext) => SwiftUITree,
     action: (action: string, value: boolean | undefined) => Promise<void>,
   )

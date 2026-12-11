@@ -1,5 +1,6 @@
 export { Box, Button, Capsule, Chart, Circle, Column, DateText, Divider, Gauge, Icon, Image, Link, List, ProgressBar, ProgressRing, Rectangle, Row, Spacer, Text, Toggle } from './components'
 export type {
+  AdaptiveColor,
   BoxAlignment,
   BoxProps,
   ButtonProps,
@@ -14,6 +15,7 @@ export type {
   RectangleProps,
   RenderingMode,
   ShapeProps,
+  StaticWidgetColor,
   WidgetGradient,
   ColumnProps,
   DateFormat,
@@ -59,7 +61,16 @@ export type {
   WidgetRenderContext,
 } from './defineWidget'
 export type { LiveActivityFamily, LiveActivityStatus } from './specs/LiveActivities.nitro'
-export type { PlacedWidget, WidgetColorScheme, WidgetContext, WidgetEntryRelevance, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
+export type {
+  PlacedWidget,
+  WidgetColorScheme,
+  WidgetContext,
+  WidgetEntryRelevance,
+  WidgetFamily,
+  WidgetLayoutDirection,
+  WidgetRenderingMode,
+  WidgetSize,
+} from './specs/WidgetProvider.nitro'
 import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import { LiveActivities as NativeLiveActivities, type LiveActivityStatus } from './specs/LiveActivities.nitro'

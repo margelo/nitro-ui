@@ -14,6 +14,8 @@ final class WidgetHost {
   private var runtime: HeadlessJSRuntime?
   /// Calls into JavaScript that haven't finished, including ones past their deadline.
   private var activeCalls = 0
+  /// Keeps the runtime alive briefly after a timeline finishes so WidgetKit can archive `View.body` variants.
+  private var lastTimelineActivity: ContinuousClock.Instant?
   private var memoryPressure: (any DispatchSourceMemoryPressure)?
 
   private init() {
@@ -34,13 +36,18 @@ final class WidgetHost {
   func track<T>(_ call: () async throws -> T) async throws -> T {
     try loadIfNeeded()
     activeCalls += 1
-    defer { activeCalls -= 1 }
+    lastTimelineActivity = ContinuousClock.now
+    defer {
+      activeCalls -= 1
+      lastTimelineActivity = ContinuousClock.now
+    }
     return try await call()
   }
 
   private func handleMemoryPressure(critical: Bool) {
     guard let runtime else { return }
-    if critical && activeCalls == 0 {
+    let recentlyActive = lastTimelineActivity.map { ContinuousClock.now - $0 < .seconds(5) } ?? false
+    if critical && activeCalls == 0 && !recentlyActive {
       dropRuntime()
       widgetLogger.notice("Unloaded the widget runtime under critical memory pressure.")
       return
@@ -53,6 +60,7 @@ final class WidgetHost {
     WidgetProviders.removeAll()
     ControlProviders.removeAll()
     LiveActivityProviders.removeAll()
+    WidgetViewRenderer.clearCache()
     if #available(iOS 16.2, *) {
       LiveActivityRenderer.cache.removeAll()
     }
@@ -88,7 +96,6 @@ final class WidgetHost {
     if runtime != nil, let dev, dev.date != devBundleDate, activeCalls == 0 {
       // Hot reload: drop the runtime that ran the previous bundle, and what it rendered.
       dropRuntime()
-      PlaceholderCache.shared.removeAll()
       widgetLogger.notice("Loading the widgets bundle from the dev server.")
     }
     #endif

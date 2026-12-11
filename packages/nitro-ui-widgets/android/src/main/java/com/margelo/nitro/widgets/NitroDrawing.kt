@@ -96,7 +96,11 @@ internal object NitroDrawing {
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val names = gradient.optJSONArray("colors") ?: JSONArray()
     val colors = resolvedColors
-      ?: IntArray(names.length()) { NitroColors.parse(names.getString(it)) ?: NitroColors.named(names.getString(it)) }
+      ?: IntArray(names.length()) { index ->
+        val raw = names.getString(index)
+        val resolved = NitroColors.splitDynamic(raw)?.first ?: raw
+        NitroColors.parse(resolved) ?: NitroColors.named(resolved)
+      }
     if (colors.isEmpty()) return bitmap
     if (colors.size == 1) {
       bitmap.eraseColor(colors[0])
@@ -128,6 +132,14 @@ internal object NitroDrawing {
 
 /** Parses widget colors into ARGB, matching the iOS names. */
 internal object NitroColors {
+  fun splitDynamic(name: String): Pair<String, String>? {
+    if (!name.startsWith("dynamic:")) return null
+    val body = name.substring("dynamic:".length)
+    val separator = body.indexOf('|')
+    if (separator <= 0 || separator >= body.length - 1) return null
+    return body.substring(0, separator) to body.substring(separator + 1)
+  }
+
   fun parse(name: String): Int? {
     if (!name.startsWith("#")) return null
     val hex = name.substring(1)

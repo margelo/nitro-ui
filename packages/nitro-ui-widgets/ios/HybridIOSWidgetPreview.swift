@@ -3,7 +3,7 @@ internal import NitroModules
 
 /// Bridges JavaScript widget previews into the native fullscreen iOS preview sheet in Debug builds.
 final class HybridIOSWidgetPreview: HybridIOSWidgetPreviewSpec {
-  typealias RenderFunc = any Callback<(String, WidgetFamily, WidgetPreviewMode, WidgetColorScheme, Double, String), any Promise<IOSWidgetPreviewRenderResult>>
+  typealias RenderFunc = any Callback<(String, WidgetFamily, WidgetPreviewMode, WidgetColorScheme, Double, String, String), any Promise<IOSWidgetPreviewRenderResult>>
   typealias ActionFunc = any Callback<(String, String, Bool?), any Promise<String>>
   typealias CloseFunc = any Callback<(), Void>
 
@@ -17,8 +17,8 @@ final class HybridIOSWidgetPreview: HybridIOSWidgetPreviewSpec {
       #if DEBUG
       WidgetPreviewPresenter.shared.open(
         widgetsJson: widgetsJson,
-        render: { kind, family, mode, colorScheme, entryIndex, configurationJson in
-          let promise = try render.callSync(kind, family, mode, colorScheme, Double(entryIndex), configurationJson)
+        render: { kind, family, mode, colorScheme, entryIndex, configurationJson, environmentJson in
+          let promise = try render.callSync(kind, family, mode, colorScheme, Double(entryIndex), configurationJson, environmentJson)
           return try await promise.await()
         },
         performAction: { kind, encodedAction, value in

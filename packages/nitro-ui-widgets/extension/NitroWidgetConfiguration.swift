@@ -2,6 +2,7 @@ public import SwiftUI
 public import WidgetKit
 public import AppIntents
 public import CoreLocation
+internal import Foundation
 internal import NitroUISwiftUI
 internal import NitroWidgets
 internal import UniformTypeIdentifiers
@@ -15,10 +16,10 @@ public struct NitroWidgetEntry: TimelineEntry {
   let url: URL?
 
   enum Content {
-    /// A view JavaScript rendered.
-    case tree(any HybridSwiftUITreeSpec)
-    /// Drawn redacted: while JavaScript isn't ready, and in release builds when rendering failed.
-    case placeholder((any HybridSwiftUITreeSpec)?)
+    /// Renders the cached timeline entry inside `View.body` with live SwiftUI `@Environment`.
+    case dynamic(entryId: String, baseContext: WidgetContext)
+    /// Renders the widget's placeholder inside `View.body` with live SwiftUI `@Environment`.
+    case placeholder(baseContext: WidgetContext, redacted: Bool)
     /// Debug builds show why rendering failed.
     case error(String)
   }
@@ -234,28 +235,10 @@ struct NitroIntentTimelineProvider<Intent: NitroWidgetIntent>: AppIntentTimeline
 struct NitroTimelineProvider: TimelineProvider {
   let kind: String
 
-  /// WidgetKit asks for placeholders synchronously, on a thread of its choice. JavaScript runs on the main
-  /// thread, so other threads get a cached placeholder, or an empty one while the cache fills.
+  /// Returns a lightweight placeholder entry whose view renders inside `View.body` with live `@Environment`.
   func placeholder(in context: Context) -> NitroWidgetEntry {
     let widgetContext = WidgetContext(context, configuration: [:])
-    if Thread.isMainThread {
-      let content: NitroWidgetEntry.Content = MainActor.assumeIsolated {
-        do {
-          return .tree(try loadPlaceholder(kind: kind, context: widgetContext))
-        } catch {
-          return placeholderFailure(error, kind: kind)
-        }
-      }
-      return NitroWidgetEntry(date: .now, content: content)
-    }
-    if let tree = PlaceholderCache.shared.tree(kind: kind, family: widgetContext.family) {
-      return NitroWidgetEntry(date: .now, content: .tree(tree))
-    }
-    let kind = kind
-    Task { @MainActor in
-      _ = renderPlaceholder(kind: kind, context: widgetContext)
-    }
-    return NitroWidgetEntry(date: .now, content: .placeholder(nil))
+    return NitroWidgetEntry(date: .now, content: .placeholder(baseContext: widgetContext, redacted: true))
   }
 
   func getSnapshot(in context: Context, completion: @escaping (NitroWidgetEntry) -> Void) {
@@ -283,11 +266,11 @@ private func snapshotEntry(kind: String, context: WidgetContext) async -> NitroW
     guard let first = timeline.entries.first else {
       throw WidgetRenderError(description: "The \(kind) timeline has no entries.")
     }
-    return NitroWidgetEntry(first, date: .now)
+    return NitroWidgetEntry(first, date: .now, baseContext: context)
   } catch {
-    if context.isPreview, let tree = renderPlaceholder(kind: kind, context: context) {
+    if context.isPreview {
       widgetLogger.info("Showing the \(kind, privacy: .public) placeholder in the gallery: \(String(describing: error), privacy: .public)")
-      return NitroWidgetEntry(date: .now, content: .tree(tree))
+      return NitroWidgetEntry(date: .now, content: .placeholder(baseContext: context, redacted: false))
     }
     return NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: context))
   }
@@ -300,9 +283,7 @@ private func timelineEntries(kind: String, context: WidgetContext) async -> Time
     guard !timeline.entries.isEmpty else {
       throw WidgetRenderError(description: "The \(kind) timeline has no entries.")
     }
-    let entries = timeline.entries.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date)) }
-    // Later placeholder requests from other threads can then be answered without waiting.
-    _ = renderPlaceholder(kind: kind, context: context)
+    let entries = timeline.entries.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date), baseContext: context) }
     return Timeline(entries: entries, policy: TimelineReloadPolicy(timeline))
   } catch {
     // Ask again later rather than leaving a stale widget on screen.
@@ -320,40 +301,6 @@ private func loadTimeline(kind: String, context: WidgetContext, deadline: Durati
   }
 }
 
-/// Renders the placeholder once per kind and family, and caches it for threads that can't wait for JavaScript.
-@MainActor
-private func renderPlaceholder(kind: String, context: WidgetContext) -> (any HybridSwiftUITreeSpec)? {
-  do {
-    return try loadPlaceholder(kind: kind, context: context)
-  } catch {
-    widgetLogger.error("The \(kind, privacy: .public) placeholder failed to render: \(String(describing: error), privacy: .public)")
-    return nil
-  }
-}
-
-@MainActor
-private func loadPlaceholder(kind: String, context: WidgetContext) throws -> any HybridSwiftUITreeSpec {
-  if let tree = PlaceholderCache.shared.tree(kind: kind, family: context.family) {
-    return tree
-  }
-  try WidgetHost.shared.loadIfNeeded()
-  let tree = try WidgetProviders.placeholder(kind: kind, context: context)
-  PlaceholderCache.shared.store(tree, kind: kind, family: context.family)
-  return tree
-}
-
-/// Like `failure(_:kind:context:)` for a placeholder that failed: Debug builds show the error,
-/// Release builds show an empty redacted placeholder.
-@MainActor
-private func placeholderFailure(_ error: any Error, kind: String) -> NitroWidgetEntry.Content {
-  widgetLogger.error("The \(kind, privacy: .public) placeholder failed to render: \(String(describing: error), privacy: .public)")
-  #if DEBUG
-  return .error(String(describing: error))
-  #else
-  return .placeholder(nil)
-  #endif
-}
-
 /// Debug builds show the error on the widget. Release builds log it and show the redacted placeholder,
 /// so users never see raw error text on their home screen.
 @MainActor
@@ -362,7 +309,7 @@ private func failure(_ error: any Error, kind: String, context: WidgetContext) -
   #if DEBUG
   return .error(String(describing: error))
   #else
-  return .placeholder(renderPlaceholder(kind: kind, context: context))
+  return .placeholder(baseContext: context, redacted: true)
   #endif
 }
 
@@ -411,28 +358,80 @@ private final class DeadlineState: @unchecked Sendable {
   }
 }
 
-/// Placeholders JavaScript rendered, by kind and family. Read from any thread.
-final class PlaceholderCache: @unchecked Sendable {
-  static let shared = PlaceholderCache()
+/// Renders widget entries synchronously inside SwiftUI `View.body` so WidgetKit evaluates every
+/// active environment variant (`colorScheme`, `widgetRenderingMode`, `showsWidgetContainerBackground`,
+/// `locale`, `layoutDirection`). Results are LRU-cached by `(kind, entryId, liveContext)`.
+enum WidgetViewRenderer {
+  struct Rendered {
+    let tree: (any HybridSwiftUITreeSpec)?
+    let error: String?
+    let fellBackToPlaceholder: Bool
+  }
 
   private struct Key: Hashable {
     let kind: String
-    let family: NitroWidgets.WidgetFamily
+    let entryId: String?
+    let context: WidgetContext
   }
 
-  private let lock = NSLock()
-  private var trees: [Key: any HybridSwiftUITreeSpec] = [:]
+  private static let maxCached = 32
+  @MainActor private static var cache: [Key: Rendered] = [:]
+  @MainActor private static var order: [Key] = []
 
-  func tree(kind: String, family: NitroWidgets.WidgetFamily) -> (any HybridSwiftUITreeSpec)? {
-    lock.withLock { trees[Key(kind: kind, family: family)] }
+  @MainActor
+  static func clearCache() {
+    cache.removeAll()
+    order.removeAll()
   }
 
-  func store(_ tree: any HybridSwiftUITreeSpec, kind: String, family: NitroWidgets.WidgetFamily) {
-    lock.withLock { trees[Key(kind: kind, family: family)] = tree }
+  static func render(kind: String, entryId: String?, context: WidgetContext) -> Rendered {
+    let run: @MainActor () -> Rendered = {
+      let key = Key(kind: kind, entryId: entryId, context: context)
+      if let cached = cache[key] {
+        return cached
+      }
+      do {
+        try WidgetHost.shared.loadIfNeeded()
+        if let entryId {
+          if let tree = try WidgetProviders.render(kind: kind, entryId: entryId, context: context) {
+            let result = Rendered(tree: tree, error: nil, fellBackToPlaceholder: false)
+            store(result, for: key)
+            return result
+          }
+          // Entry was evicted (for example after a dev reload); fall back to live placeholder without caching under entryId.
+          let fallback = try? WidgetProviders.placeholder(kind: kind, context: context)
+          return Rendered(tree: fallback, error: nil, fellBackToPlaceholder: true)
+        }
+        let tree = try WidgetProviders.placeholder(kind: kind, context: context)
+        let result = Rendered(tree: tree, error: nil, fellBackToPlaceholder: false)
+        store(result, for: key)
+        return result
+      } catch {
+        widgetLogger.error("The \(kind, privacy: .public) widget view failed to render: \(String(describing: error), privacy: .public)")
+        #if DEBUG
+        return Rendered(tree: nil, error: String(describing: error), fellBackToPlaceholder: false)
+        #else
+        let fallback = entryId == nil ? nil : (try? WidgetProviders.placeholder(kind: kind, context: context))
+        return Rendered(tree: fallback, error: nil, fellBackToPlaceholder: true)
+        #endif
+      }
+    }
+    if Thread.isMainThread {
+      return MainActor.assumeIsolated(run)
+    }
+    return DispatchQueue.main.sync { MainActor.assumeIsolated(run) }
   }
 
-  func removeAll() {
-    lock.withLock { trees.removeAll() }
+  @MainActor
+  private static func store(_ result: Rendered, for key: Key) {
+    if cache[key] == nil {
+      order.append(key)
+    }
+    cache[key] = result
+    while order.count > maxCached {
+      let evicted = order.removeFirst()
+      cache.removeValue(forKey: evicted)
+    }
   }
 }
 
@@ -441,7 +440,7 @@ struct WidgetRenderError: Error, CustomStringConvertible {
 }
 
 extension NitroWidgetEntry {
-  init(_ entry: WidgetTimelineEntry, date: Date) {
+  init(_ entry: WidgetTimelineEntry, date: Date, baseContext: WidgetContext) {
     let url = entry.url.flatMap { URL(string: $0) }
     if let text = entry.url, url == nil {
       widgetLogger.error("Ignoring the entry URL \(text, privacy: .public), which is not a valid URL.")
@@ -449,7 +448,12 @@ extension NitroWidgetEntry {
     let relevance: TimelineEntryRelevance? = entry.relevance.map {
       TimelineEntryRelevance(score: Float($0.score), duration: $0.duration ?? 0)
     }
-    self.init(date: date, content: .tree(entry.view), url: url, relevance: relevance)
+    self.init(
+      date: date,
+      content: .dynamic(entryId: entry.entryId, baseContext: baseContext),
+      url: url,
+      relevance: relevance
+    )
   }
 }
 
@@ -476,6 +480,25 @@ extension TimelineReloadPolicy {
   }
 }
 
+private func localeUses24HourClock(_ locale: Locale) -> Bool {
+  let effective = locale.identifier == Locale.current.identifier ? Locale.current : locale
+  guard let format = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: effective) else {
+    return false
+  }
+  return !format.contains("a")
+}
+
+private func nitroRenderingMode(_ mode: WidgetKit.WidgetRenderingMode) -> NitroWidgets.WidgetRenderingMode {
+  switch mode {
+  case .accented:
+    return .accented
+  case .vibrant:
+    return .vibrant
+  default:
+    return .fullcolor
+  }
+}
+
 extension WidgetContext {
   init(_ context: TimelineProviderContext, configuration: [String: String]) {
     let scheme: WidgetColorScheme?
@@ -484,13 +507,42 @@ extension WidgetContext {
     } else {
       scheme = nil
     }
+    let currentLocale = Locale.current
+    let direction: WidgetLayoutDirection = currentLocale.language.characterDirection == .rightToLeft ? .rtl : .ltr
     self.init(
       family: NitroWidgets.WidgetFamily(context.family),
       size: WidgetSize(width: context.displaySize.width, height: context.displaySize.height),
       isPreview: context.isPreview,
       configuration: configuration,
       colorScheme: scheme,
-      locale: Locale.current.identifier
+      renderingMode: nil,
+      showsContainerBackground: nil,
+      layoutDirection: direction,
+      locale: currentLocale.identifier(.bcp47),
+      timeZone: TimeZone.current.identifier,
+      uses24HourClock: localeUses24HourClock(currentLocale)
+    )
+  }
+
+  func withEnvironment(
+    colorScheme: ColorScheme,
+    renderingMode: WidgetKit.WidgetRenderingMode,
+    showsContainerBackground: Bool,
+    locale: Locale,
+    layoutDirection: LayoutDirection
+  ) -> WidgetContext {
+    return WidgetContext(
+      family: self.family,
+      size: self.size,
+      isPreview: self.isPreview,
+      configuration: self.configuration,
+      colorScheme: colorScheme == .dark ? .dark : .light,
+      renderingMode: nitroRenderingMode(renderingMode),
+      showsContainerBackground: showsContainerBackground,
+      layoutDirection: layoutDirection == .rightToLeft ? .rtl : .ltr,
+      locale: locale.identifier(.bcp47),
+      timeZone: TimeZone.current.identifier,
+      uses24HourClock: localeUses24HourClock(locale)
     )
   }
 }
@@ -503,28 +555,90 @@ struct NitroWidgetEntryView: View {
 
   var body: some View {
     Group {
-      switch entry.content {
-      case .tree(let tree):
-        SwiftUITreeView(tree: tree)
-      case .placeholder(let tree):
-        Group {
-          if let tree {
-            SwiftUITreeView(tree: tree)
-          } else {
-            Color.clear
-          }
-        }
-        .redacted(reason: .placeholder)
-      case .error(let message):
-        Text(message)
-          .font(.system(size: 9, design: .monospaced))
-          .foregroundStyle(.red)
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      if #available(iOS 17.0, *) {
+        NitroWidgetContainerAwareEntryView(entry: entry, kind: kind)
+      } else {
+        NitroWidgetRenderedEntryView(entry: entry, kind: kind, showsContainerBackground: true)
       }
     }
     .environment(\.nitroControlActions, NitroWidgetActions.controls(kind: kind))
     .widgetURL(entry.url)
     .widgetBackground(background, gradient: backgroundGradient)
+  }
+}
+
+@available(iOS 17.0, *)
+private struct NitroWidgetContainerAwareEntryView: View {
+  let entry: NitroWidgetEntry
+  let kind: String
+  @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
+
+  var body: some View {
+    NitroWidgetRenderedEntryView(
+      entry: entry,
+      kind: kind,
+      showsContainerBackground: showsContainerBackground
+    )
+  }
+}
+
+private struct NitroWidgetRenderedEntryView: View {
+  let entry: NitroWidgetEntry
+  let kind: String
+  let showsContainerBackground: Bool
+
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.widgetRenderingMode) private var widgetRenderingMode
+  @Environment(\.locale) private var locale
+  @Environment(\.layoutDirection) private var layoutDirection
+
+  var body: some View {
+    switch entry.content {
+    case .dynamic(let entryId, let baseContext):
+      let liveContext = baseContext.withEnvironment(
+        colorScheme: colorScheme,
+        renderingMode: widgetRenderingMode,
+        showsContainerBackground: showsContainerBackground,
+        locale: locale,
+        layoutDirection: layoutDirection
+      )
+      let rendered = WidgetViewRenderer.render(kind: kind, entryId: entryId, context: liveContext)
+      renderedContent(rendered, forceRedacted: false)
+    case .placeholder(let baseContext, let redacted):
+      let liveContext = baseContext.withEnvironment(
+        colorScheme: colorScheme,
+        renderingMode: widgetRenderingMode,
+        showsContainerBackground: showsContainerBackground,
+        locale: locale,
+        layoutDirection: layoutDirection
+      )
+      let rendered = WidgetViewRenderer.render(kind: kind, entryId: nil, context: liveContext)
+      renderedContent(rendered, forceRedacted: redacted)
+    case .error(let message):
+      errorView(message)
+    }
+  }
+
+  @ViewBuilder
+  private func renderedContent(_ rendered: WidgetViewRenderer.Rendered, forceRedacted: Bool) -> some View {
+    if let tree = rendered.tree {
+      if forceRedacted || rendered.fellBackToPlaceholder {
+        SwiftUITreeView(tree: tree).redacted(reason: .placeholder)
+      } else {
+        SwiftUITreeView(tree: tree)
+      }
+    } else if let error = rendered.error {
+      errorView(error)
+    } else {
+      Color.clear.redacted(reason: .placeholder)
+    }
+  }
+
+  private func errorView(_ message: String) -> some View {
+    Text(message)
+      .font(.system(size: 9, design: .monospaced))
+      .foregroundStyle(.red)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 }
 

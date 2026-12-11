@@ -1,4 +1,4 @@
-import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
+import { createSwiftUITree, serializeSwiftUIColor, type SwiftUITree } from 'nitro-ui-swiftui'
 import { decodeAction } from './actions'
 import type { WidgetColor } from './components'
 import type { WidgetActionHandler } from './defineWidget'
@@ -103,9 +103,10 @@ export function defineLiveActivity<Attributes, State>(definition: LiveActivityDe
         expandedCenter: tree(views.expanded?.center),
         expandedBottom: tree(views.expanded?.bottom),
         url: views.url === undefined ? undefined : absoluteURL(views.url, `The ${definition.kind} Live Activity`),
-        keylineTint: views.keylineTint,
-        background: views.background,
-        systemActionForegroundColor: views.systemActionForegroundColor,
+        keylineTint: views.keylineTint === undefined ? undefined : serializeSwiftUIColor(views.keylineTint),
+        background: views.background === undefined ? undefined : serializeSwiftUIColor(views.background),
+        systemActionForegroundColor:
+          views.systemActionForegroundColor === undefined ? undefined : serializeSwiftUIColor(views.systemActionForegroundColor),
       }
     },
   }

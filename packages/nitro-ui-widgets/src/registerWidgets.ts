@@ -30,6 +30,7 @@ export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { schem
     const provider = new WidgetProvider(
       widget.kind,
       (context) => widget.timeline(context),
+      (entryId, context) => widget.renderEntry(entryId, context),
       (context) => widget.placeholder(context),
       (action, value) => widget.perform(action, value),
     )

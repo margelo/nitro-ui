@@ -85,6 +85,8 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
 
     fun getURLScheme(): String?
 
+    fun getEnvironmentJson(): String
+
     fun preloadImage(key: String, url: String, maxBytes: Double): Promise<Unit>
 
     fun removeImage(key: String): Unit
@@ -198,6 +200,13 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
     @Keep
     private fun getURLScheme_cxx(): String? {
       return HybridAndroidWidgets.getURLScheme()
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun getEnvironmentJson_cxx(): String {
+      return HybridAndroidWidgets.getEnvironmentJson()
     }
 
     @JvmStatic

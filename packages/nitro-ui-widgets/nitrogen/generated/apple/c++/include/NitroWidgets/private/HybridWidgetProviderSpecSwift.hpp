@@ -59,7 +59,7 @@ namespace margelo::nitro::widgets {
     swift::String getKind();
     // Methods
     // Constructor
-    static ::NitroWidgets::HybridWidgetProviderSpec_cxx constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder, const Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>& action);
+    static ::NitroWidgets::HybridWidgetProviderSpec_cxx constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroWidgets::SwiftContainer_swift__Optional___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx_(const swift::String&, const ::NitroWidgets::WidgetContext&)>& render, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder, const Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>& action);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

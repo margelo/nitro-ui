@@ -9,7 +9,7 @@ internal import NitroModules
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct WidgetTimeline {
+public struct WidgetTimeline: Equatable, Hashable, Sendable {
   public let entries: [WidgetTimelineEntry]
   public let reloadPolicy: WidgetReloadPolicy
   public let reloadDate: Double?

@@ -43,6 +43,7 @@ struct PreviewWidgetDescriptor: Decodable, Equatable, Identifiable {
   let background: String?
   let backgroundGradient: PreviewWidgetGradient?
   let contentMarginsDisabled: Bool
+  let containerBackgroundRemovable: Bool?
   let parameters: [PreviewWidgetParameter]
   let recommendations: [PreviewWidgetRecommendation]
   var id: String { kind }
@@ -73,6 +74,41 @@ enum PreviewAppearance: String, CaseIterable, Identifiable {
   case light = "Light"
   case dark = "Dark"
   var id: String { rawValue }
+}
+
+enum PreviewRenderingModeOption: String, CaseIterable, Identifiable {
+  case fullColor = "Full Color"
+  case accented = "Accented"
+  case vibrant = "Vibrant"
+  var id: String { rawValue }
+
+  var wireValue: String {
+    switch self {
+    case .fullColor: return "fullColor"
+    case .accented: return "accented"
+    case .vibrant: return "vibrant"
+    }
+  }
+}
+
+enum PreviewDirectionOption: String, CaseIterable, Identifiable {
+  case ltr = "LTR"
+  case rtl = "RTL"
+  var id: String { rawValue }
+
+  var wireValue: String {
+    switch self {
+    case .ltr: return "ltr"
+    case .rtl: return "rtl"
+    }
+  }
+
+  var swiftUILayoutDirection: LayoutDirection {
+    switch self {
+    case .ltr: return .leftToRight
+    case .rtl: return .rightToLeft
+    }
+  }
 }
 
 // MARK: - Family Metrics
@@ -137,7 +173,8 @@ final class WidgetPreviewStore: ObservableObject {
     _ mode: WidgetPreviewMode,
     _ colorScheme: WidgetColorScheme,
     _ entryIndex: Int,
-    _ configurationJson: String
+    _ configurationJson: String,
+    _ environmentJson: String
   ) async throws -> IOSWidgetPreviewRenderResult
   typealias ActionHandler = (_ kind: String, _ encodedAction: String, _ value: Bool?) async throws -> String
 
@@ -147,6 +184,9 @@ final class WidgetPreviewStore: ObservableObject {
   @Published var showGallery: Bool = false
   @Published var mode: WidgetPreviewMode = .timeline
   @Published var appearance: PreviewAppearance = .system
+  @Published var renderingMode: PreviewRenderingModeOption = .fullColor
+  @Published var showsContainerBackground: Bool = true
+  @Published var direction: PreviewDirectionOption = .ltr
   @Published var entryIndex: Int = 0
   @Published var configurations: [String: [String: String]] = [:]
   @Published var rendered: [String: IOSWidgetPreviewRenderResult] = [:]
@@ -287,11 +327,12 @@ final class WidgetPreviewStore: ObservableObject {
     let currentColorScheme = widgetColorScheme
     let currentEntry = entryIndex
     let configJson = encodeConfiguration(configurations[kind] ?? [:])
+    let envJson = encodeEnvironment()
 
     Task { @MainActor [weak self] in
       guard let self else { return }
       do {
-        let result = try await renderHandler(kind, family, currentMode, currentColorScheme, currentEntry, configJson)
+        let result = try await renderHandler(kind, family, currentMode, currentColorScheme, currentEntry, configJson, envJson)
         guard self.renderTokens[key] == nextToken else { return }
         self.rendered[key] = result
         self.loadingKeys.remove(key)
@@ -418,6 +459,24 @@ final class WidgetPreviewStore: ObservableObject {
   private func encodeConfiguration(_ map: [String: String]) -> String {
     guard map.isEmpty == false,
           let data = try? JSONSerialization.data(withJSONObject: map),
+          let string = String(data: data, encoding: .utf8) else {
+      return "{}"
+    }
+    return string
+  }
+
+  private func encodeEnvironment() -> String {
+    let locale = Locale.current
+    let format = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale) ?? ""
+    let payload: [String: Any] = [
+      "renderingMode": renderingMode.wireValue,
+      "showsContainerBackground": showsContainerBackground,
+      "layoutDirection": direction.wireValue,
+      "locale": locale.identifier(.bcp47),
+      "timeZone": TimeZone.current.identifier,
+      "uses24HourClock": !format.contains("a"),
+    ]
+    guard let data = try? JSONSerialization.data(withJSONObject: payload),
           let string = String(data: data, encoding: .utf8) else {
       return "{}"
     }
@@ -681,6 +740,9 @@ struct WidgetPreviewSheetView: View {
                   family: firstFamily,
                   result: result,
                   colorScheme: store.effectiveColorScheme,
+                  renderingMode: store.renderingMode,
+                  showsContainerBackground: store.showsContainerBackground,
+                  layoutDirection: store.direction.swiftUILayoutDirection,
                   availableWidth: 132,
                   availableHeight: 126,
                   interactive: false,
@@ -802,6 +864,9 @@ struct WidgetPreviewSheetView: View {
                 family: family,
                 result: result,
                 colorScheme: store.effectiveColorScheme,
+                renderingMode: store.renderingMode,
+                showsContainerBackground: store.showsContainerBackground,
+                layoutDirection: store.direction.swiftUILayoutDirection,
                 availableWidth: max(proxy.size.width - 36, 120),
                 availableHeight: stageHeight - 24,
                 interactive: true,
@@ -1007,6 +1072,35 @@ struct WidgetPreviewSheetView: View {
         store.refreshSelectedWidget()
       }
 
+      Picker("Rendering Mode", selection: $store.renderingMode) {
+        ForEach(PreviewRenderingModeOption.allCases) { option in
+          Text(option.rawValue).tag(option)
+        }
+      }
+      .pickerStyle(.segmented)
+      .onChange(of: store.renderingMode) { _ in
+        store.refreshSelectedWidget()
+      }
+
+      HStack(spacing: 12) {
+        Toggle("Background", isOn: $store.showsContainerBackground)
+          .font(.system(size: 13))
+          .onChange(of: store.showsContainerBackground) { _ in
+            store.refreshSelectedWidget()
+          }
+
+        Picker("Direction", selection: $store.direction) {
+          ForEach(PreviewDirectionOption.allCases) { option in
+            Text(option.rawValue).tag(option)
+          }
+        }
+        .pickerStyle(.segmented)
+        .frame(width: 112)
+        .onChange(of: store.direction) { _ in
+          store.refreshSelectedWidget()
+        }
+      }
+
       if store.mode == .timeline && entryCount > 1 {
         HStack {
           Text("Timeline Entry \(min(store.entryIndex + 1, entryCount)) of \(entryCount)")
@@ -1173,6 +1267,9 @@ private struct WidgetCardView: View {
   let family: WidgetFamily
   let result: IOSWidgetPreviewRenderResult?
   let colorScheme: ColorScheme
+  let renderingMode: PreviewRenderingModeOption
+  let showsContainerBackground: Bool
+  let layoutDirection: LayoutDirection
   let availableWidth: CGFloat
   let availableHeight: CGFloat
   let interactive: Bool
@@ -1184,14 +1281,21 @@ private struct WidgetCardView: View {
     let nativeSize = family.previewSize
     let scale = min(1.0, min(availableWidth / nativeSize.width, availableHeight / nativeSize.height))
     let padding: CGFloat = widget.contentMarginsDisabled ? 0 : family.previewDefaultPadding
+    let backgroundRemoved = !showsContainerBackground && (widget.containerBackgroundRemovable ?? true)
 
     let card = ZStack {
-      widgetBackdrop
+      if backgroundRemoved {
+        Color.white.opacity(0.08)
+      } else {
+        widgetBackdrop
+      }
       if let tree = result?.tree {
         SwiftUITreeView(tree: tree)
           .padding(padding)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           .redacted(reason: result?.redacted == true ? .placeholder : [])
+          .saturation(renderingMode == .fullColor ? 1.0 : 0.15)
+          .colorMultiply(renderingMode == .accented ? Color.accentColor.opacity(0.92) : .white)
       } else {
         ProgressView()
           .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1199,8 +1303,13 @@ private struct WidgetCardView: View {
     }
     .frame(width: nativeSize.width, height: nativeSize.height)
     .clipShape(RoundedRectangle(cornerRadius: family.previewCornerRadius, style: .continuous))
-    .shadow(color: Color.black.opacity(family.isLockScreenFamily ? 0.12 : 0.22), radius: family.isLockScreenFamily ? 6 : 16, x: 0, y: family.isLockScreenFamily ? 2 : 8)
+    .overlay(
+      RoundedRectangle(cornerRadius: family.previewCornerRadius, style: .continuous)
+        .stroke(backgroundRemoved ? Color.white.opacity(0.2) : Color.clear, lineWidth: 1)
+    )
+    .shadow(color: Color.black.opacity(family.isLockScreenFamily || backgroundRemoved ? 0.12 : 0.22), radius: family.isLockScreenFamily ? 6 : 16, x: 0, y: family.isLockScreenFamily ? 2 : 8)
     .environment(\.colorScheme, colorScheme)
+    .environment(\.layoutDirection, layoutDirection)
     .environment(\.openURL, OpenURLAction { url in
       if interactive {
         onLink(url)
@@ -1211,7 +1320,7 @@ private struct WidgetCardView: View {
     .scaleEffect(scale)
     .frame(width: nativeSize.width * scale, height: nativeSize.height * scale)
 
-    if family.isLockScreenFamily {
+    if family.isLockScreenFamily || backgroundRemoved {
       card
         .padding(.horizontal, 18)
         .padding(.vertical, 14)

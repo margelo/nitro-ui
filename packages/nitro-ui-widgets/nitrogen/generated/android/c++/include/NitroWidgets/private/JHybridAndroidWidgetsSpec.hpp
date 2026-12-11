@@ -91,6 +91,7 @@ namespace margelo::nitro::widgets {
     static void removeData(const jni::local_ref<jni::JString>& kind);
     static jni::local_ref<jni::JString> getImagesDirectory();
     static jni::local_ref<JOptional<jni::JString>> getURLScheme();
+    static jni::local_ref<jni::JString> getEnvironmentJson();
     static jni::local_ref<JTypedPromise<void>> preloadImage(const jni::local_ref<jni::JString>& key, const jni::local_ref<jni::JString>& url, jdouble maxBytes);
     static void removeImage(const jni::local_ref<jni::JString>& key);
     static jni::local_ref<jni::JArrayClass<JAndroidPlacedWidget>> getPlacedWidgets();
