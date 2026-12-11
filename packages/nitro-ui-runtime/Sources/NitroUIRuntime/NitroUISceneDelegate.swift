@@ -32,9 +32,20 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
     do {
       let window = try RegisterRootCallback.onSceneCreated(scene)
       window.makeKeyAndVisible()
+      if let previous = self.window, previous !== window {
+        retire(previous)
+      }
       self.window = window
     } catch {
       fatalError("Could not mount NitroUI: \(error)")
     }
+  }
+
+  /// Takes down the window of a runtime that a reload replaced. UIKit can keep that window alive, for example while
+  /// one of its text fields is focused, so releasing it is not enough to remove it from the screen.
+  private func retire(_ window: UIWindow) {
+    window.endEditing(true)
+    window.isHidden = true
+    window.windowScene = nil
   }
 }
