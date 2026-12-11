@@ -152,7 +152,24 @@ describe('Widgets Runtime & Features', () => {
           const first = timeline.entries[0]
           expect(first).toBeDefined()
           if (first !== undefined) {
-            expect(first.view.nodes.length).toBeGreaterThan(0)
+            const lightTree = widget.renderEntry(first.entryId, {
+              ...context,
+              colorScheme: 'light',
+              renderingMode: 'fullColor',
+              showsContainerBackground: true,
+              layoutDirection: 'ltr',
+            })
+            const darkTree = widget.renderEntry(first.entryId, {
+              ...context,
+              colorScheme: 'dark',
+              renderingMode: 'accented',
+              showsContainerBackground: false,
+              layoutDirection: 'rtl',
+            })
+            expect(lightTree).toBeDefined()
+            expect(darkTree).toBeDefined()
+            expect(lightTree?.nodes.length).toBeGreaterThan(0)
+            expect(darkTree?.nodes.length).toBeGreaterThan(0)
             if (first.url !== undefined) {
               expect(first.url.startsWith('nitrouiexample://')).toBe(true)
             }
@@ -177,15 +194,20 @@ describe('Widgets Runtime & Features', () => {
       })
       const timeline = await configurableWidget.timeline(context)
       expect(timeline.entries.length).toBe(1)
-      expect(timeline.entries[0]?.url).toBe('nitrouiexample://widgets/configurable/emerald')
-      expect(timeline.entries[0]?.view.nodes.length).toBeGreaterThan(0)
+      const entry = timeline.entries[0]
+      expect(entry?.url).toBe('nitrouiexample://widgets/configurable/emerald')
+      const rendered = entry === undefined ? undefined : configurableWidget.renderEntry(entry.entryId, { ...context, colorScheme: 'dark', renderingMode: 'vibrant' })
+      expect(rendered?.nodes.length).toBeGreaterThan(0)
     })
 
     it('fetches live HTTP data in the Extension Fetch widget', async () => {
       writeNetworkConfig(`${BASE}/get`)
-      const timeline = await networkWidget.timeline(makeContext('medium'))
+      const context = makeContext('medium')
+      const timeline = await networkWidget.timeline(context)
       expect(timeline.entries.length).toBe(1)
-      expect(timeline.entries[0]?.view.nodes.length).toBeGreaterThan(0)
+      const entry = timeline.entries[0]
+      const rendered = entry === undefined ? undefined : networkWidget.renderEntry(entry.entryId, context)
+      expect(rendered?.nodes.length).toBeGreaterThan(0)
       writeNetworkConfig(defaultNetworkURL)
     })
 
