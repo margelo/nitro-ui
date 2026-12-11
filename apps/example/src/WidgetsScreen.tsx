@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Linking } from 'nitro-links'
 import { Platform } from 'nitro-ui-core'
 import { ScrollView, ScrollViewContent, TapGestureRecognizer, useColorScheme, useSafeAreaInsets, View } from 'nitro-ui-renderer'
-import { LiveActivities, Widgets, type PlacedWidget, type WidgetActionEvent, type WidgetFamily } from 'nitro-ui-widgets'
-import { WidgetPreview } from 'nitro-ui-widget-preview'
+import { LiveActivities, Widgets, type PlacedWidget, type WidgetActionEvent } from 'nitro-ui-widgets'
 import { Text } from './Text'
 import { exampleWidgetEntries } from '../widgets/registry'
 import {
@@ -30,10 +29,6 @@ const networkURLs: ReadonlyArray<{ label: string; url: string }> = [
   { label: 'test-server /get', url: defaultNetworkURL },
   { label: 'httpbin.org /get', url: 'https://httpbin.org/get' },
 ]
-
-const configThemes: ReadonlyArray<'indigo' | 'emerald' | 'amber'> = ['indigo', 'emerald', 'amber']
-const configBadges: ReadonlyArray<string | undefined> = [undefined, 'beta', 'pro']
-const configProjects: ReadonlyArray<string | undefined> = [undefined, 'nitro-ui', 'widgets', 'ios']
 
 // Captures any deep link received before WidgetsScreen mounts so tapping a widget always shows up.
 let latestDeepLink: string | undefined
@@ -96,17 +91,6 @@ export function WidgetsScreen() {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const selectedEntry = exampleWidgetEntries[selectedIndex] ?? exampleWidgetEntries[0]
   if (selectedEntry === undefined) throw new Error('exampleWidgetEntries must not be empty.')
-  const [family, setFamily] = useState<WidgetFamily>(selectedEntry.widget.families[0] ?? 'small')
-  const [previewMode, setPreviewMode] = useState<'timeline' | 'placeholder'>('timeline')
-  const [previewVersion, setPreviewVersion] = useState(0)
-  const [previewError, setPreviewError] = useState<string | undefined>(undefined)
-
-  // Configurable preview overrides
-  const [themeIndex, setThemeIndex] = useState(0)
-  const [badgeIndex, setBadgeIndex] = useState(0)
-  const [projectIndex, setProjectIndex] = useState(0)
-  const [compact, setCompact] = useState(false)
-  const [goal, setGoal] = useState(10)
 
   // Shared state readouts
   const [interactive, setInteractive] = useState(() => readInteractiveState())
@@ -144,7 +128,6 @@ export function WidgetsScreen() {
     setInteractive(readInteractiveState())
     setPulse(readPulseState())
     setQuietMode(readQuietModeState())
-    setPreviewVersion((value) => value + 1)
   }, [])
 
   useEffect(() => {
@@ -206,28 +189,7 @@ export function WidgetsScreen() {
     const entry = exampleWidgetEntries[index]
     if (entry === undefined) return
     setSelectedIndex(index)
-    setPreviewError(undefined)
-    if (entry.widget.families.includes(family) === false) {
-      setFamily(entry.widget.families[0] ?? 'small')
-    }
   }
-
-  const previewConfig = useMemo<Record<string, string> | undefined>(() => {
-    if (selectedEntry.widget.kind !== 'example-configurable') return undefined
-    const theme = configThemes[themeIndex] ?? 'indigo'
-    const badge = configBadges[badgeIndex]
-    const project = configProjects[projectIndex]
-    const result: Record<string, string> = {
-      heading: 'Nitro Preview',
-      goal: String(goal),
-      offset: '-2',
-      compact: compact ? 'true' : 'false',
-      theme: theme,
-    }
-    if (badge !== undefined) result.badge = badge
-    if (project !== undefined) result.project = project
-    return result
-  }, [selectedEntry.widget.kind, themeIndex, badgeIndex, projectIndex, compact, goal])
 
   const inspectPlaced = () => {
     setPlacedStatus('Querying...')
@@ -249,7 +211,6 @@ export function WidgetsScreen() {
       .then(() => {
         Widgets.reloadTimelines('example-visuals')
         setPreloadStatus(`Preloaded example-avatar from ${source.label}`)
-        setPreviewVersion((value) => value + 1)
       })
       .catch((error: unknown) => {
         setPreloadStatus(`Preload failed: ${error instanceof Error ? error.message : String(error)}`)
@@ -260,7 +221,6 @@ export function WidgetsScreen() {
     Widgets.removeImage('example-avatar')
     Widgets.reloadTimelines('example-visuals')
     setPreloadStatus('Removed example-avatar')
-    setPreviewVersion((value) => value + 1)
   }
 
   const applyDynamicOptions = (nextIndex: number) => {
@@ -335,7 +295,7 @@ export function WidgetsScreen() {
     >
       <ScrollView layout={{ flex: 1 }}>
         <ScrollViewContent layout={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
-          <Section title="1. Widget Picker & Sizes">
+          <Section title="1. Widget Catalog & Dev Preview">
             <Text fontSize={13} color={mutedColor} layout={{ marginBottom: 10 }}>
               {selectedEntry.subtitle} ({selectedEntry.widget.kind})
             </Text>
@@ -349,67 +309,9 @@ export function WidgetsScreen() {
                 />
               ))}
             </View>
-            <Text fontSize={13} fontWeight="semibold" layout={{ marginBottom: 6 }}>
-              Size / Family
+            <Text fontSize={13} color={mutedColor}>
+              Open the Dev Menu (M or ⌘M) and tap Open Widget Preview, or press W (⌘⇧W in Simulator) to preview and interact with all widgets in widgets/ across every family.
             </Text>
-            <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
-              {selectedEntry.widget.families.map((item) => (
-                <ActionButton key={item} label={item} active={item === family} onPress={() => setFamily(item)} />
-              ))}
-            </View>
-            {Platform.OS === 'ios' ? (
-              <View layout={{ alignItems: 'center', marginTop: 6 }}>
-                <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
-                  <ActionButton
-                    label="Mode: timeline"
-                    active={previewMode === 'timeline'}
-                    onPress={() => setPreviewMode('timeline')}
-                  />
-                  <ActionButton
-                    label="Mode: placeholder"
-                    active={previewMode === 'placeholder'}
-                    onPress={() => setPreviewMode('placeholder')}
-                  />
-                  <ActionButton label="Refresh Preview" onPress={() => setPreviewVersion((value) => value + 1)} />
-                </View>
-                {selectedEntry.widget.kind === 'example-configurable' ? (
-                  <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
-                    <ActionButton
-                      label={`Theme: ${configThemes[themeIndex] ?? 'indigo'}`}
-                      onPress={() => setThemeIndex((value) => (value + 1) % configThemes.length)}
-                    />
-                    <ActionButton
-                      label={`Badge: ${configBadges[badgeIndex] ?? 'none'}`}
-                      onPress={() => setBadgeIndex((value) => (value + 1) % configBadges.length)}
-                    />
-                    <ActionButton
-                      label={`Project: ${configProjects[projectIndex] ?? 'unset'}`}
-                      onPress={() => setProjectIndex((value) => (value + 1) % configProjects.length)}
-                    />
-                    <ActionButton label={`Goal: ${goal}`} onPress={() => setGoal((value) => (value >= 30 ? 10 : value + 5))} />
-                    <ActionButton label={`Compact: ${compact ? 'true' : 'false'}`} onPress={() => setCompact((value) => value === false)} />
-                  </View>
-                ) : null}
-                <WidgetPreview
-                  key={`${selectedEntry.widget.kind}-${family}-${previewMode}-${previewVersion}`}
-                  widget={selectedEntry.widget}
-                  family={family}
-                  mode={previewMode}
-                  configuration={previewConfig}
-                  scheme="nitrouiexample"
-                  onError={(error) => setPreviewError(error instanceof Error ? error.message : String(error))}
-                />
-                {previewError !== undefined ? (
-                  <Text fontSize={12} color="#EF4444" layout={{ marginTop: 6 }}>
-                    Preview error: {previewError}
-                  </Text>
-                ) : null}
-              </View>
-            ) : (
-              <Text fontSize={13} color={mutedColor}>
-                Android renders widgets directly through Jetpack Glance on the home screen. Add any of the 7 NitroUI Example widgets from the launcher widget picker and resize between small, medium, and large.
-              </Text>
-            )}
           </Section>
 
           <Section title="2. Shared Data, MMKV & Timelines">
@@ -429,7 +331,6 @@ export function WidgetsScreen() {
                     note: 'Updated from app',
                   })
                   setInteractive(next)
-                  setPreviewVersion((value) => value + 1)
                 }}
               />
               <ActionButton
@@ -441,7 +342,6 @@ export function WidgetsScreen() {
                     note: interactive.enabled ? 'Disabled from app' : 'Enabled from app',
                   })
                   setInteractive(next)
-                  setPreviewVersion((value) => value + 1)
                 }}
               />
               <ActionButton
@@ -464,14 +364,12 @@ export function WidgetsScreen() {
                 label="Reload Selected"
                 onPress={() => {
                   Widgets.reloadTimelines(selectedEntry.widget.kind)
-                  setPreviewVersion((value) => value + 1)
                 }}
               />
               <ActionButton
                 label="Reload All"
                 onPress={() => {
                   Widgets.reloadAllTimelines()
-                  setPreviewVersion((value) => value + 1)
                 }}
               />
               <ActionButton label="Inspect Placed" onPress={inspectPlaced} />
@@ -527,7 +425,6 @@ export function WidgetsScreen() {
                   onPress={() => {
                     writeNetworkConfig(item.url)
                     setNetworkURLIndex(index)
-                    setPreviewVersion((value) => value + 1)
                   }}
                 />
               ))}
