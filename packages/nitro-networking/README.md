@@ -76,6 +76,8 @@ const response = fetch('https://example.com', { signal: controller.signal })
 controller.abort()
 ```
 
+Requests don't time out on their own, so a long-poll or a quiet stream can wait as long as the server takes. Pass `AbortSignal.timeout(milliseconds)` to set a limit.
+
 ### Streaming
 
 `response.body` is a `ReadableStream` of `Uint8Array` chunks. Each read resolves with every byte received since the previous read, so chunks arrive while the response is still downloading. Use it for server-sent events, token streams, and large downloads.
