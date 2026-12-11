@@ -13,6 +13,8 @@ const toast = DevToast
 const errors = DevErrors
 const menu = DevMenu
 const serverURL = bundles.getServerURL()
+// Long enough for a handshake over Wi-Fi, short enough that a saved bundle doesn't run unnoticed.
+const connectTimeout = 5_000
 const applyUpdate = createHMR('pending')
 let sequence = 0
 let reloading = false
@@ -92,7 +94,11 @@ function connect(reconnecting = false) {
   const held: (Update | Connected)[] = []
   disconnectServer = disconnect
   resumeServer = resume
+  // A server address that drops packets never fails the handshake, so stop waiting. Closing shows that
+  // the app runs a saved bundle, and retries.
+  const connectTimer = setTimeout(() => socket.close(), connectTimeout)
   const listeners = [
+    socket.addOnOpenedListener(() => clearTimeout(connectTimer)),
     socket.addOnMessageReceivedListener((data) => {
       try { receive(data) } catch (error) { console.error(error) }
     }),
@@ -102,6 +108,7 @@ function connect(reconnecting = false) {
   ]
 
   function onClosed() {
+    clearTimeout(connectTimer)
     active = false
     listeners.forEach((listener) => listener.remove())
     if (disconnectServer !== disconnect) return
@@ -170,6 +177,7 @@ function connect(reconnecting = false) {
   }
 
   function disconnect() {
+    clearTimeout(connectTimer)
     active = false
     if (disconnectServer === disconnect) disconnectServer = undefined
     listeners.forEach((listener) => listener.remove())

@@ -122,11 +122,16 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
 }
 
 function createSocket() {
+  const opened = new Set<() => void>()
   const messages = new Set<(message: string) => void>()
   const closed = new Set<() => void>()
   return {
     send: async () => {},
-    close() {},
+    close() { [...closed].forEach((listener) => listener()) },
+    addOnOpenedListener(listener: () => void) {
+      opened.add(listener)
+      return { remove() { opened.delete(listener) } }
+    },
     addOnMessageReceivedListener(listener: (message: string) => void) {
       messages.add(listener)
       return { remove() { messages.delete(listener) } }
@@ -137,7 +142,10 @@ function createSocket() {
     },
     fail() { [...closed].forEach((listener) => listener()) },
     receive(message: object) { messages.forEach((listener) => listener(JSON.stringify(message))) },
-    connect() { this.receive({ type: 'Connected', clientId: 'test' }) },
+    connect() {
+      opened.forEach((listener) => listener())
+      this.receive({ type: 'Connected', clientId: 'test' })
+    },
   }
 }
 
