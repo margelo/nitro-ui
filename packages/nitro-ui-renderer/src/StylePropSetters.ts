@@ -7,6 +7,12 @@ import type { StrictMap } from "./types/StrictMap";
 import { groupPropSetter, type PropSetter } from "./PropSetter";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import { processColor } from "./ColorValue";
+import {
+  isCompiledOrArrayStyle,
+  resolveStyleProp,
+  type CompiledStyleTarget,
+  type StyleProp,
+} from "./CompiledStyle";
 
 type CommonStyleProps = Omit<SharedStyleProps, "background">;
 const StrictMap: StrictMap<keyof CommonStyleProps, PropSetter<View, CommonStyleProps, PropertyKey>> = Map;
@@ -243,20 +249,44 @@ function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearG
 
 export function applyStyleProps<TView extends View, Props extends object>(
   view: TView,
-  props: Props | undefined,
-  previousProps: Props | undefined,
+  props: StyleProp<Props, boolean, CompiledStyleTarget> | undefined,
+  previousProps: StyleProp<Props, boolean, CompiledStyleTarget> | undefined,
   setters: ReadonlyMap<keyof Props, PropSetter<TView, Partial<Props>>>,
 ): void {
   if (props === previousProps) {
     return;
   }
-  const nextProps: Partial<Props> = props ?? emptyStyleProps;
+  let resolvedNext: unknown
+  if (isCompiledOrArrayStyle(props)) {
+    resolvedNext = resolveStyleProp(props).style
+  } else {
+    resolvedNext = props
+  }
+  let resolvedPrevious: unknown
+  if (isCompiledOrArrayStyle(previousProps)) {
+    resolvedPrevious = resolveStyleProp(previousProps).style
+  } else {
+    resolvedPrevious = previousProps
+  }
+  let nextProps: Partial<Props>
+  if (isStyleRecord<Props>(resolvedNext)) {
+    nextProps = resolvedNext
+  } else {
+    nextProps = emptyStyleProps
+  }
+  let prevProps: Partial<Props> | undefined
+  if (isStyleRecord<Props>(resolvedPrevious)) {
+    prevProps = resolvedPrevious
+  }
+  if (nextProps === prevProps) {
+    return;
+  }
   let key: keyof Props;
   // A performance benchmark showed that Hermes favored scanning present keys
   // over Object.keys() allocations or checking every supported prop.
   for (key in nextProps) {
     const value = nextProps[key];
-    const previousValue = previousProps?.[key];
+    const previousValue = prevProps?.[key];
     if (value === previousValue) {
       continue;
     }
@@ -272,15 +302,15 @@ export function applyStyleProps<TView extends View, Props extends object>(
     if (setter === undefined) {
       continue;
     }
-    setter(view, nextProps, key, previousProps);
+    setter(view, nextProps, key, prevProps);
   }
 
   // Apply removed style prop values next:
-  if (previousProps == null) {
+  if (prevProps === undefined) {
     return;
   }
-  for (key in previousProps) {
-    if (key in nextProps || previousProps[key] === undefined) {
+  for (key in prevProps) {
+    if (key in nextProps || prevProps[key] === undefined) {
       continue;
     }
     const setter = setters.get(key);
@@ -289,6 +319,10 @@ export function applyStyleProps<TView extends View, Props extends object>(
     }
     // we always pass the full style object
     // in this case the prop exists on the previousProps but not in nextProps, so the read here will be "undefined"
-    setter(view, nextProps, key, previousProps);
+    setter(view, nextProps, key, prevProps);
   }
+}
+
+function isStyleRecord<Props extends object>(value: unknown): value is Partial<Props> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

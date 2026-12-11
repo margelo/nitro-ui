@@ -5,14 +5,22 @@ export { registerApp } from './registerApp'
 export * from './types/NitroUIReconcilerHostConfig'
 export { Application, ViewController, Window, WindowScene } from './hybrids'
 export * from './components/View'
-export type { LayoutLength } from './types/LayoutStyleProps'
+export {
+  COMPILED_STYLE,
+  type CompiledStyle,
+  type CompiledStyleTarget,
+  type CompiledTextStyleProps,
+  type StyleProp,
+  type StylePropValue,
+} from './CompiledStyle'
+export type { LayoutLength, LayoutStyleProps } from './types/LayoutStyleProps'
 export { processColor, type ColorValue } from './ColorValue'
 export * from './components/MaskedView'
 export type { Point3D, CornerCurve } from './specs/View.nitro'
 export type { Corner } from './specs/Corner'
 export * from './components/Text'
 export type { FontAsset } from './types/FontAsset'
-export type { FontWeight, EllipsizeMode, IOSTextRenderer } from './specs/Label.nitro'
+export type { FontWeight, EllipsizeMode, IOSTextRenderer, TextAlignment } from './specs/Label.nitro'
 export { TextInput } from './components/TextInput/TextInput'
 export type { TextInputProps } from './components/TextInput/TextInputProps'
 export type { TextInput as TextInputRef } from './specs/TextInput/TextInput.nitro'
