@@ -1,0 +1,8 @@
+import UIKit
+
+let fixtureVariant = "head"
+
+func setBorder(_ c: NativeContainerView, width: CGFloat, color: CGColor?) {
+  c.borderWidth = width
+  c.borderColor = color
+}

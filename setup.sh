@@ -1,0 +1,1 @@
+bash fixture/setup.sh
