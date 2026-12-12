@@ -18,6 +18,7 @@
         "nitro-mmkv": "workspace:*",
         "nitro-networking": "workspace:*",
         "nitro-ui-core": "workspace:*",
+        "nitro-ui-material-symbols": "workspace:*",
         "nitro-ui-navigation": "workspace:*",
         "nitro-ui-renderer": "workspace:*",
         "nitro-ui-runtime": "workspace:*",
@@ -255,6 +256,37 @@
         "nitro-ui-layout": "workspace:*",
       },
     },
+    "packages/nitro-ui-material-symbols": {
+      "name": "nitro-ui-material-symbols",
+      "version": "0.5.0",
+      "dependencies": {
+        "@material-symbols/svg-400": "0.50.0",
+        "oxc-walker": "^1.1.1",
+        "rolldown": "1.3.4",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4.2",
+        "nitro-ui-bundler": "workspace:*",
+        "nitro-ui-renderer": "workspace:*",
+      },
+      "peerDependencies": {
+        "@material-symbols/svg-100": ">=0.50.0",
+        "@material-symbols/svg-200": ">=0.50.0",
+        "@material-symbols/svg-300": ">=0.50.0",
+        "@material-symbols/svg-500": ">=0.50.0",
+        "@material-symbols/svg-600": ">=0.50.0",
+        "@material-symbols/svg-700": ">=0.50.0",
+        "nitro-ui-renderer": ">=0.5.0",
+      },
+      "optionalPeers": [
+        "@material-symbols/svg-100",
+        "@material-symbols/svg-200",
+        "@material-symbols/svg-300",
+        "@material-symbols/svg-500",
+        "@material-symbols/svg-600",
+        "@material-symbols/svg-700",
+      ],
+    },
     "packages/nitro-ui-navigation": {
       "name": "nitro-ui-navigation",
       "version": "0.6.1",
@@ -311,6 +343,8 @@
     "@babel/parser": ["@babel/parser@7.29.13", "", { "dependencies": { "@babel/types": "^7.29.11" }, "bin": "./bin/babel-parser.js" }, "sha512-fJM50YYjlTiBhgdkGmC1tBpv+FMAyo4annf2X6Aks+0yRlaiVkYW/3f07xAfVVkYIoZ9fFZp+mEThUFnuybhkQ=="],
 
     "@babel/types": ["@babel/types@7.29.11", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.11", "@babel/helper-validator-identifier": "^7.29.7" } }, "sha512-WCsemW40Cpc6gouC1SrY6PBaZ+oLRlEVY9XBvZBI7il/HyUrb2nJ505wE1MHEFyDZNnrWDEuy4jL50WVHfTTSQ=="],
+
+    "@material-symbols/svg-400": ["@material-symbols/svg-400@0.50.0", "", {}, "sha512-P0ELoXdhLrTo9jK789a334ejHxuwQwdfseR9V6vo3ogDBh5KTHw/GLLI/f5lngMZ/fyn2zQux6jGOEgnkV39Jw=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.160.0", "", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
 
@@ -585,6 +619,8 @@
     "nitro-ui-layout-starlight": ["nitro-ui-layout-starlight@workspace:packages/nitro-ui-layout-starlight"],
 
     "nitro-ui-layout-yoga": ["nitro-ui-layout-yoga@workspace:packages/nitro-ui-layout-yoga"],
+
+    "nitro-ui-material-symbols": ["nitro-ui-material-symbols@workspace:packages/nitro-ui-material-symbols"],
 
     "nitro-ui-navigation": ["nitro-ui-navigation@workspace:packages/nitro-ui-navigation"],
 

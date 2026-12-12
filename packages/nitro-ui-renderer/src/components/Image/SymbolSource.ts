@@ -21,15 +21,46 @@ export interface SFSymbolSource {
   scale?: SymbolScale
 }
 
-/** A Material Symbol. Android only and not supported yet: passing one throws. */
+/**
+ * Material Symbol names, filled in by `nitro-ui-material-symbols` so names are type-checked.
+ * Without it, any string is accepted.
+ */
+export interface MaterialSymbolNames {}
+
+/** A Material Symbol's name, for example `'star'`. */
+export type MaterialSymbolName = [keyof MaterialSymbolNames] extends [never] ? string : keyof MaterialSymbolNames
+
+/** The stroke weight of a Material Symbol. */
+export type MaterialSymbolWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700
+
+/** The Material Symbols family to draw from. */
+export type MaterialSymbolStyle = 'outlined' | 'rounded' | 'sharp'
+
+/**
+ * A Material Symbol. Requires the `nitro-ui-material-symbols` bundler plugin, which
+ * replaces each source with the icon's vector image when the app is built. Write the
+ * name and options as literals so the build can find them.
+ */
 export interface MaterialSymbolSource {
   /** The Material Symbol's name, for example `'star'`. */
-  materialSymbol: string
+  materialSymbol: MaterialSymbolName
+  /**
+   * Draw the filled variant.
+   * @default false
+   */
+  fill?: boolean
+  /**
+   * The stroke weight. Weights other than 400 need the matching `@material-symbols/svg-<weight>` package.
+   * @default 400
+   */
+  weight?: MaterialSymbolWeight
+  /** @default 'outlined' */
+  style?: MaterialSymbolStyle
 }
 
 /**
- * A system symbol shown as an image. Use `Platform.select` from `nitro-ui-core`
- * to pass an SF Symbol on iOS and another source on Android.
+ * A symbol shown as an image. Use `Platform.select` from `nitro-ui-core`
+ * to pass an SF Symbol on iOS and a Material Symbol on Android.
  */
 export type SymbolSource = SFSymbolSource | MaterialSymbolSource
 
@@ -45,17 +76,23 @@ export function isSameSymbol(source: SymbolSource, other: SymbolSource): boolean
   if ('sfSymbol' in source) {
     return 'sfSymbol' in other && sfSymbolKey(source) === sfSymbolKey(other)
   }
-  return 'materialSymbol' in other && source.materialSymbol === other.materialSymbol
+  // The build replaces every Material Symbol it can find, so one that reaches the view always fails to load.
+  return false
+}
+
+/** Throws a clear error when a Material Symbol source reaches runtime without bundler replacement. */
+export function throwUnbundledMaterialSymbol(source: MaterialSymbolSource): never {
+  throw new Error(`The build didn't include the Material Symbol "${source.materialSymbol}". Add "nitro-ui-material-symbols/bundler" to bundler.plugins in app.json, write the source as a literal such as { materialSymbol: 'star' }, and rebuild the app.`)
 }
 
 /**
- * Returns the native image for a symbol. Equal sources share one image, so
+ * Returns the native image for an SF Symbol. Equal sources share one image, so
  * re-rendering with a new object for the same symbol keeps the view's image.
- * @throws On Android for an SF Symbol, and on both platforms for a Material Symbol.
+ * @throws On Android, or if the source is not an SF Symbol.
  */
-export function loadSymbolImage(source: SymbolSource): Image {
-  if ('materialSymbol' in source) {
-    throw new Error(`Material Symbols are not supported yet, so "${source.materialSymbol}" can't be shown. Pass an image or an ImageLoader instead.`)
+export function loadSymbolImage(source: SFSymbolSource): Image {
+  if (typeof source !== 'object' || source === null || !('sfSymbol' in source)) {
+    throw new Error('loadSymbolImage only accepts an SF Symbol source such as { sfSymbol: \'star.fill\' }.')
   }
   const key = sfSymbolKey(source)
   const cached = sfSymbolImages.get(key)

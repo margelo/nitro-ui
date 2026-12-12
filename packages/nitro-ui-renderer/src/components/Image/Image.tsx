@@ -6,9 +6,20 @@ import { registerView } from "../../ViewRegistry";
 import type { SharedStyleProps, SharedViewProps } from "../View";
 import type { ColorValue } from "../../ColorValue";
 import { applyStyleProps, imageStylePropSetters } from "../../StylePropSetters";
-import { isSameSymbol, loadSymbolImage, type SymbolSource } from "./SymbolSource";
+import { isSameSymbol, loadSymbolImage, throwUnbundledMaterialSymbol, type SymbolSource } from "./SymbolSource";
 
-export type { MaterialSymbolSource, SFSymbolSource, SymbolScale, SymbolSource, SymbolWeight } from "./SymbolSource";
+export type {
+  MaterialSymbolName,
+  MaterialSymbolNames,
+  MaterialSymbolSource,
+  MaterialSymbolStyle,
+  MaterialSymbolWeight,
+  SFSymbolSource,
+  SymbolScale,
+  SymbolSource,
+  SymbolWeight,
+} from "./SymbolSource";
+export { loadSymbolImage, throwUnbundledMaterialSymbol } from "./SymbolSource";
 
 /** A shadow cast by the painted alpha, in logical units. */
 export type DropShadow = Pick<DropShadowOptions, "offsetX" | "offsetY"> & {
@@ -51,6 +62,9 @@ export const Image = registerView("Image", () => new ImageView(), {
     // A new object for the same symbol, for example an inline literal, keeps the image.
     if (previousPropValue !== undefined && isSymbolSource(previousPropValue) && isSameSymbol(propValue, previousPropValue)) {
       return;
+    }
+    if ('materialSymbol' in propValue) {
+      throwUnbundledMaterialSymbol(propValue);
     }
     view.image = loadSymbolImage(propValue);
   },
