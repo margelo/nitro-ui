@@ -5,8 +5,11 @@ import android.graphics.Canvas
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewConfiguration
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import kotlin.math.abs
 
 /**
@@ -18,6 +21,17 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
 
   /** Called with the content offset in pixels when either axis scrolls. */
   var onContentOffsetChange: ((x: Int, y: Int) -> Unit)? = null
+
+  var dismissKeyboardOnDrag = false
+    set(value) {
+      field = value
+      if (!value) keyboardDragPointer = MotionEvent.INVALID_POINTER_ID
+    }
+
+  private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+  private var keyboardDragPointer = MotionEvent.INVALID_POINTER_ID
+  private var keyboardDragX = 0f
+  private var keyboardDragY = 0f
 
   private val horizontal = HorizontalScroller(context)
   private var downX = 0f
@@ -47,8 +61,39 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (!isEnabled) return false
     observeTouch?.invoke(event)
+    val trackKeyboardDrag = dismissKeyboardOnDrag && trackKeyboardDrag(event)
     val handled = super.dispatchTouchEvent(event)
-    return handled || observeTouch != null
+    // A short viewport may otherwise reject DOWN on blank space. Keep receiving that gesture
+    // without intercepting touches sent to its children or changing how either axis scrolls.
+    return handled || observeTouch != null || trackKeyboardDrag
+  }
+
+  private fun trackKeyboardDrag(event: MotionEvent): Boolean {
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> {
+        keyboardDragPointer = MotionEvent.INVALID_POINTER_ID
+        if (ViewCompat.getRootWindowInsets(this)?.isVisible(WindowInsetsCompat.Type.ime()) == true) {
+          keyboardDragPointer = event.getPointerId(0)
+          keyboardDragX = event.x
+          keyboardDragY = event.y
+        }
+      }
+      MotionEvent.ACTION_MOVE -> {
+        val index = event.findPointerIndex(keyboardDragPointer)
+        if (index >= 0) {
+          val dx = abs(event.getX(index) - keyboardDragX)
+          val dy = abs(event.getY(index) - keyboardDragY)
+          val drag = if (dy >= dx) dy > touchSlop else horizontal.scrolls && dx > touchSlop
+          if (drag) {
+            keyboardDragPointer = MotionEvent.INVALID_POINTER_ID
+            ViewCompat.getWindowInsetsController(this)?.hide(WindowInsetsCompat.Type.ime())
+          }
+        }
+      }
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN ->
+        keyboardDragPointer = MotionEvent.INVALID_POINTER_ID
+    }
+    return keyboardDragPointer != MotionEvent.INVALID_POINTER_ID
   }
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {

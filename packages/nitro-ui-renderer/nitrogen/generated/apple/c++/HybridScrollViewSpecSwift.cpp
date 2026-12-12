@@ -18,6 +18,14 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  ::NitroUIRenderer::KeyboardDismissMode HybridScrollViewSpecSwift::getKeyboardDismissMode() {
+    return _swiftPart.getKeyboardDismissMode();
+  }
+
+  void HybridScrollViewSpecSwift::setKeyboardDismissMode(::NitroUIRenderer::KeyboardDismissMode keyboardDismissMode) {
+    return _swiftPart.setKeyboardDismissMode(keyboardDismissMode);
+  }
+
   bool HybridScrollViewSpecSwift::getShowsVerticalScrollIndicator() {
     return _swiftPart.getShowsVerticalScrollIndicator();
   }
@@ -71,6 +79,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridScrollViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("keyboardDismissMode", &HybridScrollViewSpecSwift::getKeyboardDismissMode, &HybridScrollViewSpecSwift::setKeyboardDismissMode);
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridScrollViewSpecSwift::getShowsVerticalScrollIndicator, &HybridScrollViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridScrollViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridScrollViewSpecSwift::setShowsHorizontalScrollIndicator);
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &HybridScrollViewSpecSwift::getContentInsetAdjustmentBehavior, &HybridScrollViewSpecSwift::setContentInsetAdjustmentBehavior);

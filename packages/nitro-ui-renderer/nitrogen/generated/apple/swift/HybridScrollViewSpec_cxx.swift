@@ -133,6 +133,15 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getKeyboardDismissMode() -> KeyboardDismissMode {
+    let value = __implementation.keyboardDismissMode
+    return value
+  }
+
+  public final func setKeyboardDismissMode(keyboardDismissMode: KeyboardDismissMode) -> Void {
+    __implementation.keyboardDismissMode = keyboardDismissMode
+  }
+
   public final func getShowsVerticalScrollIndicator() -> Bool {
     let value = __implementation.showsVerticalScrollIndicator
     return value

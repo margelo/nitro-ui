@@ -49,6 +49,10 @@ On Android a drag scrolls along one axis at a time.
 
 Pass an optional `onScroll` callback to read the viewport position as it moves. Its `ScrollEvent` contains `contentOffset.x` and `contentOffset.y` in logical points. UIKit can report negative offsets during a bounce.
 
+## Dismiss the keyboard on drag
+
+Set `keyboardDismissMode="on-drag"` to dismiss the keyboard when a drag begins on either platform, even on a short page with nothing to scroll vertically. The default, `"none"`, leaves the keyboard open on drag. This setting does not change taps.
+
 ## Hide the scroll indicators
 
 Both scroll indicators show by default. Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to `false` to hide one, for example on a short page where the indicator only adds noise.
@@ -81,6 +85,7 @@ Use this layout for an article, form, or short collection where you want every c
 | --- | --- | --- |
 | `children` | `ReactNode` | A single `ScrollViewContent` containing the scrollable children. |
 | `onScroll` | `(event: ScrollEvent) => void` | Called when the content offset changes. Read `event.contentOffset.x` and `event.contentOffset.y` in points. |
+| `keyboardDismissMode` | `"none"` or `"on-drag"` | Dismiss the keyboard on drag. Defaults to `"none"`. |
 | `showsVerticalScrollIndicator` | `boolean` | Show the vertical scroll indicator. Defaults to `true`. |
 | `showsHorizontalScrollIndicator` | `boolean` | Show the horizontal scroll indicator. Defaults to `true`. |
 | `contentInsetAdjustmentBehavior` | `ContentInsetAdjustmentBehavior` | On iOS, use `automatic` (default), `scrollableAxes`, `never`, or `always` to control safe-area adjustment. |

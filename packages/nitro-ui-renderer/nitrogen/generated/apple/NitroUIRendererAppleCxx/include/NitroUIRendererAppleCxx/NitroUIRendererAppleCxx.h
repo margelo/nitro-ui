@@ -130,6 +130,8 @@ namespace NitroUIRenderer { class HybridScreenSpec_cxx; }
 namespace NitroUIRenderer { class Size; }
 // Forward declaration of `HybridScrollViewSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScrollViewSpec_cxx; }
+// Forward declaration of `KeyboardDismissMode` to properly resolve imports.
+namespace NitroUIRenderer { class KeyboardDismissMode; }
 // Forward declaration of `ContentInsetAdjustmentBehavior` to properly resolve imports.
 namespace NitroUIRenderer { class ContentInsetAdjustmentBehavior; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.

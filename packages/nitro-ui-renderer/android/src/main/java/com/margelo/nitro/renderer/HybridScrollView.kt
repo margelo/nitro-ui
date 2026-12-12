@@ -10,6 +10,12 @@ class HybridScrollView private constructor(
     nativeState.bind(this)
   }
 
+  override var keyboardDismissMode = KeyboardDismissMode.NONE
+    set(value) {
+      field = value
+      scrollView.dismissKeyboardOnDrag = value == KeyboardDismissMode.ON_DRAG
+    }
+
   override var showsVerticalScrollIndicator: Boolean
     get() = nativeState.view.isVerticalScrollBarEnabled
     set(value) { nativeState.view.isVerticalScrollBarEnabled = value }

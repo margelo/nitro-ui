@@ -3,16 +3,18 @@ import type { ScrollEvent } from "../specs/ScrollEvent";
 import { useOnScroll } from "../hooks/useOnScroll";
 import type { LayoutStyleProps } from "../types/LayoutStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
-import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
+import type { ContentInsetAdjustmentBehavior, KeyboardDismissMode } from "../specs/ScrollView.nitro";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { SharedViewProps } from "./View";
 
-export type { ContentInsetAdjustmentBehavior };
+export type { ContentInsetAdjustmentBehavior, KeyboardDismissMode };
 
 export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollViewHybrid> {
   /** Called when the native content offset changes. */
   onScroll?: (event: ScrollEvent) => void;
+  /** Dismiss the keyboard when a drag begins. Defaults to `none`. */
+  keyboardDismissMode?: KeyboardDismissMode;
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
   showsVerticalScrollIndicator?: boolean;
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
@@ -34,6 +36,9 @@ const ScrollViewHostComponent = registerView(
   () => new ScrollViewHybrid(),
   {
     ...viewPropsSetters,
+    keyboardDismissMode(view, propValue) {
+      view.keyboardDismissMode = propValue ?? "none";
+    },
     showsVerticalScrollIndicator(view, propValue) {
       view.showsVerticalScrollIndicator = propValue ?? true;
     },

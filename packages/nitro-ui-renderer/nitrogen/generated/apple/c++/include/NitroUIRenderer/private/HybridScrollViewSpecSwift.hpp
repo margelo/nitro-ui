@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    ::NitroUIRenderer::KeyboardDismissMode getKeyboardDismissMode();
+    void setKeyboardDismissMode(::NitroUIRenderer::KeyboardDismissMode keyboardDismissMode);
     bool getShowsVerticalScrollIndicator();
     void setShowsVerticalScrollIndicator(bool showsVerticalScrollIndicator);
     bool getShowsHorizontalScrollIndicator();
