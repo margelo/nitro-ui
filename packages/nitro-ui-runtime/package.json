@@ -28,6 +28,10 @@
       "default": "./src/index.ts"
     },
     "./internal": "./src/internal.ts",
+    "./headless": {
+      "types": "./src/headlessGlobals.d.ts",
+      "default": "./src/headless.ts"
+    },
     "./package.json": "./package.json"
   }
 }
