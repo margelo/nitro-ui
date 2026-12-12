@@ -9,7 +9,8 @@ import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
-import { devServerPort } from './config'
+import { devServerPort, setDevServerPort } from './config'
+import { chooseDevServerPort } from './port'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
@@ -172,8 +173,14 @@ const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
 
+const port = await chooseDevServerPort(devServerPort)
+if (port !== devServerPort) {
+  setDevServerPort(port)
+  console.log(`Using port ${port}.`)
+}
+
 const server = serve<Client>({
-  port: devServerPort,
+  port,
   async fetch(request, server) {
     const url = new URL(request.url)
 
