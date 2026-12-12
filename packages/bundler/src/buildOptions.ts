@@ -1,7 +1,7 @@
 import type { InputOptions } from 'rolldown'
 import type { BundleMode, BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
-import { nativeAssets } from './nativeAssets'
+import { androidResources, nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
@@ -31,7 +31,8 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const mode = options.mode ?? 'development'
   const development = mode === 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
-  const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
+  const resources = androidResources(options.androidAssetsDirectory)
+  const plugins = options.platform === undefined ? [assets, resources, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, resources, optimizeNitroReexports()]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]
   return {
     input: entry,
