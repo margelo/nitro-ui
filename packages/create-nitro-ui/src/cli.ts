@@ -22,7 +22,7 @@ try {
   } else {
     const directory = resolve(destination)
     const name = basename(directory)
-    const nameSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/, 'Use an app name containing letters and numbers, starting with a letter.')
+    const nameSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/, 'Use an app name starting with a letter and containing only letters, numbers, and hyphens between them.')
     nameSchema.parse(name)
     await mkdir(directory, { recursive: true })
     const files = await readdir(directory)
@@ -30,6 +30,7 @@ try {
     const template = resolve(import.meta.dir, '../template')
     await cp(template, directory, { recursive: true })
     const packageName = name.toLowerCase()
+    const identifierName = packageName.replaceAll('-', '')
     const dependencies = {
       'nitro-ui-core': manifest.version,
       'nitro-ui-renderer': manifest.version,
@@ -66,8 +67,8 @@ try {
     const destinationIgnore = join(directory, '.gitignore')
     await writeFile(destinationIgnore, ignoreContents)
     await unlink(ignorePath)
-    await initializeIOS({ root: directory, bundleIdentifier: `com.example.${packageName}`, displayName: name })
-    await initializeAndroid({ root: directory, applicationId: `com.example.${packageName}`, name: name })
+    await initializeIOS({ root: directory, bundleIdentifier: `com.example.${identifierName}`, displayName: name })
+    await initializeAndroid({ root: directory, applicationId: `com.example.${identifierName}`, name: name })
     if (values['no-install'] === false) {
       const child = Bun.spawn(['bun', 'install'], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
       const status = await child.exited

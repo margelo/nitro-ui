@@ -13,7 +13,7 @@ export async function initializeAndroid(options: {
   const { root, applicationId, name } = options
   const identifier = z.string().regex(/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/)
   identifier.parse(applicationId)
-  const nameSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/)
+  const nameSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/)
   nameSchema.parse(name)
   const source = resolve(import.meta.dir, '../android/project')
   const directory = join(root, 'android')

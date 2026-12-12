@@ -11,7 +11,7 @@ Start with the app's code. Keep the React components, hooks, state, services and
 
 - Record the source revision, lockfile, target platforms and requested scope. Build or obtain the matching RN app. Start from each mobile entry point and follow its value imports, platform-specific files, route definitions and feature flags. A package manifest alone misses which implementation actually runs.
 - Identify how a user reaches each in-scope flow. Include gates that replace the navigator, sheets, deep links and OS entry points. Use existing end-to-end flows and seed data to reach the same states in both apps. For a trial, pick a representative journey with a real read or write and a return path. For a whole app, keep a per-platform list of flows, original source paths, results and open gaps.
-- Keep the RN build available for comparison. If a NitroUI target already exists, work there. Otherwise run `bunx create-nitro-ui MyApp` from the intended parent directory, using an empty destination whose name starts with a letter and contains only letters and numbers. Record the SDK version and run the starter on the requested targets. Finish dependency installs before native compilation starts. A workspace reinstall can move headers under a running build.
+- Keep the RN build available for comparison. If a NitroUI target already exists, work there. Otherwise run `bunx create-nitro-ui MyApp` from the intended parent directory, using an empty destination whose name starts with a letter and contains only letters, numbers, and hyphens between them. Record the SDK version and run the starter on the requested targets. Finish dependency installs before native compilation starts. A workspace reinstall can move headers under a running build.
 
 ## Port each flow end to end
 
