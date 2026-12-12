@@ -61,6 +61,14 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
     }
 
   override var presentation: ScreenPresentation = ScreenPresentation.CARD
+    set(value) {
+      field = value
+      updateBackgroundColor(AndroidHost.context)
+    }
+
+  override var animation: ScreenAnimation = ScreenAnimation.DEFAULT
+
+  override var gestureEnabled: Boolean = true
 
   internal var onOptionsChanged: (() -> Unit)? = null
 
@@ -102,6 +110,10 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   override fun onActivityDetached() = Unit
 
   private fun updateBackgroundColor(context: Context) {
+    if (presentation == ScreenPresentation.TRANSPARENTMODAL) {
+      nativeState.setBackgroundColor(null)
+      return
+    }
     val argb = MaterialColors.getColor(context, android.R.attr.colorBackground, "NavigationScreen")
     nativeState.setBackgroundColor(ViewState.argbToColor(argb))
   }

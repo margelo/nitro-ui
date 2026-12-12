@@ -46,5 +46,8 @@ These fields go inside `options` or `screenOptions`.
 | --- | --- | --- |
 | `title` | `string` | Native navigation bar title. Defaults to the route name. |
 | `headerShown` | `boolean` | Show the native navigation bar. Defaults to `true`. |
-| `onAndroidBackPress` | `() => void` | Handle Android system Back while this screen is focused, including at the root of a stack. |
+| `presentation` | `'card' \| 'modal' \| 'transparentModal'` | How the stack displays the screen. `transparentModal` overlays the screen below without hiding it or painting an opaque background. Defaults to `'card'`. |
+| `animation` | `'default' \| 'none'` | Whether the stack plays its native transition animation. Defaults to `'default'`. |
+| `gestureEnabled` | `boolean` | Allow swipe-back on iOS cards and swipe-to-dismiss on iOS modal sheets. Set to `false` to keep a sheet open while still allowing dragging between detents. Defaults to `true`. |
+| `onAndroidBackPress` | `() => void` | Handle Android Back (system Back and the native toolbar back button) while this screen is focused, including at the root of a stack. |
 | `sharedElementId` | `string` | Select the shared element for the transition into and out of this screen. Supported on iOS 18+ and Android. |

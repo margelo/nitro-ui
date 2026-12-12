@@ -24,6 +24,7 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
 
   init {
     orientation = VERTICAL
+    toolbar.setBackgroundColor(headerBackground)
     toolbar.visibility = GONE
     val toolbarHeight = (56 * resources.displayMetrics.density).toInt()
     addView(toolbar, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight))
@@ -40,6 +41,7 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     title: String?,
     tint: Int?,
     shown: Boolean,
+    transparent: Boolean,
     canGoBack: Boolean,
     onBack: View.OnClickListener?,
   ): Boolean {
@@ -55,9 +57,13 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     }
     toolbar.setNavigationOnClickListener(onBack)
     val visibility = if (shown) VISIBLE else GONE
+    if (shown && !transparent) {
+      setBackgroundColor(headerBackground)
+    } else {
+      background = null
+    }
     if (toolbar.visibility == visibility) return false
     toolbar.visibility = visibility
-    if (shown) setBackgroundColor(headerBackground) else background = null
     updatePadding()
     return true
   }

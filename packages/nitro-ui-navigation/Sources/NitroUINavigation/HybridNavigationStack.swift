@@ -15,6 +15,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   private let delegate = NavigationControllerDelegate()
   private let modalDelegate = ModalPresentationDelegate()
   private var screens: [HybridNavigationScreen] = []
+  private var displayedCards: [HybridNavigationScreen] = []
   // Each presented modal sits in its own navigation controller, which shows its title bar.
   private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
   private var isClosingModals = false
@@ -32,6 +33,9 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       updateBarTint(for: controller)
     }
     delegate.onDidShow = { [weak self] in self?.didShow() }
+    delegate.isGestureEnabled = { [weak self] controller in
+      self?.screens.first(where: { $0.viewController.viewController === controller })?.gestureEnabled ?? true
+    }
     modalDelegate.onDidDismiss = { [weak self] controller in self?.didDismissModal(controller) }
   }
 
@@ -116,17 +120,28 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     // The first screen is always pushed, so a modal always has a screen to cover.
     let cards = screens.filter { $0 === screens.first || $0.presentation == .card }
     let controllers = cards.map { $0.viewController.viewController }
+    let previousTop = displayedCards.last
+    let transitioning: HybridNavigationScreen?
+    if let previousTop, !cards.contains(where: { $0 === previousTop }) {
+      transitioning = previousTop
+    } else {
+      transitioning = cards.last
+    }
     expectedCount = controllers.count
-    let animated = navigationController.view.window != nil
-    navigationController.setViewControllers(controllers, animated: animated)
-    updateModals(animated: animated)
+    let hasWindow = navigationController.view.window != nil
+    if navigationController.viewControllers != controllers {
+      let cardAnimated = hasWindow && transitioning?.animation != ScreenAnimation.none
+      navigationController.setViewControllers(controllers, animated: cardAnimated)
+    }
+    displayedCards = cards
+    updateModals(animated: hasWindow)
   }
 
   private func updateModals(animated: Bool) {
     // UIKit can't open a sheet while one is closing, so changes that come in meanwhile run once it's closed.
     if isClosingModals { return }
-    let modals = screens.filter { $0 !== screens.first && $0.presentation == .modal }
-    // Sheets stack, so only the open ones that match from the bottom can stay.
+    let modals = screens.filter { $0 !== screens.first && $0.presentation != .card }
+    // Modals stack, so only the open ones that match from the bottom can stay.
     var kept = 0
     for modal in presentedModals {
       if kept == modals.count || modal.screen !== modals[kept] { break }
@@ -137,11 +152,13 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       present(Array(modals.dropFirst(kept)), animated: animated)
       return
     }
-    // Closing a sheet also closes every sheet above it.
+    // Closing a modal also closes every modal above it.
+    let topDismissed = presentedModals.last?.screen
     let presenter = kept == 0 ? navigationController : presentedModals[kept - 1].controller
     presentedModals.removeLast(presentedModals.count - kept)
+    let dismissAnimated = animated && topDismissed?.animation != ScreenAnimation.none
     isClosingModals = true
-    presenter.dismiss(animated: animated) {
+    presenter.dismiss(animated: dismissAnimated) {
       self.isClosingModals = false
       self.updateModals(animated: animated)
     }
@@ -151,12 +168,22 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     for screen in added {
       let controller = UINavigationController(rootViewController: screen.viewController.viewController)
       controller.setNavigationBarHidden(!screen.headerShown, animated: false)
-      controller.presentationController?.delegate = modalDelegate
-      let sheet = controller.sheetPresentationController!
-      screen.applySheetOptions(to: sheet)
-      sheet.selectedDetentIdentifier = screen.initialSheetDetent()
+      if let tint = screen.headerTint {
+        controller.navigationBar.tintColor = tint
+      }
+      if screen.presentation == .transparentmodal {
+        controller.modalPresentationStyle = .overFullScreen
+        controller.view.backgroundColor = .clear
+      } else {
+        controller.isModalInPresentation = !screen.gestureEnabled
+        controller.presentationController?.delegate = modalDelegate
+        let sheet = controller.sheetPresentationController!
+        screen.applySheetOptions(to: sheet)
+        sheet.selectedDetentIdentifier = screen.initialSheetDetent()
+      }
       let presenter = presentedModals.last?.controller ?? navigationController
-      presenter.present(controller, animated: animated && screen === added.last)
+      let presentAnimated = animated && screen === added.last && screen.animation != .none
+      presenter.present(controller, animated: presentAnimated)
       presentedModals.append((screen, controller))
     }
   }
@@ -172,7 +199,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   }
 
   private func didShow() {
-    let count = navigationController.viewControllers.count
+    let activeControllers = navigationController.viewControllers
+    displayedCards.removeAll { screen in
+      !activeControllers.contains(screen.viewController.viewController)
+    }
+    let count = activeControllers.count
     let removedCount = expectedCount - count
     expectedCount = count
     guard removedCount > 0 else { return }

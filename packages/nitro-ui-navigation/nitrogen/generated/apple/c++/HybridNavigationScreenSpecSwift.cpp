@@ -38,6 +38,22 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setPresentation(presentation);
   }
 
+  ::NitroUINavigation::ScreenAnimation HybridNavigationScreenSpecSwift::getAnimation() {
+    return _swiftPart.getAnimation();
+  }
+
+  void HybridNavigationScreenSpecSwift::setAnimation(::NitroUINavigation::ScreenAnimation animation) {
+    return _swiftPart.setAnimation(animation);
+  }
+
+  bool HybridNavigationScreenSpecSwift::getGestureEnabled() {
+    return _swiftPart.getGestureEnabled();
+  }
+
+  void HybridNavigationScreenSpecSwift::setGestureEnabled(bool gestureEnabled) {
+    return _swiftPart.setGestureEnabled(gestureEnabled);
+  }
+
   swift::Optional<Callback<void()>> HybridNavigationScreenSpecSwift::getOnAndroidBackPress() {
     return _swiftPart.getOnAndroidBackPress();
   }
@@ -151,6 +167,8 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("viewController", &HybridNavigationScreenSpecSwift::getViewController);
       clazz.registerHybridProperty("headerShown", &HybridNavigationScreenSpecSwift::getHeaderShown, &HybridNavigationScreenSpecSwift::setHeaderShown);
       clazz.registerHybridProperty("presentation", &HybridNavigationScreenSpecSwift::getPresentation, &HybridNavigationScreenSpecSwift::setPresentation);
+      clazz.registerHybridProperty("animation", &HybridNavigationScreenSpecSwift::getAnimation, &HybridNavigationScreenSpecSwift::setAnimation);
+      clazz.registerHybridProperty("gestureEnabled", &HybridNavigationScreenSpecSwift::getGestureEnabled, &HybridNavigationScreenSpecSwift::setGestureEnabled);
       clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &HybridNavigationScreenSpecSwift::getAndroidBackTransition, &HybridNavigationScreenSpecSwift::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
