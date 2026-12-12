@@ -14,6 +14,7 @@
 #include <NitroUICore/HybridNativeURLSearchParamsSpec.hpp>
 #include <NitroUICore/private/HybridPerformanceSpecSwift.hpp>
 #include <NitroUICore/private/HybridPlatformSpecSwift.hpp>
+#include <NitroUICore/private/HybridSecureRandomSpecSwift.hpp>
 #include <NitroUICore/private/HybridTimersSpecSwift.hpp>
 
 namespace margelo::nitro::core {
@@ -27,6 +28,7 @@ namespace margelo::nitro::core {
     HybridClassRegistry::registerHybridClass("core.NativeURLSearchParams", HybridNativeURLSearchParamsSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Performance", HybridPerformanceSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("core.Platform", HybridPlatformSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("core.SecureRandom", HybridSecureRandomSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("core.Timers", HybridTimersSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::core

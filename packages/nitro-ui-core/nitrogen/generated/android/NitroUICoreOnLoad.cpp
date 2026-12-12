@@ -10,6 +10,7 @@
 #include <NitroUICore/private/JHybridAnimationFrameSchedulerSpec.hpp>
 #include <NitroUICore/private/JCallback_void_double.hpp>
 #include <NitroUICore/private/JHybridPlatformSpec.hpp>
+#include <NitroUICore/private/JHybridSecureRandomSpec.hpp>
 #include <NitroUICore/private/JHybridTimersSpec.hpp>
 #include <NitroUICore/private/JCallback_void.hpp>
 #include <NitroUICore/HybridLoggerSpec.hpp>
@@ -22,6 +23,7 @@ namespace margelo::nitro::core {
     margelo::nitro::core::JHybridAnimationFrameSchedulerSpec::CxxPart::registerNatives();
     margelo::nitro::core::JCallback_void_double::registerNatives();
     margelo::nitro::core::JHybridPlatformSpec::CxxPart::registerNatives();
+    margelo::nitro::core::JHybridSecureRandomSpec::CxxPart::registerNatives();
     margelo::nitro::core::JHybridTimersSpec::CxxPart::registerNatives();
     margelo::nitro::core::JCallback_void::registerNatives();
 
@@ -31,6 +33,7 @@ namespace margelo::nitro::core {
     HybridClassRegistry::registerHybridClass("core.NativeURLSearchParams", HybridNativeURLSearchParamsSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Performance", HybridPerformanceSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Platform", JHybridPlatformSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("core.SecureRandom", JHybridSecureRandomSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Timers", JHybridTimersSpec::Class::get());
   }
 }

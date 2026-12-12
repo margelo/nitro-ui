@@ -10,6 +10,7 @@
 #include <NitroUICore/private/HybridLoggerSpecSwift.hpp>
 #include <NitroUICore/private/HybridPerformanceSpecSwift.hpp>
 #include <NitroUICore/private/HybridPlatformSpecSwift.hpp>
+#include <NitroUICore/private/HybridSecureRandomSpecSwift.hpp>
 #include <NitroUICore/private/HybridTimersSpecSwift.hpp>
 
 namespace margelo::nitro::core::swift_bridge {
@@ -68,6 +69,16 @@ namespace margelo::nitro::core::swift_bridge {
   void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(const std::shared_ptr<HybridObject>& value) {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridPlatformSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridPlatformSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_ create_std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridSecureRandomSpecSwift>(::NitroUICore::HybridSecureRandomSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridSecureRandomSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridSecureRandomSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 

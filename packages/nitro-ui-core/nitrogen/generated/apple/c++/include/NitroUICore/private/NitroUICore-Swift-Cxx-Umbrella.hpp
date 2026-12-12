@@ -36,4 +36,6 @@
 #include <NitroUICore/private/HybridPerformanceSpec_cxx-Swift.hpp>
 #include <NitroUICore/private/HybridPlatformSpec_cxx-Swift.hpp>
 #include <NitroUICore/private/PlatformOS-Swift.hpp>
+#include <NitroUICore/private/HybridSecureRandomSpec_cxx-Swift.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
 #include <NitroUICore/private/HybridTimersSpec_cxx-Swift.hpp>

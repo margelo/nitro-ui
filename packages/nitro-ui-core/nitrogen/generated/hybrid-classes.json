@@ -91,6 +91,20 @@
         "language": "swift"
       }
     },
+    "SecureRandom": {
+      "android": {
+        "implementation": {
+          "className": "HybridSecureRandom"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridSecureRandom"
+        },
+        "language": "swift"
+      }
+    },
     "Timers": {
       "android": {
         "implementation": {
