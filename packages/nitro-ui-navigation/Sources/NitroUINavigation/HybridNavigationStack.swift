@@ -151,10 +151,13 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     for screen in added {
       let controller = UINavigationController(rootViewController: screen.viewController.viewController)
       controller.setNavigationBarHidden(!screen.headerShown, animated: false)
+      controller.modalPresentationStyle = screen.modalPresentationStyle?.uiStyle ?? .automatic
       controller.presentationController?.delegate = modalDelegate
-      let sheet = controller.sheetPresentationController!
-      screen.applySheetOptions(to: sheet)
-      sheet.selectedDetentIdentifier = screen.initialSheetDetent()
+      // Only page and form sheets have a sheet controller.
+      if let sheet = controller.sheetPresentationController {
+        screen.applySheetOptions(to: sheet)
+        screen.selectDetent(in: sheet)
+      }
       let presenter = presentedModals.last?.controller ?? navigationController
       presenter.present(controller, animated: animated && screen === added.last)
       presentedModals.append((screen, controller))

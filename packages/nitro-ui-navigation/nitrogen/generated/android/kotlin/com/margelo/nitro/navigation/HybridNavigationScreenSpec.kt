@@ -100,13 +100,19 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @get:Keep
   @set:DoNotStrip
   @set:Keep
-  abstract var sheetAllowedDetents: DoubleArray?
+  abstract var modalPresentationStyle: ModalPresentationStyle?
 
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
   @set:Keep
-  abstract var sheetInitialDetentIndex: Double?
+  abstract var sheetPresentationController: SheetPresentationControllerOptions?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var bottomSheetBehavior: BottomSheetBehaviorOptions?
 
   @get:DoNotStrip
   @get:Keep

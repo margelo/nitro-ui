@@ -24,8 +24,9 @@
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
-#include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
+#include <NitroUINavigation/private/JModalPresentationStyle.hpp>
+#include <NitroUINavigation/private/JSheetPresentationControllerOptions.hpp>
+#include <NitroUINavigation/private/JBottomSheetBehaviorOptions.hpp>
 #include <memory>
 
 namespace margelo::nitro::navigation {
@@ -51,8 +52,9 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &JHybridNavigationScreenSpec::getTabBarBadge, &JHybridNavigationScreenSpec::setTabBarBadge);
-      clazz.registerHybridProperty("sheetAllowedDetents", &JHybridNavigationScreenSpec::getSheetAllowedDetents, &JHybridNavigationScreenSpec::setSheetAllowedDetents);
-      clazz.registerHybridProperty("sheetInitialDetentIndex", &JHybridNavigationScreenSpec::getSheetInitialDetentIndex, &JHybridNavigationScreenSpec::setSheetInitialDetentIndex);
+      clazz.registerHybridProperty("modalPresentationStyle", &JHybridNavigationScreenSpec::getModalPresentationStyle, &JHybridNavigationScreenSpec::setModalPresentationStyle);
+      clazz.registerHybridProperty("sheetPresentationController", &JHybridNavigationScreenSpec::getSheetPresentationController, &JHybridNavigationScreenSpec::setSheetPresentationController);
+      clazz.registerHybridProperty("bottomSheetBehavior", &JHybridNavigationScreenSpec::getBottomSheetBehavior, &JHybridNavigationScreenSpec::setBottomSheetBehavior);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &JHybridNavigationScreenSpec::getSheetCornerRadius, &JHybridNavigationScreenSpec::setSheetCornerRadius);
       clazz.registerHybridConstructor(&JHybridNavigationScreenSpec::constructor);
@@ -189,23 +191,32 @@ namespace margelo::nitro::navigation {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarBadge */)>("setTabBarBadge");
     __method(_javaPart, CxxPart::getClass(), tabBarBadge);
   }
-  jni::local_ref<JOptional<jni::JArrayDouble>> JHybridNavigationScreenSpec::getSheetAllowedDetents() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayDouble>>()>("getSheetAllowedDetents");
+  jni::local_ref<JOptional<JModalPresentationStyle>> JHybridNavigationScreenSpec::getModalPresentationStyle() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JModalPresentationStyle>>()>("getModalPresentationStyle");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
-  void JHybridNavigationScreenSpec::setSheetAllowedDetents(const jni::local_ref<JOptional<jni::JArrayDouble>>& sheetAllowedDetents) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JArrayDouble>> /* sheetAllowedDetents */)>("setSheetAllowedDetents");
-    __method(_javaPart, CxxPart::getClass(), sheetAllowedDetents);
+  void JHybridNavigationScreenSpec::setModalPresentationStyle(const jni::local_ref<JOptional<JModalPresentationStyle>>& modalPresentationStyle) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JModalPresentationStyle>> /* modalPresentationStyle */)>("setModalPresentationStyle");
+    __method(_javaPart, CxxPart::getClass(), modalPresentationStyle);
   }
-  jni::local_ref<JOptional<jni::JDouble>> JHybridNavigationScreenSpec::getSheetInitialDetentIndex() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getSheetInitialDetentIndex");
+  jni::local_ref<JOptional<JSheetPresentationControllerOptions>> JHybridNavigationScreenSpec::getSheetPresentationController() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JSheetPresentationControllerOptions>>()>("getSheetPresentationController");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
-  void JHybridNavigationScreenSpec::setSheetInitialDetentIndex(const jni::local_ref<JOptional<jni::JDouble>>& sheetInitialDetentIndex) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* sheetInitialDetentIndex */)>("setSheetInitialDetentIndex");
-    __method(_javaPart, CxxPart::getClass(), sheetInitialDetentIndex);
+  void JHybridNavigationScreenSpec::setSheetPresentationController(const jni::local_ref<JOptional<JSheetPresentationControllerOptions>>& sheetPresentationController) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JSheetPresentationControllerOptions>> /* sheetPresentationController */)>("setSheetPresentationController");
+    __method(_javaPart, CxxPart::getClass(), sheetPresentationController);
+  }
+  jni::local_ref<JOptional<JBottomSheetBehaviorOptions>> JHybridNavigationScreenSpec::getBottomSheetBehavior() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JBottomSheetBehaviorOptions>>()>("getBottomSheetBehavior");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setBottomSheetBehavior(const jni::local_ref<JOptional<JBottomSheetBehaviorOptions>>& bottomSheetBehavior) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JBottomSheetBehaviorOptions>> /* bottomSheetBehavior */)>("setBottomSheetBehavior");
+    __method(_javaPart, CxxPart::getClass(), bottomSheetBehavior);
   }
   jni::local_ref<JOptional<jni::JBoolean>> JHybridNavigationScreenSpec::getSheetGrabberVisible() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("getSheetGrabberVisible");
