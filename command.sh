@@ -1,0 +1,1 @@
+cd packages/bundler && set -o pipefail && bun test test/androidResources.test.ts 2>&1 | tee "$EVIDENCE_DIR/androidResources.log" | tail -90; echo "exit ${PIPESTATUS[0]}"
