@@ -139,7 +139,17 @@ await socket.send(new Uint8Array([0, 1, 255]).buffer)
 await socket.send(new ArrayBuffer(0))
 ```
 
-Invalid URLs throw from the constructor. Handshake and transport failures notify error listeners,
+To request subprotocols, pass them as the second argument, in order of preference. They are sent
+in the `Sec-WebSocket-Protocol` header. Each must be a non-empty HTTP token and appear once.
+`selectedProtocol` holds the server's choice once the socket opens. As on the web, connecting
+fails if the server selects none of the offered subprotocols or one that wasn't offered:
+
+```ts
+const socket = new WebSocket('wss://example.com/socket', ['chat.v2', 'chat.v1'])
+socket.addOnOpenedListener(() => console.log(`Using ${socket.selectedProtocol}`))
+```
+
+Invalid URLs and subprotocols throw from the constructor. Handshake and transport failures notify error listeners,
 then closed listeners. Late opened listeners are notified if the socket is still open; late error
 and closed listeners receive the terminal outcome. `close()` is idempotent, releases listeners,
 and reports local shutdown without waiting for a peer acknowledgement. Reconnecting requires a new socket.

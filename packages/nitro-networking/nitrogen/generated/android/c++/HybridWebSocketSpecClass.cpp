@@ -6,14 +6,16 @@
 ///
 
 #include <NitroUINetworking/HybridWebSocketSpec.hpp>
+#include <string>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
-#include <string>
 #include <variant>
 #include <NitroUINetworking/ListenerSubscription.hpp>
 #include <NitroModules/Callback.hpp>
 #include <functional>
 #include <exception>
+#include <vector>
+#include <optional>
 #include <utility>
 #include <NitroUINetworking/HybridWebSocket.hpp>
 #include <memory>
@@ -23,16 +25,17 @@ namespace margelo::nitro::networking {
 
   namespace {
     struct HybridWebSocketSpecBindings final {
-      static std::shared_ptr<HybridWebSocketSpec> constructor(const std::string& url) {
-        static_assert(std::is_constructible_v<::margelo::nitro::networking::HybridWebSocket, decltype(url)>,
+      static std::shared_ptr<HybridWebSocketSpec> constructor(const std::string& url, const std::optional<std::vector<std::string>>& protocols) {
+        static_assert(std::is_constructible_v<::margelo::nitro::networking::HybridWebSocket, decltype(url), decltype(protocols)>,
                       "WebSocket: ::margelo::nitro::networking::HybridWebSocket must implement the declared public constructor.");
-        return std::make_shared<::margelo::nitro::networking::HybridWebSocket>(std::forward<decltype(url)>(url));
+        return std::make_shared<::margelo::nitro::networking::HybridWebSocket>(std::forward<decltype(url)>(url), std::forward<decltype(protocols)>(protocols));
       }
     };
   }
 
   const std::shared_ptr<const HybridClass>& HybridWebSocketSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("selectedProtocol", &HybridWebSocketSpec::getSelectedProtocol);
       clazz.registerHybridMethod("send", &HybridWebSocketSpec::send);
       clazz.registerHybridMethod("close", &HybridWebSocketSpec::close);
       clazz.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpec::addOnOpenedListener);

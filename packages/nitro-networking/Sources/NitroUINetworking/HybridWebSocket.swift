@@ -11,6 +11,9 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private let messageListeners: WebSocketListeners<Variant_ArrayBuffer_String>
   private let closedListeners: WebSocketListeners<Void>
   private let errorListeners: WebSocketListeners<Error>
+  private let requestedProtocols: [String]
+  private let selectedProtocolLock = NSLock()
+  private var selectedProtocolValue = ""
 
   // Accessed only on queue.
   private var isClosed = false
@@ -19,12 +22,19 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private var pendingMessages: [URLSessionWebSocketTask.Message] = []
   private var pendingByteCount = 0
 
-  convenience init(url: String) throws {
-    try self.init(session: HybridNetworking.session, url: try WebSocketURL.parse(url))
+  convenience init(url: String, protocols: [String]?) throws {
+    try self.init(
+      session: HybridNetworking.session,
+      url: try WebSocketURL.parse(url),
+      protocols: try WebSocketProtocols.validate(protocols))
   }
 
-  init(session: URLSession, url: URL) throws {
-    task = session.webSocketTask(with: url)
+  init(session: URLSession, url: URL, protocols: [String] = []) throws {
+    requestedProtocols = protocols
+    task =
+      protocols.isEmpty
+      ? session.webSocketTask(with: url)
+      : session.webSocketTask(with: url, protocols: protocols)
     openedListeners = WebSocketListeners(queue: queue)
     messageListeners = WebSocketListeners(queue: queue)
     closedListeners = WebSocketListeners(queue: queue)
@@ -65,6 +75,12 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     close()
   }
 
+  var selectedProtocol: String {
+    selectedProtocolLock.lock()
+    defer { selectedProtocolLock.unlock() }
+    return selectedProtocolValue
+  }
+
   func addOnOpenedListener(listener: any Callback<(), Void>) -> ListenerSubscription {
     return openedListeners.add(listener)
   }
@@ -93,9 +109,27 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     return errorListeners.add(listener)
   }
 
-  func didOpen() {
+  func didOpen(protocol selected: String?) {
     queue.async {
       guard !self.isClosed else { return }
+      // Like the web: a server that ignores the offered subprotocols, or picks another one,
+      // fails the connection.
+      if !self.requestedProtocols.isEmpty {
+        guard let selected, !selected.isEmpty else {
+          self.finish(
+            error: RuntimeError("The server did not select any of the requested WebSocket subprotocols."))
+          return
+        }
+        guard self.requestedProtocols.contains(selected) else {
+          self.finish(
+            error: RuntimeError(
+              "The server selected WebSocket subprotocol \"\(selected)\", which was not requested."))
+          return
+        }
+        self.selectedProtocolLock.lock()
+        self.selectedProtocolValue = selected
+        self.selectedProtocolLock.unlock()
+      }
       self.openedListeners.finish(replaying: ())
     }
   }

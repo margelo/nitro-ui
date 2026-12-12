@@ -2,17 +2,22 @@
 
 #include <NitroUINetworking/HybridWebSocketSpec.hpp>
 #include <memory>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace margelo::nitro::networking {
 class WebSocketState;
 
 class HybridWebSocket final : public HybridWebSocketSpec {
 public:
-  explicit HybridWebSocket(const std::string &url);
+  HybridWebSocket(const std::string &url,
+                  const std::optional<std::vector<std::string>> &protocols);
   ~HybridWebSocket() override;
 
   Promise<void>
   send(const std::variant<ArrayBuffer, std::string> &data) override;
+  std::string getSelectedProtocol() override;
   void close() override;
   void dispose() override;
   ListenerSubscription
