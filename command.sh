@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-.}"; export CC=clang CXX=clang++; if ! (cmake -S tools/sr-test -B build-sr -DCMAKE_BUILD_TYPE=Release && cmake --build build-sr -j"$(nproc)") > "${EVIDENCE_DIR:-.}/build.log" 2>&1; then echo BUILD_FAILED; grep -iE 'error' "${EVIDENCE_DIR:-.}/build.log" | head -30; exit 3; fi; ./build-sr/sr_test; rc=$?; head -12 "${EVIDENCE_DIR:-.}/sr_cases.txt"; exit $rc

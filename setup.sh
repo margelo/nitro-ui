@@ -1,0 +1,1 @@
+git submodule update --init --depth 1 packages/nitro-ui-layout-starlight/lynx || git submodule update --init packages/nitro-ui-layout-starlight/lynx
