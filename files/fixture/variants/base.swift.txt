@@ -1,0 +1,12 @@
+import UIKit
+
+let fixtureVariant = "base"
+
+// Mirrors View.swift on base: the border lives on styledContent.layer.
+func setBorder(_ c: NativeContainerView, width: CGFloat, color: CGColor?) {
+  c.styledContent.layer.borderWidth = width
+  c.styledContent.layer.borderColor = color
+  c.setNeedsLayout()
+}
+
+func borderLayer(_ c: NativeContainerView) -> CALayer? { c.styledContent.layer }

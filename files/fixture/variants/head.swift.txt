@@ -1,0 +1,16 @@
+import UIKit
+
+let fixtureVariant = "head"
+
+// Mirrors View.swift on head: borderTarget is the container itself.
+func setBorder(_ c: NativeContainerView, width: CGFloat, color: CGColor?) {
+  c.borderWidth = width
+  c.borderColor = color
+}
+
+func borderLayer(_ c: NativeContainerView) -> CALayer? {
+  for child in Mirror(reflecting: c).children where child.label == "borderView" {
+    if let v = child.value as? UIView { return v.layer }
+  }
+  return c.styledContent.subviews.first { $0.layer.zPosition == -0.5 }?.layer
+}
