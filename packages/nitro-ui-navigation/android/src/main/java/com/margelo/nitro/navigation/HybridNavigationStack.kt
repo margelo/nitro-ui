@@ -175,18 +175,25 @@ private constructor(
     if (gesture.matchesStack()) popTopScreen(animated = false)
   }
 
-  private fun popTopScreen(animated: Boolean = true) {
-    if (screens.size <= minimumScreens) return
-    if (!popsOnBack) {
-      notifyPop(1)
-      return
+  internal val canPopToRoot: Boolean
+    get() = screens.size > minimumScreens
+
+  internal fun popToRoot() = popScreens(screens.size - minimumScreens, animated = true)
+
+  private fun popTopScreen(animated: Boolean = true) = popScreens(1, animated)
+
+  private fun popScreens(count: Int, animated: Boolean) {
+    if (count <= 0 || screens.size - count < minimumScreens) return
+    if (popsOnBack) {
+      repeat(count) {
+        val removed = screens.removeAt(screens.lastIndex)
+        removed.onOptionsChanged = null
+        removed.nativeState.parentReference = null
+        releaseScreenSurface(removed)
+      }
+      updateScreens(animated)
     }
-    val removed = screens.removeAt(screens.lastIndex)
-    removed.onOptionsChanged = null
-    removed.nativeState.parentReference = null
-    releaseScreenSurface(removed)
-    updateScreens(animated)
-    notifyPop(1)
+    notifyPop(count)
   }
 
   private fun notifyPop(removedCount: Int) {

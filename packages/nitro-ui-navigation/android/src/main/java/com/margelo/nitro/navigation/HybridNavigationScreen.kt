@@ -87,6 +87,8 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   internal var onTabBarItemChanged: (() -> Unit)? = null
 
+  override var scrollToTopOnTabPress: Boolean = true
+
   private var needsTabBarIconUpdate = false
   private val handler = createMainHandler()
 

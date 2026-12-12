@@ -22,6 +22,8 @@ export interface TabNavigationOptions {
   tabBarIcon?: TabBarIcon
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge?: number | string
+  /** Whether pressing the tab while it is selected scrolls the screen's `List` or `ScrollView` back to the top. Defaults to `true`. */
+  scrollToTopOnTabPress?: boolean
   /** Whether the screen renders only when its tab is first opened. Defaults to `true`. */
   lazy?: boolean
 }

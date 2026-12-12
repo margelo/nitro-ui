@@ -74,6 +74,14 @@ private constructor(
       }
       true
     }
+    bar.setOnItemReselectedListener {
+      val screen = screens.getOrNull(selected)
+      val view = screen?.fragment?.view
+      if (selectingFromCode || screen == null || view == null) return@setOnItemReselectedListener
+      val stack = findPoppableStack(view)
+      if (stack != null) stack.popToRoot()
+      else if (screen.scrollToTopOnTabPress) scrollToTop(view)
+    }
   }
 
   override fun attachTo(parent: HybridViewControllerSpec) {
