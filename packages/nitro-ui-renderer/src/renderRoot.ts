@@ -22,7 +22,15 @@ export function renderRoot(
     false, // concurrentUpdatesByDefaultOverride
     "surface-", // identifierPrefix,
     function onUncaughtError(error, info) {
-      console.error("NitroUI Renderer Error:", error, info);
+      // As in React Native, the global handler gets the component stack on the error.
+      try {
+        if (error instanceof Error && typeof info.componentStack === "string") {
+          Reflect.set(error, "componentStack", info.componentStack);
+        }
+      } catch {
+        // The error object rejected the property. Report it without the stack.
+      }
+      ErrorUtils.reportFatalError(error);
     },
     function onCaughtError(error, info) {
       console.error("NitroUI Renderer Caught Error:", error, info);
