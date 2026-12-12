@@ -189,12 +189,27 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
     switch tabBarImage {
     case .first(let image):
-      item.image = image.uiImage
+      item.image = Self.fittedTabBarIcon(image.uiImage)
     case .second(let loader):
       try loadTabBarIcon(from: loader, into: item)
     case nil:
       item.image = nil
     }
+  }
+
+  // UIKit shows a bitmap tab icon at its own point size, so a large one overflows the icon slot.
+  // Scale it down to fit the 25 pt tab bar icon size, keeping its aspect ratio and rendering mode.
+  // SF Symbols already size themselves to the tab bar.
+  private static func fittedTabBarIcon(_ image: UIImage?) -> UIImage? {
+    guard let image, !image.isSymbolImage, image.size.width > 0, image.size.height > 0 else { return image }
+    let side: CGFloat = 25
+    let scale = min(side / image.size.width, side / image.size.height)
+    guard scale < 1 else { return image }
+    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+    let resized = UIGraphicsImageRenderer(size: size).image { _ in
+      image.draw(in: CGRect(origin: .zero, size: size))
+    }
+    return resized.withRenderingMode(image.renderingMode)
   }
 
   private func loadTabBarIcon(from loader: any HybridImageLoaderSpec, into item: UITabBarItem) throws {
@@ -203,7 +218,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
       do {
         let image = try await promise.await()
         guard let self, self.isTabBarIcon(loader) else { return }
-        item.image = image.uiImage
+        item.image = Self.fittedTabBarIcon(image.uiImage)
       } catch {
         UIErrorHandler.report(error)
       }
