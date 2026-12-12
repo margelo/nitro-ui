@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR" && cd packages/bundler && bun test test/processEnv.test.ts 2>&1 | tee "$EVIDENCE_DIR/processEnv.log" | tail -n 60
