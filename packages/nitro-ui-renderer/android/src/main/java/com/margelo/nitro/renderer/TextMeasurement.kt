@@ -15,7 +15,12 @@ internal fun textMeasure(label: TextView): LayoutNode.Measure =
     val bottom = label.paddingBottom
     label.setPadding(0, 0, 0, 0)
     label.measure(widthSpec, heightSpec)
-    val measuredWidth = label.measuredWidth / density
+    // The layout engine snaps the edges of a frame to whole pixels, which can take one pixel
+    // off the width. One spare pixel keeps the last glyph from being cut.
+    var widthPixels = label.measuredWidth.toFloat()
+    if (widthMode != 1) widthPixels += 1f
+    if (widthMode == 2) widthPixels = minOf(widthPixels, width * density)
+    val measuredWidth = widthPixels / density
     val measuredHeight = label.measuredHeight / density
     label.setPadding(left, top, right, bottom)
     LayoutNode.measuredSize(measuredWidth, measuredHeight)
