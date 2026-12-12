@@ -150,6 +150,8 @@ export declare class NavigationScreen extends View {
   sheetGrabberVisible: boolean | undefined
   /** The corner radius of a modal sheet's top corners. */
   sheetCornerRadius: number | undefined
+  /** Whether scrolling up in a modal sheet makes the sheet taller before its content scrolls. */
+  sheetExpandsWhenScrolledToEdge: boolean | undefined
   /**
    * Calls `listener` with the new selected detent identifier after the user drags the sheet to another height, not when code changes it.
    *

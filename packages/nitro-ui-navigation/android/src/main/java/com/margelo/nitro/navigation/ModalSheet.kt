@@ -130,6 +130,7 @@ class ModalSheet : BottomSheetDialogFragment() {
     behavior.expandedOffset = ((options?.expandedOffset ?: 0.0) * density).toInt()
     behavior.isFitToContents = options?.fitToContents ?: true
     behavior.skipCollapsed = options?.skipCollapsed ?: false
+    behavior.isDraggableOnNestedScroll = screen.sheetExpandsWhenScrolledToEdge ?: true
     // Setting the state again would move a sheet the user dragged, so it's only set when it changes.
     val state = options?.state
     if (state != appliedState) {

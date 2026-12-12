@@ -118,6 +118,8 @@ namespace margelo::nitro::navigation {
     void setSheetGrabberVisible(const jni::local_ref<JOptional<jni::JBoolean>>& sheetGrabberVisible);
     jni::local_ref<JOptional<jni::JDouble>> getSheetCornerRadius();
     void setSheetCornerRadius(const jni::local_ref<JOptional<jni::JDouble>>& sheetCornerRadius);
+    jni::local_ref<JOptional<jni::JBoolean>> getSheetExpandsWhenScrolledToEdge();
+    void setSheetExpandsWhenScrolledToEdge(const jni::local_ref<JOptional<jni::JBoolean>>& sheetExpandsWhenScrolledToEdge);
 
   public:
     // Methods
