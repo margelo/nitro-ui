@@ -11,6 +11,8 @@ export type TextInputHostProps = Omit<SharedViewProps, 'children'> & {
   initialText: string
   /** The text displayed while empty. */
   placeholder?: string
+  /** Whether typed characters are obscured. */
+  secureTextEntry?: boolean
 }
 
 /** Internal host for the React TextInput component. */
@@ -22,5 +24,8 @@ export const TextInputHost = registerView('TextInput', (props) => {
   ...viewPropsSetters,
   placeholder(input, value) {
     input.placeholder = value
+  },
+  secureTextEntry(input, value) {
+    input.secureTextEntry = value
   },
 })

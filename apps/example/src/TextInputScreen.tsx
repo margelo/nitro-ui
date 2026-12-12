@@ -14,6 +14,7 @@ export function TextInputScreen() {
   const [message, setMessage] = useState(initialMessage)
   const [status, setStatus] = useState('Ready')
   const [selection, setSelection] = useState<TextRange | undefined>()
+  const [passwordHidden, setPasswordHidden] = useState(true)
   const messageRef = useRef<TextInputRef>(null)
   const focusGesture = useMemo(() => {
     const gesture = new TapGestureRecognizer()
@@ -24,6 +25,11 @@ export function TextInputScreen() {
         setStatus(focused ? 'Message focused' : 'Focus unavailable')
       }
     }
+    return gesture
+  }, [])
+  const passwordVisibilityGesture = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => setPasswordHidden((hidden) => !hidden)
     return gesture
   }, [])
   const blurGesture = useMemo(() => {
@@ -129,6 +135,17 @@ export function TextInputScreen() {
             style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
           />
           <Text>{`Name: ${name}`}</Text>
+          <Text layout={{ marginTop: 16 }}>Password input</Text>
+          <TextInput
+            secureTextEntry={passwordHidden}
+            placeholder="Password"
+            layout={{ padding: 10, marginTop: 8, marginBottom: 8 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
+          <Text
+            layout={{ padding: 10, alignSelf: 'flex-start' }}
+            gestureRecognizers={[passwordVisibilityGesture]}
+          >{passwordHidden ? 'Show password' : 'Hide password'}</Text>
           <Text layout={{ marginTop: 16 }}>Input wraps its content</Text>
           <View layout={{ flexDirection: 'row', marginTop: 8, marginBottom: 8 }}>
             <TextInput

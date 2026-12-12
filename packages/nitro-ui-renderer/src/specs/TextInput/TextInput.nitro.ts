@@ -22,6 +22,8 @@ export declare class TextInput extends View {
   readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
+  /** Whether typed characters are obscured, for passwords. Ignored when multiline. Defaults to false. */
+  secureTextEntry?: boolean
   /** Whether this input is the first responder. */
   readonly isFocused: boolean
 

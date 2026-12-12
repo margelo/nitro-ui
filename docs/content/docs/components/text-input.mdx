@@ -56,12 +56,27 @@ export function NoteCode() {
 
 The decision runs synchronously. The keyboard can finish composing a character before the field validates the committed edit. For a programmatic reset, call `setText('')` on a `TextInputRef`. Programmatic changes bypass the edit callbacks, so update any separate React preview in the same action.
 
+## Enter a password
+
+Set `secureTextEntry` to obscure typed characters. The keyboard offers password autofill and turns off suggestions. Multiline inputs ignore it.
+
+Toggle the prop to show or hide the password. The field keeps its text and selection. On iOS, typing into a field that was just obscured again replaces its text, as in other iOS apps.
+
+```tsx
+import { TextInput } from 'nitro-ui-renderer'
+
+export function PasswordField() {
+  return <TextInput secureTextEntry placeholder="Password" />
+}
+```
+
 ## Props
 
 | Prop | Type | Use |
 | --- | --- | --- |
 | `defaultValue` | `string` | Set the initial text. Defaults to an empty string. |
 | `placeholder` | `string` | Hint shown while the field is empty. |
+| `secureTextEntry` | `boolean` | Obscure typed characters for passwords. Defaults to `false`. Ignored when `multiline`. |
 | `multiline` | `boolean` | Allow line breaks and vertical scrolling. Defaults to `false`. Changing modes requires a new React key. |
 | `onBeforeTextChange` | `(edit: TextInputEdit) => string` | Return the accepted text synchronously. Composing keyboards call this when an edit is confirmed. |
 | `onTextChanged` | `(change: TextInputChange) => void` | Receive text changes, including provisional keyboard input. |
