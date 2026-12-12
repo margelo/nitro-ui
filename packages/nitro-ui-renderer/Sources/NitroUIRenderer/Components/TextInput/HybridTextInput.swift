@@ -55,6 +55,45 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
+  var placeholderColor: Double? {
+    didSet {
+      if let placeholderColor, let rgba = UInt32(exactly: placeholderColor) {
+        view.placeholderColor = UIColor(rgba: rgba)
+      } else {
+        view.placeholderColor = nil
+      }
+    }
+  }
+
+  var color: Double = 0x000000ff {
+    didSet {
+      guard let rgba = UInt32(exactly: color) else { return }
+      view.textColor = UIColor(rgba: rgba)
+    }
+  }
+
+  var fontSize: Double = 17 {
+    didSet { updateFont() }
+  }
+
+  var font: String? {
+    didSet { updateFont() }
+  }
+
+  private func updateFont() {
+    guard fontSize.isFinite, fontSize > 0 else { return }
+    if let font {
+      do {
+        view.font = try AssetFonts.load(name: font, size: fontSize)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    } else {
+      view.font = .systemFont(ofSize: fontSize)
+    }
+    invalidateLayout()
+  }
+
   var isFocused: Bool {
     return view.isFirstResponder
   }
