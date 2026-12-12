@@ -73,6 +73,8 @@ namespace NitroUINavigation { class SheetPresentationControllerOptions; }
 namespace NitroUINavigation { class BottomSheetState; }
 // Forward declaration of `BottomSheetBehaviorOptions` to properly resolve imports.
 namespace NitroUINavigation { class BottomSheetBehaviorOptions; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace NitroUINavigation { class ListenerSubscription; }
 // Forward declaration of `HybridNavigationSharedElementSpec_cxx` to properly resolve imports.
 namespace NitroUINavigation { class HybridNavigationSharedElementSpec_cxx; }
 // Forward declaration of `HybridNavigationSplitSpec_cxx` to properly resolve imports.
@@ -81,8 +83,6 @@ namespace NitroUINavigation { class HybridNavigationSplitSpec_cxx; }
 namespace NitroUINavigation { class SplitDisplayMode; }
 // Forward declaration of `SplitBehavior` to properly resolve imports.
 namespace NitroUINavigation { class SplitBehavior; }
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace NitroUINavigation { class ListenerSubscription; }
 // Forward declaration of `HybridNavigationStackSpec_cxx` to properly resolve imports.
 namespace NitroUINavigation { class HybridNavigationStackSpec_cxx; }
 // Forward declaration of `HybridNavigationTabsSpec_cxx` to properly resolve imports.
@@ -193,6 +193,16 @@ namespace margelo::nitro::navigation::swift_bridge {
   Promise<swift::Optional<double>> callAsync_Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext(const Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext& callback, const void* NON_NULL param0);
   void callAndForget_Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext(const Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext& callback, const void* NON_NULL param0);
   Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext create_Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
+  using Callback_void_swift__Optional_swift__String_ = Callback<void(const swift::Optional<swift::String>&)>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_swift__Optional_swift__String_(const Callback_void_swift__Optional_swift__String_& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void_swift__Optional_swift__String_(const Callback_void_swift__Optional_swift__String_& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void_swift__Optional_swift__String_(const Callback_void_swift__Optional_swift__String_& callback, const void* NON_NULL param0);
+  Callback_void_swift__Optional_swift__String_ create_Callback_void_swift__Optional_swift__String_(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
+  using Callback_void___NitroUINavigation__BottomSheetState = Callback<void(::NitroUINavigation::BottomSheetState)>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void___NitroUINavigation__BottomSheetState(const Callback_void___NitroUINavigation__BottomSheetState& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroUINavigation__BottomSheetState(const Callback_void___NitroUINavigation__BottomSheetState& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroUINavigation__BottomSheetState(const Callback_void___NitroUINavigation__BottomSheetState& callback, const void* NON_NULL param0);
+  Callback_void___NitroUINavigation__BottomSheetState create_Callback_void___NitroUINavigation__BottomSheetState(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Result_void_ = Result<void*, margelo::nitro::navigation::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>;
   using std__weak_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>;

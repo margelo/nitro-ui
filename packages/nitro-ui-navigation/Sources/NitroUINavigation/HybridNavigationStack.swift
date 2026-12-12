@@ -33,6 +33,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     }
     delegate.onDidShow = { [weak self] in self?.didShow() }
     modalDelegate.onDidDismiss = { [weak self] controller in self?.didDismissModal(controller) }
+    modalDelegate.onDidChangeSelectedDetent = { [weak self] sheet in self?.didChangeSelectedDetent(sheet) }
   }
 
   func attachTo(parent: any HybridViewControllerSpec) throws {
@@ -172,6 +173,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     for screen in removed { screen.parentReference = nil }
     screens.removeLast(removed.count)
     notifyPop(removed.count)
+  }
+
+  private func didChangeSelectedDetent(_ sheet: UISheetPresentationController) {
+    let modal = presentedModals.first(where: { $0.controller === sheet.presentedViewController })!
+    modal.screen.notifySelectedDetentIdentifierChanged(sheet.selectedDetentIdentifier)
   }
 
   private func didShow() {

@@ -32,7 +32,8 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var sheetCornerRadius: Double? { get set }
 
   // Methods
-
+  func addOnSelectedDetentIdentifierChangedListener(listener: any Callback<(/* selectedDetentIdentifier */ String?), Void>) throws -> ListenerSubscription
+  func addOnBottomSheetStateChangedListener(listener: any Callback<(/* state */ BottomSheetState), Void>) throws -> ListenerSubscription
 
   // Static Properties
 

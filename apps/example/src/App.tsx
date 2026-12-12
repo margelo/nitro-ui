@@ -80,6 +80,27 @@ function ModalScreen() {
   );
 }
 
+function SheetOptionsScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const [height, setHeight] = useState<string | undefined>(Platform.select({ ios: 'medium', android: 'halfExpanded' }));
+  useLayoutEffect(() => {
+    const unsubscribeDetent = navigation.addListener('selectedDetentIdentifierChange', (event) => setHeight(event.data.selectedDetentIdentifier));
+    const unsubscribeState = navigation.addListener('bottomSheetStateChange', (event) => setHeight(event.data.state));
+    return () => {
+      unsubscribeDetent();
+      unsubscribeState();
+    };
+  }, [navigation]);
+  return (
+    <ScrollView>
+      <ScrollViewContent>
+        <Item text={`Resting at: ${height ?? 'smallest'}`} />
+        <Item text="Close" onTap={() => navigation.goBack()} />
+      </ScrollViewContent>
+    </ScrollView>
+  );
+}
+
 function NestedModalHome() {
   const navigation = useNavigation<StackNavigationProp<NestedModalRoutes>>();
   return (
@@ -264,7 +285,7 @@ function ExamplesTab() {
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen
             name="SheetOptions"
-            component={ModalScreen}
+            component={SheetOptionsScreen}
             options={{
               title: 'Sheet options',
               presentation: 'modal',
