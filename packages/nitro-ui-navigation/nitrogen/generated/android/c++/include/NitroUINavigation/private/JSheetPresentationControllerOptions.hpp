@@ -27,10 +27,10 @@ namespace margelo::nitro::navigation {
   struct JSheetPresentationControllerOptions final : public jni::JavaClass<JSheetPresentationControllerOptions> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/navigation/SheetPresentationControllerOptions;";
 
-    static jni::local_ref<JSheetPresentationControllerOptions> create(jni::alias_ref<JOptional<jni::JArrayClass<JSheetDetent>>> detents, jni::alias_ref<JOptional<jni::JString>> selectedDetentIdentifier) {
+    static jni::local_ref<JSheetPresentationControllerOptions> create(jni::alias_ref<JOptional<jni::JArrayClass<JSheetDetent>>> detents, jni::alias_ref<JOptional<jni::JString>> selectedDetentIdentifier, jni::alias_ref<JOptional<jni::JString>> largestUndimmedDetentIdentifier) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JSheetPresentationControllerOptions(jni::alias_ref<JOptional<jni::JArrayClass<JSheetDetent>>>, jni::alias_ref<JOptional<jni::JString>>)>("fromCpp");
-      return create(clazz, detents, selectedDetentIdentifier);
+      static const auto create = clazz->getStaticMethod<JSheetPresentationControllerOptions(jni::alias_ref<JOptional<jni::JArrayClass<JSheetDetent>>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<jni::JString>>)>("fromCpp");
+      return create(clazz, detents, selectedDetentIdentifier, largestUndimmedDetentIdentifier);
     }
 
     jni::local_ref<JOptional<jni::JArrayClass<JSheetDetent>>> getDetents() const {
@@ -40,6 +40,11 @@ namespace margelo::nitro::navigation {
 
     jni::local_ref<JOptional<jni::JString>> getSelectedDetentIdentifier() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("selectedDetentIdentifier");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JString>> getLargestUndimmedDetentIdentifier() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("largestUndimmedDetentIdentifier");
       return getFieldValue(field);
     }
   };
