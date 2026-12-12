@@ -5,7 +5,7 @@ import type { TextInputProps } from './TextInputProps'
 
 /**
  * An editable input with an optional multiline mode.
- * Defaults to a height of 44 points, or 120 for multiline; layout props override it.
+ * Defaults to a height of 44 points, or 120 for multiline, unless layout sets a height, minHeight or maxHeight.
  * Unconstrained dimensions use the native content size.
  * Content is clipped by default; multiline inputs scroll within their bounds.
  * The ref exposes {@linkcode NativeTextInput}.
@@ -72,6 +72,8 @@ export function TextInput(props: TextInputProps) {
     return input
   }, [])
 
+  // The default height would pin the input, so a minHeight or maxHeight could never take effect.
+  const constrainsHeight = layout?.height !== undefined || layout?.minHeight !== undefined || layout?.maxHeight !== undefined
   return (
     <TextInputHost
       {...viewProps}
@@ -79,7 +81,7 @@ export function TextInput(props: TextInputProps) {
       multiline={multiline}
       initialText={initialText.current}
       placeholder={placeholder}
-      layout={{ height: multiline ? 120 : 44, overflow: 'hidden', ...layout }}
+      layout={{ height: constrainsHeight ? undefined : multiline ? 120 : 44, overflow: 'hidden', ...layout }}
     />
   )
 }
