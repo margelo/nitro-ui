@@ -155,7 +155,21 @@ export class Headers {
   }
 
   forEach(callback: (value: string, key: string, headers: Headers) => void, thisArg?: unknown): void {
-    for (const [key, value] of this) callback.call(thisArg, value, key, this)
+    // Resolve each method once. Getters and prototype overrides are observable.
+    const iterator = this[Symbol.iterator]
+    const method = iterator === defaultIterator ? this.entries : iterator
+    if (iterator !== defaultIterator || method !== defaultEntries) {
+      const pairs = { [Symbol.iterator]: () => Reflect.apply(method, this, []) }
+      for (const [key, value] of pairs) callback.call(thisArg, value, key, this)
+      return
+    }
+    // A caller can mutate the headers in its callback. Recheck the sorted
+    // entries on each step without yielding a new pair through a generator.
+    for (let index = 0; ; index++) {
+      const pair = this.getSortedEntries()[index]
+      if (pair === undefined) return
+      callback.call(thisArg, pair[1], pair[0], this)
+    }
   }
 
   [Symbol.iterator](): IterableIterator<[string, string]> {
@@ -206,3 +220,6 @@ export class Headers {
     if (this.immutable) throw new TypeError('Response headers are immutable.')
   }
 }
+
+const defaultIterator = Headers.prototype[Symbol.iterator]
+const defaultEntries = Headers.prototype.entries
