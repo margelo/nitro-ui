@@ -215,6 +215,20 @@ public extension View {
     let next = Point3D(x: x == 0 ? zeroScaleReplacement : x,
                        y: y == 0 ? zeroScaleReplacement : y,
                        z: z == 0 ? zeroScaleReplacement : z)
+    // A translated, positive diagonal scale needs no Core Animation decomposition.
+    var matrix = view.transform3D
+    if matrix.m11 > 0 && matrix.m22 > 0 && matrix.m33 > 0 && matrix.m44 == 1
+        && matrix.m12 == 0 && matrix.m13 == 0 && matrix.m14 == 0
+        && matrix.m21 == 0 && matrix.m23 == 0 && matrix.m24 == 0
+        && matrix.m31 == 0 && matrix.m32 == 0 && matrix.m34 == 0 {
+      if matrix.m11 != next.x || matrix.m22 != next.y || matrix.m33 != next.z {
+        matrix.m11 = CGFloat(next.x)
+        matrix.m22 = CGFloat(next.y)
+        matrix.m33 = CGFloat(next.z)
+        view.transform3D = matrix
+      }
+      return
+    }
     let current = scale
     if current.x == next.x && current.y == next.y && current.z == next.z {
       return
