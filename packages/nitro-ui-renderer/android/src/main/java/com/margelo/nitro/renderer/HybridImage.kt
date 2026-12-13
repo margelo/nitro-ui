@@ -21,6 +21,8 @@ class HybridImage private constructor(private val content: ImageContent) :
   HybridImageSpec() {
   constructor(bitmap: Bitmap) : this(ImageContent.Pixels(bitmap))
 
+  internal val hasHeapPixels: Boolean get() = content is ImageContent.Pixels && content.onHeap
+
   override val bitmap: Bitmap
     get() = content.pixels()
 

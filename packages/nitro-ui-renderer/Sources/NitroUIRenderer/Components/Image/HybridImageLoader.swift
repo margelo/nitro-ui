@@ -16,13 +16,43 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   private let allowCaching: Bool
   let decodeOnLoad: Bool
   private var sourceTask: Task<ImageLoaderSource, Error>?
-  private var cached: (
-    target: ImageDecodeTarget?,
-    traits: UITraitCollection,
-    result: any Promise<any HybridImageSpec>,
-    image: (any HybridImageSpec)?
-  )?
-  private var cacheToken = ImageRequestToken()
+  // The two most recent targets share both pending and completed requests. Bound
+  // the extra retained pixels so resizing a photo cannot pin a second large decode.
+  private struct Entry {
+    let target: ImageDecodeTarget?
+    let traits: UITraitCollection
+    let token: ImageRequestToken
+    let result: any Promise<any HybridImageSpec>
+    var image: (any HybridImageSpec)?
+
+    var canRetain: Bool {
+      // Pending work can be shared. Recheck the actual raster on completion.
+      guard let image = image?.uiImage else { return true }
+      guard image.images == nil, image.ciImage == nil, !image.isSymbolImage,
+            image.imageAsset == nil, let pixels = image.cgImage, pixels.height > 0 else { return false }
+      return pixels.bytesPerRow <= (1024 * 1024) / pixels.height
+    }
+
+    func matches(_ target: ImageDecodeTarget?, _ traits: UITraitCollection) -> Bool {
+      self.target == target && self.traits == traits
+    }
+  }
+
+  private var latest: Entry?
+  private var previous: Entry?
+
+  private func cache(_ entry: Entry) {
+    previous = latest?.canRetain == true ? latest : nil
+    latest = entry
+  }
+
+  private func lookup(_ target: ImageDecodeTarget?, _ traits: UITraitCollection) -> Entry? {
+    if let latest, latest.matches(target, traits) { return latest }
+    guard let previous, previous.matches(target, traits) else { return nil }
+    cache(previous)
+    return previous
+  }
+
   private let requests = NSMapTable<UIImageView, ImageRequestToken>.weakToStrongObjects()
 
   init(load: LoadFunc, options: ImageLoaderOptions?) throws {
@@ -64,10 +94,10 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   }
 
   func dispose() {
-    cacheToken = ImageRequestToken()
+    latest = nil
+    previous = nil
     requests.removeAllObjects()
     sourceTask = nil
-    cached = nil
   }
 
   func loadImage() throws -> any Promise<any HybridImageSpec> {
@@ -79,28 +109,36 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   @MainActor
   private func image(for target: ImageDecodeTarget?, traits: UITraitCollection) -> any Promise<any HybridImageSpec> {
-    if let cached, cached.target == target, cached.traits == traits { return cached.result }
+    if let entry = lookup(target, traits) { return entry.result }
     let input = source()
     let token = ImageRequestToken()
-    cacheToken = token
     let prepare = decodeOnLoad
     let result: any Promise<any HybridImageSpec> = .async { @MainActor [weak self] in
       do {
         let source = try await input.value
         // Keep the selected representation of a caller-supplied image.
-        if case .image = source, self?.cacheToken === token { self?.sourceTask = nil }
+        if case .image = source, self?.latest?.token === token { self?.sourceTask = nil }
         let image = try await Self.decode(source, target: target, traits: traits, prepare: prepare)
-        if self?.cacheToken === token { self?.cached?.image = image }
+        if self?.latest?.token === token {
+          self?.latest?.image = image
+        } else if self?.previous?.token === token {
+          self?.previous?.image = image
+          if self?.previous?.canRetain == false { self?.previous = nil }
+        }
         return image
       } catch {
-        if self?.cacheToken === token {
+        if self?.latest?.token === token {
+          self?.latest = nil
           self?.sourceTask = nil
-          self?.cached = nil
+        } else if self?.previous?.token === token {
+          self?.previous = nil
         }
         throw error
       }
     }
-    if allowCaching { cached = (target, traits, result, nil) }
+    if allowCaching {
+      cache(Entry(target: target, traits: traits, token: token, result: result, image: nil))
+    }
     return result
   }
 
@@ -178,7 +216,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
       target = ImageDecodeTarget(width: width, height: height, contain: view.resizeMode == .contain)
     }
     let traits = imageView.traitCollection
-    if let cached, cached.target == target, cached.traits == traits, let image = cached.image {
+    if let image = lookup(target, traits)?.image {
       cancelRequest(forView: view)
       imageView.image = image.uiImage
       return

@@ -18,6 +18,7 @@ internal sealed interface ImageContent {
   class Pixels(private val bitmap: Bitmap) : ImageContent {
     override val width = bitmap.width
     override val height = bitmap.height
+    val onHeap = bitmap.config != Bitmap.Config.HARDWARE
     override val memorySize = bitmap.allocationByteCount.toLong()
     // A hardware bitmap's pixels live in a graphics buffer. Reading them or drawing them on a software canvas
     // throws, so those callers get a heap copy read back from the GPU the first time they ask.

@@ -20,11 +20,35 @@ private constructor(
 ) : HybridImageLoaderSpec(), AutoCloseable {
   private val handler = createMainHandler()
   private val requests = WeakHashMap<HybridImageViewSpec, Any>()
-  private var generation = Any()
   private var source: Promise<DecodeImage>? = null
-  private var cachedTarget: ImageDecodeTarget? = null
-  private var cached: HybridImageSpec? = null
-  private var loading: Promise<HybridImageSpec>? = null
+
+  // Two slots coalesce concurrent requests as well as alternating sizes. Only a small
+  // bitmap may stay in the older slot so a resize cannot pin a second large photo.
+  private class Entry(val target: ImageDecodeTarget?, val result: Promise<HybridImageSpec>) {
+    var image: HybridImageSpec? = null
+    val canRetain: Boolean
+      get() {
+        val decoded = image ?: return true // Rechecked when the pending request completes.
+        return decoded is HybridImage && decoded.hasHeapPixels && decoded.memorySize <= 1024 * 1024
+      }
+  }
+
+  private var latest: Entry? = null
+  private var previous: Entry? = null
+
+  private fun cache(entry: Entry) {
+    previous = latest?.takeIf { it.canRetain }
+    latest = entry
+  }
+
+  private fun lookup(target: ImageDecodeTarget?): Entry? {
+    val current = latest
+    if (current != null && current.target == target) return current
+    val older = previous ?: return null
+    if (older.target != target) return null
+    cache(older)
+    return older
+  }
 
   init {
     RuntimeResources.register(this)
@@ -76,36 +100,27 @@ private constructor(
   override fun loadImage(): Promise<HybridImageSpec> = loadImage(null)
 
   private fun loadImage(target: ImageDecodeTarget?): Promise<HybridImageSpec> {
-    if (allowCaching && cachedTarget == target) {
-      val image = cached
-      if (image != null) return Promise.resolved(image)
-      val pending = loading
-      if (pending != null) return pending
-    }
+    lookup(target)?.let { return it.result }
     val input = loadSource()
     val result = Promise.async {
       val decode = input.await()
       decode(target)
     }
     if (allowCaching) {
-      val token = Any()
-      generation = token
-      cachedTarget = target
-      cached = null
-      loading = result
+      val entry = Entry(target, result)
+      cache(entry)
       result.then { image ->
         onMain {
-          if (generation === token) {
-            cached = image
-            loading = null
-          }
+          entry.image = image
+          if (previous === entry && !entry.canRetain) previous = null
         }
       }
       result.catch {
         onMain {
-          if (generation === token) {
-            loading = null
-            source = null
+          if (latest === entry || previous === entry) {
+            if (latest === entry) latest = null
+            if (previous === entry) previous = null
+            if (source === input) source = null
           }
         }
       }
@@ -128,8 +143,8 @@ private constructor(
       val hardware = forView.androidEnableHardwareBitmap == true
       ImageDecodeTarget(view.width, view.height, forView.resizeMode == ResizeMode.CONTAIN, hardware)
     } else null
-    if (RuntimeResources.isActive && allowCaching && cachedTarget == size) {
-      val image = cached
+    if (RuntimeResources.isActive && allowCaching) {
+      val image = lookup(size)?.image
       if (image != null) {
         cancelRequest(forView)
         forView.setLoadedImage(image)
@@ -171,10 +186,9 @@ private constructor(
 
   override fun close() {
     RuntimeResources.unregister(this)
-    generation = Any()
     requests.clear()
-    cached = null
-    loading = null
+    latest = null
+    previous = null
     source = null
     load = null
   }
