@@ -11,9 +11,18 @@ function parseURL(input: string | globalThis.URL, base?: string | globalThis.URL
   return NativeURL.parse(url, baseURL)
 }
 
+const deferWrites = Symbol('deferWrites')
+const flushWrites = Symbol('flushWrites')
+
 export class URL implements globalThis.URL {
   readonly #url: NativeURL
   #params?: URLSearchParams
+  #ownsHandle = false
+
+  get #current(): NativeURL {
+    this.#params?.[flushWrites]()
+    return this.#url
+  }
 
   constructor(input: string | globalThis.URL | NativeURL, base?: string | globalThis.URL) {
     if (typeof input !== 'string' && input instanceof NativeURL) {
@@ -22,6 +31,7 @@ export class URL implements globalThis.URL {
       const url = parseURL(input, base)
       if (url === undefined) throw new TypeError('Invalid URL')
       this.#url = url
+      this.#ownsHandle = true
     }
   }
 
@@ -29,7 +39,9 @@ export class URL implements globalThis.URL {
     if (arguments.length === 0) throw new TypeError('parse requires a URL')
     const url = parseURL(input, base)
     if (url === undefined) return null
-    return new URL(url)
+    const result = new URL(url)
+    result.#ownsHandle = true
+    return result
   }
 
   static canParse(input: string | globalThis.URL, base?: string | globalThis.URL): boolean {
@@ -42,51 +54,54 @@ export class URL implements globalThis.URL {
   get searchParams(): URLSearchParams {
     if (this.#params === undefined) {
       this.#params = new URLSearchParams(this.#url)
+      // A caller that supplied its own native handle can observe it directly.
+      if (this.#ownsHandle) this.#params[deferWrites]()
     }
     return this.#params
   }
 
   get [Symbol.toStringTag](): string { return 'URL' }
-  get origin(): string { return this.#url.origin }
-  get href(): string { return this.#url.href }
+  get origin(): string { return this.#current.origin }
+  get href(): string { return this.#current.href }
   set href(value: string) {
     const string = scalarString(value)
-    if (!this.#url.setHref(string)) throw new TypeError('Invalid URL')
-    this.#params?.[reset](this.#url.search)
+    if (!this.#current.setHref(string)) throw new TypeError('Invalid URL')
+    this.#params?.[reset](this.#current.search)
   }
 
-  get search(): string { return this.#url.search }
+  get search(): string { return this.#current.search }
   set search(value: string) {
-    this.#url.search = scalarString(value)
-    this.#params?.[reset](this.#url.search)
+    const query = scalarString(value)
+    this.#current.search = query
+    this.#params?.[reset](this.#current.search)
   }
 
-  get protocol(): string { return this.#url.protocol }
-  set protocol(value: string) { this.#url.protocol = scalarString(value) }
+  get protocol(): string { return this.#current.protocol }
+  set protocol(value: string) { this.#current.protocol = scalarString(value) }
 
-  get username(): string { return this.#url.username }
-  set username(value: string) { this.#url.username = scalarString(value) }
+  get username(): string { return this.#current.username }
+  set username(value: string) { this.#current.username = scalarString(value) }
 
-  get password(): string { return this.#url.password }
-  set password(value: string) { this.#url.password = scalarString(value) }
+  get password(): string { return this.#current.password }
+  set password(value: string) { this.#current.password = scalarString(value) }
 
-  get host(): string { return this.#url.host }
-  set host(value: string) { this.#url.host = scalarString(value) }
+  get host(): string { return this.#current.host }
+  set host(value: string) { this.#current.host = scalarString(value) }
 
-  get hostname(): string { return this.#url.hostname }
-  set hostname(value: string) { this.#url.hostname = scalarString(value) }
+  get hostname(): string { return this.#current.hostname }
+  set hostname(value: string) { this.#current.hostname = scalarString(value) }
 
-  get port(): string { return this.#url.port }
-  set port(value: string) { this.#url.port = scalarString(value) }
+  get port(): string { return this.#current.port }
+  set port(value: string) { this.#current.port = scalarString(value) }
 
-  get pathname(): string { return this.#url.pathname }
-  set pathname(value: string) { this.#url.pathname = scalarString(value) }
+  get pathname(): string { return this.#current.pathname }
+  set pathname(value: string) { this.#current.pathname = scalarString(value) }
 
-  get hash(): string { return this.#url.hash }
-  set hash(value: string) { this.#url.hash = scalarString(value) }
+  get hash(): string { return this.#current.hash }
+  set hash(value: string) { this.#current.hash = scalarString(value) }
 
-  toString(): string { return this.#url.href }
-  toJSON(): string { return this.#url.href }
+  toString(): string { return this.#current.href }
+  toJSON(): string { return this.#current.href }
 }
 
 const reset = Symbol('reset')
@@ -95,6 +110,8 @@ type ParamsInit = string | Iterable<readonly [string, string]> | Record<string, 
 export class URLSearchParams implements globalThis.URLSearchParams {
   readonly #params: NativeURLSearchParams
   readonly #url?: NativeURL
+  #deferred = false
+  #pending = false
 
   constructor(init: ParamsInit | NativeURL = '') {
     if (init instanceof NativeURL) {
@@ -120,7 +137,10 @@ export class URLSearchParams implements globalThis.URLSearchParams {
           const name = scalarString(key)
           const item: unknown = Reflect.get(init, key)
           const value = scalarString(item)
-          this.#params.set(name, value)
+          // Own keys are unique before USVString conversion. Lone surrogates
+          // can collapse onto a key containing U+FFFD, so keep set for those.
+          if (name.includes('\uFFFD')) this.#params.set(name, value)
+          else this.#params.append(name, value)
         }
       }
     }
@@ -128,8 +148,20 @@ export class URLSearchParams implements globalThis.URLSearchParams {
 
   [reset](query: string): void { this.#params.reset(query) }
 
-  #updateURL(): void {
-    if (this.#url !== undefined) this.#url.search = this.#params.serialize()
+  [deferWrites](): void {
+    this.#deferred = true
+  }
+
+  [flushWrites](): void {
+    if (!this.#pending || this.#url === undefined) return
+    this.#url.search = this.#params.serialize()
+    this.#pending = false
+  }
+
+  #updateURL(canDefer: boolean): void {
+    if (this.#url === undefined) return
+    this.#pending = true
+    if (!this.#deferred || !canDefer) this[flushWrites]()
   }
 
   get [Symbol.toStringTag](): string { return 'URLSearchParams' }
@@ -140,7 +172,7 @@ export class URLSearchParams implements globalThis.URLSearchParams {
     const key = scalarString(name)
     const item = scalarString(value)
     this.#params.append(key, item)
-    this.#updateURL()
+    this.#updateURL(true)
   }
 
   delete(name: string, value?: string): void {
@@ -148,7 +180,8 @@ export class URLSearchParams implements globalThis.URLSearchParams {
     const key = scalarString(name)
     const item = value === undefined ? undefined : scalarString(value)
     this.#params.remove(key, item)
-    this.#updateURL()
+    // Removing the final entry can trim an opaque URL's pathname.
+    this.#updateURL(false)
   }
 
   get(name: string): string | null {
@@ -175,12 +208,12 @@ export class URLSearchParams implements globalThis.URLSearchParams {
     const key = scalarString(name)
     const item = scalarString(value)
     this.#params.set(key, item)
-    this.#updateURL()
+    this.#updateURL(true)
   }
 
   sort(): void {
     this.#params.sort()
-    this.#updateURL()
+    this.#updateURL(false)
   }
 
   *entries(): IterableIterator<[string, string]> {
