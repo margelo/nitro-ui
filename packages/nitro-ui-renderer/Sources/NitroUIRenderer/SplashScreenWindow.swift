@@ -7,16 +7,36 @@ final class SplashScreenWindow: UIWindow {
   /// The style set by `Appearance.setColorScheme`, so windows created later use it too.
   static var userInterfaceStyle = UIUserInterfaceStyle.unspecified
 
+  private let sizeListeners = SizeListeners()
+  private var previousSize: CGSize = .zero
   private var splashScreen: (resourceName: String, controller: UIViewController)?
 
   override init(windowScene: UIWindowScene) {
     super.init(windowScene: windowScene)
+    previousSize = bounds.size
     overrideUserInterfaceStyle = Self.userInterfaceStyle
     if #available(iOS 17.0, *) {
       registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (window: SplashScreenWindow, _: UITraitCollection) in
         NotificationCenter.default.post(name: Self.colorSchemeDidChangeNotification, object: window)
       }
     }
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    emitSizeIfChanged()
+  }
+
+  func addOnSizeChangedListener(_ listener: @escaping (Size) -> Void) -> ListenerSubscription {
+    return sizeListeners.add(listener)
+  }
+
+  private func emitSizeIfChanged() {
+    let nativeSize = bounds.size
+    guard previousSize != nativeSize else { return }
+    previousSize = nativeSize
+    let size = Size(width: Double(nativeSize.width), height: Double(nativeSize.height))
+    sizeListeners.emit(size)
   }
 
   required init?(coder: NSCoder) {

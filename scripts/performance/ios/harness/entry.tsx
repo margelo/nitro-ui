@@ -76,6 +76,7 @@ function SmokeRoot() {
 
 Application.registerRoot((scene) => {
   const controller = new ViewController()
-  renderRoot(<SmokeRoot />, controller)
-  return new Window(scene, controller)
+  const window = new Window(scene, controller)
+  renderRoot(<SmokeRoot />, controller, window)
+  return window
 })

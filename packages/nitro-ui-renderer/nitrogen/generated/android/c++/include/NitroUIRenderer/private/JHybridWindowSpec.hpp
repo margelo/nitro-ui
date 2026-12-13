@@ -15,6 +15,10 @@
 #include <NitroUIRenderer/private/JHybridScreenSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroUIRenderer/private/JSize.hpp>
+#include <NitroUIRenderer/private/JListenerSubscription.hpp>
+#include <NitroUIRenderer/private/JCallback_void_Size.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JHybridWindowSceneSpecJavaPart.hpp>
@@ -69,9 +73,11 @@ namespace margelo::nitro::renderer {
   public:
     // Properties
     jni::local_ref<JHybridScreenSpecJavaPart> getScreen();
+    jni::local_ref<JSize> getSize();
 
   public:
     // Methods
+    jni::local_ref<JListenerSubscription> addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener);
     void makeKeyAndVisible();
     void showSplashScreen(const jni::local_ref<jni::JString>& resourceName);
     void hideSplashScreen();
