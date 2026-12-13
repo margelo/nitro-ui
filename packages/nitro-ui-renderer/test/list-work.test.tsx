@@ -110,13 +110,13 @@ test('a replacement without a comparator rebinds only the bound rows', () => {
   unmount()
 })
 
-test('updating a bound row rebinds and renders only that row', () => {
+test('updating a fixed-size bound row renders only that row without rebinding', () => {
   const { source, measure, unmount } = setup()
   const work = measure(() => {
     const updated = row(1, 'Updated')
     source.updateItem(1, updated)
   })
-  expect(work).toEqual({ applySnapshotCalls: 1, renderCalls: 1, portals: 0, rowRenders: ['row-1'] })
+  expect(work).toEqual({ applySnapshotCalls: 0, renderCalls: 0, portals: 0, rowRenders: ['row-1'] })
   unmount()
 })
 
@@ -126,7 +126,7 @@ test('updating a row without a cell renders nothing', () => {
     const updated = row(50, 'Updated')
     source.updateItem(50, updated)
   })
-  expect(work).toEqual({ applySnapshotCalls: 1, renderCalls: 0, portals: 0, rowRenders: [] })
+  expect(work).toEqual({ applySnapshotCalls: 0, renderCalls: 0, portals: 0, rowRenders: [] })
   unmount()
 })
 
@@ -196,5 +196,22 @@ test('only dirty cell roots are solved, including a constraints-only rebind', ()
   cell.layoutDirty = true
   list.requestCell(0, 0, cell)
   expect(cells.map((root) => root.solves)).toEqual([1, 0, 0, 0])
+  unmount()
+})
+
+test('a late bind sees the latest payload after multiple fixed-size edits', () => {
+  const { list, source, cells, unmount } = setup()
+  const cell = cells[0]
+  if (cell === undefined) throw new Error('Missing cell')
+  const before = list.applySnapshotCalls
+  source.updateItem(50, row(50, 'intermediate'))
+  source.updateItem(50, row(50, 'latest'))
+  source.updateItem(51, row(51, 'other'))
+  list.requestCell(0, 50, cell)
+  expect(cell.children[0]?.text).toBe('latest')
+  expect(list.applySnapshotCalls).toBe(before)
+  source.updateItem(50, { ...row(50, 'resized'), height: 72 })
+  expect(list.applySnapshotCalls).toBe(before + 1)
+  expect(cell.children[0]?.text).toBe('resized')
   unmount()
 })

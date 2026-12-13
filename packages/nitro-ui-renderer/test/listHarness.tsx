@@ -225,6 +225,7 @@ function mount() {
   const counts = { portals: 0 }
   // Record portal creation separately from reusing a portal.
   const renderer: RendererContextValue = {
+    isRendering: nitroRenderer.isRendering,
     flushSync: nitroRenderer.flushSync,
     createPortal: (children, container, key) => {
       counts.portals += 1

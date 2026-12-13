@@ -131,19 +131,48 @@ function ListInstance<Types>(props: ListProps<Types>) {
     const warnedTypes = __DEV__ ? new Set<string>() : undefined
     let connected = true
     let applying = false
-    let appliedEntries: readonly ListDataSourceEntry<Types>[] | undefined
+    // The installed native renderer owns one mutable binding. A payload-only edit
+    // replaces the snapshot it reads, releasing the previous row data.
+    let applied: { snapshot: ListDataSourceSnapshot<Types> } | undefined
     let pending: ListDataSourceSnapshot<Types> | undefined
-    // Payloads from an equivalent replacement that native never received.
-    let refreshedEntries: readonly ListDataSourceEntry<Types>[] | undefined
 
     function apply(snapshot: ListDataSourceSnapshot<Types>) {
       if (applying) {
         pending = snapshot
         return
       }
-      const previous = appliedEntries
+      const previous = applied?.snapshot.entries
       const incoming = snapshot.entries
-      if (previous !== undefined && previous.length === incoming.length) {
+      // Payloads live in JS. With fixed dimensions and the same identity, the native cell's
+      // position and constraints still apply. A coalesced update can span multiple edits,
+      // so only use the hint if this list applied the immediately preceding revision.
+      const edited = snapshot.editedIndex
+      if (applied !== undefined && previous !== undefined && edited !== undefined &&
+          snapshot.revision === applied.snapshot.revision + 1) {
+        const old = previous[edited]
+        const next = incoming[edited]
+        if (old !== undefined && next !== undefined && old.id === next.id &&
+            old.item.height === next.item.height && old.item.width === next.item.width &&
+            (horizontal ? next.item.width : next.item.height) !== undefined &&
+            renderer.isRendering?.() === false) {
+          applied.snapshot = snapshot
+          if (old.version !== next.version) {
+            for (const slot of slots.values()) {
+              if (slot.index !== edited || slot.entry.id !== next.id) continue
+              slot.entry = next
+              renderer.flushSync(() => {
+                if (slot.refresh !== undefined) slot.refresh()
+                else {
+                  slot.cached = undefined
+                  setRevision((revision) => revision + 1)
+                }
+              })
+            }
+          }
+          return
+        }
+      }
+      if (applied !== undefined && previous !== undefined && previous.length === incoming.length) {
         // This runs for every replacement. An indexed loop avoids a callback per row.
         let equivalent = true
         for (let index = 0; index < incoming.length; index++) {
@@ -157,28 +186,25 @@ function ListInstance<Types>(props: ListProps<Types>) {
         if (equivalent) {
           // Native already has these IDs, versions and order. The renderer it holds
           // reads the new payloads by index for cells that bind later.
-          appliedEntries = snapshot.entries
-          refreshedEntries = snapshot.entries
+          applied.snapshot = snapshot
           return
         }
       }
 
       applying = true
-      refreshedEntries = undefined
-      const entries = new Map<string, ListDataSourceEntry<Types>>()
+      const binding = { snapshot: snapshot }
+      const indices = new Map<string, number>()
       // UIKit can ask for outgoing cells while an animated snapshot is applying.
       // Those are rare, so the lookup of previous rows is built only on the first miss.
-      let outgoingEntries: readonly ListDataSourceEntry<Types>[] | undefined = appliedEntries
+      let outgoingEntries: readonly ListDataSourceEntry<Types>[] | undefined = previous
       let outgoing: Map<string, ListDataSourceEntry<Types>> | undefined
       function findEntry(itemId: string, index: number): ListDataSourceEntry<Types> | undefined {
-        const refreshed = refreshedEntries?.[index]
-        if (refreshed !== undefined && refreshed.id === itemId) {
-          return refreshed
-        }
-        const entry = entries.get(itemId)
-        if (entry !== undefined || outgoingEntries === undefined) {
-          return entry
-        }
+        const entries = binding.snapshot.entries
+        const current = entries[index]
+        if (current?.id === itemId) return current
+        const position = indices.get(itemId)
+        if (position !== undefined) return entries[position]
+        if (outgoingEntries === undefined) return undefined
         if (outgoing === undefined) {
           outgoing = new Map()
           for (const previous of outgoingEntries) {
@@ -189,7 +215,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
       }
       const descriptors: ListItemDescriptor[] = []
       for (const entry of snapshot.entries) {
-        entries.set(entry.id, entry)
+        indices.set(entry.id, descriptors.length)
         descriptors.push({
           id: entry.id,
           type: entry.item.type,
@@ -246,12 +272,12 @@ function ListInstance<Types>(props: ListProps<Types>) {
         if (connected === false) {
           return
         }
-        appliedEntries = snapshot.entries
+        applied = binding
         outgoingEntries = undefined
         outgoing = undefined
         let removedSlot = false
         for (const [cellId, slot] of slots) {
-          if (entries.has(slot.entry.id) === false) {
+          if (indices.has(slot.entry.id) === false) {
             slots.delete(cellId)
             removedSlot = true
           }

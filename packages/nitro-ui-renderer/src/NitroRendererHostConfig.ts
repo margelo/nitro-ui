@@ -366,6 +366,7 @@ export function createNitroRenderer(rootView: View) {
     reconciler: reconciler,
     requestLayout: requestLayout,
     createPortal: createPortal,
+    isRendering: () => reconciler.isAlreadyRendering(),
     flushSync: flushSync,
   };
 }

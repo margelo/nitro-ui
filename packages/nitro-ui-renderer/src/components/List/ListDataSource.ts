@@ -51,6 +51,9 @@ export interface ListDataSourceEntry<Types> {
 export interface ListDataSourceSnapshot<Types> {
   readonly entries: readonly ListDataSourceEntry<Types>[]
   readonly animated: boolean
+  readonly revision: number
+  /** Only this row was edited relative to the preceding revision. */
+  readonly editedIndex?: number | undefined
 }
 
 /**
@@ -69,6 +72,7 @@ export class ListDataSource<Types> {
   private snapshot: ListDataSourceSnapshot<Types> = {
     entries: [],
     animated: false,
+    revision: 0,
   }
   private readonly listeners = new Set<(snapshot: ListDataSourceSnapshot<Types>) => void>()
   private config: ListDataSourceConfig<Types>
@@ -154,12 +158,12 @@ export class ListDataSource<Types> {
     this.ensureActive()
     this.validateIndex(index, false)
     const id = this.validateItem(item)
-    this.validateUniqueIdentity(id, index)
     const existing = this.snapshot.entries[index]
     if (existing === undefined) {
       throw new Error('ListDataSource item is missing at a valid index.')
     }
     let version: number
+    if (existing.id !== id) this.validateUniqueIdentity(id)
     if (existing.id === id && this.isContentEqual(existing.item, item)) {
       version = existing.version
     } else {
@@ -168,7 +172,7 @@ export class ListDataSource<Types> {
     }
     const entries = [...this.snapshot.entries]
     entries[index] = { id: id, item: item, version: version }
-    this.publish(entries, true)
+    this.publish(entries, true, index)
   }
 
   /** Removes the row at index. Animates the change. */
@@ -224,7 +228,7 @@ export class ListDataSource<Types> {
     this.config = {}
     const listeners = [...this.listeners]
     this.listeners.clear()
-    this.snapshot = { entries: [], animated: false }
+    this.snapshot = { entries: [], animated: false, revision: this.snapshot.revision + 1 }
     for (const listener of listeners) {
       listener(this.snapshot)
     }
@@ -250,9 +254,9 @@ export class ListDataSource<Types> {
     return listItemId(item.type, item.key)
   }
 
-  private validateUniqueIdentity(id: string, replacedIndex?: number): void {
-    for (const [index, entry] of this.snapshot.entries.entries()) {
-      if (entry.id === id && index !== replacedIndex) {
+  private validateUniqueIdentity(id: string): void {
+    for (const entry of this.snapshot.entries) {
+      if (entry.id === id) {
         throw new Error(`ListDataSource contains a duplicate type and key: ${id}.`)
       }
     }
@@ -272,8 +276,10 @@ export class ListDataSource<Types> {
     return compare(oldItem, newItem)
   }
 
-  private publish(entries: readonly ListDataSourceEntry<Types>[], animated: boolean): void {
-    const snapshot: ListDataSourceSnapshot<Types> = { entries: entries, animated: animated }
+  private publish(entries: readonly ListDataSourceEntry<Types>[], animated: boolean, editedIndex?: number): void {
+    const snapshot: ListDataSourceSnapshot<Types> = {
+      entries: entries, animated: animated, revision: this.snapshot.revision + 1, editedIndex: editedIndex,
+    }
     this.snapshot = snapshot
     const listeners = [...this.listeners]
     for (const listener of listeners) {
