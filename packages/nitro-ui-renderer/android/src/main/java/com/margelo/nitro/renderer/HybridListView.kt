@@ -384,13 +384,21 @@ class HybridListView private constructor(
     snapshotGeneration += 1
     val previous = items
     val previousById = previous.associateBy { it.descriptor.id }
-    val next = snapshot.items.map { descriptor ->
+    var prefix = 0
+    var needsDiff = false
+    val next = snapshot.items.mapIndexed { index, descriptor ->
       val previousItem = previousById[descriptor.id]
+      if (previousItem != null) {
+        if (index == prefix && previous.getOrNull(index) === previousItem) prefix++
+        else needsDiff = true
+      }
       val stableId = previousItem?.stableId ?: nextItemId++
       val viewType = viewTypes.getOrPut(descriptor.type) { viewTypes.size }
       CellItem(descriptor, stableId, viewType)
     }
-    val difference = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+    // If only a leading run survives, both tails are disjoint. A retained header
+    // should not trigger a quadratic search for moves among all the new rows.
+    val difference = if (!needsDiff) null else DiffUtil.calculateDiff(object : DiffUtil.Callback() {
       override fun getOldListSize(): Int = previous.size
       override fun getNewListSize(): Int = next.size
 
@@ -414,7 +422,22 @@ class HybridListView private constructor(
     updateAnchorPosition()
     cellRenderer = snapshot.renderer
     snapshotCompletion = snapshot.onApplied
-    difference.dispatchUpdatesTo(adapter)
+    if (difference != null) {
+      difference.dispatchUpdatesTo(adapter)
+    } else {
+      if (previous.size > prefix) adapter.notifyItemRangeRemoved(prefix, previous.size - prefix)
+      if (next.size > prefix) adapter.notifyItemRangeInserted(prefix, next.size - prefix)
+      // IDs in the prefix stayed put, but a new version can change content or size.
+      var index = 0
+      while (index < prefix) {
+        val start = index
+        while (index < prefix && previous[index].descriptor.version != next[index].descriptor.version) {
+          index++
+        }
+        if (index > start) adapter.notifyItemRangeChanged(start, index - start)
+        index++
+      }
+    }
   }
 
   private fun completeSnapshot(generation: Long) {
