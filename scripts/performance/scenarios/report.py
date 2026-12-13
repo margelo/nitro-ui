@@ -39,7 +39,8 @@ DIAGNOSTICS += ["listEquivalentUpdateElapsedMs", "listEquivalentUpdateThreadCpuM
 DIAGNOSTICS += ["selfSizingInputElapsedMs", "selfSizingInputThreadCpuMs"]
 DIAGNOSTICS += [case + suffix for case in ("listRebind", "listDisjoint", "imageSizes",
                                          "listFirstBind", "listEdit", "listPrefix", "imageResize",
-                                         "urlAppend", "urlRead", "urlRecord", "selection")
+                                         "urlAppend", "urlRead", "urlRecord", "selection",
+                                         "pixelsRgba", "pixelsBgra", "pixelsRgbx", "pixelsRgb")
                 for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["imageResizeProcessCpuMs"]
 DIAGNOSTICS += ["boxShadowMount" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]

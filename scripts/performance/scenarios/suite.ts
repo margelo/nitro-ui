@@ -7,6 +7,7 @@ import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelection, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
+import { prepareRawPixels } from './rawPixels'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareImageSizes, prepareListReplacement } from './rendererUpdates'
 import { prepareImageResize, prepareListEdit, prepareListFirstBind, prepareListPrefix } from './rendererFollowups'
@@ -37,6 +38,10 @@ export function registerSuite(nonce: string) {
     ['url-append', () => prepareURLAppend(false)],
     ['url-read', () => prepareURLAppend(true)],
     ['url-record', prepareURLRecord],
+    ['pixels-rgba', () => prepareRawPixels('RGBA')],
+    ['pixels-bgra', () => prepareRawPixels('BGRA')],
+    ['pixels-rgbx', () => prepareRawPixels('RGBX')],
+    ['pixels-rgb', () => prepareRawPixels('RGB')],
     ['box-shadow-mount', prepareBoxShadowMount],
     ['scroll-view-text-mount', prepareScrollViewTextMount],
     ['scroll-view-content-update', () => prepareScrollViewContentUpdate(async (contentHeight) => {

@@ -204,6 +204,7 @@ const measuredScenarioNames = [
   'list-rebind', 'image-sizes', 'list-disjoint',
   'list-first-bind', 'list-edit', 'list-prefix', 'image-resize',
   'url-append', 'url-read', 'url-record',
+  'pixels-rgba', 'pixels-bgra', 'pixels-rgbx', 'pixels-rgb',
   'box-shadow-mount', 'scroll-view-text-mount',
   'scroll-view-content-update',
 ] as const
@@ -244,6 +245,10 @@ function suiteMetrics() {
     else if (name === 'url-read') key = 'urlRead'
     else if (name === 'url-record') key = 'urlRecord'
     else if (name === 'image-sizes') key = 'imageSizes'
+    else if (name === 'pixels-rgba') key = 'pixelsRgba'
+    else if (name === 'pixels-bgra') key = 'pixelsBgra'
+    else if (name === 'pixels-rgbx') key = 'pixelsRgbx'
+    else if (name === 'pixels-rgb') key = 'pixelsRgb'
     else if (name === 'box-shadow-mount') key = 'boxShadowMount'
     else if (name === 'scroll-view-text-mount') key = 'scrollViewTextMount'
     else if (name === 'scroll-view-content-update') key = 'scrollViewContentUpdate'
