@@ -197,6 +197,12 @@ private fun selectionChanges(root: View): Gesture {
   }, {
     check(editor.selectionStart == 32 && editor.selectionEnd == 32)
     check(editor.length() == 16384)
+    // Outside the timing window, compose a character and reject the following edit.
+    val input = editor.onCreateInputConnection(EditorInfo()) ?: error("No editor connection")
+    check(input.setComposingText("x", 1))
+    check(input.finishComposingText())
+    check(input.commitText("!", 1))
+    check(editor.length() == 16385 && editor.text[32] == 'x')
   })
 }
 

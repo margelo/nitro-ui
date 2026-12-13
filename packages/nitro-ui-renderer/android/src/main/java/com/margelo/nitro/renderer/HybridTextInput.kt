@@ -43,7 +43,7 @@ private constructor(
   }
 
   override val text: String
-    get() = editor.text.toString()
+    get() = editor.plainText()
 
   override val selectedTextRange: TextRange?
     get() {

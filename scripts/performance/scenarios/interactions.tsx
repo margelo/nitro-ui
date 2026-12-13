@@ -93,13 +93,21 @@ export async function prepareSelfSizingInput(drive: DriveInteraction) {
 export async function prepareSelection(drive: DriveInteraction) {
   const input = createRef<TextInputRef>()
   const value = 'abcdefgh'.repeat(2048)
-  await render(<TextInput multiline ref={input} defaultValue={value} />)
+  let lastEdit = ''
+  await render(
+    <TextInput multiline ref={input} defaultValue={value}
+      onBeforeTextChange={(edit) => edit.proposedText.includes('!') ? edit.text : edit.proposedText}
+      onTextChanged={(change) => { lastEdit = change.text }}
+    />,
+  )
   return {
     run: () => drive('selection'),
     verify: () => {
-      expect(input.current?.text).toBe(value)
-      expect(input.current?.selectedTextRange?.start).toBe(32)
-      expect(input.current?.selectedTextRange?.end).toBe(32)
+      const composed = value.slice(0, 32) + 'x' + value.slice(32)
+      expect(input.current?.text).toBe(composed)
+      expect(lastEdit).toBe(composed)
+      expect(input.current?.selectedTextRange?.start).toBe(33)
+      expect(input.current?.selectedTextRange?.end).toBe(33)
       input.current?.setText('edited')
       expect(input.current?.text).toBe('edited')
     },
