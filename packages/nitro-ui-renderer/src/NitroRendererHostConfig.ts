@@ -47,7 +47,9 @@ export function createNitroRenderer(rootView: View) {
   const disposedViews = new WeakSet<View>();
   const layoutRootNode = getViewLayoutNode(rootView);
   mountedViews.set(layoutRootNode, rootView);
-  const portalRoots = new Set<ReactRoot>();
+  // Keep the native root alive for as long as we use its layout handle. Cell constraints
+  // can change on a rebind even when React has no host mutations, so consult the engine.
+  const portalRoots = new Map<ReactRoot, NLNodeRef>();
   const textRendererHint = createTextRendererHint();
 
   const HostConfig: NitroUIReconcilerHostConfig = {
@@ -109,7 +111,7 @@ export function createNitroRenderer(rootView: View) {
       appendChild(container.rootView, child);
       mountedViews.set(getViewLayoutNode(child), child);
       if (container.rootView !== rootView) {
-        portalRoots.add(container);
+        portalRoots.set(container, getViewLayoutNode(container.rootView));
       }
     },
 
@@ -119,7 +121,7 @@ export function createNitroRenderer(rootView: View) {
       insertBefore(container.rootView, child, beforeChild);
       mountedViews.set(getViewLayoutNode(child), child);
       if (container.rootView !== rootView) {
-        portalRoots.add(container);
+        portalRoots.set(container, getViewLayoutNode(container.rootView));
       }
     },
 
@@ -139,7 +141,7 @@ export function createNitroRenderer(rootView: View) {
       const childCount = nitroLayout.NLChildCount(parentLayoutNode);
       if (childCount === 0) {
         if (container.rootView !== rootView) {
-          performPortalLayout(container);
+          performPortalLayout(parentLayoutNode);
         }
         portalRoots.delete(container);
       }
@@ -174,7 +176,7 @@ export function createNitroRenderer(rootView: View) {
         childNode = nitroLayout.NLFirstChild(rootLayoutNode);
       }
       if (container.rootView !== rootView) {
-        performPortalLayout(container);
+        performPortalLayout(rootLayoutNode);
       }
     },
 
@@ -201,9 +203,7 @@ export function createNitroRenderer(rootView: View) {
     },
     resetAfterCommit() {
       performLayout();
-      for (const container of portalRoots) {
-        performPortalLayout(container);
-      }
+      layoutDirtyPortals();
       textRendererHint?.report();
     },
     commitUpdate(instance, type, prevProps, nextProps, internalHandle) {
@@ -317,15 +317,18 @@ export function createNitroRenderer(rootView: View) {
     queueMicrotask(() => {
       if (isLayoutPending) {
         performLayout();
-        for (const container of portalRoots) {
-          performPortalLayout(container);
-        }
+        layoutDirtyPortals();
       }
     });
   }
 
-  function performPortalLayout(container: ReactRoot) {
-    const node = getViewLayoutNode(container.rootView);
+  function layoutDirtyPortals() {
+    for (const node of portalRoots.values()) {
+      if (nitroLayout.NLIsDirty(node)) performPortalLayout(node);
+    }
+  }
+
+  function performPortalLayout(node: NLNodeRef) {
     nitroLayout.NLSolve(node, Number.NaN, Number.NaN);
     nitroLayout.NLApplyLayout(node);
   }
@@ -347,11 +350,16 @@ export function createNitroRenderer(rootView: View) {
     return reconciler.createPortal(children, container, null, key);
   }
 
-  function flushSync(update: () => void) {
+  function flushSync(update: () => void, portal?: ReactRoot) {
     if (reconciler.isAlreadyRendering()) {
       throw new Error("Cannot flush React updates during a render or commit.");
     }
     reconciler.flushSyncFromReconciler(update);
+    // A native rebind can change constraints while React bails out of the commit.
+    if (portal !== undefined) {
+      const node = portalRoots.get(portal);
+      if (node !== undefined && nitroLayout.NLIsDirty(node)) performPortalLayout(node);
+    }
   }
 
   return {

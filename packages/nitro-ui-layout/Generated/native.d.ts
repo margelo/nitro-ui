@@ -38,6 +38,7 @@ declare global {
     NLSetMinHeight: (_node: c_ptr, _value: number, _unit: number) => void;
     NLSetMaxHeight: (_node: c_ptr, _value: number, _unit: number) => void;
     NLSetAspectRatio: (_node: c_ptr, _ratio: number) => void;
+    NLIsDirty: (_node: c_ptr) => boolean;
     NLPoint: number;
     NLPercent: number;
     NLColumn: number;

@@ -32,6 +32,8 @@ function fakeView(view: NativeView | undefined): FakeView {
 }
 
 class FakeView implements NativeView {
+  layoutDirty = true
+  solves = 0
   clipsToBounds = false
   readonly layoutNodePtr = nextNode++
   frame: Frame = { x: 0, y: 0, width: 320, height: 60 }
@@ -179,7 +181,12 @@ const layoutImpl = {
   NLRemoveChild(parent: number, child: number) {
     if (nodeFor(child).owner === parent) detachNode(child)
   },
-  NLSolve() {},
+  NLIsDirty(pointer: number) { return nodeFor(pointer).view.layoutDirty },
+  NLSolve(pointer: number) {
+    const view = nodeFor(pointer).view
+    view.solves++
+    view.layoutDirty = false
+  },
   NLApplyLayout: applyTestFrames,
 }
 const layoutMock = new Proxy(layoutImpl, {
@@ -216,7 +223,7 @@ function mount() {
   const root = new FakeView('root')
   const nitroRenderer = createNitroRenderer(root)
   const counts = { portals: 0 }
-  // List creates one portal per bound cell on each of its renders.
+  // Record portal creation separately from reusing a portal.
   const renderer: RendererContextValue = {
     flushSync: nitroRenderer.flushSync,
     createPortal: (children, container, key) => {

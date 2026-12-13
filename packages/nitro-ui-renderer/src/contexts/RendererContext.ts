@@ -4,7 +4,7 @@ import type { ReactRoot } from '../types/ReactRoot'
 /** Operations NitroUI components use on the renderer that owns their tree. */
 export interface RendererContextValue {
   createPortal(children: ReactNode, container: ReactRoot, key: string): ReactPortal
-  flushSync(update: () => void): void
+  flushSync(update: () => void, portal?: ReactRoot): void
 }
 
 /**

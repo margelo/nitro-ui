@@ -48,5 +48,6 @@ export default {
     'NLSetMinHeight',
     'NLSetMaxHeight',
     'NLSetAspectRatio',
+    'NLIsDirty',
   ],
 } satisfies TargetConfig;
