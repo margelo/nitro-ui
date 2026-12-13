@@ -9,9 +9,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private var anchorAlignment: CGFloat = 0
   private var snapshot: NativeListSnapshot?
   // UIKit can request outgoing identifiers until an animated snapshot finishes.
-  private var itemsById: [String: ListItemDescriptor] = [:]
-  private var indices: [String: Int] = [:]
-  private var renderableIds: Set<String> = []
+  private var outgoing: [String: (item: ListItemDescriptor, index: Int?)] = [:]
   private var registeredTypes: Set<String> = []
   private var nextCellId = 0.0
   private var cellRenderer: (any Callback<(Double, any HybridViewSpec, String, Double), Void>)?
@@ -112,8 +110,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     applyGeneration += 1
     cellRenderer = nil
     onApplied = nil
-    snapshot = nil
-    renderableIds.removeAll()
+    disconnectItems()
   }
 
   func updateFrame(_ frame: CGRect, estimatedItemSize: Double, contentPadding: UIEdgeInsets) -> Bool {
@@ -150,22 +147,23 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
       let currentSnapshot = diffableDataSource.snapshot()
       let currentIds = currentSnapshot.itemIdentifiers
       let retainedIds = Set(currentIds)
+      // Keep at most one descriptor per removed ID across overlapping applies.
+      if let snapshot {
+        for (index, item) in snapshot.items.enumerated() where target.indices[item.id] == nil {
+          outgoing[item.id] = (item, index)
+        }
+      }
       var reconfiguredIds: [String] = []
-      for item in target.items {
+      for (index, item) in target.items.enumerated() {
         if registeredTypes.insert(item.type).inserted {
           register(NativeListCell.self, forCellWithReuseIdentifier: item.type)
         }
         if retainedIds.contains(item.id) {
-          let oldItem = snapshot?.itemsById[item.id]
           let oldIndex = snapshot?.indices[item.id]
-          let indexChanged = oldIndex != target.indices[item.id]
-          if crossAxisChanged || oldItem != item || indexChanged {
+          if crossAxisChanged || oldIndex != index || snapshot?.items[index] != item {
             reconfiguredIds.append(item.id)
           }
         }
-        itemsById[item.id] = item
-        indices[item.id] = target.indices[item.id]
-        renderableIds.insert(item.id)
       }
       let identifiers = target.items.map { $0.id }
       nativeSnapshot.appendItems(identifiers)
@@ -175,10 +173,9 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
       onApplied = completion
       animated = shouldAnimate
     case .clear:
-      snapshot = nil
+      disconnectItems()
       cellRenderer = nil
       onApplied = nil
-      renderableIds.removeAll()
       animated = false
     }
     if crossAxisChanged {
@@ -223,14 +220,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
 
   private func snapshotApplied(generation: Int) {
     guard applyGeneration == generation else { return }
-    if let snapshot {
-      itemsById = snapshot.itemsById
-      indices = snapshot.indices
-      renderableIds = Set(snapshot.indices.keys)
-    } else {
-      itemsById.removeAll()
-      indices.removeAll()
-    }
+    outgoing.removeAll()
     let completion = onApplied
     onApplied = nil
     do {
@@ -240,8 +230,24 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     }
   }
 
+  private func lookup(_ id: String) -> (item: ListItemDescriptor, index: Int?)? {
+    if let snapshot, let index = snapshot.indices[id] {
+      return (snapshot.items[index], index)
+    }
+    return outgoing[id]
+  }
+
+  private func disconnectItems() {
+    // UIKit can still ask for constraints, but the previous renderer is gone.
+    for id in outgoing.keys { outgoing[id]?.index = nil }
+    if let snapshot {
+      for item in snapshot.items { outgoing[item.id] = (item, nil) }
+    }
+    snapshot = nil
+  }
+
   private func makeCell(at indexPath: IndexPath, itemId: String) -> UICollectionViewCell {
-    guard let item = itemsById[itemId] else {
+    guard let item = lookup(itemId)?.item else {
       fatalError("ListView requested an item outside its native snapshot: \(itemId)")
     }
     let dequeuedCell = dequeueReusableCell(withReuseIdentifier: item.type, for: indexPath)
@@ -257,7 +263,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   }
 
   private func bind(_ cell: NativeListCell, itemId: String) {
-    guard let item = itemsById[itemId] else { return }
+    guard let (item, index) = lookup(itemId) else { return }
     bindingCell = cell
     defer { bindingCell = nil }
     var width = item.width
@@ -268,7 +274,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
       width = width ?? Double(crossAxisSize)
     }
     cell.setLayoutConstraints(width: width, height: height)
-    guard renderableIds.contains(itemId), let cellRenderer, let cellId = cell.cellId, let index = indices[itemId] else { return }
+    guard let cellRenderer, let cellId = cell.cellId, let index else { return }
     let itemIndex = Double(index)
     let arguments: (Double, any HybridViewSpec, String, Double) = (cellId, cell.container, itemId, itemIndex)
     do {
