@@ -29,6 +29,7 @@
 #include <NitroUIRenderer/private/JHybridTapGestureRecognizerSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_bool_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
 #include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
+#include <NitroUIRenderer/private/JHybridHapticsSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageFactorySpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
@@ -75,6 +76,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridTapGestureRecognizerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_bool_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::registerNatives();
     margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::registerNatives();
+    margelo::nitro::renderer::JHybridHapticsSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageFactorySpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageLoaderSpec::CxxPart::registerNatives();
@@ -106,6 +108,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.LongPressGestureRecognizer", JHybridLongPressGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", JHybridPanGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.TapGestureRecognizer", JHybridTapGestureRecognizerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Haptics", JHybridHapticsSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Image", JHybridImageSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageFactory", JHybridImageFactorySpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageLoader", JHybridImageLoaderSpec::Class::get());

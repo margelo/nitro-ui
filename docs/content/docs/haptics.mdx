@@ -1,0 +1,34 @@
+---
+title: Haptics
+description: Play the system's impact, notification, and selection feedback.
+---
+
+`Haptics` plays the feedback people feel when they press a button, finish a task, or scroll a picker. It covers the same three kinds of feedback as `expo-haptics`, but the calls are synchronous and take strings: `Haptics.impact('light')` instead of `impactAsync(ImpactFeedbackStyle.Light)`.
+
+```tsx
+import { useMemo } from 'react'
+import { Haptics, TapGestureRecognizer, Text } from 'nitro-ui-renderer'
+
+export function LikeButton({ onLike }: { onLike: () => void }) {
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => {
+      Haptics.impact('light')
+      onLike()
+    }
+    return recognizer
+  }, [onLike])
+
+  return <Text gestureRecognizers={[tap]}>Like</Text>
+}
+```
+
+| Method | Use it when | iOS | Android |
+| --- | --- | --- | --- |
+| `impact(style)` | Something hits or snaps into place | `UIImpactFeedbackGenerator` | `CONTEXT_CLICK` for `light` and `soft`, `VIRTUAL_KEY` for `medium` and `rigid`, `LONG_PRESS` for `heavy` |
+| `notification(type)` | A task succeeds, fails, or warns | `UINotificationFeedbackGenerator` | `CONFIRM`, `LONG_PRESS` and `REJECT` from Android 11. Earlier versions use `CONTEXT_CLICK` for `success` and `LONG_PRESS` for the others |
+| `selection()` | The selected value changes | `UISelectionFeedbackGenerator` | `SEGMENT_TICK` from Android 14, `CLOCK_TICK` before |
+
+Every call returns immediately and does nothing on a device without haptics, such as the iOS Simulator.
+
+On Android, feedback plays through the app's window, so no `VIBRATE` permission is needed. It follows the system's touch feedback setting and plays nothing while the NitroUI Activity is not attached.

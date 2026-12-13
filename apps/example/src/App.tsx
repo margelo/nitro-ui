@@ -26,6 +26,7 @@ import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
 import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
+import { HapticsScreen } from './HapticsScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
@@ -49,6 +50,7 @@ type Routes = {
   LinearGradient: undefined
   Colors: undefined
   Appearance: undefined
+  Haptics: undefined
   Shadows: undefined
   MaskedView: undefined
   RestoredSheet: undefined
@@ -182,6 +184,7 @@ function HomeScreen() {
           {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
+          <Item text="Haptics" onTap={() => navigation.push('Haptics')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
@@ -244,6 +247,7 @@ function ExamplesTab() {
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
+          <Stack.Screen name="Haptics" component={HapticsScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="ScrollContentOffset" component={ScrollContentOffsetScreen} options={{ title: 'Scroll content offsets' }} />

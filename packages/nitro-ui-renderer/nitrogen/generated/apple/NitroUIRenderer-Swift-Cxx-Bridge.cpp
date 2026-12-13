@@ -29,6 +29,7 @@
 #include <NitroUIRenderer/private/HybridPanGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridTapGestureRecognizerSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridHapticsSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageSpecSwift.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroUIRenderer/private/PixelFormat-Swift.hpp>
@@ -484,6 +485,16 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridHapticsSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridHapticsSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridHapticsSpecSwift>(::NitroUIRenderer::HybridHapticsSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridHapticsSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridHapticsSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridHapticsSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(void* NON_NULL pointer) {
