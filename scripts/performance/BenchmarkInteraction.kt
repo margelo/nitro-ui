@@ -68,6 +68,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   val gesture = when (action) {
     "text-input" -> textEdits(root, deadline, selfSizing = false)
     "self-sizing-input" -> textEdits(root, deadline, selfSizing = true)
+    "selection" -> selectionChanges(root)
     "scroll" -> scrollDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
@@ -183,6 +184,19 @@ private fun textEdits(root: View, deadline: Long, selfSizing: Boolean): Gesture 
     } else {
       check(editor.text.toString() == input.uppercase(java.util.Locale.ROOT)) { "The native editor did not apply every transformed edit" }
     }
+  })
+}
+
+// Group cursor moves to expose the cost of selection callbacks independently of typing and layout.
+private fun selectionChanges(root: View): Gesture {
+  val editor = root.descendants().filterIsInstance<EditText>().single()
+  check(editor.length() == 16384)
+  return Gesture(16, { step ->
+    repeat(24) { index -> editor.setSelection(1 + (step * 24 + index) % 32) }
+    root.invalidate()
+  }, {
+    check(editor.selectionStart == 32 && editor.selectionEnd == 32)
+    check(editor.length() == 16384)
   })
 }
 

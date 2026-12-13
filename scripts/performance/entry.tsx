@@ -57,6 +57,8 @@ async function run(showHarness: () => void) {
       testNamePattern: undefined,
       async onTestStart() {},
       async onTestResult(path, status, duration, errors) {
+        // A missing measurement otherwise surfaces as an out-of-order error for the next scenario.
+        if (status === 'failed') throw new Error(`Benchmark ${path.join('/')} failed: ${JSON.stringify(errors)}`)
         tests.push({ type: 'test-result', path: path, status: status, duration: duration, errors: errors })
       },
       async afterEachTest() {

@@ -24,7 +24,11 @@ class BenchmarkSnapshot : BroadcastReceiver() {
         else -> error("Unknown image fixture color: $imageColor")
       }
       val count = intent.getIntExtra("image-cache-count", 0)
-      if (visibleImagesMatch(color, count)) resultData = "ready"
+      if (visibleImagesMatch(color, count, intent.getIntExtra("image-edge", 0))) {
+        resultData = if (intent.getBooleanExtra("resize-cpu", false)) {
+          "ready-" + android.os.Process.getElapsedCpuTime()
+        } else "ready"
+      }
       return
     }
     val contentHeight = intent.getIntExtra("scroll-content-height", 0)
@@ -42,7 +46,7 @@ class BenchmarkSnapshot : BroadcastReceiver() {
     resultData = Base64.encodeToString(bytes, Base64.NO_WRAP)
   }
 
-  private fun visibleImagesMatch(color: Int, expectedCount: Int): Boolean {
+  private fun visibleImagesMatch(color: Int, expectedCount: Int, edge: Int): Boolean {
     val windows = WindowInspector.getGlobalWindowViews()
     val root = windows.singleOrNull { it.hasWindowFocus() } ?: return false
     var count = 0
@@ -52,6 +56,10 @@ class BenchmarkSnapshot : BroadcastReceiver() {
         count += 1
         val drawable = view.drawable as? BitmapDrawable ?: return false
         val bitmap = drawable.bitmap
+        if (edge > 0) {
+          val target = (edge * view.resources.displayMetrics.density).roundToInt()
+          if (kotlin.math.abs(bitmap.width - target) > 1 || bitmap.width != bitmap.height) return false
+        }
         val pixel = bitmap.getPixel(0, 0)
         if (pixel != color) return false
       }

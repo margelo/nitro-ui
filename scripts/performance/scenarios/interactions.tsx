@@ -1,6 +1,7 @@
 import { createRef, useState } from 'react'
 import { expect, render, waitFor } from 'nitro-ui-harness'
-import { List, ListDataSource, ScrollView, ScrollViewContent, Text, TextInput, View, type ListItem, type ListRenderers, type TextInputRef, type ViewDefinitionMap } from 'nitro-ui-renderer'
+import { ImageFactory } from 'nitro-ui-renderer/hybrids'
+import { Image, List, ListDataSource, ScrollView, ScrollViewContent, Text, TextInput, View, type ListItem, type ListRenderers, type TextInputRef, type ViewDefinitionMap } from 'nitro-ui-renderer'
 import type { DriveInteraction } from './interactionTypes'
 
 function EditingScreen(props: { changed: (text: string) => void }) {
@@ -89,9 +90,27 @@ export async function prepareSelfSizingInput(drive: DriveInteraction) {
   }
 }
 
+export async function prepareSelection(drive: DriveInteraction) {
+  const input = createRef<TextInputRef>()
+  const value = 'abcdefgh'.repeat(2048)
+  await render(<TextInput multiline ref={input} defaultValue={value} />)
+  return {
+    run: () => drive('selection'),
+    verify: () => {
+      expect(input.current?.text).toBe(value)
+      expect(input.current?.selectedTextRange?.start).toBe(32)
+      expect(input.current?.selectedTextRange?.end).toBe(32)
+      input.current?.setText('edited')
+      expect(input.current?.text).toBe('edited')
+    },
+  }
+}
+
 export async function prepareScroll(drive: DriveInteraction) {
+  const icon = ImageFactory.createBlankImage(16, 16, false, { r: 1, g: 0, b: 0 })
   const rows = Array.from({ length: 96 }, (_, index) => (
     <View key={index} layout={{ height: 48, flexShrink: 0 }}>
+      <Image image={icon} layout={{ width: 16, height: 16 }} />
       <Text>{`Scroll row ${index}`}</Text>
     </View>
   ))

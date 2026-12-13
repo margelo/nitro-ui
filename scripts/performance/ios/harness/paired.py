@@ -39,7 +39,9 @@ def identify_app(app, name):
 def launch_metrics(report):
     # Frame-paced workloads wait for the display, so only CPU time on the thread is compared.
     windows = report["windows"] + [interaction["window"] for interaction in report["interactions"]]
-    return {f"{window['name']}.threadCpuNs": round(window["threadCpuMs"] * 1e6) for window in windows}
+    metrics = {f"{window['name']}.threadCpuNs": round(window["threadCpuMs"] * 1e6) for window in windows}
+    metrics["image-resize.processCpuNs"] = round(report["resizeCpuMs"] * 1e6)
+    return metrics
 
 
 def typing_summary(rows):

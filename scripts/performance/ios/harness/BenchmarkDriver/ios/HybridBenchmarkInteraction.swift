@@ -1,10 +1,37 @@
 internal import class CallstackPerformanceAnalytics.ThreadBenchmark
+internal import Darwin
 internal import Foundation
 internal import NitroModules
 internal import UIKit
 
 /// Drives a mounted Nitro view on the iOS main thread, like `BenchmarkInteraction.kt` does on Android.
 final class HybridBenchmarkInteraction: HybridBenchmarkInteractionSpec {
+  static func processCpuMs() throws -> Double {
+    return Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)) / 1_000_000
+  }
+
+  static func hasThumbnail(edge: Double) throws -> Bool {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let windows = scenes.flatMap(\.windows).filter(\.isKeyWindow)
+    for window in windows {
+      for case let view as UIImageView in window.descendants {
+        guard let image = view.image?.cgImage else { continue }
+        let target = CGFloat(edge) * view.traitCollection.displayScale
+        guard abs(CGFloat(image.width) - target) <= 1, image.width == image.height else { continue }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let red = pixel.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) -> Bool in
+          guard let context = CGContext(data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8,
+                                        bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+          context.draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+          return bytes[0] > 240 && bytes[1] < 16 && bytes[2] < 16
+        }
+        if red { return true }
+      }
+    }
+    return false
+  }
+
   static func drive(action: String) throws -> any Promise<InteractionReading> {
     guard action == "self-sizing-input" else { throw RuntimeError("Unknown interaction") }
     let promise: any Promise<InteractionReading> = .pending()

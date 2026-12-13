@@ -23,6 +23,8 @@ export interface InteractionReading {
 /** Drives a mounted native view from the iOS main thread, like `BenchmarkInteraction.kt` does on Android. */
 @iOS({ language: 'swift', implementation: { className: 'HybridBenchmarkInteraction' } })
 export declare class BenchmarkInteraction extends HybridObject {
+  static hasThumbnail(edge: number): boolean
+  static processCpuMs(): number
   /** Runs the named interaction and resolves with its measurements once the native result is verified. */
   static drive(action: string): Promise<InteractionReading>
 }
