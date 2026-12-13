@@ -15,11 +15,33 @@ function normalizeName(name: string): string {
   return value.toLowerCase()
 }
 
+function isHeaderWhitespace(code: number): boolean {
+  return code === 32 || code === 9 || code === 13 || code === 10
+}
+
 function normalizeValue(value: string): string {
   const bytes = String(value)
-  const normalized = bytes.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '')
+  let normalized = bytes
+  if (isHeaderWhitespace(bytes.charCodeAt(0)) || isHeaderWhitespace(bytes.charCodeAt(bytes.length - 1))) {
+    // trim() also strips a few non-HTTP spaces. Keep them intact, and keep
+    // characters outside the byte range visible to the validation below.
+    if (/[\v\f\xA0\u0100-\uFFFF]/.test(bytes)) {
+      let start = 0
+      let end = bytes.length
+      while (start < end && isHeaderWhitespace(bytes.charCodeAt(start))) start++
+      while (end > start && isHeaderWhitespace(bytes.charCodeAt(end - 1))) end--
+      normalized = bytes.slice(start, end)
+    } else {
+      normalized = bytes.trim()
+    }
+  }
   if (/[\x00\r\n\u0100-\u{10ffff}]/u.test(normalized)) throw new TypeError('Invalid HTTP header value.')
   return normalized
+}
+
+function combine(values: string[]): string {
+  const first = values[0]
+  return values.length === 1 && first !== undefined ? first : values.join(', ')
 }
 
 function isIterable(init: HeadersInit): init is Iterable<readonly [string, string]> {
@@ -100,7 +122,8 @@ export class Headers {
   get(name: string): string | null {
     const key = normalizeName(name)
     const values = this.fields.get(key)
-    return values?.join(', ') ?? null
+    if (values === undefined) return null
+    return combine(values)
   }
 
   has(name: string): boolean {
@@ -147,7 +170,7 @@ export class Headers {
         const normalized = values.map(normalizeValue)
         result[key] = normalized.join(', ')
       } else {
-        result[name] = values.join(', ')
+        result[name] = combine(values)
       }
     }
     return result
