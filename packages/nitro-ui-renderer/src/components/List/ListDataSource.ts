@@ -101,18 +101,39 @@ export class ListDataSource<Types> {
    */
   public replaceData(items: readonly ListItem<Types>[], animated = false): void {
     this.ensureActive()
+    const current = this.snapshot.entries
+    const prefix = this.sharedPrefix(items, current)
+    if (items.length === prefix) {
+      this.replaceSameOrder(items, current, animated)
+      return
+    }
     // Without comparators no row can keep its version, so skip the lookup of previous rows.
     let previous: Map<string, ListDataSourceEntry<Types>> | undefined
-    if (this.config.isContentEqualByType !== undefined && this.snapshot.entries.length > 0) {
+    if (this.config.isContentEqualByType !== undefined && prefix < current.length) {
       previous = new Map()
-      for (const entry of this.snapshot.entries) {
-        previous.set(entry.id, entry)
+      for (let index = prefix; index < current.length; index++) {
+        const entry = current[index]
+        if (entry !== undefined) previous.set(entry.id, entry)
       }
     }
     const identities = new Set<string>()
     const entries: ListDataSourceEntry<Types>[] = []
     let nextVersion = this.nextVersion
-    for (const item of items) {
+    // Already matched leading items cannot be claimed by the suffix. Keep
+    // their IDs in the set so we still reject duplicates across the boundary.
+    const compare = this.config.isContentEqualByType !== undefined
+    for (let index = 0; index < prefix; index++) {
+      const item = items[index]
+      const old = current[index]
+      if (item === undefined || old === undefined) throw new Error('Missing list item.')
+      this.validateDimensions(item)
+      identities.add(old.id)
+      const version = compare && this.isContentEqual(old.item, item) ? old.version : nextVersion++
+      entries.push({ id: old.id, item: item, version: version })
+    }
+    for (let index = prefix; index < items.length; index++) {
+      const item = items[index]
+      if (item === undefined) throw new Error('Missing list item.')
       const id = this.validateItem(item)
       if (identities.has(id)) {
         throw new Error(`ListDataSource contains a duplicate type and key: ${id}.`)
@@ -243,10 +264,45 @@ export class ListDataSource<Types> {
     }
   }
 
-  private validateItem(item: ListItem<Types>): string {
+  private replaceSameOrder(
+    items: readonly ListItem<Types>[],
+    current: readonly ListDataSourceEntry<Types>[],
+    animated: boolean,
+  ): void {
+    // The committed order is already unique. Reuse its IDs and compare directly
+    // by index instead of encoding every key again and rebuilding two hash tables.
+    const entries: ListDataSourceEntry<Types>[] = []
+    const compare = this.config.isContentEqualByType !== undefined
+    let nextVersion = this.nextVersion
+    for (let index = 0; index < items.length; index++) {
+      const item = items[index]
+      const old = current[index]
+      if (item === undefined || old === undefined) throw new Error('Missing list item.')
+      this.validateDimensions(item)
+      const version = compare && this.isContentEqual(old.item, item) ? old.version : nextVersion++
+      entries.push({ id: old.id, item: item, version: version })
+    }
+    this.nextVersion = nextVersion
+    this.publish(entries, animated)
+  }
+
+  private sharedPrefix(items: readonly ListItem<Types>[], current: readonly ListDataSourceEntry<Types>[]): number {
+    for (let index = 0; index < items.length; index++) {
+      const item = items[index]
+      const old = current[index]?.item
+      if (item === undefined || old === undefined || item.type !== old.type || item.key !== old.key) return index
+    }
+    return items.length
+  }
+
+  private validateDimensions(item: ListItem<Types>): void {
     if (isValidDimension(item.width) === false || isValidDimension(item.height) === false) {
       throw new RangeError('ListDataSource item dimensions must be finite, non-negative points.')
     }
+  }
+
+  private validateItem(item: ListItem<Types>): string {
+    this.validateDimensions(item)
     return listItemId(item.type, item.key)
   }
 
