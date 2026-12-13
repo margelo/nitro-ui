@@ -23,19 +23,52 @@ internal class MultipartBody(form: Array<FormDataPart>) {
   fun encode(resolver: ContentResolver, readRemote: (String) -> ByteArray): Pair<ByteArray, String> {
     val token = UUID.randomUUID()
     val boundary = "NitroFetch-$token"
+    val bytes = if (parts.all { it.value != null || it.bytes != null }) {
+      encodeInMemory(boundary)
+    } else {
+      encodeWithFiles(boundary, resolver, readRemote)
+    }
+    return Pair(bytes, "multipart/form-data; boundary=$boundary")
+  }
+
+  private fun Part.header(boundary: String): ByteArray {
+    val disposition = "--$boundary\r\nContent-Disposition: form-data; name=\"$name\""
+    if (value != null) return "$disposition\r\n\r\n".toByteArray()
+    val filename = fileName ?: "file"
+    val type = mimeType ?: "application/octet-stream"
+    return "$disposition; filename=\"$filename\"\r\nContent-Type: $type\r\n\r\n".toByteArray()
+  }
+
+  // The byte arrays already belong to this request. A growable stream would copy a
+  // large file again when adding its trailing CRLF and once more in toByteArray().
+  private fun encodeInMemory(boundary: String): ByteArray {
+    val chunks = ArrayList<ByteArray>(parts.size * 3 + 1)
+    val lineEnd = byteArrayOf(13, 10)
+    for (part in parts) {
+      chunks.add(part.header(boundary))
+      chunks.add(part.value?.toByteArray() ?: checkNotNull(part.bytes))
+      chunks.add(lineEnd)
+    }
+    chunks.add("--$boundary--\r\n".toByteArray())
+    val size = chunks.sumOf { it.size.toLong() }
+    if (size > Int.MAX_VALUE - 8L) throw IOException("Multipart body too large")
+    val output = ByteArray(size.toInt())
+    var offset = 0
+    for (chunk in chunks) {
+      chunk.copyInto(output, offset)
+      offset += chunk.size
+    }
+    return output
+  }
+
+  private fun encodeWithFiles(boundary: String, resolver: ContentResolver, readRemote: (String) -> ByteArray): ByteArray {
     val output = ByteArrayOutputStream()
     for (part in parts) {
-      val disposition = "--$boundary\r\nContent-Disposition: form-data; name=\"${part.name}\""
-      if (part.value != null) {
-        output.writeText("$disposition\r\n\r\n")
-        output.writeText(part.value)
-      } else {
-        val name = part.fileName ?: "file"
-        val type = part.mimeType ?: "application/octet-stream"
-        output.writeText("$disposition; filename=\"$name\"\r\nContent-Type: $type\r\n\r\n")
-        if (part.bytes != null) {
-          output.write(part.bytes)
-        } else {
+      output.write(part.header(boundary))
+      when {
+        part.value != null -> output.write(part.value.toByteArray())
+        part.bytes != null -> output.write(part.bytes)
+        else -> {
           val uri = requireNotNull(part.uri) { "A multipart file needs bytes or a URI." }
           copyFile(uri, resolver, readRemote, output)
         }
@@ -43,9 +76,8 @@ internal class MultipartBody(form: Array<FormDataPart>) {
       output.write(13)
       output.write(10)
     }
-    output.writeText("--$boundary--\r\n")
-    val bytes = output.toByteArray()
-    return Pair(bytes, "multipart/form-data; boundary=$boundary")
+    output.write("--$boundary--\r\n".toByteArray())
+    return output.toByteArray()
   }
 
   private fun copyFile(uri: String, resolver: ContentResolver, readRemote: (String) -> ByteArray, output: ByteArrayOutputStream) {
@@ -63,9 +95,4 @@ internal class MultipartBody(form: Array<FormDataPart>) {
       stream.use { it.copyTo(output) }
     }
   }
-}
-
-private fun ByteArrayOutputStream.writeText(value: String) {
-  val bytes = value.toByteArray(Charsets.UTF_8)
-  write(bytes)
 }

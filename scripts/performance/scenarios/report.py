@@ -34,6 +34,7 @@ REGRESSION_ONLY = (
 BOUNDED = tuple(name for name in PRIMARY if name not in REGRESSION_ONLY)
 FRAME_SUFFIXES = ("TotalFrames", "JankyFrames", "DroppedReports", "TotalFrameTimeMs", "DeadlineOverrunMs")
 DIAGNOSTICS = [case + "ThreadCpuMs" for case in ("mmkv", *SCENARIOS)]
+DIAGNOSTICS += ["multipartAllocatedBytes", "multipartProcessCpuMs", "multipartThreadCpuMs", "multipartElapsedMs"]
 DIAGNOSTICS += ["scrollCycles", "scrollInstructions", "androidViewLayoutElapsedMs", "androidViewLayoutThreadCpuMs"]
 DIAGNOSTICS += ["listEquivalentUpdateElapsedMs", "listEquivalentUpdateThreadCpuMs"]
 DIAGNOSTICS += ["selfSizingInputElapsedMs", "selfSizingInputThreadCpuMs"]

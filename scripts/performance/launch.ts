@@ -206,6 +206,7 @@ const measuredScenarioNames = [
   'url-append', 'url-read', 'url-record',
   'box-shadow-mount', 'scroll-view-text-mount',
   'scroll-view-content-update',
+  'multipart',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
 const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', 'selection', ...photoActions] as const
@@ -221,6 +222,28 @@ function beginScenario(name: ScenarioName) {
     throw new Error(`Unexpected benchmark scenario: ${name}`)
   }
   nextScenario++
+}
+
+// Include allocation on the IO worker and Cronet threads. ART's cumulative
+// managed allocation counter measures bytes allocated, not retained heap size.
+async function uploadSample() {
+  const receiver = `${applicationId}/com.margelo.nitroui.example.BenchmarkSnapshot`
+  const response = await adb('shell', 'am', 'broadcast', '--receiver-foreground', '-n', receiver, '--ez', 'multipart', 'true')
+  const result = /^Broadcast completed: result=0, data="upload-(\d+)-(\d+)"$/m.exec(response)
+  if (result === null) throw new Error('Missing multipart allocation sample')
+  return { bytes: Number(result[1]), cpu: Number(result[2]) }
+}
+let uploadStart: Awaited<ReturnType<typeof uploadSample>> | undefined
+let uploadEnd: Awaited<ReturnType<typeof uploadSample>> | undefined
+let upload: Request | undefined
+
+async function verifyUpload(request: Request) {
+  const form = await request.formData()
+  const file = form.get('data')
+  if (form.get('title') !== 'sample' || !(file instanceof File) || file.name !== 'data.bin' ||
+      file.type !== 'application/octet-stream' || file.size !== 256 * 1024) throw new Error('Incorrect multipart form')
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (!bytes.every((byte) => byte === 0x5a)) throw new Error('Corrupt multipart upload')
 }
 
 function suiteMetrics() {
@@ -273,6 +296,11 @@ function suiteMetrics() {
     throw new Error('Missing process CPU samples for image resize')
   }
   metrics.imageResizeProcessCpuMs = afterResize - beforeResize
+  if (uploadStart === undefined || uploadEnd === undefined || uploadEnd.bytes <= uploadStart.bytes) {
+    throw new Error('Incomplete multipart allocation samples')
+  }
+  metrics.multipartAllocatedBytes = uploadEnd.bytes - uploadStart.bytes
+  metrics.multipartProcessCpuMs = uploadEnd.cpu - uploadStart.cpu
   return metrics
 }
 
@@ -289,8 +317,31 @@ const receiver = Bun.serve({
     if (request.method !== 'POST') return new Response(null, { status: 405 })
     if (url.pathname === '/api/v1/sessions') return new Response(null, { status: 201 })
     try {
+      if (url.pathname === '/multipart') {
+        if (url.searchParams.get('nonce') !== nonce || uploadStart === undefined || upload !== undefined) {
+          throw new Error('Unexpected multipart upload')
+        }
+        // Keep the body on the host for validation after the app closes its timer.
+        const body = await request.arrayBuffer()
+        upload = new Request(request.url, { method: 'POST', headers: request.headers, body: body })
+        return new Response('received')
+      }
       const json: unknown = await request.json()
       switch (url.pathname) {
+        case '/multipart-begin': {
+          base.parse(json)
+          if (scenarioNames[nextScenario] !== 'multipart' || uploadStart !== undefined) throw new Error('Unexpected multipart start')
+          uploadStart = await uploadSample()
+          break
+        }
+        case '/multipart-end': {
+          base.parse(json)
+          if (upload === undefined || uploadEnd !== undefined) throw new Error('Missing multipart data')
+          uploadEnd = await uploadSample()
+          await verifyUpload(upload)
+          upload = undefined
+          break
+        }
         case '/startup-paint': {
           if (!measurePaint || startupPaint !== undefined) throw new Error('Unexpected startup paint request')
           const { colorScheme } = paintRequest.parse(json)

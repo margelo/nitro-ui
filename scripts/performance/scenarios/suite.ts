@@ -11,6 +11,7 @@ import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareImageSizes, prepareListReplacement } from './rendererUpdates'
 import { prepareImageResize, prepareListEdit, prepareListFirstBind, prepareListPrefix } from './rendererFollowups'
 import { prepareURLAppend, prepareURLRecord } from './runtimeSweep'
+import { prepareMultipart } from './multipart'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
@@ -42,6 +43,7 @@ export function registerSuite(nonce: string) {
     ['scroll-view-content-update', () => prepareScrollViewContentUpdate(async (contentHeight) => {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
+    ['multipart', () => prepareMultipart(nonce)],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {

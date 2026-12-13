@@ -16,6 +16,12 @@ import kotlin.math.roundToInt
 
 class BenchmarkSnapshot : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
+    if (intent.getBooleanExtra("multipart", false)) {
+      val allocated = android.os.Debug.getRuntimeStat("art.gc.bytes-allocated")
+      val cpu = android.os.Process.getElapsedCpuTime()
+      resultData = "upload-$allocated-$cpu"
+      return
+    }
     val imageColor = intent.getStringExtra("image-cache-color")
     if (imageColor != null) {
       val color = when (imageColor) {
