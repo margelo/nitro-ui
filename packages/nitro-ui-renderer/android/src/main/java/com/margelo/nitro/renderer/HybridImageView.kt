@@ -20,13 +20,12 @@ private constructor(private val imageView: VisibleImageView, override val native
     nativeState.bind(this)
     imageView.scaleType = ImageView.ScaleType.CENTER_CROP
     imageView.onSizeChange = ::requestSizedImage
-    imageView.onVisibility = { next ->
-      visible = next
-      val current = loader
-      if (current != null) {
-        if (next) current.requestImage(this) else current.dropImage(this)
-      }
-    }
+  }
+
+  private fun visibilityChanged(next: Boolean) {
+    visible = next
+    val current = loader ?: return
+    if (next) current.requestImage(this) else current.dropImage(this)
   }
 
   private fun requestSizedImage() {
@@ -103,6 +102,12 @@ private constructor(private val imageView: VisibleImageView, override val native
     loader = null
     if (previous is HybridImageLoader) previous.cancelRequest(this)
     else previous?.dropImage(this)
+    // Change observation while loader is null so the initial visibility check cannot start a second request.
+    if (image is Variant_HybridImageSpec_HybridImageLoaderSpec.Second) {
+      if (previous == null) imageView.onVisibility = ::visibilityChanged
+    } else if (previous != null) {
+      imageView.onVisibility = null
+    }
     val clearOnMiss = previous != null || clearBeforeLoad
     clearBeforeLoad = false
     when (val source = image) {
