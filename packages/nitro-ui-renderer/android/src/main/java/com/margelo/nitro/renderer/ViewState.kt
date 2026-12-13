@@ -99,6 +99,7 @@ class ViewState(
     view.translationZ *= ratio
     updateBorder()
     updateCorners()
+    applyTextInsets()
     setFrame(layoutFrame)
   }
 
@@ -319,6 +320,9 @@ class ViewState(
   @Keep
   fun applyLayoutFrame(x: Double, y: Double, width: Double, height: Double) {
     val frame = Frame(x, y, width, height)
+    // Only a new layout result or density can change the text insets. A direct
+    // setFrame call moves the view without changing the layout node's padding.
+    applyTextInsets()
     owner.setFrame(frame)
   }
 
@@ -333,7 +337,6 @@ class ViewState(
     val pixelHeight = (frame.height * density).roundToInt()
     val width = pixelWidth.coerceAtLeast(0)
     val height = pixelHeight.coerceAtLeast(0)
-    applyTextInsets()
     val boundsChanged = view.left != left || view.top != top || view.width != width || view.height != height
     val measuredSizeChanged = view.measuredWidth != width || view.measuredHeight != height
     val layoutRequested = view.isLayoutRequested

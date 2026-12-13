@@ -335,6 +335,12 @@ const receiver = Bun.serve({
           await verifyImageCache(request.color, request.count, measure, request.edge)
           break
         }
+        case '/verify-padding': {
+          const { padding } = base.extend({ padding: z.number().int().positive() }).parse(json)
+          if (scenarioNames[nextScenario] !== 'android-view-layout') throw new Error('Unexpected padding check')
+          await awaitNativeState(['--ei', 'text-padding', String(padding)], 'Incorrect native label padding')
+          break
+        }
         case '/verify-scroll-content': {
           const request = scrollContentRequest.parse(json)
           if (mode !== 'suite' || scenarioNames[nextScenario] !== 'scroll-view-content-update') {

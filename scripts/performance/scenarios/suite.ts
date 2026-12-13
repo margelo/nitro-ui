@@ -22,7 +22,9 @@ export function registerSuite(nonce: string) {
   const measuredScenarios = [
     ['mount', prepareMount],
     ['update', prepareUpdate],
-    ['android-view-layout', prepareAndroidViewLayout],
+    ['android-view-layout', () => prepareAndroidViewLayout(async (padding) => {
+      await post('/verify-padding', { nonce: nonce, padding: padding })
+    })],
     ['image-cache-rebind', () => prepareImageCacheRebind(async (color, count) => {
       await post('/verify-image-cache', { nonce: nonce, color: color, count: count })
     })],

@@ -31,6 +31,16 @@ class BenchmarkSnapshot : BroadcastReceiver() {
       }
       return
     }
+    val padding = intent.getIntExtra("text-padding", 0)
+    if (padding > 0) {
+      val root = WindowInspector.getGlobalWindowViews().singleOrNull { it.hasWindowFocus() } ?: return
+      val labels = ArrayList<View>()
+      root.findViewsWithText(labels, "Layout row 0", View.FIND_VIEWS_WITH_TEXT)
+      val label = labels.singleOrNull() ?: return
+      val expected = (padding * label.resources.displayMetrics.density).roundToInt()
+      if (label.paddingLeft == expected && label.paddingRight == expected) resultData = "ready"
+      return
+    }
     val contentHeight = intent.getIntExtra("scroll-content-height", 0)
     if (contentHeight > 0) {
       if (scrollContentMatches(contentHeight)) resultData = "ready"

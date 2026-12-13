@@ -10,21 +10,22 @@ function nextFrame(): Promise<void> {
   })
 }
 
-export async function prepareAndroidViewLayout() {
+export async function prepareAndroidViewLayout(verifyPadding: (padding: number) => Promise<void>) {
   const rows = Array.from({ length: 48 }, (_, index) => ({
     title: `Layout row ${index}`,
     box: createRef<ViewRef>(),
     label: createRef<TextRef>(),
   }))
-  await render(
-    <View>
+  function screen(padding: number) {
+    return <View>
       {rows.map((row) => (
         <View key={row.title} ref={row.box} layout={{ width: 144, height: 16 }}>
-          <Text ref={row.label} layout={{ height: 16, paddingHorizontal: 2 }}>{row.title}</Text>
+          <Text ref={row.label} layout={{ height: 16, paddingHorizontal: padding }}>{row.title}</Text>
         </View>
       ))}
-    </View>,
-  )
+    </View>
+  }
+  const tree = await render(screen(2))
   await nextFrame()
   const mounted = rows.map((row) => {
     const box = row.box.current
@@ -75,6 +76,11 @@ export async function prepareAndroidViewLayout() {
         expect(actual.height).toBe(first.boxFrame.height)
       })
       animator.stopAnimation()
+      await verifyPadding(2)
+      await tree.rerender(screen(5))
+      await verifyPadding(5)
+      first.label.setFrame(first.labelFrame)
+      await verifyPadding(5)
     },
   }
 }
