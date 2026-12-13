@@ -67,10 +67,12 @@ function readBlob(blob: RequestBlob): Promise<ArrayBuffer> {
 }
 
 function normalizeLines(value: string): string {
+  if (!value.includes('\r') && !value.includes('\n')) return value
   return value.replace(/\r\n|\r|\n/g, '\r\n')
 }
 
 function escapeParameter(value: string): string {
+  if (!value.includes('"') && !value.includes('\r') && !value.includes('\n')) return value
   return value.replace(/[\r\n"]/g, (character) => {
     if (character === '\r') return '%0D'
     if (character === '\n') return '%0A'
