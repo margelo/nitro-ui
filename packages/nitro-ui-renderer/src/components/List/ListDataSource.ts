@@ -138,7 +138,7 @@ export class ListDataSource<Types> {
     this.validateIndex(index, true)
     const id = this.validateItem(item)
     this.validateUniqueIdentity(id)
-    const entries = [...this.snapshot.entries]
+    const entries = this.snapshot.entries.slice()
     const entry: ListDataSourceEntry<Types> = {
       id: id,
       item: item,
@@ -166,7 +166,7 @@ export class ListDataSource<Types> {
       version = this.nextVersion
       this.nextVersion += 1
     }
-    const entries = [...this.snapshot.entries]
+    const entries = this.snapshot.entries.slice()
     entries[index] = { id: id, item: item, version: version }
     this.publish(entries, true)
   }
@@ -175,7 +175,7 @@ export class ListDataSource<Types> {
   public removeItem(index: number): void {
     this.ensureActive()
     this.validateIndex(index, false)
-    const entries = [...this.snapshot.entries]
+    const entries = this.snapshot.entries.slice()
     entries.splice(index, 1)
     this.publish(entries, true)
   }
@@ -192,7 +192,7 @@ export class ListDataSource<Types> {
     if (entry === undefined) {
       throw new Error('ListDataSource item is missing at a valid index.')
     }
-    const entries = [...this.snapshot.entries]
+    const entries = this.snapshot.entries.slice()
     entries.splice(fromIndex, 1)
     entries.splice(toIndex, 0, entry)
     this.publish(entries, true)
