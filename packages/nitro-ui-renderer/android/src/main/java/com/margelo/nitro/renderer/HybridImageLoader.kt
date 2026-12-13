@@ -25,6 +25,7 @@ private constructor(
   // Two slots coalesce concurrent requests as well as alternating sizes. Only a small
   // bitmap may stay in the older slot so a resize cannot pin a second large photo.
   private class Entry(val target: ImageDecodeTarget?, val result: Promise<HybridImageSpec>) {
+    fun matches(size: ImageDecodeTarget?) = target?.matches(size) ?: (size == null)
     var image: HybridImageSpec? = null
     val canRetain: Boolean
       get() {
@@ -43,9 +44,9 @@ private constructor(
 
   private fun lookup(target: ImageDecodeTarget?): Entry? {
     val current = latest
-    if (current != null && current.target == target) return current
+    if (current != null && current.matches(target)) return current
     val older = previous ?: return null
-    if (older.target != target) return null
+    if (!older.matches(target)) return null
     cache(older)
     return older
   }

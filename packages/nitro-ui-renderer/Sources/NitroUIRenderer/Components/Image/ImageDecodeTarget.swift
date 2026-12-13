@@ -13,6 +13,15 @@ struct ImageDecodeTarget: Equatable {
     return contain ? min(horizontal, vertical) : max(horizontal, vertical)
   }
 
+  // For an encoded still image, only the maximum pixel dimension goes to ImageIO.
+  func matches(_ other: Self, for source: CGSize) -> Bool {
+    guard contain == other.contain else { return false }
+    let factor = other.scale(for: source)
+    guard factor < 1 else { return false }
+    let longest = max(source.width, source.height)
+    return ceil(longest * scale(for: source)) == ceil(longest * factor)
+  }
+
   func thumbnailSize(for image: UIImage) -> CGSize? {
     guard !image.isSymbolImage, image.images == nil, image.ciImage == nil,
           image.capInsets == .zero, image.cgImage != nil else { return nil }
@@ -25,7 +34,7 @@ struct ImageDecodeTarget: Equatable {
   }
 
   @concurrent
-  static func decode(_ data: Data, target: Self?, prepare: Bool) async throws -> (image: UIImage, isThumbnail: Bool) {
+  static func decode(_ data: Data, target: Self?, prepare: Bool) async throws -> (image: UIImage, thumbnailSourceSize: CGSize?) {
     if let target {
       let options = [kCGImageSourceShouldCache: false] as CFDictionary
       if let source = CGImageSourceCreateWithData(data as CFData, options),
@@ -49,13 +58,13 @@ struct ImageDecodeTarget: Equatable {
           guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
             throw RuntimeError("Could not decode the image at the requested size.")
           }
-          return (UIImage(cgImage: thumbnail), true)
+          return (UIImage(cgImage: thumbnail), size)
         }
       }
     }
     guard let image = UIImage(data: data) else {
       throw RuntimeError("The given ArrayBuffer could not be converted to a UIImage!")
     }
-    return (image, false)
+    return (image, nil)
   }
 }

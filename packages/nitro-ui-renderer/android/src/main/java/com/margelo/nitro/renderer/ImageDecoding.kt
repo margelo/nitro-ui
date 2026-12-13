@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ColorSpace
 import android.graphics.Matrix
 import android.graphics.drawable.Drawable
+import android.util.Size
 import android.util.TypedValue
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
@@ -14,7 +15,31 @@ import java.nio.ByteBuffer
 import kotlin.math.ceil
 
 /** The view an image is decoded for. With [hardware] the decode ends up in a graphics buffer where it can. */
-internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean, val hardware: Boolean)
+internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean, val hardware: Boolean) {
+  // Published by the decode worker after reading the oriented source dimensions.
+  // This is metadata about the source, excluded from data class equality.
+  @Volatile private var sourceSize: Size? = null
+
+  private fun scalesByWidth(source: Size): Boolean {
+    val widthRatioIsSmaller = width.toLong() * source.height < height.toLong() * source.width
+    return widthRatioIsSmaller == contain
+  }
+
+  fun recordSource(width: Int, height: Int): Boolean {
+    val source = Size(width, height)
+    sourceSize = source
+    return scalesByWidth(source)
+  }
+
+  fun matches(other: ImageDecodeTarget?): Boolean {
+    if (this == other) return true
+    if (other == null || hardware != other.hardware || contain != other.contain) return false
+    val source = sourceSize ?: return false
+    val useWidth = scalesByWidth(source)
+    if (useWidth != other.scalesByWidth(source)) return false
+    return if (useWidth) width == other.width else height == other.height
+  }
+}
 
 internal object ImageDecoding {
   fun encoded(buffer: ByteBuffer, target: ImageDecodeTarget? = null): Bitmap = decode(target) {
@@ -126,8 +151,7 @@ internal object ImageDecoding {
     val swapsAxes = orientation in ExifInterface.ORIENTATION_TRANSPOSE..ExifInterface.ORIENTATION_ROTATE_270
     val width = if (swapsAxes) options.outHeight else options.outWidth
     val height = if (swapsAxes) options.outWidth else options.outHeight
-    val widthRatioIsSmaller = target.width.toLong() * height < target.height.toLong() * width
-    val useWidth = widthRatioIsSmaller == target.contain
+    val useWidth = target.recordSource(width, height)
     val source = if (useWidth) width else height
     val destination = if (useWidth) target.width else target.height
     if (destination >= source) return 1.0

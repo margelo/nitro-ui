@@ -34,7 +34,10 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     }
 
     func matches(_ target: ImageDecodeTarget?, _ traits: UITraitCollection) -> Bool {
-      self.target == target && self.traits == traits
+      guard self.traits == traits else { return false }
+      if self.target == target { return true }
+      guard let previous = self.target, let target, let size = token.thumbnailSourceSize else { return false }
+      return previous.matches(target, for: size)
     }
   }
 
@@ -118,7 +121,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
         let source = try await input.value
         // Keep the selected representation of a caller-supplied image.
         if case .image = source, self?.latest?.token === token { self?.sourceTask = nil }
-        let image = try await Self.decode(source, target: target, traits: traits, prepare: prepare)
+        let image = try await Self.decode(source, target: target, traits: traits, prepare: prepare, token: token)
         if self?.latest?.token === token {
           self?.latest?.image = image
         } else if self?.previous?.token === token {
@@ -144,7 +147,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   @MainActor
   private static func decode(
-    _ source: ImageLoaderSource, target: ImageDecodeTarget?, traits: UITraitCollection, prepare: Bool
+    _ source: ImageLoaderSource, target: ImageDecodeTarget?, traits: UITraitCollection, prepare: Bool, token: ImageRequestToken
   ) async throws -> any HybridImageSpec {
     switch source {
     case .image(let image):
@@ -153,7 +156,8 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     case .encoded(let data):
       let decoded = try await ImageDecodeTarget.decode(data, target: target, prepare: prepare)
       let image = try HybridImage(uiImage: decoded.image)
-      if prepare && !decoded.isThumbnail { return try await decode(image, for: traits) }
+      token.thumbnailSourceSize = decoded.thumbnailSourceSize
+      if prepare && decoded.thumbnailSourceSize == nil { return try await decode(image, for: traits) }
       return image
     case .resource(let name):
       let variant = try await resource(named: name, traits: traits)
@@ -256,4 +260,8 @@ private enum ImageLoaderSource {
   case resource(String)
 }
 
-private final class ImageRequestToken {}
+private final class ImageRequestToken {
+  // Only encoded still images that went through ImageIO's thumbnail path can reuse
+  // a result across different view sizes. Read and written on the main thread.
+  var thumbnailSourceSize: CGSize?
+}
