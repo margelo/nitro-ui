@@ -44,9 +44,29 @@ function parseColorString(color: string): number | null {
     return parseInt(match[1]! + 'ff', 16) >>> 0;
   }
 
-  const colorFromKeyword = normalizeKeyword(color);
-  if (colorFromKeyword != null) {
-    return colorFromKeyword;
+  // Numeric forms cannot be CSS keywords. Skip the full named-color switch
+  // on palette misses, and send each hex length to just one parser.
+  if (color.charCodeAt(0) === 35) {
+    if (color.length === 9) {
+      const digits = matchers.hex8.exec(color)?.[1];
+      return digits === undefined ? null : parseInt(digits, 16) >>> 0;
+    }
+    if (color.length !== 4 && color.length !== 5) return null;
+    let rgba = 0;
+    for (let index = 1; index < color.length; index++) {
+      const code = color.charCodeAt(index);
+      let digit = code - 48;
+      if (digit < 0 || digit > 9) {
+        digit = (code | 32) - 87;
+        if (digit < 10 || digit > 15) return null;
+      }
+      rgba = (rgba << 8) | (digit * 17);
+    }
+    if (color.length === 4) rgba = (rgba << 8) | 255;
+    return rgba >>> 0;
+  }
+  if (color.charCodeAt(3) !== 40 && color.charCodeAt(4) !== 40) {
+    return normalizeKeyword(color);
   }
 
   if ((match = matchers.rgba.exec(color) || matchers.rgb.exec(color))) {
@@ -77,42 +97,6 @@ function parseColorString(color: string): number | null {
         (parse255(match[4]!) << 8) | // b
         0x000000ff) >>> // a
       0
-    );
-  }
-
-  if ((match = matchers.hex3.exec(color))) {
-    return (
-      parseInt(
-        match[1]! +
-          match[1]! + // r
-          match[2]! +
-          match[2]! + // g
-          match[3]! +
-          match[3]! + // b
-          'ff', // a
-        16,
-      ) >>> 0
-    );
-  }
-
-  // https://drafts.csswg.org/css-color-4/#hex-notation
-  if ((match = matchers.hex8.exec(color))) {
-    return parseInt(match[1]!, 16) >>> 0;
-  }
-
-  if ((match = matchers.hex4.exec(color))) {
-    return (
-      parseInt(
-        match[1]! +
-          match[1]! + // r
-          match[2]! +
-          match[2]! + // g
-          match[3]! +
-          match[3]! + // b
-          match[4]! +
-          match[4]!, // a
-        16,
-      ) >>> 0
     );
   }
 
@@ -258,7 +242,7 @@ function commaSeparatedCall(...args: string[]): string {
   return '\\(\\s*(' + args.join(')\\s*,\\s*(') + ')\\s*\\)';
 }
 
-type Matchers = Record<'rgb' | 'rgba' | 'hsl' | 'hsla' | 'hwb' | 'hex3' | 'hex4' | 'hex6' | 'hex8', RegExp>;
+type Matchers = Record<'rgb' | 'rgba' | 'hsl' | 'hsla' | 'hwb' | 'hex6' | 'hex8', RegExp>;
 
 let cachedMatchers: Matchers | undefined;
 
@@ -289,8 +273,6 @@ function getMatchers(): Matchers {
           callWithSlashSeparator(NUMBER, PERCENTAGE, PERCENTAGE, ALPHA) +
           ')$',
       ),
-      hex3: /^#([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})$/,
-      hex4: /^#([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})$/,
       hex6: /^#([0-9a-fA-F]{6})$/,
       hex8: /^#([0-9a-fA-F]{8})$/,
     };
