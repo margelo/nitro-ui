@@ -152,7 +152,14 @@ struct TextLine {
 
   /// The text up to its first line break. Like the `label` renderer, the line ends there without an ellipsis.
   private static func firstLine(of text: String) -> String {
-    guard let lineBreak = text.firstIndex(where: \.isNewline) else { return text }
+    // Every newline starts at a scalar boundary, including the CR in CRLF.
+    // Avoid segmenting the rest of the text into extended grapheme clusters.
+    guard let lineBreak = text.unicodeScalars.firstIndex(where: { scalar in
+      switch scalar.value {
+      case 10...13, 0x85, 0x2028, 0x2029: return true
+      default: return false
+      }
+    }) else { return text }
     return String(text[..<lineBreak])
   }
 }
