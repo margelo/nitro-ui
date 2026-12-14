@@ -136,6 +136,10 @@ namespace NitroUIRenderer { class ContentInsetAdjustmentBehavior; }
 namespace NitroUIRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `TextRange` to properly resolve imports.
 namespace NitroUIRenderer { class TextRange; }
+// Forward declaration of `TextInputEnterKeyHint` to properly resolve imports.
+namespace NitroUIRenderer { class TextInputEnterKeyHint; }
+// Forward declaration of `TextInputSubmitBehavior` to properly resolve imports.
+namespace NitroUIRenderer { class TextInputSubmitBehavior; }
 // Forward declaration of `TextInputEdit` to properly resolve imports.
 namespace NitroUIRenderer { class TextInputEdit; }
 // Forward declaration of `TextInputChange` to properly resolve imports.

@@ -200,7 +200,7 @@ const measuredScenarioNames = [
   'scroll-view-content-update', 'memoized-rerender',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
-const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions] as const
+const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'submit-editing', 'scroll', ...photoActions] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
@@ -223,6 +223,7 @@ function suiteMetrics() {
     let key: string
     if (name === 'text-input') key = 'textInput'
     else if (name === 'self-sizing-input') key = 'selfSizingInput'
+    else if (name === 'submit-editing') key = 'submitEditing'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'
@@ -319,7 +320,7 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'scroll', ...photoActions]) }).parse(json)
+          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'submit-editing', 'scroll', ...photoActions]) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)

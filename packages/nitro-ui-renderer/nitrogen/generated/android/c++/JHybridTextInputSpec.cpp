@@ -13,6 +13,8 @@
 #include <NitroUIRenderer/private/JTextRange.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JTextInputEnterKeyHint.hpp>
+#include <NitroUIRenderer/private/JTextInputSubmitBehavior.hpp>
 #include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JCallback_std__string_TextInputEdit.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -34,12 +36,15 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &JHybridTextInputSpec::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &JHybridTextInputSpec::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &JHybridTextInputSpec::getPlaceholder, &JHybridTextInputSpec::setPlaceholder);
+      clazz.registerHybridProperty("enterKeyHint", &JHybridTextInputSpec::getEnterKeyHint, &JHybridTextInputSpec::setEnterKeyHint);
+      clazz.registerHybridProperty("submitBehavior", &JHybridTextInputSpec::getSubmitBehavior, &JHybridTextInputSpec::setSubmitBehavior);
       clazz.registerHybridProperty("isFocused", &JHybridTextInputSpec::getIsFocused);
       clazz.registerHybridMethod("setText", &JHybridTextInputSpec::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &JHybridTextInputSpec::setOnBeforeTextChange);
       clazz.registerHybridMethod("focus", &JHybridTextInputSpec::focus);
       clazz.registerHybridMethod("blur", &JHybridTextInputSpec::blur);
       clazz.registerHybridMethod("addOnTextChangedListener", &JHybridTextInputSpec::addOnTextChangedListener);
+      clazz.registerHybridMethod("addOnSubmitEditingListener", &JHybridTextInputSpec::addOnSubmitEditingListener);
       clazz.registerHybridMethod("addOnSelectionChangedListener", &JHybridTextInputSpec::addOnSelectionChangedListener);
       clazz.registerHybridMethod("addOnLayoutInvalidatedListener", &JHybridTextInputSpec::addOnLayoutInvalidatedListener);
     });
@@ -107,6 +112,24 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* placeholder */)>("setPlaceholder");
     __method(_javaPart, placeholder);
   }
+  jni::local_ref<JOptional<JTextInputEnterKeyHint>> JHybridTextInputSpec::getEnterKeyHint() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<JTextInputEnterKeyHint>>()>("getEnterKeyHint");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setEnterKeyHint(const jni::local_ref<JOptional<JTextInputEnterKeyHint>>& enterKeyHint) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JTextInputEnterKeyHint>> /* enterKeyHint */)>("setEnterKeyHint");
+    __method(_javaPart, enterKeyHint);
+  }
+  jni::local_ref<JOptional<JTextInputSubmitBehavior>> JHybridTextInputSpec::getSubmitBehavior() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<JTextInputSubmitBehavior>>()>("getSubmitBehavior");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setSubmitBehavior(const jni::local_ref<JOptional<JTextInputSubmitBehavior>>& submitBehavior) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JTextInputSubmitBehavior>> /* submitBehavior */)>("setSubmitBehavior");
+    __method(_javaPart, submitBehavior);
+  }
   jboolean JHybridTextInputSpec::getIsFocused() {
     static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("isFocused");
     auto __result = __method(_javaPart);
@@ -134,6 +157,11 @@ namespace margelo::nitro::renderer {
   }
   jni::local_ref<JListenerSubscription> JHybridTextInputSpec::addOnTextChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_TextInputChange::JavaPart>>& listener) {
     static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_TextInputChange::JavaPart>> /* listener */)>("addOnTextChangedListener");
+    auto __result = __method(_javaPart, listener);
+    return __result;
+  }
+  jni::local_ref<JListenerSubscription> JHybridTextInputSpec::addOnSubmitEditingListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_TextInputChange::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_TextInputChange::JavaPart>> /* listener */)>("addOnSubmitEditingListener");
     auto __result = __method(_javaPart, listener);
     return __result;
   }

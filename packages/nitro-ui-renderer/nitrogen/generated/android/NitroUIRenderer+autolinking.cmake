@@ -92,6 +92,8 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextAlignment.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputChange.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputEdit.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputEnterKeyHint.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputSubmitBehavior.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextRange.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_HybridImageSpec_HybridImageLoaderSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroUIRendererCxxModule.cpp"

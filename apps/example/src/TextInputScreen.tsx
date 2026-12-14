@@ -15,6 +15,7 @@ export function TextInputScreen() {
   const [status, setStatus] = useState('Ready')
   const [selection, setSelection] = useState<TextRange | undefined>()
   const messageRef = useRef<TextInputRef>(null)
+  const composerRef = useRef<TextInputRef>(null)
   const focusGesture = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
@@ -154,6 +155,30 @@ export function TextInputScreen() {
           />
           <Text>{`Message: ${message}`}</Text>
           <Text>{selectionText}</Text>
+          <Text layout={{ marginTop: 16 }}>Search submits on Return and hides the keyboard</Text>
+          <TextInput
+            placeholder="Search"
+            enterKeyHint="search"
+            onSubmitEditing={(change) => {
+              setStatus(`Searched: ${change.text}`)
+            }}
+            layout={{ padding: 10, marginTop: 8, marginBottom: 8 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
+          <Text layout={{ marginTop: 16 }}>Chat composer sends on Return and keeps the keyboard</Text>
+          <TextInput
+            ref={composerRef}
+            multiline
+            placeholder="Message"
+            enterKeyHint="send"
+            submitBehavior="submit"
+            onSubmitEditing={(change) => {
+              setStatus(`Sent: ${change.text}`)
+              composerRef.current?.setText('')
+            }}
+            layout={{ height: 64, padding: 10, marginTop: 8, marginBottom: 8 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
           <Text layout={{ marginTop: 16 }}>Input that rejects edits</Text>
           <TextInput
             defaultValue="locked"

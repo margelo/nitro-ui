@@ -404,6 +404,28 @@ reports text or marked-range changes. Programmatic `setText` calls do not emit
 these native edit events. Replacements are deferred until composition ends;
 equal text updates preserve the native selection and composition.
 
+`onSubmitEditing` receives the same snapshot when Return submits. `enterKeyHint`
+sets the Return key's label (`enter`, `done`, `go`, `next`, `previous`, `search`
+or `send`; iOS has no `previous` key). `submitBehavior` decides what Return does:
+`blurAndSubmit` submits and ends editing, `submit` keeps focus, and `newline`
+inserts a line break without submitting. Single-line inputs default to
+`blurAndSubmit` and treat `newline` as `submit`; multiline inputs default to
+`newline`. A Return that only confirms keyboard composition does not submit. A
+word still being composed when Return submits is committed first, so
+`setText('')` in `onSubmitEditing` clears the input right away.
+
+```tsx
+<TextInput
+  multiline
+  placeholder="Message"
+  enterKeyHint="send"
+  submitBehavior="submit"
+  onSubmitEditing={(change) => {
+    send(change.text);
+  }}
+/>;
+```
+
 Inputs default to 44 points high, or 120 for multiline. Override their dimensions
 with `layout`. Overflow defaults to `hidden` to keep text inside the input's
 viewport. Layout padding is applied to the text area. Unconstrained dimensions
@@ -422,7 +444,8 @@ programmatic updates. Resizing does not require React state updates.
 A ref exposes `TextInputRef`, with `text`, `selectedTextRange`, `markedTextRange`,
 `isFocused`, `setText(text)`, `focus()` and `blur()`. Focus methods return whether
 the requested state was reached; focus requires an active window.
-`addOnTextChangedListener` and `addOnSelectionChangedListener` return subscriptions
+`addOnTextChangedListener`, `addOnSelectionChangedListener` and
+`addOnSubmitEditingListener` return subscriptions
 whose `remove()` method ends observation. `setOnBeforeTextChange(callback)`
 replaces the single edit decision callback; passing `undefined` removes it.
 

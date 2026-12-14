@@ -3,6 +3,8 @@ package com.margelo.nitro.renderer
 import android.graphics.Color
 import android.text.InputType
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
@@ -22,6 +24,7 @@ private constructor(
   private val textListeners = mutableSetOf<Callback<(TextInputChange) -> Unit>>()
   private val selectionListeners = mutableSetOf<Callback<(TextInputChange) -> Unit>>()
   private val layoutListeners = mutableSetOf<Callback<() -> Unit>>()
+  private val submitListeners = mutableSetOf<Callback<(TextInputChange) -> Unit>>()
 
   init {
     nativeState.bind(this)
@@ -40,6 +43,17 @@ private constructor(
       }
     }
     editor.onNativeChange = ::didChange
+    editor.onReturn = ::handleReturn
+    editor.submitsOnReturn = multiline == false
+    // Hardware Enter arrives as a key down and a key up. Submit once and consume both so no newline is inserted.
+    editor.setOnEditorActionListener { _, _, event ->
+      when {
+        event == null -> handleReturn()
+        event.action != KeyEvent.ACTION_DOWN -> consumesReturn()
+        event.repeatCount > 0 -> consumesReturn()
+        else -> handleReturn()
+      }
+    }
   }
 
   override val text: String
@@ -65,6 +79,24 @@ private constructor(
       if (current == value) return
       editor.hint = value
       contentSizeChanged()
+    }
+
+  override var enterKeyHint: TextInputEnterKeyHint? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      editor.imeOptions = imeAction(value)
+      restartInput()
+    }
+
+  override var submitBehavior: TextInputSubmitBehavior? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      val submits = consumesReturn()
+      if (editor.submitsOnReturn == submits) return
+      editor.submitsOnReturn = submits
+      restartInput()
     }
 
   override val isFocused: Boolean
@@ -105,6 +137,31 @@ private constructor(
     return !editor.hasFocus()
   }
 
+  /** Applies new keyboard options to a focused input, whose keyboard read the old ones when it connected. */
+  private fun restartInput() {
+    if (editor.hasFocus() == false) return
+    val keyboard = editor.context.getSystemService(InputMethodManager::class.java)
+    keyboard.restartInput(editor)
+  }
+
+  private fun resolvedSubmitBehavior(): TextInputSubmitBehavior =
+    submitBehavior
+      ?: if (multiline) TextInputSubmitBehavior.NEWLINE else TextInputSubmitBehavior.BLURANDSUBMIT
+
+  private fun consumesReturn(): Boolean =
+    multiline == false || resolvedSubmitBehavior() != TextInputSubmitBehavior.NEWLINE
+
+  /** Submits for a Return press unless a multiline input inserts a line break. Returns whether Return was consumed. */
+  private fun handleReturn(): Boolean {
+    if (consumesReturn() == false) return false
+    editor.finishComposition()
+    val change = snapshot()
+    val current = submitListeners.toList()
+    for (listener in current) listener.callOnUI(change)
+    if (resolvedSubmitBehavior() == TextInputSubmitBehavior.BLURANDSUBMIT && editor.hasFocus()) blur()
+    return true
+  }
+
   private fun snapshot() = TextInputChange(text, selectedTextRange, markedTextRange)
 
   private fun didChange() {
@@ -142,6 +199,10 @@ private constructor(
     listener: Callback<(TextInputChange) -> Unit>
   ): ListenerSubscription = subscribe(selectionListeners, listener)
 
+  override fun addOnSubmitEditingListener(
+    listener: Callback<(TextInputChange) -> Unit>
+  ): ListenerSubscription = subscribe(submitListeners, listener)
+
   override fun addOnLayoutInvalidatedListener(
     listener: Callback<() -> Unit>
   ): ListenerSubscription = subscribe(layoutListeners, listener)
@@ -160,6 +221,17 @@ private constructor(
   }
 
   companion object : HybridTextInputSpec.Companion {
+    private fun imeAction(hint: TextInputEnterKeyHint?): Int =
+      when (hint) {
+        TextInputEnterKeyHint.DONE -> EditorInfo.IME_ACTION_DONE
+        TextInputEnterKeyHint.GO -> EditorInfo.IME_ACTION_GO
+        TextInputEnterKeyHint.NEXT -> EditorInfo.IME_ACTION_NEXT
+        TextInputEnterKeyHint.PREVIOUS -> EditorInfo.IME_ACTION_PREVIOUS
+        TextInputEnterKeyHint.SEARCH -> EditorInfo.IME_ACTION_SEARCH
+        TextInputEnterKeyHint.SEND -> EditorInfo.IME_ACTION_SEND
+        TextInputEnterKeyHint.ENTER, null -> EditorInfo.IME_ACTION_UNSPECIFIED
+      }
+
     fun create(multiline: Boolean): HybridTextInput {
       val editor = NativeTextInputView(AndroidHost.context)
       editor.setHintTextColor(Color.GRAY)

@@ -12,8 +12,12 @@ import type { TextInputProps } from './TextInputProps'
  * @see {@linkcode TextInputProps}
  */
 export function TextInput(props: TextInputProps) {
-  const { defaultValue, multiline = false, placeholder, onBeforeTextChange, onTextChanged, onSelectionChanged, ref, layout, ...viewProps } = props
+  const {
+    defaultValue, multiline = false, placeholder, enterKeyHint, submitBehavior,
+    onBeforeTextChange, onTextChanged, onSelectionChanged, onSubmitEditing, ref, layout, ...viewProps
+  } = props
   const observesSelection = onSelectionChanged !== undefined
+  const observesSubmit = onSubmitEditing !== undefined
   const inputRef = useRef<NativeTextInput | null>(null)
   const initialText = useRef(defaultValue ?? '')
   const initialMultiline = useRef(multiline)
@@ -64,6 +68,20 @@ export function TextInput(props: TextInputProps) {
     return subscription.remove
   }, [observesSelection])
 
+  useLayoutEffect(() => {
+    if (observesSubmit === false) {
+      return
+    }
+    const input = inputRef.current
+    if (input === null) {
+      return
+    }
+    const subscription = input.addOnSubmitEditingListener((change) => {
+      committedProps.current.onSubmitEditing?.(change)
+    })
+    return subscription.remove
+  }, [observesSubmit])
+
   useImperativeHandle(ref, () => {
     const input = inputRef.current
     if (input === null) {
@@ -79,6 +97,8 @@ export function TextInput(props: TextInputProps) {
       multiline={multiline}
       initialText={initialText.current}
       placeholder={placeholder}
+      enterKeyHint={enterKeyHint}
+      submitBehavior={submitBehavior}
       layout={{ height: multiline ? 120 : 44, overflow: 'hidden', ...layout }}
     />
   )

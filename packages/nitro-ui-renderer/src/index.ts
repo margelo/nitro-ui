@@ -16,6 +16,7 @@ export type { FontWeight, EllipsizeMode, IOSTextRenderer } from './specs/Label.n
 export { TextInput } from './components/TextInput/TextInput'
 export type { TextInputProps } from './components/TextInput/TextInputProps'
 export type { TextInput as TextInputRef } from './specs/TextInput/TextInput.nitro'
+export type { TextInputEnterKeyHint, TextInputSubmitBehavior } from './specs/TextInput/TextInput.nitro'
 export type { TextInputChange } from './specs/TextInput/TextInputChange'
 export type { TextInputEdit } from './specs/TextInput/TextInputEdit'
 export type { ScrollEvent } from './specs/ScrollEvent'

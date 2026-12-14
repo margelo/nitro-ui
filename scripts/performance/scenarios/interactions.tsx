@@ -89,6 +89,40 @@ export async function prepareSelfSizingInput(drive: DriveInteraction) {
   }
 }
 
+export async function prepareSubmitEditing(drive: DriveInteraction) {
+  const submitted: string[] = []
+  const input = createRef<TextInputRef>()
+  // A chat composer: multiline, but Return sends and keeps the keyboard up.
+  const screen = (
+    <View layout={{ flex: 1 }}>
+      <TextInput
+        ref={input}
+        multiline
+        defaultValue="Hello"
+        enterKeyHint="send"
+        submitBehavior="submit"
+        onSubmitEditing={(change) => {
+          submitted.push(change.text)
+        }}
+      />
+    </View>
+  )
+  await render(screen)
+  const editor = await waitFor(() => {
+    const view = input.current
+    if (view === null) throw new Error('Did not mount the TextInput')
+    return view
+  })
+  return {
+    run: () => drive('submit-editing'),
+    verify: () => {
+      expect(submitted).toEqual(Array.from({ length: 24 }, () => 'Hello'))
+      expect(editor.text).toBe('Hello')
+      expect(editor.isFocused).toBe(true)
+    },
+  }
+}
+
 export async function prepareScroll(drive: DriveInteraction) {
   const rows = Array.from({ length: 96 }, (_, index) => (
     <View key={index} layout={{ height: 48, flexShrink: 0 }}>
