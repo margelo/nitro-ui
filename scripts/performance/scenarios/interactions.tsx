@@ -92,7 +92,6 @@ export async function prepareSelfSizingInput(drive: DriveInteraction) {
 export async function prepareSubmitEditing(drive: DriveInteraction) {
   const submitted: string[] = []
   const input = createRef<TextInputRef>()
-  // A chat composer: multiline, but Return sends and keeps the keyboard up.
   const screen = (
     <View layout={{ flex: 1 }}>
       <TextInput

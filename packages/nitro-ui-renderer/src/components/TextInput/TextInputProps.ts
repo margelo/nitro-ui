@@ -14,23 +14,14 @@ export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<T
   onTextChanged?: (change: TextInputChange) => void
   /** Reports native selection or marked-text changes, including changes without a text edit. */
   onSelectionChanged?: (change: TextInputChange) => void
-  /**
-   * The action the Return key shows. Undefined uses the platform default.
-   * Android multiline inputs with `newline` behavior keep the newline key, so they show the hint only when Return submits.
-   */
+  /** The action the Return key shows. Android multiline inputs show it only when Return submits. */
   enterKeyHint?: TextInputEnterKeyHint
   /**
-   * What pressing Return does: `submit` keeps focus, `blurAndSubmit` also ends editing,
-   * and `newline` inserts a line break without submitting.
-   * Single-line inputs cannot insert a line break and treat `newline` as `submit`.
+   * What pressing Return does. Single-line inputs treat `newline` as `submit`.
    * @default 'blurAndSubmit' for single-line inputs, 'newline' for multiline ones
    */
   submitBehavior?: TextInputSubmitBehavior
-  /**
-   * Reports a Return press that submits, with the text at that moment. See {@linkcode submitBehavior}.
-   * A Return that only confirms keyboard composition does not submit. A word still being composed
-   * when Return submits is committed first, so the reported text is final.
-   */
+  /** Reports a Return press that submits, with the final text. See {@linkcode submitBehavior}. */
   onSubmitEditing?: (change: TextInputChange) => void
   /** The initial text. Later changes are ignored. @default '' */
   defaultValue?: string
