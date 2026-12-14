@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-renderer && bun test --isolate test/render-root-unmount.test.tsx 2>&1 | tee "$EVIDENCE_DIR/bun-render-root-unmount.log"; exit ${PIPESTATUS[0]}
