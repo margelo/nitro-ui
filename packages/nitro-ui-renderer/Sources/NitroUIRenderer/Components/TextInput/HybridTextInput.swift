@@ -262,7 +262,6 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     return submitBehavior ?? (multiline ? .newline : .blurandsubmit)
   }
 
-  /// Submits for a Return press unless a multiline input inserts a line break. Returns whether Return was consumed.
   private func handleReturn() -> Bool {
     let behavior = resolvedSubmitBehavior
     if multiline && behavior == .newline {
@@ -276,8 +275,6 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     return true
   }
 
-  /// Commits a word that the keyboard is still composing and decides it like a confirmed edit.
-  /// A Return can submit while composition is active, and the submitted text should be final.
   private func commitMarkedText() {
     guard view.markedTextRange != nil else { return }
     view.unmarkText()

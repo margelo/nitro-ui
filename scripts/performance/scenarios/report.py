@@ -41,7 +41,7 @@ DIAGNOSTICS += ["boxShadowMount" + suffix for suffix in ("ElapsedMs", "ThreadCpu
 DIAGNOSTICS += ["scrollViewTextMountElapsedMs", "scrollViewTextMountThreadCpuMs"]
 DIAGNOSTICS += ["scrollViewContentUpdateElapsedMs", "scrollViewContentUpdateThreadCpuMs"]
 DIAGNOSTICS += ["memoizedRerenderElapsedMs", "memoizedRerenderThreadCpuMs"]
-# A new API with no base revision to compare. Promote to primary after calibrating two builds of the same revision.
+# New, so no baseline yet. Promote to primary once calibrated.
 DIAGNOSTICS += ["submitEditing" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions", *FRAME_SUFFIXES)]
 DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]
 DIAGNOSTICS += [case + suffix for case in ("textInput", "selfSizingInput", "scroll", "images") for suffix in FRAME_SUFFIXES]

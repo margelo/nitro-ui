@@ -8,7 +8,6 @@ protocol NativeTextInput: UITextInput {
   var returnKeyType: UIReturnKeyType { get set }
   var contentInsets: UIEdgeInsets { get set }
   var onBeforeTextChange: ((NSRange, String) -> Bool)? { get set }
-  /// Handles a Return press and reports whether it was consumed instead of inserting a line break.
   var onReturn: (() -> Bool)? { get set }
 
   func observeChanges(_ listener: @escaping () -> Void)

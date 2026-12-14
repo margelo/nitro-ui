@@ -187,7 +187,6 @@ private fun textEdits(root: View, deadline: Long, selfSizing: Boolean): Gesture 
   })
 }
 
-/** Presses the keyboard's send key once per frame in a multiline TextInput that submits on Return. */
 private fun submitEdits(root: View): Gesture {
   val editor = root.descendants().filterIsInstance<EditText>().single()
   check(editor.requestFocus()) { "The mounted TextInput could not take focus" }

@@ -45,7 +45,7 @@ private constructor(
     editor.onNativeChange = ::didChange
     editor.onReturn = ::handleReturn
     editor.submitsOnReturn = multiline == false
-    // Hardware Enter arrives as a key down and a key up. Submit once and consume both so no newline is inserted.
+    // Hardware Enter sends key down and up. Submit once and consume both.
     editor.setOnEditorActionListener { _, actionId, event ->
       when {
         event == null -> handleImeAction(actionId)
@@ -137,7 +137,6 @@ private constructor(
     return !editor.hasFocus()
   }
 
-  /** Applies new keyboard options to a focused input, whose keyboard read the old ones when it connected. */
   private fun restartInput() {
     if (editor.hasFocus() == false) return
     val keyboard = editor.context.getSystemService(InputMethodManager::class.java)
@@ -151,7 +150,6 @@ private constructor(
   private fun consumesReturn(): Boolean =
     multiline == false || resolvedSubmitBehavior() != TextInputSubmitBehavior.NEWLINE
 
-  /** Submits for a Return press unless a multiline input inserts a line break. Returns whether Return was consumed. */
   private fun handleReturn(): Boolean {
     if (consumesReturn() == false) return false
     emitSubmit()
@@ -159,10 +157,7 @@ private constructor(
     return true
   }
 
-  /**
-   * Handles a keyboard action key. With no `enterKeyHint` or `submitBehavior`, Android labels the key Next
-   * when a focusable view follows. Submit, then return false so the platform moves focus as it always did.
-   */
+  // With no hint or behavior set, Android shows Next when a focusable view follows. Let it move focus.
   private fun handleImeAction(actionId: Int): Boolean {
     val navigates = actionId == EditorInfo.IME_ACTION_NEXT || actionId == EditorInfo.IME_ACTION_PREVIOUS
     if (navigates && enterKeyHint == null && submitBehavior == null) {
@@ -246,7 +241,7 @@ private constructor(
         TextInputEnterKeyHint.PREVIOUS -> EditorInfo.IME_ACTION_PREVIOUS
         TextInputEnterKeyHint.SEARCH -> EditorInfo.IME_ACTION_SEARCH
         TextInputEnterKeyHint.SEND -> EditorInfo.IME_ACTION_SEND
-        // A plain Enter key. UNSPECIFIED would let single-line fields swap it for Next or Done.
+        // UNSPECIFIED would let single-line fields show Next or Done.
         TextInputEnterKeyHint.ENTER -> EditorInfo.IME_ACTION_NONE
         null -> EditorInfo.IME_ACTION_UNSPECIFIED
       }
