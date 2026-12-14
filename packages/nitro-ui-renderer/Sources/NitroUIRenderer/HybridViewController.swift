@@ -45,6 +45,20 @@ public final class HybridViewController: HybridViewControllerSpec {
     }
   }
 
+  public var isViewInWindow: Bool {
+    return controller.viewIfLoaded?.window != nil
+  }
+
+  public func addOnViewRemovedFromWindowListener(listener: any Callback<(), Void>) throws -> ListenerSubscription {
+    return controller.addOnViewRemovedFromWindowListener {
+      do {
+        try listener.callSync()
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+  }
+
   public func addOnSafeAreaInsetsChangedListener(listener: any Callback<EdgeInsets, Void>) throws -> ListenerSubscription {
     return controller.addOnSafeAreaInsetsChangedListener { insets in
       do {

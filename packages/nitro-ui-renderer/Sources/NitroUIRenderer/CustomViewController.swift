@@ -5,6 +5,7 @@ final class CustomViewController: UIViewController {
   private var onKeyPressedListeners: [UIKeyCommand: () -> Void] = [:]
   private let safeAreaInsetsListeners = SafeAreaInsetsListeners()
   private let sizeListeners = SizeListeners()
+  private var viewRemovedFromWindowListeners: [UUID: () -> Void] = [:]
   private var keyboardObserver: KeyboardInsets?
 
   var keyboard: KeyboardInsets {
@@ -43,6 +44,20 @@ final class CustomViewController: UIViewController {
     let insets = view.safeAreaInsets
     let edgeInsets = EdgeInsets(insets)
     safeAreaInsetsListeners.emit(edgeInsets)
+  }
+
+  // UIKit calls this once the view has left its window, after any transition that moved it out.
+  override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    for listener in Array(viewRemovedFromWindowListeners.values) { listener() }
+  }
+
+  func addOnViewRemovedFromWindowListener(_ listener: @escaping () -> Void) -> ListenerSubscription {
+    let id = UUID()
+    viewRemovedFromWindowListeners[id] = listener
+    return ListenerSubscription(remove: .native { [weak self] in
+      self?.viewRemovedFromWindowListeners.removeValue(forKey: id)
+    })
   }
 
   func addOnSafeAreaInsetsChangedListener(_ listener: @escaping (EdgeInsets) -> Void) -> ListenerSubscription {
