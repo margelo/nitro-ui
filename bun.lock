@@ -17,6 +17,7 @@
       "dependencies": {
         "nitro-mmkv": "workspace:*",
         "nitro-networking": "workspace:*",
+        "nitro-ota": "workspace:*",
         "nitro-ui-core": "workspace:*",
         "nitro-ui-navigation": "workspace:*",
         "nitro-ui-renderer": "workspace:*",
@@ -49,6 +50,7 @@
         "rolldown": "1.3.4",
         "shiki": "^4.4.3",
         "source-map-js": "1.3.0",
+        "zod": "4.6.7",
       },
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -152,6 +154,27 @@
       },
       "devDependencies": {
         "nitrogen": "catalog:",
+      },
+    },
+    "packages/nitro-ota": {
+      "name": "nitro-ota",
+      "version": "0.6.1",
+      "dependencies": {
+        "nitro-core": "catalog:",
+        "nitro-ui-renderer": "workspace:*",
+        "nitro-ui-runtime": "workspace:*",
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4.2",
+        "@types/react": "19.3.0",
+        "nitro-hermes": "workspace:*",
+        "nitro-ui-bundler": "workspace:*",
+        "nitrogen": "catalog:",
+        "react": "19.3.0",
+      },
+      "peerDependencies": {
+        "react": "^19.0.0",
       },
     },
     "packages/nitro-ui-cli": {
@@ -567,6 +590,8 @@
     "nitro-mmkv": ["nitro-mmkv@workspace:packages/nitro-mmkv"],
 
     "nitro-networking": ["nitro-networking@workspace:packages/nitro-networking"],
+
+    "nitro-ota": ["nitro-ota@workspace:packages/nitro-ota"],
 
     "nitro-ui-bundler": ["nitro-ui-bundler@workspace:packages/bundler"],
 

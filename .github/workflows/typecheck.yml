@@ -88,6 +88,24 @@ jobs:
       - run: bun run test
         working-directory: packages/nitro-ui-renderer
 
+  ota-tests:
+    name: Test OTA packages
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun test test/bsdiffZstd.test.ts test/otaStaticFramework.test.ts test/staticFramework.test.ts
+        working-directory: packages/bundler
+      - run: bun test
+        working-directory: packages/nitro-ui-cli
+      - run: bun test
+        working-directory: packages/nitro-ota
+
   # Compares framework JavaScript between the PR base and head as native code from
   # Static Hermes. Runs on main only to build the Hermes cache that PRs restore.
   js-performance:
