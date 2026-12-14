@@ -31,7 +31,11 @@ export const devServerDefine = {
 export function buildOptions(entry: string, options: BundleOptions): InputOptions {
   const mode = options.mode ?? 'development'
   const development = mode === 'development'
-  const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
+  const assets = nativeAssets(entry, {
+    assetCatalog: options.assetCatalog,
+    androidAssetsDirectory: options.androidAssetsDirectory,
+    onAssets: options.onAssets,
+  })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]
   return {

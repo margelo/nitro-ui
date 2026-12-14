@@ -1,0 +1,61 @@
+import { expect, test } from 'bun:test'
+import { resolve } from 'node:path'
+import { computeFingerprint, diffFingerprints, type FingerprintReport } from '../src/fingerprint'
+
+const exampleRoot = resolve(import.meta.dir, '../../../apps/example')
+
+test('computeFingerprint is deterministic and distinct per platform', async () => {
+  const iosFirst = await computeFingerprint({ root: exampleRoot, platform: 'ios' })
+  const iosSecond = await computeFingerprint({ root: exampleRoot, platform: 'ios' })
+  const android = await computeFingerprint({ root: exampleRoot, platform: 'android' })
+
+  expect(iosFirst.fingerprint).toBe(iosSecond.fingerprint)
+  expect(iosFirst.sources).toEqual(iosSecond.sources)
+  expect(iosFirst.fingerprint).not.toBe(android.fingerprint)
+  expect(iosFirst.hbcVersion).toBe(100)
+  expect(android.hbcVersion).toBe(100)
+
+  const iosKeys = iosFirst.sources.map((source) => source.key)
+  expect(iosKeys).toContain('config:app')
+  expect(iosKeys).toContain('hermes:toolchain')
+  expect(iosKeys).toContain('native-package:nitro-ui-runtime')
+  expect(iosKeys).toContain('native-project:ios')
+  expect(iosKeys).not.toContain('native-package:nitro-ui-dev')
+
+  const androidKeys = android.sources.map((source) => source.key)
+  expect(androidKeys).toContain('native-project:android')
+})
+
+test('diffFingerprints reports changed, added, and removed sources accurately', () => {
+  const before: FingerprintReport = {
+    schemaVersion: 1,
+    platform: 'ios',
+    fingerprint: 'aaa',
+    frameworkId: 'fw1',
+    hbcVersion: 100,
+    sources: [
+      { key: 'config:app', kind: 'config', hash: 'h1' },
+      { key: 'framework:static-unit', kind: 'framework', hash: 'fw1' },
+      { key: 'svg:embedded', kind: 'svg', hash: 'svg1' },
+    ],
+  }
+  const after: FingerprintReport = {
+    schemaVersion: 1,
+    platform: 'ios',
+    fingerprint: 'bbb',
+    frameworkId: 'fw2',
+    hbcVersion: 100,
+    sources: [
+      { key: 'config:app', kind: 'config', hash: 'h1' },
+      { key: 'framework:static-unit', kind: 'framework', hash: 'fw2' },
+      { key: 'native-module:Greeter', kind: 'native-module', hash: 'mod1' },
+    ],
+  }
+
+  expect(diffFingerprints(before, before)).toEqual({ changed: [], added: [], removed: [] })
+  expect(diffFingerprints(before, after)).toEqual({
+    changed: [{ key: 'framework:static-unit', kind: 'framework', before: 'fw1', after: 'fw2' }],
+    added: [{ key: 'native-module:Greeter', kind: 'native-module', hash: 'mod1' }],
+    removed: [{ key: 'svg:embedded', kind: 'svg', hash: 'svg1' }],
+  })
+})

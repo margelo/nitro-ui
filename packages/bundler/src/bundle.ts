@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import { build } from 'rolldown'
 import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
+import type { NativeAsset } from './NativeAsset'
 import type { AppPlugins } from './plugins'
 
 export type { AppPlugins, BundlerPluginContext, BundlerPluginFactory, PluginEntry } from './plugins'
@@ -22,6 +23,8 @@ export interface BundleOptions {
   reactCompiler?: boolean
   /** The app's own bundler plugins, which run before NitroUI's. */
   appPlugins?: AppPlugins
+  /** Receives every image and font retained in the bundle (used for OTA manifests). */
+  onAssets?: (assets: ReadonlyArray<NativeAsset>) => void
 }
 
 // The dev server sends this before the app bundle.

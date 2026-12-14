@@ -1,9 +1,45 @@
-import { join, resolve } from 'node:path'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 import { bundle } from 'nitro-ui-bundler'
-import { bundleRelease, bundleStaticFramework } from 'nitro-ui-bundler/release'
+import { bundleRelease, bundleStaticFramework, sha256Hex, type StaticFrameworkReleaseResult } from 'nitro-ui-bundler/release'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
+import { computeFingerprint, type FingerprintPlatform } from './fingerprint'
 import { platformSchema } from './upgrade'
+
+async function writeOTAArtifacts(params: {
+  root: string
+  platform: FingerprintPlatform
+  bundleOutput: string
+  artifactsDirectory: string
+  releaseResult: StaticFrameworkReleaseResult
+}): Promise<void> {
+  const { root, platform, bundleOutput, artifactsDirectory, releaseResult } = params
+  const embeddedSvgHashes: Array<{ name: string; sha256: string }> = []
+  for (const asset of releaseResult.embeddedManifest.assets) {
+    if (asset.kind === 'vector') {
+      embeddedSvgHashes.push({ name: asset.name, sha256: asset.sha256 })
+    }
+  }
+  const report = await computeFingerprint({
+    root: root,
+    platform: platform,
+    frameworkId: releaseResult.frameworkId,
+    embeddedSvgHashes: embeddedSvgHashes,
+  })
+  const embeddedBuildId = sha256Hex(`${report.fingerprint}:${releaseResult.launchAssetSha256}`)
+  const builtAt = new Date().toISOString()
+  const fingerprintPayload = `${JSON.stringify({
+    ...report,
+    embeddedBuildId: embeddedBuildId,
+    embeddedBaseSha256: releaseResult.launchAssetSha256,
+    builtAt: builtAt,
+  }, undefined, 2)}\n`
+  await mkdir(artifactsDirectory, { recursive: true })
+  await writeFile(join(artifactsDirectory, 'fingerprint.json'), fingerprintPayload)
+  // Embed fingerprint.json next to the bundle so the native binary can read its own identity at boot.
+  await writeFile(join(dirname(bundleOutput), 'fingerprint.json'), fingerprintPayload)
+}
 
 export async function bundleApp(options: {
   root: string
@@ -14,15 +50,17 @@ export async function bundleApp(options: {
   androidAssetsDirectory: string | undefined
   staticFrameworkOutput?: string
   sourceMapOutput?: string
+  otaArtifactsDirectory?: string
   platform: string | undefined
   xcode: boolean
 }): Promise<void> {
-  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, sourceMapOutput, xcode } = options
+  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, sourceMapOutput, otaArtifactsDirectory, xcode } = options
   const platform = platformSchema.optional().parse(options.platform)
   const config = await readAppConfig(root)
   const entryPath = resolve(root, entry ?? config.entry)
   const { reactCompiler } = config
   const appPlugins = { root: root, entries: config.bundler.plugins }
+  const fullSurfaceFramework = config.ota.enabled
   if (xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
@@ -39,7 +77,32 @@ export async function bundleApp(options: {
       await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins, join(derivedFiles, 'main.hbc.map'))
+      let otaDir: string | undefined
+      if (otaArtifactsDirectory !== undefined) {
+        otaDir = resolve(root, otaArtifactsDirectory)
+      } else if (config.ota.enabled) {
+        otaDir = join(derivedFiles, 'ota')
+      }
+      const releaseResult = await bundleStaticFramework(
+        entryPath,
+        destination,
+        frameworkSource,
+        assetCatalogPath,
+        'ios',
+        reactCompiler,
+        appPlugins,
+        join(derivedFiles, 'main.hbc.map'),
+        { fullSurfaceFramework: fullSurfaceFramework, otaArtifactsDirectory: otaDir },
+      )
+      if (otaDir !== undefined) {
+        await writeOTAArtifacts({
+          root: root,
+          platform: 'ios',
+          bundleOutput: destination,
+          artifactsDirectory: otaDir,
+          releaseResult: releaseResult,
+        })
+      }
     }
     return
   }
@@ -56,7 +119,36 @@ export async function bundleApp(options: {
       throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
     }
     const frameworkSource = resolve(root, staticFrameworkOutput)
-    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins, sourceMapOutput === undefined ? undefined : resolve(root, sourceMapOutput))
+    let otaDir: string | undefined
+    if (otaArtifactsDirectory !== undefined) {
+      otaDir = resolve(root, otaArtifactsDirectory)
+    } else if (config.ota.enabled) {
+      otaDir = join(dirname(frameworkSource), 'ota')
+    }
+    let resolvedSourceMapOutput: string | undefined
+    if (sourceMapOutput !== undefined) {
+      resolvedSourceMapOutput = resolve(root, sourceMapOutput)
+    }
+    const releaseResult = await bundleStaticFramework(
+      entryPath,
+      destination,
+      frameworkSource,
+      androidAssetsPath,
+      'android',
+      reactCompiler,
+      appPlugins,
+      resolvedSourceMapOutput,
+      { fullSurfaceFramework: fullSurfaceFramework, otaArtifactsDirectory: otaDir },
+    )
+    if (otaDir !== undefined) {
+      await writeOTAArtifacts({
+        root: root,
+        platform: 'android',
+        bundleOutput: destination,
+        artifactsDirectory: otaDir,
+        releaseResult: releaseResult,
+      })
+    }
   } else if (release) {
     await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins)
   } else {

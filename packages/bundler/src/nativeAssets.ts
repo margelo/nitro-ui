@@ -17,9 +17,14 @@ export interface DevServerAssets {
 /** Packages the images and fonts retained in the JavaScript bundle, or sends them from a dev server. */
 export function nativeAssets(
   entry: string,
-  options: { assetCatalog?: string; androidAssetsDirectory?: string; devServer?: DevServerAssets },
+  options: {
+    assetCatalog?: string
+    androidAssetsDirectory?: string
+    devServer?: DevServerAssets
+    onAssets?: (assets: ReadonlyArray<NativeAsset>) => void
+  },
 ): Plugin {
-  const { assetCatalog, androidAssetsDirectory, devServer } = options
+  const { assetCatalog, androidAssetsDirectory, devServer, onAssets } = options
   if (assetCatalog !== undefined && androidAssetsDirectory !== undefined) {
     throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
   }
@@ -116,19 +121,22 @@ export { default } from ${serializedModuleId};
         }
       }
 
+      const orderedAssets = Array.from(includedAssets).sort((left, right) => left.name.localeCompare(right.name))
+      if (onAssets !== undefined) onAssets(orderedAssets)
+
       if (androidAssetsDirectory !== undefined) {
-        await writeAndroidAssets(androidAssetsDirectory, includedAssets)
+        await writeAndroidAssets(androidAssetsDirectory, orderedAssets)
         return
       }
 
       if (assetCatalog === undefined) {
-        if (includedAssets.size > 0) {
+        if (orderedAssets.length > 0 && onAssets === undefined) {
           this.error('Image and font imports require --asset-catalog or --android-assets-dir. Rebuild the app to package its native assets.')
         }
         return
       }
 
-      await writeAssetCatalog(assetCatalog, includedAssets)
+      await writeAssetCatalog(assetCatalog, orderedAssets)
     },
   }
 }

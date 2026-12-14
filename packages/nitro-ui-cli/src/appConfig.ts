@@ -29,6 +29,10 @@ export const appConfigSchema = z.object({
       port: z.number().int().min(1).max(65535),
     })).default([]),
   }).prefault({}),
+  ota: z.object({
+    /** Enables full-surface static framework compilation and OTA artifact generation on Release builds. */
+    enabled: z.boolean().default(false),
+  }).prefault({}),
 })
 
 export type AppConfig = z.infer<typeof appConfigSchema>

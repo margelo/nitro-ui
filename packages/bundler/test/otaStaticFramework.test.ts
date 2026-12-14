@@ -1,0 +1,119 @@
+import { expect, test } from 'bun:test'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
+import { runInNewContext } from 'node:vm'
+import type { NativeAsset } from '../src/NativeAsset'
+import { buildEmbeddedManifest, readHermesBytecodeVersion, validateOTAAssetsAgainstEmbedded } from '../src/otaManifest'
+import { buildFullSurfaceFramework, bundleAppForStaticFramework, splitStaticFramework } from '../src/staticFramework'
+
+const fixtureDir = resolve(import.meta.dir, 'fixtures/staticFramework')
+const fixtureEntry = resolve(fixtureDir, 'app.ts')
+const exampleEntry = resolve(import.meta.dir, '../../../apps/example/src/index.tsx')
+
+function run(script: string): unknown {
+  const json: unknown = runInNewContext(script)
+  if (typeof json !== 'string') throw new Error('The script must end with a JSON string.')
+  return JSON.parse(json)
+}
+
+test('full-surface static framework lets an OTA app use framework exports unused in the initial binary', async () => {
+  const scratchDir = await mkdtemp(join(fixtureDir, '.ota-test-'))
+  try {
+    const appV1 = join(scratchDir, 'v1.ts')
+    const appV2 = join(scratchDir, 'v2.ts')
+    await writeFile(appV1, `import { greet } from 'nitro-ui-core/fixture'\nexport function run() { return { greeting: greet('v1') } }\n`)
+    await writeFile(appV2, `import { count, greet, increment, lazy, tick, ticks } from 'nitro-ui-core/fixture'\nexport function run() { increment(); increment(); tick(); return { lazy: lazy, count: count, ticks: ticks, greeting: greet('v2') } }\n`)
+
+    const v1Split = await splitStaticFramework(appV1, { mode: 'production', platform: 'ios' }, false, true, ['nitro-ui-core/fixture'])
+    const v2Framework = await buildFullSurfaceFramework(appV2, { mode: 'production', platform: 'ios' }, ['nitro-ui-core/fixture'])
+    // Framework id is independent of what the app imports.
+    expect(v2Framework.frameworkId).toBe(v1Split.frameworkId)
+
+    const v2App = await bundleAppForStaticFramework(
+      appV2,
+      { mode: 'production', platform: 'ios' },
+      { frameworkId: v1Split.frameworkId, specifiers: v1Split.frameworkSpecifiers },
+    )
+    const v1Output = run(`${v1Split.framework}\n${v1Split.app}\nJSON.stringify(NitroExample.run())`)
+    const v2Output = run(`${v1Split.framework}\n${v2App.app}\nJSON.stringify(NitroExample.run())`)
+    expect(v1Output).toEqual({ greeting: 'Hello v1' })
+    expect(v2Output).toEqual({ lazy: { value: 42 }, count: 2, ticks: 1, greeting: 'Hello v2' })
+  } finally {
+    await rm(scratchDir, { recursive: true, force: true })
+  }
+})
+
+test('OTA app build fails when importing a framework subpath outside the native framework contract', async () => {
+  const scratchDir = await mkdtemp(join(fixtureDir, '.ota-bad-'))
+  try {
+    const badApp = join(scratchDir, 'bad.ts')
+    await writeFile(badApp, `import { secret } from 'nitro-ui-core/internal-only'\nexport const value = secret\n`)
+    const framework = await buildFullSurfaceFramework(fixtureEntry, { mode: 'production', platform: 'ios' }, ['nitro-ui-core/fixture'])
+    await expect(
+      bundleAppForStaticFramework(
+        badApp,
+        { mode: 'production', platform: 'ios' },
+        { frameworkId: framework.frameworkId, specifiers: framework.specifiers },
+      ),
+    ).rejects.toThrow('is not exported by the native static framework')
+  } finally {
+    await rm(scratchDir, { recursive: true, force: true })
+  }
+})
+
+test('full-surface static framework builds the real example app framework surface per platform', async () => {
+  const ios = await buildFullSurfaceFramework(exampleEntry, { mode: 'production', platform: 'ios' })
+  const android = await buildFullSurfaceFramework(exampleEntry, { mode: 'production', platform: 'android' })
+  expect(ios.specifiers).toContain('react')
+  expect(ios.specifiers).toContain('react/jsx-runtime')
+  expect(ios.specifiers).toContain('react/compiler-runtime')
+  expect(ios.specifiers).toContain('nitro-ui-renderer')
+  expect(ios.specifiers).toContain('nitro-ui-renderer/hybrids')
+  expect(ios.specifiers).toContain('nitro-ui-navigation')
+  expect(ios.specifiers).toEqual(android.specifiers)
+  expect(ios.frameworkId).not.toBe(android.frameworkId)
+})
+
+test('embedded manifest and SVG validation enforce Decision 2A', async () => {
+  const svgBytes = Buffer.from('<svg viewBox="0 0 24 24"></svg>', 'utf8')
+  const embeddedSvg: NativeAsset = { kind: 'vector', name: 'nitro_image_svg1', data: svgBytes }
+  const embeddedBitmap: NativeAsset = {
+    kind: 'bitmap',
+    name: 'nitro_image_bmp1',
+    format: 'png',
+    variants: [{ scale: 2, data: Buffer.from([1, 2, 3, 4]) }],
+  }
+  const manifest = buildEmbeddedManifest({
+    platform: 'ios',
+    frameworkId: 'fw-id',
+    frameworkSpecifiers: ['react', 'nitro-ui-renderer'],
+    hbcVersion: 100,
+    bytecode: Buffer.from('fake-hbc'),
+    assets: [embeddedSvg, embeddedBitmap],
+  })
+
+  // Unchanged SVG plus new bitmap and font are allowed.
+  const validOtaAssets: NativeAsset[] = [
+    embeddedSvg,
+    {
+      kind: 'bitmap',
+      name: 'nitro_image_bmp_new',
+      format: 'webp',
+      variants: [{ scale: 3, data: Buffer.from([9, 8, 7]) }],
+    },
+    { kind: 'font', name: 'nitro_font_new', format: 'ttf', data: Buffer.from([5, 6, 7]) },
+  ]
+  expect(() => validateOTAAssetsAgainstEmbedded(validOtaAssets, manifest)).not.toThrow()
+
+  // New or modified SVG must fail OTA validation.
+  const modifiedSvg: NativeAsset = {
+    kind: 'vector',
+    name: 'nitro_image_svg2',
+    data: Buffer.from('<svg viewBox="0 0 48 48"></svg>', 'utf8'),
+  }
+  expect(() => validateOTAAssetsAgainstEmbedded([modifiedSvg], manifest)).toThrow('OTA updates cannot add or modify SVG assets')
+
+  const nitroHermesDir = dirname(Bun.resolveSync('nitro-hermes/package.json', import.meta.dir))
+  const hbcVersion = await readHermesBytecodeVersion(nitroHermesDir)
+  expect(hbcVersion).toBe(100)
+})
