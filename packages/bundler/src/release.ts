@@ -10,6 +10,8 @@ import { buildEmbeddedManifest, readHermesBytecodeVersion, sha256Hex, type Embed
 import type { AppPlugins } from './plugins'
 import { splitStaticFramework } from './staticFramework'
 
+export { applyBsdiffZstdPatch, BSDIFF_ZLIB_ALGORITHM, BSDIFF_ZSTD_ALGORITHM, createBsdiffZstdPatch, type PatchCompression } from './bsdiffZstd'
+export { bundleOTA, type BundleOTAOptions, type BundleOTAResult, type OTAPatchAlgorithm, type OTAPatchEntry, type OTAReleaseAssetEntry, type OTAReleaseManifest } from './otaBundle'
 export { buildFullSurfaceFramework, bundleAppForStaticFramework, defaultFrameworkSpecifiers, type FullSurfaceFrameworkResult, type StaticFrameworkContract } from './staticFramework'
 export { buildEmbeddedManifest, readHermesBytecodeVersion, sha256Hex, toEmbeddedAssetEntries, validateOTAAssetsAgainstEmbedded, type EmbeddedAssetEntry, type EmbeddedAssetVariant, type EmbeddedManifest } from './otaManifest'
 
@@ -131,7 +133,7 @@ __attribute__((constructor)) static void registerNitroUIFramework(void) {
 
     const mapFlags = sourceMapOutput === undefined ? [] : ['-output-source-map']
     await compile(hermescPath, ['-emit-binary', ...mapFlags, '-out', 'main.hbc', 'main.js'], directory)
-    if (sourceMapOutput !== undefined) await writeSourceMap(join(directory, 'main.hbc.map'), appMaps, sourceMapOutput, basename(file))
+    if (sourceMapOutput !== undefined) await composeHermesSourceMap(join(directory, 'main.hbc.map'), appMaps, sourceMapOutput, basename(file))
     if (frameworkSource !== undefined) await publishFrameworkSource(unit, frameworkSource)
     const bytecodeBytes = await readFile(bytecode)
     await rename(bytecode, file)
@@ -197,7 +199,12 @@ export function chunkAt<Chunk extends { line: number }>(chunks: Chunk[], line: n
   return chunks.findLast((chunk) => chunk.line < line)
 }
 
-async function writeSourceMap(hermesPath: string, appMaps: Awaited<ReturnType<typeof splitStaticFramework>>['appMaps'], destination: string, file: string) {
+export async function composeHermesSourceMap(
+  hermesPath: string,
+  appMaps: Awaited<ReturnType<typeof splitStaticFramework>>['appMaps'],
+  destination: string,
+  file: string,
+) {
   const raw = await readFile(hermesPath, 'utf8')
   const metadata: unknown = JSON.parse(raw)
   if (typeof metadata !== 'object' || metadata === null) throw new Error('Invalid Hermes source map.')
