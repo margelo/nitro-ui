@@ -15,6 +15,8 @@ public protocol HybridNavigationTabsSpec_protocol: HybridNavigationTabsSpec_base
 
   // Properties
   var selectedIndex: Double { get set }
+  var supportsBottomAccessory: Bool { get }
+  var tabBarMinimizeBehavior: TabBarMinimizeBehavior { get set }
 
   // Methods
   func attachTo(parent: (any HybridViewControllerSpec)) throws -> Void

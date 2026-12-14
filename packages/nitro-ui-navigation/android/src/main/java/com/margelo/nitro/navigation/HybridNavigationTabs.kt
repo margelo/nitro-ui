@@ -31,6 +31,7 @@ private constructor(
   private var boundLifecycle: Lifecycle? = null
   private var parentController: HybridViewController? = null
   private val screens = mutableListOf<HybridNavigationScreen>()
+  private var accessory: HybridNavigationTabsAccessory? = null
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
   private var selected = 0
   // Selecting a menu item from code calls the bar's listener like a tap does.
@@ -48,6 +49,11 @@ private constructor(
       updateBarSelection()
       updateScreens()
     }
+
+  override val supportsBottomAccessory = true
+
+  // Material's bottom navigation does not minimize.
+  override var tabBarMinimizeBehavior = TabBarMinimizeBehavior.AUTOMATIC
 
   init {
     AndroidHost.register(this)
@@ -132,8 +138,9 @@ private constructor(
   }
 
   override fun appendChild(child: HybridViewSpec) {
+    if (child is HybridNavigationTabsAccessory) return setAccessory(child)
     require(child is HybridNavigationScreen) {
-      "NavigationTabs only accepts NavigationScreen children."
+      "NavigationTabs only accepts NavigationScreen children and a NavigationTabsAccessory."
     }
     screens.remove(child)
     screens.add(child)
@@ -146,12 +153,14 @@ private constructor(
 
   override fun insertBefore(child: HybridViewSpec, beforeChild: HybridViewSpec) {
     if (child === beforeChild) return
+    if (child is HybridNavigationTabsAccessory) return setAccessory(child)
     require(child is HybridNavigationScreen) {
-      "NavigationTabs only accepts NavigationScreen children."
+      "NavigationTabs only accepts NavigationScreen children and a NavigationTabsAccessory."
     }
-    require(beforeChild in screens) { "beforeChild does not belong to these tabs." }
+    require(beforeChild in screens || beforeChild === accessory) { "beforeChild does not belong to these tabs." }
     screens.remove(child)
-    val index = screens.indexOf(beforeChild)
+    // The accessory has no place among the tabs, so a screen before it is the last tab.
+    val index = if (beforeChild === accessory) screens.size else screens.indexOf(beforeChild)
     screens.add(index, child)
     child.nativeState.parentReference = this
     child.onOptionsChanged = ::updateMenu
@@ -161,8 +170,9 @@ private constructor(
   }
 
   override fun removeChild(child: HybridViewSpec) {
+    if (child is HybridNavigationTabsAccessory) return removeAccessory(child)
     require(child is HybridNavigationScreen) {
-      "NavigationTabs only accepts NavigationScreen children."
+      "NavigationTabs only accepts NavigationScreen children and a NavigationTabsAccessory."
     }
     screens.remove(child)
     child.nativeState.parentReference = null
@@ -170,6 +180,23 @@ private constructor(
     child.onTabBarItemChanged = null
     updateMenu()
     updateScreens()
+  }
+
+  // The accessory sits between the screens and the bar, which ends the screens above it.
+  private fun setAccessory(next: HybridNavigationTabsAccessory) {
+    next.nativeState.parentReference = this
+    if (next === accessory) return
+    accessory?.let { container.removeView(it.view) }
+    accessory = next
+    val layout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    container.addView(next.view, container.indexOfChild(bar), layout)
+  }
+
+  private fun removeAccessory(removed: HybridNavigationTabsAccessory) {
+    removed.nativeState.parentReference = null
+    if (removed !== accessory) return
+    container.removeView(removed.view)
+    accessory = null
   }
 
   override fun addOnTabSelectedListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {

@@ -6,21 +6,36 @@ import {
   type TypedNavigator,
 } from '@react-navigation/core'
 import { TabActions, TabRouter, type TabActionHelpers, type TabNavigationState, type TabRouterOptions } from '@react-navigation/routers'
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { useRootContext } from 'nitro-ui-renderer'
 import { NativeTabsHost } from './NativeTabsHost'
 import { StackScreen } from './StackScreen'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
-import { NavigationTabs } from './specs/NavigationTabs.nitro'
+import { NavigationTabs, type TabBarMinimizeBehavior } from './specs/NavigationTabs.nitro'
+import { TabsAccessory, type BottomAccessoryProps } from './TabsAccessory'
 import type { TabNavigationOptions } from './TabNavigationOptions'
 import type { TabNavigationProp } from './TabNavigationProp'
 
 type NavigatorProps = DefaultNavigatorOptions<
   ParamListBase, undefined, TabNavigationState<ParamListBase>,
   TabNavigationOptions, {}, TabNavigationProp<ParamListBase>
-> & TabRouterOptions
+> & TabRouterOptions & {
+  /**
+   * Renders a view the tab bar shows with it, such as the controls of a media player. On iOS 26 and later it is
+   * UIKit's bottom accessory, which fills the size UIKit gives it and moves beside the tab bar when the bar minimizes.
+   * On Android it is directly above the tab bar and as tall as its content. Earlier iOS versions show none.
+   * The navigator calls it as a function from its own accessory component, so return an element instead of calling hooks in it.
+   */
+  bottomAccessory?: (props: BottomAccessoryProps) => ReactNode
+  /**
+   * When the tab bar minimizes on iOS 26 and later. With `onScrollDown` the bar shrinks to the selected tab while
+   * its content scrolls down. With `onScrollDown` and `onScrollUp` the tabs make the scroll view the user touches
+   * the bottom content scroll view of its screen. Ignored elsewhere. Defaults to `automatic`.
+   */
+  tabBarMinimizeBehavior?: TabBarMinimizeBehavior
+}
 
-function BottomTabNavigator(props: NavigatorProps) {
+function BottomTabNavigator({ bottomAccessory, tabBarMinimizeBehavior = 'automatic', ...props }: NavigatorProps) {
   const { state, navigation, descriptors, render } = useNavigationBuilder<
     TabNavigationState<ParamListBase>, TabRouterOptions,
     TabActionHelpers<ParamListBase>, TabNavigationOptions, {}
@@ -79,7 +94,15 @@ function BottomTabNavigator(props: NavigatorProps) {
       </StackScreen>
     )
   })
-  const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
+  let accessory: ReactNode
+  if (bottomAccessory === undefined || !tabs.supportsBottomAccessory) accessory = null
+  else accessory = <TabsAccessory render={bottomAccessory} />
+  const content = (
+    <NativeTabsHost tabs={tabs} selectedIndex={state.index} tabBarMinimizeBehavior={tabBarMinimizeBehavior} layout={{ flex: 1 }}>
+      {screens}
+      {accessory}
+    </NativeTabsHost>
+  )
   return render(content)
 }
 

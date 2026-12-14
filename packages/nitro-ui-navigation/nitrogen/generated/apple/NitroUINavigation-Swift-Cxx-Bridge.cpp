@@ -21,6 +21,7 @@
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationStackSpecSwift.hpp>
 #include <NitroUINavigation/private/HybridNavigationTabsSpecSwift.hpp>
+#include <NitroUINavigation/private/HybridNavigationTabsAccessorySpecSwift.hpp>
 
 namespace margelo::nitro::navigation::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(void* NON_NULL pointer) {
@@ -269,6 +270,20 @@ namespace margelo::nitro::navigation::swift_bridge {
   }
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationTabs_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_& value) {
+    return value;
+  }
+
+  std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::navigation::HybridNavigationTabsAccessorySpecSwift>(::NitroUINavigation::HybridNavigationTabsAccessorySpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::navigation::HybridNavigationTabsAccessorySpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridNavigationTabsAccessorySpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationTabsAccessory_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_& value) {
     return value;
   }
 } // namespace margelo::nitro::navigation::swift_bridge

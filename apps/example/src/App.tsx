@@ -33,6 +33,7 @@ import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
+import { renderTabBarAccessory, toggleTabBarAccessory, useTabBarAccessoryShown } from './TabBarAccessory';
 import { ScrollViewScreen } from './ScrollViewScreen';
 import homeIcon from './assets/icons/home.svg';
 import homeOutlineIcon from './assets/icons/home-outline.svg';
@@ -191,6 +192,7 @@ function HomeScreen() {
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
+          <Item text="Toggle the tab bar accessory" onTap={toggleTabBarAccessory} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -214,11 +216,12 @@ export function App({ onReady }: { onReady: () => void }) {
       routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
     } }],
   } : undefined);
+  const accessoryShown = useTabBarAccessoryShown();
 
   return (
     <BundledImagesProvider>
       <NavigationContainer initialState={initialState}>
-        <Tab.Navigator>
+        <Tab.Navigator tabBarMinimizeBehavior="onScrollDown" bottomAccessory={accessoryShown ? renderTabBarAccessory : undefined}>
           <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeOutlineIcon }), tabBarSelectedIcon: Platform.select({ ios: { sfSymbol: 'house.fill' }, android: homeIcon }), tabBarButtonTestID: 'examples-tab' }} />
           <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool', tabBarButtonTestID: 'typography-tab' }} />
           <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }), tabBarButtonTestID: 'split-tab' }} />

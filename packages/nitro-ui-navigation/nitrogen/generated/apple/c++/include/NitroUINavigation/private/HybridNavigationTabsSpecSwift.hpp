@@ -58,6 +58,9 @@ namespace margelo::nitro::navigation {
     // Properties
     double getSelectedIndex();
     void setSelectedIndex(double selectedIndex);
+    bool getSupportsBottomAccessory();
+    ::NitroUINavigation::TabBarMinimizeBehavior getTabBarMinimizeBehavior();
+    void setTabBarMinimizeBehavior(::NitroUINavigation::TabBarMinimizeBehavior tabBarMinimizeBehavior);
     // Methods
     void attachTo(const ::NitroUIRenderer::HybridViewControllerSpec_cxx& parent);
     void removeFromParent();

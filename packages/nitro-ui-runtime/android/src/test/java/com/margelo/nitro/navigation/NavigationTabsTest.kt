@@ -99,4 +99,24 @@ class NavigationTabsTest {
     assertTrue(restored != null)
     assertFalse(restored is StateListDrawable)
   }
+
+  @Test fun accessorySitsBetweenTheScreensAndTheBar() {
+    val tabs = HybridNavigationTabs.constructor()
+    val accessory = HybridNavigationTabsAccessory.constructor()
+    val container = tabs.nativeState.view as ViewGroup
+    tabs.appendChild(HybridNavigationScreen.constructor())
+    tabs.appendChild(accessory)
+    assertTrue(tabs.supportsBottomAccessory)
+    assertEquals(3, container.childCount)
+    assertTrue(container.getChildAt(1) === accessory.nativeState.view)
+    assertTrue(container.getChildAt(2) === bar(tabs))
+
+    val added = HybridNavigationScreen.constructor()
+    tabs.insertBefore(added, accessory)
+    assertEquals(2, bar(tabs).menu.size())
+
+    tabs.removeChild(accessory)
+    assertEquals(2, container.childCount)
+    assertTrue(container.getChildAt(1) === bar(tabs))
+  }
 }

@@ -36,6 +36,16 @@ abstract class HybridNavigationTabsSpec: com.margelo.nitro.renderer.HybridViewSp
   @set:Keep
   abstract var selectedIndex: Double
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val supportsBottomAccessory: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarMinimizeBehavior: TabBarMinimizeBehavior
+
   // Methods
   @DoNotStrip
   @Keep

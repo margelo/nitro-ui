@@ -70,6 +70,20 @@
         },
         "language": "swift"
       }
+    },
+    "NavigationTabsAccessory": {
+      "android": {
+        "implementation": {
+          "className": "HybridNavigationTabsAccessory"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNavigationTabsAccessory"
+        },
+        "language": "swift"
+      }
     }
   }
 }

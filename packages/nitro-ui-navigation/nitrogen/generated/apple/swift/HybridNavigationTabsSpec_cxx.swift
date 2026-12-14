@@ -144,6 +144,20 @@ public final class HybridNavigationTabsSpec_cxx: HybridViewSpec_cxx {
     __implementation.selectedIndex = selectedIndex
   }
 
+  public final func getSupportsBottomAccessory() -> Bool {
+    let value = __implementation.supportsBottomAccessory
+    return value
+  }
+
+  public final func getTabBarMinimizeBehavior() -> TabBarMinimizeBehavior {
+    let value = __implementation.tabBarMinimizeBehavior
+    return value
+  }
+
+  public final func setTabBarMinimizeBehavior(tabBarMinimizeBehavior: TabBarMinimizeBehavior) -> Void {
+    __implementation.tabBarMinimizeBehavior = tabBarMinimizeBehavior
+  }
+
   // Methods
 
   public final func attachTo(parent: HybridViewControllerSpec_cxx) -> bridge.Result_void {

@@ -26,6 +26,18 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setSelectedIndex(selectedIndex);
   }
 
+  bool HybridNavigationTabsSpecSwift::getSupportsBottomAccessory() {
+    return _swiftPart.getSupportsBottomAccessory();
+  }
+
+  ::NitroUINavigation::TabBarMinimizeBehavior HybridNavigationTabsSpecSwift::getTabBarMinimizeBehavior() {
+    return _swiftPart.getTabBarMinimizeBehavior();
+  }
+
+  void HybridNavigationTabsSpecSwift::setTabBarMinimizeBehavior(::NitroUINavigation::TabBarMinimizeBehavior tabBarMinimizeBehavior) {
+    return _swiftPart.setTabBarMinimizeBehavior(tabBarMinimizeBehavior);
+  }
+
   // Methods
 
   void HybridNavigationTabsSpecSwift::attachTo(const ::NitroUIRenderer::HybridViewControllerSpec_cxx& parent) {
@@ -67,6 +79,8 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& HybridNavigationTabsSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &HybridNavigationTabsSpecSwift::getSelectedIndex, &HybridNavigationTabsSpecSwift::setSelectedIndex);
+      clazz.registerHybridProperty("supportsBottomAccessory", &HybridNavigationTabsSpecSwift::getSupportsBottomAccessory);
+      clazz.registerHybridProperty("tabBarMinimizeBehavior", &HybridNavigationTabsSpecSwift::getTabBarMinimizeBehavior, &HybridNavigationTabsSpecSwift::setTabBarMinimizeBehavior);
       clazz.registerHybridMethod("attachTo", &HybridNavigationTabsSpecSwift::attachTo);
       clazz.registerHybridMethod("removeFromParent", &HybridNavigationTabsSpecSwift::removeFromParent);
       clazz.registerHybridMethod("addOnTabSelectedListener", &HybridNavigationTabsSpecSwift::addOnTabSelectedListener);

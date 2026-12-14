@@ -71,6 +71,12 @@ namespace NitroUINavigation { class ListenerSubscription; }
 namespace NitroUINavigation { class HybridNavigationStackSpec_cxx; }
 // Forward declaration of `HybridNavigationTabsSpec_cxx` to properly resolve imports.
 namespace NitroUINavigation { class HybridNavigationTabsSpec_cxx; }
+// Forward declaration of `TabBarMinimizeBehavior` to properly resolve imports.
+namespace NitroUINavigation { class TabBarMinimizeBehavior; }
+// Forward declaration of `HybridNavigationTabsAccessorySpec_cxx` to properly resolve imports.
+namespace NitroUINavigation { class HybridNavigationTabsAccessorySpec_cxx; }
+// Forward declaration of `TabsAccessoryPlacement` to properly resolve imports.
+namespace NitroUINavigation { class TabsAccessoryPlacement; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
@@ -96,6 +102,8 @@ namespace margelo::nitro::navigation { class HybridNavigationSplitSpecSwift; }
 namespace margelo::nitro::navigation { class HybridNavigationStackSpecSwift; }
 // Forward declaration of `HybridNavigationTabsSpecSwift` to properly resolve imports.
 namespace margelo::nitro::navigation { class HybridNavigationTabsSpecSwift; }
+// Forward declaration of `HybridNavigationTabsAccessorySpecSwift` to properly resolve imports.
+namespace margelo::nitro::navigation { class HybridNavigationTabsAccessorySpecSwift; }
 
 namespace margelo::nitro::navigation::swift_bridge {
   using std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift>;
@@ -210,4 +218,12 @@ namespace margelo::nitro::navigation::swift_bridge {
   std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationTabs_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_& value);
+  using std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationTabsAccessorySpecSwift>;
+  using std__weak_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationTabsAccessorySpecSwift>;
+  inline std__weak_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_ weakify_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationTabsAccessory_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsAccessorySpec_& value);
 } // namespace margelo::nitro::navigation::swift_bridge
