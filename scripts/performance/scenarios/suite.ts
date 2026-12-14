@@ -2,6 +2,7 @@ import { ThreadBenchmark } from '@callstack/nitro-performance-analytics'
 import { it } from 'nitro-ui-harness'
 import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
+import { prepareAnimatorCompletion } from './animatorCompletion'
 import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
@@ -28,6 +29,7 @@ export function registerSuite(nonce: string) {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['animator-completion', prepareAnimatorCompletion],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {

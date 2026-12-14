@@ -8,6 +8,7 @@
 #include <NitroUIRenderer/private/NitroUIRendererOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
+#include <NitroUIRenderer/private/JCallback_void_bool.hpp>
 #include <NitroUIRenderer/private/JHybridAppearanceSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
 #include <NitroUIRenderer/private/JCallback_void_ColorSchemeName.hpp>
@@ -54,6 +55,7 @@
 namespace margelo::nitro::renderer {
   void registerAllNatives() {
     margelo::nitro::renderer::JHybridAnimatorSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_void_bool::registerNatives();
     margelo::nitro::renderer::JHybridAppearanceSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void::registerNatives();
     margelo::nitro::renderer::JCallback_void_ColorSchemeName::registerNatives();

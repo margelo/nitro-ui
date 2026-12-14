@@ -19,6 +19,7 @@ public protocol HybridAnimatorSpec_protocol: HybridAnimatorSpec_base, HybridObje
   func startAnimation(afterDelay: Double?) throws -> Void
   func pauseAnimation() throws -> Void
   func stopAnimation(withoutFinishing: Bool?) throws -> Void
+  func addCompletion(completion: any Callback<(/* finished */ Bool), Void>) throws -> Void
 
   // Static Properties
 

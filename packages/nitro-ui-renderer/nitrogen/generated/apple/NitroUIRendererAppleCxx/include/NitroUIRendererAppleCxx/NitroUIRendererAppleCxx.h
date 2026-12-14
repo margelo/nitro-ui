@@ -12,12 +12,12 @@ namespace NitroUIRenderer { class HybridAnimatorSpec_cxx; }
 #ifndef SWIFT_SWIFT_H
 namespace swift { template <class T> class Optional; }
 #endif
+#include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
 // Forward declaration of `HybridAppearanceSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridAppearanceSpec_cxx; }
 // Forward declaration of `ColorSchemeName` to properly resolve imports.
 namespace NitroUIRenderer { class ColorSchemeName; }
-#include <NitroModules/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace NitroUIRenderer { class ListenerSubscription; }
 // Forward declaration of `ColorSchemeOverride` to properly resolve imports.
@@ -205,9 +205,13 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_void = Promise<void>;
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
   using Result_void = Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>;
+  using Callback_void_bool = Callback<void(bool)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_bool(const Callback_void_bool& callback, bool param0) noexcept;
+  Callback_void_bool create_Callback_void_bool(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(bool param0)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridAppearanceSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridAppearanceSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_& value) {
@@ -215,7 +219,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(const std::shared_ptr<HybridObject>& value);
-  using Promise_void = Promise<void>;
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);

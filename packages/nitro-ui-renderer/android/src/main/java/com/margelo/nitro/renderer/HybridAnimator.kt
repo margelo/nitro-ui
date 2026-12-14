@@ -1,5 +1,7 @@
 package com.margelo.nitro.renderer
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.AccelerateInterpolator
@@ -10,6 +12,7 @@ import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.core.callSync
 import com.margelo.nitro.core.createMainHandler
 
@@ -32,6 +35,10 @@ private constructor(
   private var stopped = false
   private var scheduled = false
   private val snapshots = mutableListOf<Triple<ViewState, AnimationSnapshot, AnimationSnapshot>>()
+  private val completions = mutableListOf<Callback<(Boolean) -> Unit>>()
+
+  /** Whether the animation ran to the end, once it has ended. */
+  private var result: Boolean? = null
   private val begin = Runnable {
     RuntimeResources.whenActive {
       if (scheduled && !stopped) {
@@ -81,6 +88,14 @@ private constructor(
       val value = it.animatedValue as Float
       apply(value)
     }
+    next.addListener(
+      object : AnimatorListenerAdapter() {
+        // Cancelling also ends the animator. Only stopAnimation cancels it, and it completes the animation itself.
+        override fun onAnimationEnd(animation: Animator) {
+          if (!stopped) complete(true)
+        }
+      }
+    )
     animator = next
     next.start()
   }
@@ -103,6 +118,8 @@ private constructor(
       velocity = speed
       apply(value)
     }
+    // Pausing cancels the spring without ending the animation.
+    next.addEndListener { _, canceled, _, _ -> if (!canceled) complete(true) }
     spring = next
     next.start()
   }
@@ -139,6 +156,7 @@ private constructor(
   override fun stopAnimation(withoutFinishing: Boolean?) {
     handler.removeCallbacks(begin)
     scheduled = false
+    stopped = true
     animator?.cancel()
     spring?.cancel()
     if (withoutFinishing != true) {
@@ -146,13 +164,28 @@ private constructor(
       apply(1f)
     }
     changes = null
-    stopped = true
     RuntimeResources.unregister(this)
+    complete(false)
+  }
+
+  override fun addCompletion(completion: Callback<(Boolean) -> Unit>) {
+    val finished = result
+    if (finished == null) completions.add(completion) else completion.callOnUI(finished)
+  }
+
+  private fun complete(finished: Boolean) {
+    if (result != null) return
+    result = finished
+    val pending = completions.toList()
+    completions.clear()
+    for (completion in pending) completion.callOnUI(finished)
   }
 
   override fun close() = dispose()
 
   override fun dispose() {
+    // The runtime may be going away, so the completions must not call into JavaScript.
+    completions.clear()
     stopAnimation(true)
     super.dispose()
   }

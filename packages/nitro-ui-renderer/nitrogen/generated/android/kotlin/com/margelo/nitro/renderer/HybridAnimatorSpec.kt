@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.renderer.HybridAnimator
 import com.margelo.nitro.core.HybridObject
 
@@ -41,6 +42,10 @@ abstract class HybridAnimatorSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun stopAnimation(withoutFinishing: Boolean?): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun addCompletion(completion: Callback<(finished: Boolean) -> Unit>): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
