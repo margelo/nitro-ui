@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-/tmp/evidence}"; cd packages/nitro-ota && bun test test/etagRetry.test.ts 2>&1 | tee "${EVIDENCE_DIR:-/tmp/evidence}/etagRetry.log"; exit ${PIPESTATUS[0]}
