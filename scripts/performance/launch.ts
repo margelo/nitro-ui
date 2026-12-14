@@ -200,7 +200,7 @@ const measuredScenarioNames = [
   'scroll-view-content-update', 'memoized-rerender',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
-const interactionNames = ['text-input', 'self-sizing-input', 'scroll', 'pan-in-scroll', ...photoActions] as const
+const interactionNames = ['text-input', 'self-sizing-input', 'scroll', 'pan-in-scroll', 'pan-with-scroll', ...photoActions] as const
 const scenarioNames = [...measuredScenarioNames, ...interactionNames] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
@@ -225,6 +225,7 @@ function suiteMetrics() {
     if (name === 'text-input') key = 'textInput'
     else if (name === 'self-sizing-input') key = 'selfSizingInput'
     else if (name === 'pan-in-scroll') key = 'panInScroll'
+    else if (name === 'pan-with-scroll') key = 'panWithScroll'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'

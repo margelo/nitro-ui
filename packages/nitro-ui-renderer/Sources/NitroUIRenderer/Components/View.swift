@@ -298,6 +298,10 @@ public extension View where Self: HybridViewSpec {
   //MARK: Gestures
   func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
     let nextGestureRecognizers = gestureRecognizers ?? []
+    // UIKit owns a scroll view's pan. Adding it to another view would take scrolling away from the scroll view.
+    if nextGestureRecognizers.contains(where: { $0 is HybridScrollPanGestureRecognizer }) {
+      throw RuntimeError("A scroll view's panGestureRecognizer cannot be attached to a view.")
+    }
     for gesture in self.gestureRecognizers {
       let recognizer = gesture.gestureRecognizer
       view.removeGestureRecognizer(recognizer)

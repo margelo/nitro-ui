@@ -15,12 +15,21 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   override var numberOfTouchesRequired = 1.0
   override var gestureRecognizerShouldBegin: Callback<(HybridLongPressGestureRecognizerSpec, HybridViewSpec) -> Boolean>? = null
   override var onLongPress: Callback<(HybridLongPressGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
+  override var shouldRecognizeSimultaneouslyWith: GestureRelationCallback<HybridLongPressGestureRecognizerSpec>? = null
+  override var shouldRequireFailureOf: GestureRelationCallback<HybridLongPressGestureRecognizerSpec>? = null
+  override var shouldBeRequiredToFailBy: GestureRelationCallback<HybridLongPressGestureRecognizerSpec>? = null
+  override var arbiter: TouchArbiter? = null
+  override val recognizer get() = this
   override var isEnabled = true
   override var numberOfTouches = 0.0
     private set
 
   override var state = GestureRecognizerState.POSSIBLE
-    private set
+    private set(value) {
+      val previous = field
+      field = value
+      arbiter?.stateChanged(this, previous, value)
+    }
 
   private val handler = createMainHandler()
   private var x = 0f
@@ -28,6 +37,9 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   private var taps = 0
   private var lastUp = 0L
   private var pendingView: WeakReference<HybridViewSpec>? = null
+
+  /** The view of a press that waits for another gesture to fail. */
+  private var waitingView: WeakReference<HybridViewSpec>? = null
   private val pendingBegin = Runnable {
     val view = pendingView?.get() ?: return@Runnable
     pendingView = null
@@ -36,6 +48,19 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   }
 
   private fun begin(view: HybridViewSpec): Boolean {
+    when (arbitrate()) {
+      GestureDecision.WAIT -> {
+        waitingView = WeakReference(view)
+        return false
+      }
+      GestureDecision.FAIL -> {
+        waitingView = null
+        taps = 0
+        state = GestureRecognizerState.FAILED
+        return false
+      }
+      GestureDecision.BEGIN -> waitingView = null
+    }
     val accepted = shouldBegin(view, gestureRecognizerShouldBegin)
     if (!accepted) {
       taps = 0
@@ -99,6 +124,24 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
     }
   }
 
+  override fun relates(relation: GestureRelation, other: HybridGestureRecognizerSpec) =
+    when (relation) {
+      GestureRelation.RECOGNIZE_SIMULTANEOUSLY -> relate(shouldRecognizeSimultaneouslyWith, other)
+      GestureRelation.REQUIRE_FAILURE_OF -> relate(shouldRequireFailureOf, other)
+      GestureRelation.BE_REQUIRED_TO_FAIL_BY -> relate(shouldBeRequiredToFailBy, other)
+    }
+
+  override fun retry() {
+    val view = waitingView?.get() ?: return
+    if (state == GestureRecognizerState.POSSIBLE) begin(view)
+  }
+
+  override fun prevent() {
+    cancelPendingBegin()
+    taps = 0
+    state = GestureRecognizerState.FAILED
+  }
+
   override fun onClick(view: HybridViewSpec): Boolean {
     if (minimumPressDuration != 0.0) return false
     return onLongClick(view)
@@ -123,14 +166,19 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
 
   private fun cancelPendingBegin() {
     pendingView = null
+    waitingView = null
     handler.removeCallbacks(pendingBegin)
   }
 
   override fun dispose() {
     gestureRecognizerShouldBegin = null
+    shouldRecognizeSimultaneouslyWith = null
+    shouldRequireFailureOf = null
+    shouldBeRequiredToFailBy = null
     onLongPress = null
     isEnabled = false
     cancelPendingBegin()
+    arbiter?.remove(this)
     super.dispose()
   }
 
