@@ -17,7 +17,6 @@ export function TextInput(props: TextInputProps) {
     onBeforeTextChange, onTextChanged, onSelectionChanged, onSubmitEditing, ref, layout, ...viewProps
   } = props
   const observesSelection = onSelectionChanged !== undefined
-  const observesSubmit = onSubmitEditing !== undefined
   const inputRef = useRef<NativeTextInput | null>(null)
   const initialText = useRef(defaultValue ?? '')
   const initialMultiline = useRef(multiline)
@@ -35,8 +34,12 @@ export function TextInput(props: TextInputProps) {
     const subscription = input.addOnTextChangedListener((change) => {
       committedProps.current.onTextChanged?.(change)
     })
+    const submitSubscription = input.addOnSubmitEditingListener((change) => {
+      committedProps.current.onSubmitEditing?.(change)
+    })
     return () => {
       subscription.remove()
+      submitSubscription.remove()
       inputRef.current = null
     }
   }, [])
@@ -67,20 +70,6 @@ export function TextInput(props: TextInputProps) {
     })
     return subscription.remove
   }, [observesSelection])
-
-  useLayoutEffect(() => {
-    if (observesSubmit === false) {
-      return
-    }
-    const input = inputRef.current
-    if (input === null) {
-      return
-    }
-    const subscription = input.addOnSubmitEditingListener((change) => {
-      committedProps.current.onSubmitEditing?.(change)
-    })
-    return subscription.remove
-  }, [observesSubmit])
 
   useImperativeHandle(ref, () => {
     const input = inputRef.current
