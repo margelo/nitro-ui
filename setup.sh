@@ -1,0 +1,1 @@
+bun install --frozen-lockfile > /tmp/install.log 2>&1 || bun install > /tmp/install.log 2>&1; tail -3 /tmp/install.log

@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-renderer && bun test --isolate > "$EVIDENCE_DIR/all-tests.log" 2>&1; echo "full suite exit=$?"; tail -4 "$EVIDENCE_DIR/all-tests.log"; bun test --isolate test/window-size.test.tsx 2>&1 | tee "$EVIDENCE_DIR/window-size.log" | grep -E '(pass|fail)|sizeReads|error:|Expected|Received|^ *[0-9]+ (pass|fail)' | head -60
