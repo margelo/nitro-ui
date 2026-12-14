@@ -5,6 +5,16 @@ description: Ship verified Hermes bytecode patches and asset updates to release 
 
 Over-the-air (OTA) updates let a released NitroUI binary download new application Hermes bytecode, bitmaps, and fonts without a new App Store or Play Store build. `nitro-ota` runs the signature verification, binary patching, content-addressed storage, and crash rollback state machine in shared C++ on iOS and Android.
 
+## Supported providers
+
+`nitro-ota` separates transport and release metadata behind the `UpdateDriver` interface so the same native patcher, store, and rollback engine work across providers.
+
+| Provider | Driver | Status |
+| --- | --- | --- |
+| Callstack OTA | `CallstackOTADriver` | Supported |
+| EAS Update (`expo-updates`) | Expo Updates protocol driver | Coming soon |
+| Hot Updater (`gronxb/hot-updater`) | Hot Updater protocol driver | Coming soon |
+
 ## Install and enable OTA mode
 
 Install `nitro-ota` as a direct app dependency matching your renderer version, then enable OTA mode in `app.json`.
@@ -93,6 +103,18 @@ bun run nitro-ui bundle-ota \
 3. Emits a composed `main.hbc.map` source map for crash symbolication.
 4. Generates `gzip` full launch objects (`objects/<sha256>.gz`) and round-trip-verified `bsdiff-zlib` (`NOTAPAT1`) patches (`patches/<from>_<to>.notapat1`) when a patch is smaller than the configured size ratio threshold.
 5. Reuses unchanged embedded bitmaps and fonts by `(name, scale, sha256)` and writes only new or modified assets under `objects/`.
+
+## Publish with Callstack OTA platform and CLI
+
+Callstack OTA is the currently supported end-to-end backend for `nitro-ota`.
+
+1. **Create your app and channels in the Callstack OTA platform.** Open the Callstack OTA dashboard, create an app matching your `appId` (for example `com.example.app`), and configure release channels such as `staging` and `production`.
+2. **Generate an Ed25519 signing key pair.** Create a signing key (`keyId`, PKCS#8 private key, and base64 32-byte public key) through the platform or CLI. Keep the private key in your CI or platform secrets and copy the `keyId` and base64 public key into your `CallstackOTADriver` config. Add a second entry to `publicKeys` before rotating keys so existing binaries verify catalogs signed with either key.
+3. **Archive each store release's `ota/` directory.** After building your iOS or Android Release binary with `ota.enabled: true`, store the generated `ota/` directory (`embedded.hbc`, `embedded-manifest.json`, `fingerprint.json`) in CI or the platform's build archive so future OTA runs can diff against it.
+4. **Bundle and publish with the Callstack CLI.** Run `nitro-ui bundle-ota` to produce `release-manifest.json`, `objects/`, and `patches/`, then authenticate the Callstack CLI and upload that output directory to the target channel and binary fingerprint (read from `fingerprint.json`).
+5. **Control rollouts from the CLI or dashboard.** Use the Callstack CLI or platform dashboard to adjust `rolloutPercent` (0 to 100), promote a verified release from `staging` to `production`, re-sign quiet channels before catalog expiry, or revoke a broken release to trigger automatic rollback.
+
+Support for **EAS Update (`expo-updates`)** and **Hot Updater (`gronxb/hot-updater`)** drivers is coming soon. Both will reuse `nitro-ui fingerprint`, `nitro-ui bundle-ota`, `OTAClient`, and the native C++ store without changes to your native project setup.
 
 ## Configure the client and check for updates
 
