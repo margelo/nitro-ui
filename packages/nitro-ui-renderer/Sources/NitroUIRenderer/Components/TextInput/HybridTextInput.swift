@@ -207,53 +207,20 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
-  func addOnSubmitEditingListener(listener: any Callback<TextInputChange, Void>) throws -> ListenerSubscription {
-    let id = UUID()
-    submitListeners[id] = listener
-    let remove: any Callback<(), Void> = .native { [weak self] in
-      self?.submitListeners.removeValue(forKey: id)
-    }
-    return ListenerSubscription(remove: remove)
-  }
-
-  /// Submits for a Return press unless a multiline input inserts a line break. Returns whether Return was consumed.
-  private func handleReturn() -> Bool {
-    let behavior = submitBehavior ?? (multiline ? .newline : .blurandsubmit)
-    if multiline && behavior == .newline {
-      return false
-    }
-    finishComposition()
-    emit(Self.getChange(for: view), to: submitListeners)
-    if behavior == .blurandsubmit {
-      view.resignFirstResponder()
-    }
-    return true
-  }
-
-  /// Commits a word that the keyboard is still composing and decides it like a confirmed edit.
-  /// A Return can submit while composition is active, and the submitted text should be final.
-  private func finishComposition() {
-    guard view.markedTextRange != nil else { return }
-    view.unmarkText()
-    didChange()
-  }
-
-  private static func returnKeyType(for hint: TextInputEnterKeyHint?) -> UIReturnKeyType {
-    switch hint {
-    case .done: return .done
-    case .go: return .go
-    case .next: return .next
-    case .search: return .search
-    case .send: return .send
-    case .enter, .previous, nil: return .default
-    }
-  }
-
   func addOnSelectionChangedListener(listener: any Callback<TextInputChange, Void>) throws -> ListenerSubscription {
     let id = UUID()
     selectionListeners[id] = listener
     let remove: any Callback<(), Void> = .native { [weak self] in
       self?.selectionListeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
+  func addOnSubmitEditingListener(listener: any Callback<TextInputChange, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    submitListeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.submitListeners.removeValue(forKey: id)
     }
     return ListenerSubscription(remove: remove)
   }
@@ -288,6 +255,43 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       } catch {
         UIErrorHandler.report(error)
       }
+    }
+  }
+
+  private var resolvedSubmitBehavior: TextInputSubmitBehavior {
+    return submitBehavior ?? (multiline ? .newline : .blurandsubmit)
+  }
+
+  /// Submits for a Return press unless a multiline input inserts a line break. Returns whether Return was consumed.
+  private func handleReturn() -> Bool {
+    let behavior = resolvedSubmitBehavior
+    if multiline && behavior == .newline {
+      return false
+    }
+    commitMarkedText()
+    emit(Self.getChange(for: view), to: submitListeners)
+    if behavior == .blurandsubmit {
+      view.resignFirstResponder()
+    }
+    return true
+  }
+
+  /// Commits a word that the keyboard is still composing and decides it like a confirmed edit.
+  /// A Return can submit while composition is active, and the submitted text should be final.
+  private func commitMarkedText() {
+    guard view.markedTextRange != nil else { return }
+    view.unmarkText()
+    didChange()
+  }
+
+  private static func returnKeyType(for hint: TextInputEnterKeyHint?) -> UIReturnKeyType {
+    switch hint {
+    case .done: return .done
+    case .go: return .go
+    case .next: return .next
+    case .search: return .search
+    case .send: return .send
+    case .enter, .previous, nil: return .default
     }
   }
 
