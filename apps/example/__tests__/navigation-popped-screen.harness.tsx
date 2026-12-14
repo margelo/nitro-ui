@@ -9,6 +9,8 @@ type Routes = { Home: undefined; First: undefined; Second: undefined }
 const Stack = createStackNavigator<Routes>()
 
 type ScreenRecord = {
+  /** The screen's native view controller, which stays the same until the screen unmounts. */
+  controller: ReturnType<typeof useRootContext>
   isMounted: boolean
   isInWindow: () => boolean
   wasInWindowAtUnmount: boolean | undefined
@@ -22,6 +24,7 @@ function createScreens() {
     const navigation = useNavigation<StackNavigationProp<Routes>>()
     useLayoutEffect(() => {
       const record: ScreenRecord = {
+        controller: controller,
         isMounted: true,
         isInWindow: () => controller.isViewInWindow,
         wasInWindowAtUnmount: undefined,
@@ -80,5 +83,36 @@ describe('popped stack screen', () => {
     await expectUnmountedOutOfWindow(second)
     await expectUnmountedOutOfWindow(first)
     expect(screens.records.get('Home')?.isMounted).toBe(true)
+  })
+
+  it('stays mounted when another screen is pushed while it leaves', async () => {
+    const screens = await renderStack(['Home', 'First'])
+    const home = screens.records.get('Home')
+    const first = screens.records.get('First')
+    first?.navigation.goBack()
+    await waitFor(() => expect(home?.navigation.getState().routes.length).toBe(1))
+    expect(first?.isInWindow()).toBe(true)
+    home?.navigation.navigate('Second')
+    await expectUnmountedOutOfWindow(first)
+    await waitFor(() => expect(screens.records.get('Second')?.isInWindow()).toBe(true), { timeout: 3000 })
+  })
+
+  it('shows a leaving screen again when its route comes back', async () => {
+    const screens = await renderStack(['Home', 'First'])
+    const home = screens.records.get('Home')
+    const first = screens.records.get('First')
+    const withFirst = home?.navigation.getState()
+    first?.navigation.goBack()
+    await waitFor(() => expect(home?.navigation.getState().routes.length).toBe(1))
+    expect(first?.isInWindow()).toBe(true)
+    if (withFirst !== undefined) home?.navigation.reset(withFirst)
+    await waitFor(() => expect(home?.navigation.getState().routes.length).toBe(2))
+    // Well past the exit animation, the same screen is on top again. The reset gives it a new navigation object, so
+    // the test records it again, with the same controller.
+    await new Promise<void>((resolve) => { setTimeout(resolve, 1500) })
+    const shown = screens.records.get('First')
+    expect(shown?.controller).toBe(first?.controller)
+    expect(shown?.isMounted).toBe(true)
+    expect(shown?.isInWindow()).toBe(true)
   })
 })

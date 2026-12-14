@@ -14,6 +14,9 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   private let navigationController = UINavigationController()
   private let delegate = NavigationControllerDelegate()
   private let modalDelegate = ModalPresentationDelegate()
+  /// The screens in React's order. A closing screen stays here until React removes it.
+  private var children: [HybridNavigationScreen] = []
+  /// The children the stack shows: not closing, and not taken away by native back or a dismissed sheet.
   private var screens: [HybridNavigationScreen] = []
   // Each presented modal sits in its own navigation controller, which shows its title bar.
   private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
@@ -57,10 +60,9 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     guard let screen = child as? HybridNavigationScreen else {
       throw RuntimeError("A navigation stack only accepts navigation screens.")
     }
-    screens.removeAll { $0 === screen }
-    screens.append(screen)
-    screen.parentReference = self
-    updateControllers()
+    children.removeAll { $0 === screen }
+    children.append(screen)
+    show(screen)
   }
 
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
@@ -68,23 +70,55 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     guard let screen = child as? HybridNavigationScreen else {
       throw RuntimeError("A navigation stack only accepts navigation screens.")
     }
-    screens.removeAll { $0 === screen }
-    guard let index = screens.firstIndex(where: { $0 === beforeChild }) else {
+    children.removeAll { $0 === screen }
+    guard let index = children.firstIndex(where: { $0 === beforeChild }) else {
       throw RuntimeError("The screen to insert before is not in this stack.")
     }
-    screens.insert(screen, at: index)
+    children.insert(screen, at: index)
+    show(screen)
+  }
+
+  /// Shows a child at its place in React's order. A closing child only moves among the children.
+  private func show(_ screen: HybridNavigationScreen) {
     screen.parentReference = self
+    screens.removeAll { $0 === screen }
+    if !screen.isClosing {
+      let earlier = children.prefix { $0 !== screen }
+      let position = screens.filter { shown in earlier.contains { $0 === shown } }.count
+      screens.insert(screen, at: position)
+    }
     updateControllers()
   }
 
   func removeChild(child: any HybridViewSpec) throws {
     child.parentReference = nil
     guard let screen = child as? HybridNavigationScreen else { return }
+    children.removeAll { $0 === screen }
     remove(screen)
   }
 
-  /// Takes a screen out of the stack, which animates it out. A closing screen leaves before React removes it.
-  func remove(_ screen: HybridNavigationScreen) {
+  /// A closing screen leaves the shown screens, which animates it out, before React removes it. It is shown again if
+  /// its route comes back while it leaves.
+  func closingChanged(_ screen: HybridNavigationScreen) {
+    if screen.isClosing {
+      remove(screen)
+      return
+    }
+    // UIKit can't push a controller while it pops it, so a screen that comes back then shows once the pop has ended.
+    let coordinator = navigationController.transitionCoordinator
+    if let coordinator, coordinator.viewController(forKey: .from) === screen.viewController.viewController {
+      coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.showAgain(screen) }
+    } else {
+      showAgain(screen)
+    }
+  }
+
+  private func showAgain(_ screen: HybridNavigationScreen) {
+    guard !screen.isClosing, children.contains(where: { $0 === screen }) else { return }
+    show(screen)
+  }
+
+  private func remove(_ screen: HybridNavigationScreen) {
     guard screens.contains(where: { $0 === screen }) else { return }
     screens.removeAll { $0 === screen }
     updateControllers()

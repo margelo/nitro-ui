@@ -94,8 +94,8 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   var isClosing = false {
     didSet {
-      guard isClosing, !oldValue else { return }
-      (parentReference as? HybridNavigationStack)?.remove(self)
+      guard isClosing != oldValue else { return }
+      (parentReference as? HybridNavigationStack)?.closingChanged(self)
     }
   }
 
