@@ -24,6 +24,7 @@
     "networking",
     "storage",
     "builds",
+    "ota-updates",
     "bundler-plugins"
   ]
 }

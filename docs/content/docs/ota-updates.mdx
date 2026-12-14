@@ -1,0 +1,191 @@
+---
+title: Over-the-air updates
+description: Ship verified Hermes bytecode patches and asset updates to release binaries without waiting for store review.
+---
+
+Over-the-air (OTA) updates let a released NitroUI binary download new application Hermes bytecode, bitmaps, and fonts without a new App Store or Play Store build. `nitro-ota` runs the signature verification, binary patching, content-addressed storage, and crash rollback state machine in shared C++ on iOS and Android.
+
+## Install and enable OTA mode
+
+Install `nitro-ota` as a direct app dependency matching your renderer version, then enable OTA mode in `app.json`.
+
+```sh
+bun add nitro-ota
+```
+
+```json
+{
+  "name": "MyApp",
+  "ota": {
+    "enabled": true
+  }
+}
+```
+
+Running `bun add` invokes `nitro-ui prepare` and autolinks `nitro-ota` on both platforms. On iOS, `nitroUIRegisterAppModules()` registers the native OTA host automatically at startup. On Android, `NitroActivity` registers `OTAModule` as an activity initializer and initializes the C++ store lazily once `libNitroUIRuntime.so` is loaded. Rebuild the native app after installing `nitro-ota` or enabling `ota.enabled`.
+
+### What `ota.enabled: true` changes in release builds
+
+Release builds compile React and NitroUI into native code with Static Hermes while loading app code from Hermes bytecode (`main.hbc`). With `ota.enabled: true`:
+
+- The bundler compiles the full public surface of `react`, `react/jsx-runtime`, `react/compiler-runtime`, and your installed `nitro-ui-*` packages into the native static framework unit. Later OTA updates can import framework APIs that were unused in the original store binary.
+- The build writes `fingerprint.json` next to `main.hbc` inside the app package so the native binary knows its own compatibility identity at boot.
+- The build archives `embedded.hbc`, `embedded-manifest.json`, and `fingerprint.json` for later diffing:
+  - Android: `.nitro/android/runtime-build/generated/nitroUI/framework/<variant>/ota/`
+  - iOS: `<DERIVED_FILE_DIR>/ota/`
+
+Archive that `ota/` directory alongside your store build symbols and source maps. You need it as `--base-dir` whenever you build an OTA release targeting that binary.
+
+## Fingerprinting
+
+Every store build gets a deterministic SHA-256 fingerprint per platform. Devices only accept OTA updates whose fingerprint, Static Hermes `frameworkId`, and Hermes bytecode version (`hbcVersion`) match the running binary.
+
+Inspect or compare the current workspace fingerprint with the CLI:
+
+```sh
+bun run nitro-ui fingerprint --platform ios --explain
+bun run nitro-ui fingerprint --platform android --compare path/to/previous/fingerprint.json
+```
+
+What changes a fingerprint:
+
+- Native project files (`Info.plist`, `project.pbxproj`, `AndroidManifest.xml`, Gradle build scripts, Swift, Objective-C++, Kotlin, Java, and C++ sources).
+- Installed native framework packages, `nitro-core`, layout engine, and app-local Nitro modules (`nitro.json`, native sources, and `src/**/*.nitro.ts` specs).
+- Hermes compiler version, `hbcVersion`, Rolldown version, and the Static Hermes `frameworkId`.
+- Embedded `.svg` assets.
+
+What does not change a fingerprint:
+
+- Pure TypeScript and JavaScript app code, plus pure TypeScript helpers inside Nitro modules outside `*.nitro.ts`.
+- iOS `CURRENT_PROJECT_VERSION` and `MARKETING_VERSION` bumps, and Android `versionCode` and `versionName` bumps.
+
+### SVG assets in OTA releases
+
+NitroUI compiles `.svg` files into native vector resources at native build time. `nitro-ui bundle-ota` allows OTA releases to keep referencing unchanged embedded SVGs, and fails the build if an OTA update adds or modifies an `.svg` file. Ship a new store build whenever vector icons change. New or modified bitmaps (`.png`, `.jpg`, `.webp`) and fonts (`.ttf`, `.otf`) are delivered over the air and loaded from disk through `OTAAssetRegistry`.
+
+## Build an OTA release
+
+Pass the archived native `ota/` directory as `--base-dir` to compile a new OTA release:
+
+```sh
+bun run nitro-ui bundle-ota \
+  --platform ios \
+  --base-dir artifacts/ios-1.0.0/ota \
+  --output-dir dist/ota-rel-001 \
+  --release-id rel_001
+```
+
+To generate smaller sibling patches for devices already running a prior OTA release on the same fingerprint, pass `--previous-bundle` one or more times:
+
+```sh
+bun run nitro-ui bundle-ota \
+  --platform ios \
+  --base-dir artifacts/ios-1.0.0/ota \
+  --previous-bundle dist/ota-rel-001/main.hbc \
+  --output-dir dist/ota-rel-002 \
+  --release-id rel_002
+```
+
+`bundle-ota` verifies that the workspace fingerprint, rebuilt Static Hermes `frameworkId`, and pinned `hbcVersion` still match `--base-dir`. It then:
+
+1. Links app JavaScript against the binary's exact static framework contract.
+2. Compiles `main.hbc` once with `hermesc -base-bytecode=<embedded.hbc>` so every device receives one canonical target SHA-256 while maximizing binary similarity.
+3. Emits a composed `main.hbc.map` source map for crash symbolication.
+4. Generates `gzip` full launch objects (`objects/<sha256>.gz`) and round-trip-verified `bsdiff-zlib` (`NOTAPAT1`) patches (`patches/<from>_<to>.notapat1`) when a patch is smaller than the configured size ratio threshold.
+5. Reuses unchanged embedded bitmaps and fonts by `(name, scale, sha256)` and writes only new or modified assets under `objects/`.
+
+## Configure the client and check for updates
+
+Configure `OTA` once at startup with a driver and your Ed25519 public keys, then use `useOTA` (or `OTA` methods directly) in your app.
+
+```ts
+import { CallstackOTADriver, OTA } from 'nitro-ota'
+import { Platform } from 'nitro-ui-core'
+
+OTA.configure({
+  driver: new CallstackOTADriver({
+    appId: 'com.example.app',
+    catalogBaseUrl: 'https://ota.example.com',
+    publicKeys: {
+      k1: '<base64-encoded-32-byte-ed25519-public-key>',
+    },
+  }),
+  platform: Platform.OS === 'android' ? 'android' : 'ios',
+  channel: 'production',
+  onEvent(event) {
+    if (event.type === 'error') {
+      console.warn('OTA error:', event.phase, event.message)
+    }
+  },
+})
+```
+
+In your root component, confirm the running release once your initial screen is healthy:
+
+```tsx
+import { useEffect } from 'react'
+import { useOTA } from 'nitro-ota'
+import { Text, View } from 'nitro-ui-renderer'
+
+export function App() {
+  const { status, checkForUpdate, downloadUpdate, reload, confirmReady } = useOTA({
+    checkOnMount: true,
+    autoDownload: false,
+  })
+
+  useEffect(() => {
+    confirmReady()
+  }, [confirmReady])
+
+  return (
+    <View>
+      <Text>OTA status: {status}</Text>
+      {status === 'available' ? (
+        <Text onPress={() => void downloadUpdate()}>Download update</Text>
+      ) : null}
+      {status === 'ready' ? (
+        <Text onPress={reload}>Restart to apply</Text>
+      ) : null}
+    </View>
+  )
+}
+```
+
+`autoConfirm` defaults to `false` so mounting `useOTA` does not disarm the native crash watchdog before your root screen finishes rendering. Call `confirmReady()` explicitly once startup succeeds, or opt in with `autoConfirm: true`.
+
+## Crash recovery and rollback
+
+`nitro-ota` protects release binaries against broken bundles at every stage of startup:
+
+- **Boot and mount fallback**: If evaluating `main.hbc` or mounting the root view throws, the runtime tears down the failed VM, marks that release failed, tries the previous healthy OTA release, and falls back to the embedded binary if needed.
+- **Native crash-loop protection**: `OTAStore` increments and persists the attempt counter in `resolveBootRelease()` before evaluating an unconfirmed OTA bundle (skipping iOS `ActivePrewarm=1`). After 2 unconfirmed launches, the next boot automatically skips the broken release and rolls back.
+- **Uncaught errors and launch watchdog**: While a newly staged release is unconfirmed, uncaught JS/UI errors (`RuntimeErrorObserver` / `addUncaughtErrorListener`) or a 12-second timeout without `confirmReady()` blocklist the release and trigger a runtime reload into the fallback release.
+- **Emergency revocation**: Listing a release ID in `revokedReleaseIds` inside a signed catalog clears matching running, staged, and previous-healthy pointers. If no older healthy release remains, the device rolls back to the embedded binary.
+
+## Signed catalogs and custom drivers
+
+`CallstackOTADriver` fetches a CDN-cacheable signed JSON envelope at:
+
+```text
+<catalogBaseUrl>/<appId>/<platform>/<channel>/<fingerprint>/catalog.json
+```
+
+The C++ core verifies the RFC 8032 Ed25519 signature against `publicKeys[keyId]` (supporting key rotation with multiple keys), checks that the signed payload scope matches `(appId, platform, channel, fingerprint, frameworkId, hbcVersion)`, enforces `expiresAt` and per-scope monotonic `catalogVersion`, and supports conditional `If-None-Match` / `304 Not Modified` responses.
+
+To integrate a different update backend or protocol later, implement the `UpdateDriver` interface and pass it to `OTA.configure({ driver })`:
+
+```ts
+import type { OTACheckContext, UpdateDriver, UpdatePlan } from 'nitro-ota'
+
+export class CustomDriver implements UpdateDriver {
+  readonly name = 'custom'
+
+  async checkForUpdate(context: OTACheckContext): Promise<UpdatePlan> {
+    // Query your backend using context.state.fingerprint, context.platform, and context.channel.
+    // Return { kind: 'noop' }, { kind: 'rollback', target: 'embedded' }, or { kind: 'update', ... }.
+    return { kind: 'noop' }
+  }
+}
+```
+
+`OTAClient` handles patch selection, gzip/patch decompression, SHA-256 verification, CAS reuse, atomic staging, and garbage collection identically for any `UpdateDriver`.
