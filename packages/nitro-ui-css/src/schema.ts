@@ -325,6 +325,33 @@ function resolveResponsive(value: unknown, context: ResolveRuntimeContext): unkn
   return resolved
 }
 
+/**
+ * Validates a runtime value emitted inside a pre-split dynamic rule so compiled output matches
+ * `compileDeclarations(..., allowReactive = false)` if an untyped caller passes a breakpoint map
+ * or `safeArea` token.
+ */
+export function checkDynamicValue<T>(value: T, key: string): T | undefined {
+  if (typeof value === 'object' && value !== null) {
+    if (isSafeAreaValue(value)) {
+      if (__DEV__) {
+        throw new Error(
+          `Dynamic style rule property "${key}" cannot return a safeArea token. Move safeArea values to a static or variant rule.`,
+        )
+      }
+      return undefined
+    }
+    if (isBreakpointMap(value)) {
+      if (__DEV__) {
+        throw new Error(
+          `Dynamic style rule property "${key}" cannot return a breakpoint map. Move responsive breakpoints to a static or variant rule.`,
+        )
+      }
+      return undefined
+    }
+  }
+  return value
+}
+
 export function packColorIfString(value: unknown): unknown {
   if (typeof value === 'string') {
     return processColor(value)

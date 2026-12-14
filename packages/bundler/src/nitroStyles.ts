@@ -104,6 +104,7 @@ const STATEMENT_LISTS = new Set<string>([
 
 interface HelperNames {
   readonly compiledStyle: string
+  readonly checkDynamic: string
   readonly packColor: string
   readonly packBackground: string
   readonly packBoxShadows: string
@@ -113,6 +114,7 @@ interface HelperNames {
 
 interface UsedHelpers {
   compiledStyle: boolean
+  checkDynamic: boolean
   packColor: boolean
   packBackground: boolean
   packBoxShadows: boolean
@@ -141,6 +143,7 @@ interface DeclarationContext {
   readonly safeAreaStarts: ReadonlySet<number>
   readonly themeParam: string | undefined
   readonly dynamicParams: ReadonlySet<string>
+  readonly isDynamicRule: boolean
 }
 
 interface DeclarationAnalysis {
@@ -155,12 +158,13 @@ interface DeclarationAnalysis {
 }
 
 /**
- * Compiles `nitro-ui-css` stylesheets at build time for native targets:
- * - Pre-splits static and non-responsive rules into `{ layout, style, text }` buckets.
+ * Compiles `nitro-ui-css` stylesheets at build time for NitroUI bundles:
+ * - Pre-splits static and dynamic rules into frozen `{ layout, style, text }` descriptors.
  * - Pre-packs static CSS color literals into `0xRRGGBBAA` integers.
  * - Lowers CSS aliases (`backgroundColor` -> `background`, `borderRadius` -> `cornerRadius`).
- * - Stamps exact `__deps` bitmasks on reactive stylesheets so runtime skips dependency scanning.
- * - Reports unsupported style properties, invalid static colors, and function theme tokens at build time.
+ * - Stamps exact `__deps` bitmasks when all rules are statically analyzable so runtime skips scanning.
+ * - Reports unsupported style properties, invalid static colors, reactive values in dynamic rules,
+ *   and function theme tokens at build time.
  */
 export function nitroStyles(): Plugin {
   return {
@@ -258,6 +262,7 @@ export function nitroStyles(): Plugin {
 
         const helpers: HelperNames = {
           compiledStyle: allocateIdentifier('__nu_cs', usedIdentifiers),
+          checkDynamic: allocateIdentifier('__nu_cd', usedIdentifiers),
           packColor: allocateIdentifier('__nu_pc', usedIdentifiers),
           packBackground: allocateIdentifier('__nu_pb', usedIdentifiers),
           packBoxShadows: allocateIdentifier('__nu_ps', usedIdentifiers),
@@ -266,6 +271,7 @@ export function nitroStyles(): Plugin {
         }
         const usedHelpers: UsedHelpers = {
           compiledStyle: false,
+          checkDynamic: false,
           packColor: false,
           packBackground: false,
           packBoxShadows: false,
@@ -294,6 +300,9 @@ export function nitroStyles(): Plugin {
         const importSpecifiers: string[] = []
         if (usedHelpers.compiledStyle) {
           importSpecifiers.push(`COMPILED_STYLE as ${helpers.compiledStyle}`)
+        }
+        if (usedHelpers.checkDynamic) {
+          importSpecifiers.push(`checkDynamic as ${helpers.checkDynamic}`)
         }
         if (usedHelpers.packColor) {
           importSpecifiers.push(`packColor as ${helpers.packColor}`)
@@ -520,7 +529,7 @@ function isThemeMemberAccess(node: ESTree.Expression, themeParam: string | undef
   return current.type === 'Identifier' && current.name === themeParam
 }
 
-function isStaticallyNonReactive(
+function isGuaranteedNonReactiveValue(
   key: string,
   node: ESTree.Expression,
   ctx: DeclarationContext,
@@ -540,12 +549,42 @@ function isStaticallyNonReactive(
     case 'ObjectExpression':
       return key === 'background' && isLinearGradientObject(expr)
     case 'Identifier':
+      return expr.name === 'undefined' || expr.name === 'NaN' || expr.name === 'Infinity'
+    case 'ConditionalExpression':
       return (
-        expr.name === 'undefined' ||
-        expr.name === 'NaN' ||
-        expr.name === 'Infinity' ||
-        ctx.dynamicParams.has(expr.name)
+        isGuaranteedNonReactiveValue(key, expr.consequent, ctx) &&
+        isGuaranteedNonReactiveValue(key, expr.alternate, ctx)
       )
+    case 'LogicalExpression':
+      return (
+        isGuaranteedNonReactiveValue(key, expr.left, ctx) &&
+        isGuaranteedNonReactiveValue(key, expr.right, ctx)
+      )
+    default:
+      return false
+  }
+}
+
+function isStaticallyNonReactive(
+  key: string,
+  node: ESTree.Expression,
+  ctx: DeclarationContext,
+): boolean {
+  if (isGuaranteedNonReactiveValue(key, node, ctx)) {
+    return true
+  }
+  // Dynamic rules forbid breakpoint maps and safeArea by contract; runtime values from params or
+  // theme tokens can still be pre-split and validated through `checkDynamic(...)`.
+  if (!ctx.isDynamicRule) {
+    return false
+  }
+  const expr = unwrapExpression(node)
+  if (containsSafeAreaReference(expr, ctx.safeAreaStarts)) {
+    return false
+  }
+  switch (expr.type) {
+    case 'Identifier':
+      return ctx.dynamicParams.has(expr.name)
     case 'MemberExpression':
       return isThemeMemberAccess(expr, ctx.themeParam)
     case 'ConditionalExpression':
@@ -738,6 +777,19 @@ function collectColorEditsInValue(
   }
 }
 
+function wrapDynamicCheckIfNeeded(
+  key: string,
+  node: ESTree.Expression,
+  formatted: string,
+  ctx: DeclarationContext,
+): string {
+  if (!ctx.isDynamicRule || isGuaranteedNonReactiveValue(key, node, ctx)) {
+    return formatted
+  }
+  ctx.usedHelpers.checkDynamic = true
+  return `${ctx.helpers.checkDynamic}(${formatted}, ${JSON.stringify(key)})`
+}
+
 function formatPreSplitValue(
   key: string,
   node: ESTree.Expression,
@@ -745,13 +797,14 @@ function formatPreSplitValue(
 ): string {
   const expr = unwrapExpression(node)
   const rawSlice = ctx.code.slice(node.start, node.end)
+  const checkedSlice = wrapDynamicCheckIfNeeded(key, node, rawSlice, ctx)
 
   if (DIRECT_COLOR_KEYS.has(key)) {
     const packed = packColorLiteralOrError(key, expr, ctx.context)
     if (packed !== undefined) return String(packed)
     if (expr.type === 'Literal' && typeof expr.value === 'number') return rawSlice
     ctx.usedHelpers.packColor = true
-    return `${ctx.helpers.packColor}(${rawSlice})`
+    return `${ctx.helpers.packColor}(${checkedSlice})`
   }
 
   if (key === 'background') {
@@ -768,7 +821,7 @@ function formatPreSplitValue(
       return `${ctx.helpers.packBackground}(${rewritten})`
     }
     ctx.usedHelpers.packBackground = true
-    return `${ctx.helpers.packBackground}(${rawSlice})`
+    return `${ctx.helpers.packBackground}(${checkedSlice})`
   }
 
   if (key === 'boxShadow') {
@@ -781,7 +834,7 @@ function formatPreSplitValue(
       return `${ctx.helpers.packBoxShadows}(${rewritten})`
     }
     ctx.usedHelpers.packBoxShadows = true
-    return `${ctx.helpers.packBoxShadows}(${rawSlice})`
+    return `${ctx.helpers.packBoxShadows}(${checkedSlice})`
   }
 
   if (key === 'filter') {
@@ -794,10 +847,10 @@ function formatPreSplitValue(
       return `${ctx.helpers.packFilters}(${rewritten})`
     }
     ctx.usedHelpers.packFilters = true
-    return `${ctx.helpers.packFilters}(${rawSlice})`
+    return `${ctx.helpers.packFilters}(${checkedSlice})`
   }
 
-  return rawSlice
+  return checkedSlice
 }
 
 function gradientHasNonLiteralColor(gradient: ESTree.ObjectExpression): boolean {
@@ -937,14 +990,32 @@ function analyzeDeclarationObject(
 
     const hasPropSafeArea = containsSafeAreaReference(prop.value, ctx.safeAreaStarts)
     if (hasPropSafeArea) {
+      if (ctx.isDynamicRule) {
+        ctx.context.error(
+          `Dynamic style rule property "${key}" cannot return a safeArea token. Move safeArea values to a static or variant rule.`,
+          prop.start,
+        )
+      }
       hasSafeArea = true
       canPreSplit = false
     }
 
     if (isAstBreakpointMap(key, prop.value)) {
+      if (ctx.isDynamicRule) {
+        ctx.context.error(
+          `Dynamic style rule property "${key}" cannot return a breakpoint map. Move responsive breakpoints to a static or variant rule.`,
+          prop.start,
+        )
+      }
       hasBreakpoint = true
       canPreSplit = false
     } else if (isSafeAreaExpression(prop.value, ctx.safeAreaStarts)) {
+      if (ctx.isDynamicRule) {
+        ctx.context.error(
+          `Dynamic style rule property "${key}" cannot return a safeArea token. Move safeArea values to a static or variant rule.`,
+          prop.start,
+        )
+      }
       hasSafeArea = true
       canPreSplit = false
     } else if (!isStaticallyNonReactive(key, prop.value, ctx)) {
@@ -988,22 +1059,17 @@ function analyzeDeclarationObject(
   }
 
   // Only format pre-split bucket expressions (and mark runtime helpers used) if this object
-  // actually qualifies for pre-splitting.
-  if (canPreSplit) {
+  // actually qualifies for pre-splitting (variant bases are merged at runtime, never pre-split).
+  if (canPreSplit && !skipVariantMeta) {
     for (const prop of obj.properties) {
       if (prop.type !== 'Property' || prop.computed || prop.kind !== 'init' || prop.method) continue
       const key = getPropertyKeyName(prop.key)
       if (key === undefined) continue
-      if (
-        skipVariantMeta &&
-        (key === 'variants' || key === 'compoundVariants' || key === 'defaultVariants')
-      ) {
-        continue
-      }
 
       if (LAYOUT_KEYS.has(key)) {
         layout.delete(key)
-        layout.set(key, ctx.code.slice(prop.value.start, prop.value.end))
+        const rawValue = ctx.code.slice(prop.value.start, prop.value.end)
+        layout.set(key, wrapDynamicCheckIfNeeded(key, prop.value, rawValue, ctx))
       } else if (STYLE_KEYS.has(key)) {
         let targetKey: string
         if (key === 'backgroundColor') {
@@ -1050,15 +1116,15 @@ function buildPreSplitDescriptor(
   usedHelpers.compiledStyle = true
   const fields: string[] = [`[${helpers.compiledStyle}]: true`]
   if (analysis.layout.size > 0) {
-    fields.push(`layout: ${formatBucketMap(analysis.layout)}`)
+    fields.push(`layout: Object.freeze(${formatBucketMap(analysis.layout)})`)
   }
   if (analysis.style.size > 0) {
-    fields.push(`style: ${formatBucketMap(analysis.style)}`)
+    fields.push(`style: Object.freeze(${formatBucketMap(analysis.style)})`)
   }
   if (analysis.text.size > 0) {
-    fields.push(`text: ${formatBucketMap(analysis.text)}`)
+    fields.push(`text: Object.freeze(${formatBucketMap(analysis.text)})`)
   }
-  return `{ ${fields.join(', ')} }`
+  return `Object.freeze({ ${fields.join(', ')} })`
 }
 
 function extractSingleReturnedObject(
@@ -1261,6 +1327,7 @@ function transformDefineStylesCall(
     safeAreaStarts: safeAreaStarts,
     themeParam: themeParam,
     dynamicParams: new Set(),
+    isDynamicRule: false,
   }
 
   for (const prop of rulesObj.properties) {
@@ -1283,21 +1350,23 @@ function transformDefineStylesCall(
         ...baseCtx,
         themeParam: dynamicThemeParam,
         dynamicParams: dynamicParams,
+        isDynamicRule: true,
       }
       const returned = extractSingleReturnedObject(ruleValue)
       if (returned === undefined) {
         if (containsSafeAreaReference(ruleValue, safeAreaStarts)) {
-          deps |= STYLE_DEP_SAFE_AREA
+          context.error(
+            'Dynamic style rules cannot return safeArea tokens. Move safeArea values to a static or variant rule.',
+            ruleValue.start,
+          )
         }
-        isFullyAnalyzable = false
         allRulesStaticPreSplit = false
         continue
       }
 
       const analyzed = analyzeDeclarationObject(returned.object, dynCtx, false)
-      if (analyzed.hasBreakpoint) deps |= STYLE_DEP_BREAKPOINT
-      if (analyzed.hasSafeArea) deps |= STYLE_DEP_SAFE_AREA
-      if (!analyzed.isFullyAnalyzable) isFullyAnalyzable = false
+      // Dynamic rules forbid breakpoints/safeArea, so even when an expression cannot be pre-split,
+      // it never adds StyleDep.Breakpoint or StyleDep.SafeArea to the enclosing stylesheet.
 
       if (analyzed.canPreSplit) {
         const descriptorCode = buildPreSplitDescriptor(analyzed, helpers, usedHelpers)
@@ -1386,14 +1455,11 @@ function transformDefineStylesCall(
       continue
     }
 
-    if (containsSafeAreaReference(ruleValue, safeAreaStarts)) {
-      deps |= STYLE_DEP_SAFE_AREA
-    }
     isFullyAnalyzable = false
     allRulesStaticPreSplit = false
   }
 
-  // Fastest path: purely static stylesheet with every rule pre-split into descriptors.
+  // Fastest path: purely static stylesheet with every rule pre-split into frozen descriptors.
   // Eliminates the runtime defineStyles() call completely.
   if (allRulesStaticPreSplit && isFullyAnalyzable && deps === STYLE_DEP_NONE && call.arguments.length === 1) {
     const entries: string[] = []
@@ -1406,7 +1472,7 @@ function transformDefineStylesCall(
     output.overwrite(
       call.start,
       call.end,
-      `${separator}({ __deps: 0, __static: { ${entries.join(', ')} } })`,
+      `${separator}({ __deps: 0, __static: Object.freeze({ ${entries.join(', ')} }) })`,
     )
     return
   }

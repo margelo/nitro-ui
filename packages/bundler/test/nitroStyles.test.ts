@@ -79,8 +79,11 @@ test('pre-splits purely static stylesheets, packs colors, lowers aliases, and dr
 
   expect(code).not.toContain('defineStyles(')
   expect(code).toContain('__deps: 0')
-  expect(code).toContain('__static:')
+  expect(code).toContain('__static: Object.freeze(')
   expect(code).toContain('COMPILED_STYLE')
+  expect(code).toContain('Object.freeze({')
+  expect(code).toContain('checkDynamic(pct, "height")')
+  expect(code).not.toContain('checkDynamic(`${pct}%`')
   expect(code).toContain('background: 0xff0000ff') // #ff0000
   expect(code).toContain('cornerRadius: 12')
   expect(code).toContain('color: 64') // rgba(0, 0, 0, 0.25) -> 0x00000040
@@ -94,21 +97,26 @@ test('pre-splits purely static stylesheets, packs colors, lowers aliases, and dr
   expect(code).not.toContain('borderRadius')
 })
 
-test('stamps exact __deps bitmasks and pre-splits non-responsive rules in theme stylesheets', async () => {
-  const themeOnly = await compileSource(`
+test('lowers aliases/colors in themed rules, pre-splits static & dynamic rules, and stays sound for theme tokens', async () => {
+  const themedWithDynamic = await compileSource(`
     import { defineStyles } from 'nitro-ui-css'
-    export const styles = defineStyles((t: { colors: { bg: string; text: string } }) => ({
-      screen: { flex: 1, backgroundColor: t.colors.bg },
+    export const styles = defineStyles((t: { colors: { bg: string; text: string }; space: { responsive: { sm: number; md: number } } }) => ({
+      divider: { height: 1, backgroundColor: '#e5e5ea' },
+      screen: { flex: 1, backgroundColor: t.colors.bg, padding: t.space.responsive },
       title: { fontSize: 18, color: t.colors.text },
       bar: (pct: number) => ({ width: \`\${pct}%\`, backgroundColor: t.colors.bg }),
     }))
   `)
 
-  expect(themeOnly).toContain('}), 1)')
-  expect(themeOnly).toContain('COMPILED_STYLE')
-  expect(themeOnly).toContain('packColor(t.colors.bg)')
-  expect(themeOnly).toContain('packColor(t.colors.text)')
-  expect(themeOnly).toContain('markDynamicRule')
+  // Static rule inside a theme function is pre-split; dynamic rule is pre-split with checkDynamic + packColor.
+  expect(themedWithDynamic).toContain('COMPILED_STYLE')
+  expect(themedWithDynamic).toContain('packColor(checkDynamic(t.colors.bg, "backgroundColor"))')
+  expect(themedWithDynamic).toContain('markDynamicRule')
+  // Rules referencing `t.*` are NOT assumed non-reactive (e.g. `t.space.responsive` could be a breakpoint map),
+  // so the stylesheet does not stamp `, 1` and lowers aliases in place.
+  expect(themedWithDynamic).not.toContain('}), 1)')
+  expect(themedWithDynamic).toContain('background: t.colors.bg')
+  expect(themedWithDynamic).not.toContain('backgroundColor:')
 
   const fullDeps = await compileSource(`
     import { defineStyles, safeArea } from 'nitro-ui-css'
@@ -134,7 +142,8 @@ test('stamps exact __deps bitmasks and pre-splits non-responsive rules in theme 
     }))
   `)
 
-  expect(fullDeps).toContain('}), 7)')
+  // Variant rules with theme tokens lower aliases and pack color literals without importing unused runtime helpers.
+  expect(fullDeps).not.toContain('nitro-ui-css/runtime')
   expect(fullDeps).toContain('sm: 0xffffffff')
   expect(fullDeps).toContain('md: 0xeeeeeeff')
   expect(fullDeps).toContain('cornerRadius: 12')
@@ -145,20 +154,63 @@ test('stamps exact __deps bitmasks and pre-splits non-responsive rules in theme 
   expect(fullDeps).not.toContain('borderRadius')
 })
 
-test('detects breakpoint and safeArea dependencies inside dynamic style functions', async () => {
+test('fails the build when dynamic style functions use safeArea or breakpoint maps', async () => {
+  await expect(
+    compileSource(`
+      import { defineStyles, safeArea } from 'nitro-ui-css'
+      export const styles = defineStyles({
+        dynamic: (extra: number) => ({
+          paddingTop: safeArea.top.add(extra),
+        }),
+      })
+    `),
+  ).rejects.toThrow('Dynamic style rule property "paddingTop" cannot return a safeArea token.')
+
+  await expect(
+    compileSource(`
+      import { defineStyles } from 'nitro-ui-css'
+      export const styles = defineStyles({
+        dynamic: (wide: boolean) => ({
+          flexDirection: { sm: 'column', md: wide ? 'row' : 'column' },
+        }),
+      })
+    `),
+  ).rejects.toThrow('Dynamic style rule property "flexDirection" cannot return a breakpoint map.')
+
+  await expect(
+    compileSource(`
+      import { defineStyles, safeArea } from 'nitro-ui-css'
+      export const styles = defineStyles({
+        dynamic: (extra: number) => {
+          const top = safeArea.top.add(extra)
+          return { paddingTop: top }
+        },
+      })
+    `),
+  ).rejects.toThrow('Dynamic style rules cannot return safeArea tokens.')
+})
+
+test('does not import nitro-ui-css/runtime for variant-only stylesheets', async () => {
   const code = await compileSource(`
-    import { defineStyles, safeArea } from 'nitro-ui-css'
+    import { defineStyles } from 'nitro-ui-css'
     export const styles = defineStyles({
-      dynamic: (extra: number) => ({
-        paddingTop: safeArea.top.add(extra),
-        flexDirection: { sm: 'column', md: 'row' },
-      }),
+      card: {
+        borderRadius: 12,
+        backgroundColor: '#ffffff',
+        variants: {
+          size: {
+            sm: { padding: 8 },
+            lg: { padding: 16 },
+          },
+        },
+      },
     })
   `)
 
-  // Breakpoint (2) | SafeArea (4) = 6
-  expect(code).toContain('}, 6)')
-  expect(code).not.toContain('markDynamicRule')
+  expect(code).not.toContain('nitro-ui-css/runtime')
+  expect(code).toContain('cornerRadius: 12')
+  expect(code).toContain('background: 0xffffffff')
+  expect(code).toContain('}, 0)')
 })
 
 test('stays conservative for opaque variables, spreads, and shorthand properties', async () => {
