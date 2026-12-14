@@ -138,28 +138,30 @@ export async function buildFullSurfaceFramework(
     throw new Error('No framework packages were resolved for the full-surface static framework build.')
   }
 
-  const entryPrefix = '\0nitro-framework-entry:'
-  const inputs: Record<string, string> = {}
-  const indexToSpecifier = new Map<string, string>()
-  const nameToSpecifier = new Map<string, string>()
-  for (const [index, specifier] of specifiers.entries()) {
-    const chunkName = `specifier-${index}`
-    const virtualId = `${entryPrefix}${index}`
-    inputs[chunkName] = virtualId
-    indexToSpecifier.set(virtualId, specifier)
-    nameToSpecifier.set(chunkName, specifier)
-  }
-
-  const resolveEntries: Plugin = {
-    name: 'nitro-ui-full-surface-framework-entries',
-    async resolveId(source) {
-      const specifier = indexToSpecifier.get(source)
-      if (specifier === undefined) return null
-      const resolved = await this.resolve(specifier, entryPath, { skipSelf: true })
-      if (resolved === null) {
-        throw new Error(`Could not resolve framework specifier ${JSON.stringify(specifier)} from ${entryPath}.`)
-      }
+  // One entry re-exports every specifier as a namespace, so the framework is a single chunk.
+  // Rolldown 1.3 splits a multi-entry build into chunks whose re-export getters can read a
+  // variable declared in another chunk (`return import_Application.Application`), which throws
+  // the first time an app reads that export.
+  const surfaceId = '\0nitro-framework-surface'
+  const namespaces: Record<string, string> = {}
+  const surface = specifiers
+    .map((specifier, index) => {
+      namespaces[specifier] = `s${index}`
+      return `export * as s${index} from ${JSON.stringify(specifier)}`
+    })
+    .join('\n')
+  const resolveSurface: Plugin = {
+    name: 'nitro-ui-full-surface-framework',
+    async resolveId(source, importer) {
+      if (source === surfaceId) return surfaceId
+      if (importer !== surfaceId) return null
+      // Specifiers resolve from the app's entry, like the app's own imports of them.
+      const resolved = await this.resolve(source, entryPath, { skipSelf: true })
+      if (resolved === null) throw new Error(`Could not resolve framework specifier ${JSON.stringify(source)} from ${entryPath}.`)
       return resolved
+    },
+    load(id) {
+      return id === surfaceId ? surface : null
     },
   }
 
@@ -172,53 +174,41 @@ export async function buildFullSurfaceFramework(
   const baseInput = buildOptions(entryPath, frameworkOptions)
   const result = await build({
     ...baseInput,
-    input: inputs,
+    input: { framework: surfaceId },
     preserveEntrySignatures: 'strict',
-    plugins: [resolveEntries, baseInput.plugins],
+    plugins: [resolveSurface, baseInput.plugins],
     write: false,
     output: {
       format: 'cjs',
       sourcemap: false,
       entryFileNames: '[name].js',
-      chunkFileNames: 'shared-[hash].js',
       strictExecutionOrder: true,
       dynamicImportInCjs: false,
+      codeSplitting: false,
     },
   })
 
-  const chunks: OutputChunk[] = []
-  const specifierMap: Record<string, string> = {}
-  for (const output of result.output) {
-    if (output.type !== 'chunk') continue
-    chunks.push(output)
-    if (output.isEntry) {
-      const specifier = nameToSpecifier.get(output.name)
-      if (specifier !== undefined) {
-        specifierMap[specifier] = `./${output.fileName}`
-      }
+  const chunks = result.output.filter((output): output is OutputChunk => output.type === 'chunk')
+  const [chunk] = chunks
+  if (chunks.length !== 1 || chunk === undefined) {
+    throw new Error(`The full-surface static framework build emitted ${chunks.length} chunks instead of one.`)
+  }
+  for (const [specifier, name] of Object.entries(namespaces)) {
+    if (!chunk.exports.includes(name)) {
+      throw new Error(`The full-surface static framework build did not export ${JSON.stringify(specifier)}.`)
     }
   }
-  for (const specifier of specifiers) {
-    if (specifierMap[specifier] === undefined) {
-      throw new Error(`The full-surface static framework build did not emit an entry chunk for ${JSON.stringify(specifier)}.`)
-    }
-  }
-
-  const orderedChunks = chunks.sort((left, right) => left.fileName.localeCompare(right.fileName))
-  const nativeChunks = orderedChunks.map((chunk) => ({
-    fileName: chunk.fileName,
-    code: plainExports(chunk.fileName, chunk.code, chunk.exports),
-    map: null,
-  }))
+  const nativeChunks = [{ fileName: chunk.fileName, code: plainExports(chunk.fileName, chunk.code, chunk.exports), map: null }]
   const frameworkFactories = chunkFactories(nativeChunks).code
   const loaderURL = new URL('./runtime/staticFramework.js', import.meta.url)
   const loader = await readFile(loaderURL, 'utf8')
   const frameworkCode = `${loader}
-const frameworkSpecifiers = Object.assign(Object.create(null), ${JSON.stringify(specifierMap)})
+const frameworkNamespaces = Object.assign(Object.create(null), ${JSON.stringify(namespaces)})
 const requireFrameworkChunk = createChunkLoader({${frameworkFactories}})
 function requireFramework(id) {
-  const mapped = frameworkSpecifiers[id]
-  return requireFrameworkChunk(mapped === undefined ? id : mapped)
+  const namespace = frameworkNamespaces[id]
+  if (namespace === undefined) return requireFrameworkChunk(id)
+  return requireFrameworkChunk(${JSON.stringify(`./${chunk.fileName}`)})[namespace]
 }
 function start(factories, entry) {
   const requireApp = createChunkLoader(factories, requireFramework)
