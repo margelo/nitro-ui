@@ -46,9 +46,9 @@ private constructor(
     editor.onReturn = ::handleReturn
     editor.submitsOnReturn = multiline == false
     // Hardware Enter arrives as a key down and a key up. Submit once and consume both so no newline is inserted.
-    editor.setOnEditorActionListener { _, _, event ->
+    editor.setOnEditorActionListener { _, actionId, event ->
       when {
-        event == null -> handleReturn()
+        event == null -> handleImeAction(actionId)
         event.action != KeyEvent.ACTION_DOWN -> consumesReturn()
         event.repeatCount > 0 -> consumesReturn()
         else -> handleReturn()
@@ -154,12 +154,29 @@ private constructor(
   /** Submits for a Return press unless a multiline input inserts a line break. Returns whether Return was consumed. */
   private fun handleReturn(): Boolean {
     if (consumesReturn() == false) return false
+    emitSubmit()
+    if (resolvedSubmitBehavior() == TextInputSubmitBehavior.BLURANDSUBMIT && editor.hasFocus()) blur()
+    return true
+  }
+
+  /**
+   * Handles a keyboard action key. With no `enterKeyHint` or `submitBehavior`, Android labels the key Next
+   * when a focusable view follows. Submit, then return false so the platform moves focus as it always did.
+   */
+  private fun handleImeAction(actionId: Int): Boolean {
+    val navigates = actionId == EditorInfo.IME_ACTION_NEXT || actionId == EditorInfo.IME_ACTION_PREVIOUS
+    if (navigates && enterKeyHint == null && submitBehavior == null) {
+      emitSubmit()
+      return false
+    }
+    return handleReturn()
+  }
+
+  private fun emitSubmit() {
     editor.finishComposition()
     val change = snapshot()
     val current = submitListeners.toList()
     for (listener in current) listener.callOnUI(change)
-    if (resolvedSubmitBehavior() == TextInputSubmitBehavior.BLURANDSUBMIT && editor.hasFocus()) blur()
-    return true
   }
 
   private fun snapshot() = TextInputChange(text, selectedTextRange, markedTextRange)

@@ -103,7 +103,7 @@ The decision runs synchronously. The keyboard can finish composing a character b
 | `onTextChanged` | `(change: TextInputChange) => void` | Receive text changes, including provisional keyboard input. |
 | `onSelectionChanged` | `(change: TextInputChange) => void` | Receive selection and marked-text changes, including caret moves. |
 | `onSubmitEditing` | `(change: TextInputChange) => void` | Receive a Return press that submits. [Submit on Return](#submit-on-return) |
-| `enterKeyHint` | `'enter' \| 'done' \| 'go' \| 'next' \| 'previous' \| 'search' \| 'send'` | Pick the Return key's label. Defaults to the platform's key. iOS shows its default key for `previous`. |
+| `enterKeyHint` | `'enter' \| 'done' \| 'go' \| 'next' \| 'previous' \| 'search' \| 'send'` | Pick the Return key's label. Defaults to the platform's key. On Android, a field with no `enterKeyHint` or `submitBehavior` whose key reads Next submits and moves focus to the next field. iOS shows its default key for `previous`. |
 | `submitBehavior` | `'submit' \| 'blurAndSubmit' \| 'newline'` | Decide what Return does. Defaults to `blurAndSubmit`, or `newline` for multiline. |
 | `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
