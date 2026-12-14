@@ -36,7 +36,10 @@ export async function selectIOSDevice(root: string): Promise<string> {
     ...phones.result.devices
       .filter((device) => device.hardwareProperties.reality === 'physical' && device.hardwareProperties.platform === 'iOS' && device.connectionProperties.transportType !== undefined)
       .map((device) => ({ title: `${device.deviceProperties.name} (iOS ${device.deviceProperties.osVersionNumber})`, value: device.hardwareProperties.udid })),
-    ...Object.values(simulators.devices).flat().map((device) => ({ title: `${device.name} (simulator)`, value: device.udid })),
+    ...Object.entries(simulators.devices)
+      .filter(([runtime]) => runtime.includes('SimRuntime.iOS-'))
+      .flatMap(([, devices]) => devices)
+      .map((device) => ({ title: `${device.name} (simulator)`, value: device.udid })),
   ]
   return select(choices, 'No iPhone is connected and no simulator is booted. Connect an iPhone or boot a simulator, then run this again.')
 }
