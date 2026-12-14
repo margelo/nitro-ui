@@ -152,12 +152,12 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   override var isClosing: Boolean = false
     set(value) {
-      val closes = value && !field
+      val changed = value != field
       field = value
-      if (closes) onClosing?.invoke()
+      if (changed) onClosingChanged?.invoke()
     }
 
-  internal var onClosing: (() -> Unit)? = null
+  internal var onClosingChanged: (() -> Unit)? = null
 
   private var needsSheetUpdate = false
 
