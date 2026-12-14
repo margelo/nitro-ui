@@ -3,6 +3,7 @@ package com.margelo.nitroui.runtime
 import android.content.ComponentCallbacks2
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -48,23 +49,49 @@ open class NitroActivity : AppCompatActivity() {
     container.doOnLayout {
       AndroidHost.attach(this, ::reload)
       val window = session.window
-      if (window == null) start()
-      else {
+      if (window != null) {
         window.makeKeyAndVisible()
         session.runtime?.setActive(true)
-      }
+      } else if (borrow() == false) start()
     }
   }
 
   private fun start() {
-    if (BuildConfig.DEBUG) DevServerStart.start(this) else startBundled()
+    if (NitroApplication.loadsFromDevServer) DevServerStart.start(this) else startBundled()
   }
 
   private fun startBundled() {
+    val borrowed = session.borrowed
     session.close()
+    if (borrowed) {
+      // A reload replaces the runtime for the whole process, so the application starts the next one.
+      NitroApplication.restart()
+      borrow()
+      return
+    }
     val runtime = JSRuntime(this)
     session.runtime = runtime
+    session.bundleAsset = bundleAsset
     runtime.evaluateAsset(applicationContext.assets, bundleAsset)
+    showWindow()
+  }
+
+  /** Shows the window in the runtime NitroApplication started, which has run the bundle. */
+  private fun borrow(): Boolean {
+    val running = NitroApplication.bundleAsset
+    if (running != null && running != bundleAsset) {
+      Log.w("NitroUI", "NitroApplication runs $running and this Activity runs $bundleAsset, so its runtime stops.")
+      NitroApplication.stop()
+      return false
+    }
+    val runtime = NitroApplication.lend(session) ?: return false
+    session.runtime = runtime
+    session.bundleAsset = bundleAsset
+    showWindow()
+    return true
+  }
+
+  private fun showWindow() {
     val window = HybridApplication.createWindow()
     session.window = window
     window.makeKeyAndVisible()
@@ -90,7 +117,11 @@ open class NitroActivity : AppCompatActivity() {
   override fun onDestroy() {
     session.runtime?.setActive(false)
     super.onDestroy()
-    AndroidHost.detach(this, isChangingConfigurations)
+    // The session ends before or during super.onDestroy(), depending on the Android version.
+    val returned = session.returned
+    // A runtime that went back to NitroApplication keeps its root callback and listeners.
+    AndroidHost.detach(this, isChangingConfigurations || returned)
+    if (returned) NitroApplication.resume()
   }
 
   override fun onTrimMemory(level: Int) {

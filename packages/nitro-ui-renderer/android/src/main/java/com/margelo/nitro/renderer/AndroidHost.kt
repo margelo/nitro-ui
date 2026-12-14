@@ -43,6 +43,15 @@ object AndroidHost {
     attachments[attachment] = Unit
   }
 
+  /** Gives views and modules the application context until an Activity attaches, for JavaScript that starts without one. */
+  fun attachApplication(context: Context) {
+    if (currentActivity != null) return
+    val application = context.applicationContext
+    val wrapper = viewContext
+    if (wrapper == null) viewContext = MutableContextWrapper(application)
+    else wrapper.baseContext = application
+  }
+
   fun attach(activity: FragmentActivity, reload: () -> Unit) {
     check(currentActivity == null || currentActivity === activity) {
       "NitroUI currently supports one Activity per process."

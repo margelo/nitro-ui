@@ -82,6 +82,48 @@ positions across Activity recreation and rebuilds their Fragment hosts. Process
 death starts a new session. Work destined for JavaScript waits while the host is
 detached. Reloading or ending the session closes its native resources.
 
+### Running JavaScript without an Activity
+
+A service can start the application before any Activity exists, for example a media
+browser service that Android Auto binds while the app is closed:
+
+```kotlin
+class PlaybackService : Service() {
+  override fun onCreate() {
+    super.onCreate()
+    StorageModule.initialize(this)
+    NitroApplication.start(this)
+  }
+
+  override fun onDestroy() {
+    NitroApplication.stop()
+    super.onDestroy()
+  }
+}
+```
+
+`NitroApplication.start` runs `main.js`, or the asset passed as `bundleAsset`, in a
+runtime that belongs to the process. While an Activity already runs that bundle, its
+runtime becomes the application's instead, so it also outlives that Activity. A second
+call does nothing, so a service can call it on every request, and
+`NitroApplication.isRunning` tells whether JavaScript is running. A `NitroActivity` with the same `bundleAsset` creates its window in
+that runtime instead of starting a second one. When the Activity finishes, the runtime
+and the bundle's state stay, and the window's `addOnClosedListener` listeners run so
+`registerApp` unmounts its React root. The runtime then collects garbage once, which
+releases the closed window's native views. The next Activity gets a new window from
+`Application.registerRoot`. `NitroApplication.stop` closes the runtime. While an
+Activity shows its window, the runtime ends with that Activity instead. An Activity
+with another `bundleAsset` stops it and starts its own.
+
+Until an Activity shows the window there is no `Window`, so `Screen`, presentations
+and `Application.reloadRuntime` are unavailable. Activity initializers such as
+`nitro-links` and `nitro-mmkv` run when an Activity is created, which is after the
+bundle here, so initialize what the bundle needs before the start, such as
+`StorageModule.initialize(applicationContext)`. Without an Activity nothing reports
+memory pressure to the runtime. Debug builds load JavaScript from the
+dev server through the Activity, so there `start` logs a warning and does nothing. The
+example app's `ExampleStartService` shows the start.
+
 The example application bundles its JavaScript and image assets through Gradle.
 `./gradlew :app:assembleRelease` links the natively compiled React framework
 into `libNitroUIRuntime.so` and packages the app components as Hermes
