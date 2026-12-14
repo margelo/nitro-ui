@@ -93,7 +93,7 @@ namespace margelo::nitro::renderer {
     void removeChild(const ::NitroUIRenderer::HybridViewSpec_cxx& child);
     void afterUpdate();
     void setGestureRecognizers(const swift::Optional<swift::Array<::NitroUIRenderer::HybridGestureRecognizerSpec_cxx>>& gestureRecognizers);
-    ::NitroUIRenderer::HybridAnimatorSpec_cxx animate(double duration, ::NitroUIRenderer::AnimationCurve curve, const Callback<void()>& animations);
+    ::NitroUIRenderer::HybridAnimatorSpec_cxx animate(double duration, ::NitroUIRenderer::AnimationCurve curve, const Callback<void()>& animations, const swift::Optional<::NitroUIRenderer::AnimationOptions>& options);
     ::NitroUIRenderer::HybridAnimatorSpec_cxx animateSpring(double duration, double dampingRatio, const Callback<void()>& animations);
 
   protected:

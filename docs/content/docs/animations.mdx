@@ -66,6 +66,31 @@ function dismiss(view: ViewSpec, onDismissed: () => void) {
 
 `stopAnimation()` moves the view to the values set in the changes callback. `stopAnimation(true)` leaves it where it is. Both call the completions with `false`.
 
+## Repeat an animation
+
+Pass options as the fourth argument of `animate` to play the animation more than once. `repeatCount` is how many times it plays, and `Infinity` repeats it until you stop it. With `autoreverses`, every second play runs backwards. This dot pulses while `active` is true:
+
+```tsx
+function PulsingDot({ active }: { active: boolean }) {
+  const dot = useRef<ViewRef>(null)
+  useEffect(() => {
+    const view = dot.current
+    if (view === null || !active) return
+    const pulse = view.animate(0.6, AnimationCurve.EaseInOut, () => {
+      view.setScale(1.6, 1.6, 1)
+    }, { repeatCount: Infinity, autoreverses: true })
+    pulse.startAnimation()
+    return () => {
+      pulse.stopAnimation(true)
+      view.setScale(1, 1, 1)
+    }
+  }, [active])
+  return <View ref={dot} layout={{ width: 16, height: 16 }} style={{ background: 0x007affff, cornerRadius: 8 }} />
+}
+```
+
+`repeatCount` must be a whole number of at least 1. As in UIKit, the view ends at the values set in the changes callback, even when the last play ran backwards. To end where it started, stop the animation with `stopAnimation(true)` and set the start values, as the cleanup above does. Springs don't repeat.
+
 ## Use a spring
 
 When a card should settle back into position, animate its scale with `animateSpring(duration, dampingRatio, changes)`. Start the resulting animator just as you would a timed animation.

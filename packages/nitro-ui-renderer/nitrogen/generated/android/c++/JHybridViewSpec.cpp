@@ -24,6 +24,7 @@
 #include <NitroUIRenderer/private/JAnimationCurve.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JAnimationOptions.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -263,9 +264,9 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JArrayClass<JHybridGestureRecognizerSpecJavaPart>>> /* gestureRecognizers */)>("setGestureRecognizers");
     __method(_javaPart, gestureRecognizers);
   }
-  jni::local_ref<JHybridAnimatorSpecJavaPart> JHybridViewSpec::animate(jdouble duration, const jni::local_ref<JAnimationCurve>& curve, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& animations) {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JHybridAnimatorSpecJavaPart>(jdouble /* duration */, jni::alias_ref<JAnimationCurve> /* curve */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* animations */)>("animate");
-    auto __result = __method(_javaPart, duration, curve, animations);
+  jni::local_ref<JHybridAnimatorSpecJavaPart> JHybridViewSpec::animate(jdouble duration, const jni::local_ref<JAnimationCurve>& curve, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& animations, const jni::local_ref<JOptional<JAnimationOptions>>& options) {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JHybridAnimatorSpecJavaPart>(jdouble /* duration */, jni::alias_ref<JAnimationCurve> /* curve */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* animations */, jni::alias_ref<JOptional<JAnimationOptions>> /* options */)>("animate");
+    auto __result = __method(_javaPart, duration, curve, animations, options);
     return __result;
   }
   jni::local_ref<JHybridAnimatorSpecJavaPart> JHybridViewSpec::animateSpring(jdouble duration, jdouble dampingRatio, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& animations) {

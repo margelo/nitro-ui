@@ -160,7 +160,7 @@ abstract class HybridViewSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
-  abstract fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>): HybridAnimatorSpec
+  abstract fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>, options: AnimationOptions?): HybridAnimatorSpec
 
   @DoNotStrip
   @Keep

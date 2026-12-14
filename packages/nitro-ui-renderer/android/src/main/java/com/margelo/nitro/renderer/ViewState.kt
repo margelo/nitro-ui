@@ -451,8 +451,12 @@ class ViewState(
     gestures = gestureRecognizers?.takeIf { it.isNotEmpty() }?.let { GestureDispatcher(this, it) }
   }
 
-  override fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>) =
-    HybridAnimator.capture(duration, curve, null, animations)
+  override fun animate(
+    duration: Double,
+    curve: AnimationCurve,
+    animations: Callback<() -> Unit>,
+    options: AnimationOptions?,
+  ) = HybridAnimator.capture(duration, curve, null, animations, AnimationRepetition.of(options))
 
   override fun animateSpring(
     duration: Double,

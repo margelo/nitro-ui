@@ -51,6 +51,8 @@ namespace NitroUIRenderer { class Frame; }
 namespace NitroUIRenderer { class HybridGestureRecognizerSpec_cxx; }
 // Forward declaration of `AnimationCurve` to properly resolve imports.
 namespace NitroUIRenderer { class AnimationCurve; }
+// Forward declaration of `AnimationOptions` to properly resolve imports.
+namespace NitroUIRenderer { class AnimationOptions; }
 // Forward declaration of `Point` to properly resolve imports.
 namespace NitroUIRenderer { class Point; }
 // Forward declaration of `LinearGradientOptions` to properly resolve imports.

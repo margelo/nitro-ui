@@ -9,7 +9,8 @@ import UIKit
 public import NitroModules
 
 public extension View where Self: HybridViewSpec {
-  func animate(duration: Double, curve: AnimationCurve, animations: any NitroModules.Callback<(), Void>) throws -> any HybridAnimatorSpec {
+  func animate(duration: Double, curve: AnimationCurve, animations: any NitroModules.Callback<(), Void>, options: AnimationOptions?) throws -> any HybridAnimatorSpec {
+    let repetition = try AnimationRepetition(options)
     let uiCurve = curve.toUIAnimationCurve()
     let animator = UIViewPropertyAnimator(duration: duration, curve: uiCurve) {
       do {
@@ -19,7 +20,7 @@ public extension View where Self: HybridViewSpec {
       }
     }
     
-    return try HybridAnimator(animator: animator)
+    return try HybridAnimator(animator: animator, repetition: repetition)
   }
   
   func animateSpring(duration: Double, dampingRatio: Double, animations: any NitroModules.Callback<(), Void>) throws -> any HybridAnimatorSpec {

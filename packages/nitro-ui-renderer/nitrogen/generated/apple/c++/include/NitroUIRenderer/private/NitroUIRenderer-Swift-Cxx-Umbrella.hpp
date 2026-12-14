@@ -63,6 +63,7 @@
 #include <NitroUIRenderer/private/Frame-Swift.hpp>
 #include <NitroUIRenderer/private/HybridGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/AnimationCurve-Swift.hpp>
+#include <NitroUIRenderer/private/AnimationOptions-Swift.hpp>
 #include <NitroUIRenderer/private/Point-Swift.hpp>
 #include <NitroUIRenderer/private/LinearGradientOptions-Swift.hpp>
 #include <NitroUIRenderer/private/BoxShadowOptions-Swift.hpp>

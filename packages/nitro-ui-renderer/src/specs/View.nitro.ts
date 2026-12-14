@@ -3,6 +3,7 @@ import type { Frame } from './Frame'
 import type { Corner } from './Corner'
 import type { GestureRecognizer } from './Gestures/GestureRecognizer.nitro'
 import type { AnimationCurve } from './Animations/AnimationCurve'
+import type { AnimationOptions } from './Animations/AnimationOptions'
 import type { Animator } from './Animations/Animator.nitro'
 import type { EdgeInsets } from './EdgeInsets'
 
@@ -124,7 +125,14 @@ export declare class View extends HybridObject {
   setGestureRecognizers(gestureRecognizers?: GestureRecognizer[]): void
   isUserInteractionEnabled: boolean
 
-  animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
+  /**
+   * Animates the changes made in `animations` with a timing curve.
+   * @param duration The duration of one play in seconds.
+   * @param curve The timing curve of each play.
+   * @param animations Callback with the changes to perform.
+   * @param options How often to play the animation, and whether every second play runs backwards.
+   */
+  animate(duration: number, curve: AnimationCurve, animations: () => void, options?: AnimationOptions): Animator
   /**
    * Animated the changes with spring.
    * @param duration The duration of the spring animation in seconds.

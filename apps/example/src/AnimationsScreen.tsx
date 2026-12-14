@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimationCurve, type Animator, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
@@ -72,6 +72,24 @@ function Button({ label, selected = false, onTap }: { label: string; selected?: 
   )
 }
 
+/** A dot that pulses until `active` turns off, with one repeating, autoreversing animation. */
+function PulsingDot({ active }: { active: boolean }) {
+  const dot = useRef<ViewRef>(null)
+  useEffect(() => {
+    const view = dot.current
+    if (view === null || !active) return
+    const pulse = view.animate(0.6, AnimationCurve.EaseInOut, () => {
+      view.setScale(1.6, 1.6, 1)
+    }, { repeatCount: Infinity, autoreverses: true })
+    pulse.startAnimation()
+    return () => {
+      pulse.stopAnimation(true)
+      view.setScale(1, 1, 1)
+    }
+  }, [active])
+  return <View ref={dot} layout={{ width: 16, height: 16 }} style={{ background: blue, cornerRadius: 8 }} />
+}
+
 /** Animates each property the native view supports, one button per property. */
 export function AnimationsScreen() {
   const box = useRef<ViewRef>(null)
@@ -79,6 +97,7 @@ export function AnimationsScreen() {
   const [mode, setMode] = useState<Mode>('timing')
   const current = useRef<Animator | null>(null)
   const [status, setStatus] = useState('Idle')
+  const [pulsing, setPulsing] = useState(false)
   const [measured, setMeasured] = useState('Tap Measure to read the box frame in the window.')
 
   const animate = useCallback((targets: readonly Property[], next: (property: Property) => boolean) => {
@@ -159,6 +178,11 @@ export function AnimationsScreen() {
         </View>
         <Text fontSize={13} color="gray">{`Last animation: ${status}`}</Text>
         <Text fontSize={13} color="gray">{measured}</Text>
+        <View layout={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+          <Button label={pulsing ? 'Stop pulse' : 'Pulse'} selected={pulsing} onTap={() => setPulsing((current) => !current)} />
+          <PulsingDot active={pulsing} />
+        </View>
+        <Text fontSize={13} color="gray">{"animate(0.6, EaseInOut, changes, { repeatCount: Infinity, autoreverses: true })"}</Text>
       </ScrollViewContent>
     </ScrollView>
   )
