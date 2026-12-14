@@ -134,6 +134,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setSheetCornerRadius(sheetCornerRadius);
   }
 
+  bool HybridNavigationScreenSpecSwift::getIsClosing() {
+    return _swiftPart.getIsClosing();
+  }
+
+  void HybridNavigationScreenSpecSwift::setIsClosing(bool isClosing) {
+    return _swiftPart.setIsClosing(isClosing);
+  }
+
   // Methods
 
   // Constructor
@@ -163,6 +171,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &HybridNavigationScreenSpecSwift::getSheetCornerRadius, &HybridNavigationScreenSpecSwift::setSheetCornerRadius);
+      clazz.registerHybridProperty("isClosing", &HybridNavigationScreenSpecSwift::getIsClosing, &HybridNavigationScreenSpecSwift::setIsClosing);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);
     });
     return hybridClass;

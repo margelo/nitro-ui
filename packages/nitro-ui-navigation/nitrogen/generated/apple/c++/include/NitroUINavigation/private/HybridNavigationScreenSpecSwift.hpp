@@ -85,6 +85,8 @@ namespace margelo::nitro::navigation {
     void setSheetGrabberVisible(const swift::Optional<bool>& sheetGrabberVisible);
     swift::Optional<double> getSheetCornerRadius();
     void setSheetCornerRadius(const swift::Optional<double>& sheetCornerRadius);
+    bool getIsClosing();
+    void setIsClosing(bool isClosing);
     // Methods
     // Constructor
     static ::NitroUINavigation::HybridNavigationScreenSpec_cxx constructor();

@@ -29,6 +29,7 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var sheetInitialDetentIndex: Double? { get set }
   var sheetGrabberVisible: Bool? { get set }
   var sheetCornerRadius: Double? { get set }
+  var isClosing: Bool { get set }
 
   // Methods
 

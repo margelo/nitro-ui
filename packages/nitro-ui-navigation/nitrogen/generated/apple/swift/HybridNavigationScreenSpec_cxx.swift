@@ -265,6 +265,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.sheetCornerRadius = sheetCornerRadius
   }
 
+  public final func getIsClosing() -> Bool {
+    let value = __implementation.isClosing
+    return value
+  }
+
+  public final func setIsClosing(isClosing: Bool) -> Void {
+    __implementation.isClosing = isClosing
+  }
+
   // Methods
 
   // Constructor

@@ -20,11 +20,93 @@ type NavigatorProps = DefaultNavigatorOptions<
   StackNavigationOptions, {}, StackNavigationProp<ParamListBase>
 > & StackRouterOptions
 
-function StackNavigator(props: NavigatorProps) {
-  const { state, navigation, descriptors, render } = useNavigationBuilder<
+type Routes = StackNavigationState<ParamListBase>['routes']
+type StackDescriptors = ReturnType<typeof useStackNavigationBuilder>['descriptors']
+type StackDescriptor = StackDescriptors[string]
+
+type ShownScreens = {
+  routes: Routes
+  descriptors: StackDescriptors
+  /** Popped screens whose views are still animating out of the window. */
+  closing: StackDescriptor[]
+}
+
+function useStackNavigationBuilder(props: NavigatorProps) {
+  return useNavigationBuilder<
     StackNavigationState<ParamListBase>, StackRouterOptions,
     StackActionHelpers<ParamListBase>, StackNavigationOptions, {}
   >(StackRouter, props)
+}
+
+/**
+ * The screens that are still closing once the routes change. A pop keeps the popped screens, so they can animate out
+ * with their content. Any other change ends the closing screens.
+ */
+function closingScreens(previous: ShownScreens, routes: Routes): StackDescriptor[] {
+  if (previous.routes === routes) return previous.closing
+  const isPop = routes.length < previous.routes.length && routes.every((route, index) => previous.routes[index]?.key === route.key)
+  if (!isPop) return []
+  const popped = previous.routes.slice(routes.length).flatMap((route) => previous.descriptors[route.key] ?? [])
+  return [...popped, ...previous.closing]
+}
+
+/** Renders the stack's routes, and keeps popped screens mounted until their views have left the window. */
+function StackScreens({ routes, descriptors }: { routes: Routes; descriptors: StackDescriptors }) {
+  const [shown, setShown] = useState<ShownScreens>({ routes: routes, descriptors: descriptors, closing: [] })
+  if (shown.routes !== routes || shown.descriptors !== descriptors) {
+    // The popped routes' descriptors are only in the previous render's props.
+    setShown({ routes: routes, descriptors: descriptors, closing: closingScreens(shown, routes) })
+  }
+  const removeClosing = (key: string) => {
+    setShown((current) => ({ ...current, closing: current.closing.filter((descriptor) => descriptor.route.key !== key) }))
+  }
+  const open = routes.map((route) => {
+    const descriptor = descriptors[route.key]
+    if (descriptor === undefined) {
+      throw new Error(`Missing descriptor for ${route.name}`)
+    }
+    return renderScreen(descriptor, undefined)
+  })
+  const closing = shown.closing.map((descriptor) => renderScreen(descriptor, () => removeClosing(descriptor.route.key)))
+  return [...open, ...closing]
+}
+
+/** Renders a route's screen. A closing screen gets `onExited`, called once its view has left the window. */
+function renderScreen(descriptor: StackDescriptor, onExited: (() => void) | undefined) {
+  const { route, options } = descriptor
+  const title = options.title ?? route.name
+  const headerShown = options.headerShown ?? true
+  const presentation = options.presentation ?? 'card'
+  const { sheetAllowedDetents, sheetGrabberVisible, sheetCornerRadius } = options
+  // Native code only takes numbers, so 'last' is sent as -1.
+  const sheetInitialDetentIndex = options.sheetInitialDetentIndex === 'last' ? -1 : options.sheetInitialDetentIndex
+  const androidBackTransition = options.androidBackTransition ?? defaultBackTransition
+  return (
+    <StackScreen
+      key={route.key}
+      title={title}
+      headerShown={headerShown}
+      headerTintColor={options.headerTintColor}
+      presentation={presentation}
+      onAndroidBackPress={options.onAndroidBackPress}
+      androidBackTransition={androidBackTransition}
+      sharedElementId={options.sharedElementId}
+      sheetAllowedDetents={sheetAllowedDetents}
+      sheetInitialDetentIndex={sheetInitialDetentIndex}
+      sheetGrabberVisible={sheetGrabberVisible}
+      sheetCornerRadius={sheetCornerRadius}
+      tabBarImage={undefined}
+      tabBarSFSymbol={undefined}
+      tabBarBadge={undefined}
+      onExited={onExited}
+    >
+      {descriptor.render()}
+    </StackScreen>
+  )
+}
+
+function StackNavigator(props: NavigatorProps) {
+  const { state, navigation, descriptors, render } = useStackNavigationBuilder(props)
   const parent = useRootContext()
   const [stack] = useState(() => new NavigationStack())
 
@@ -40,42 +122,11 @@ function StackNavigator(props: NavigatorProps) {
     }
   }, [stack, parent, navigation, state.key])
 
-  const screens = state.routes.map((route) => {
-    const descriptor = descriptors[route.key]
-    if (descriptor === undefined) {
-      throw new Error(`Missing descriptor for ${route.name}`)
-    }
-    const title = descriptor.options.title ?? route.name
-    const headerShown = descriptor.options.headerShown ?? true
-    const presentation = descriptor.options.presentation ?? 'card'
-    const { sheetAllowedDetents, sheetGrabberVisible, sheetCornerRadius } = descriptor.options
-    // Native code only takes numbers, so 'last' is sent as -1.
-    const sheetInitialDetentIndex = descriptor.options.sheetInitialDetentIndex === 'last' ? -1 : descriptor.options.sheetInitialDetentIndex
-    const element = descriptor.render()
-    const androidBackTransition = descriptor.options.androidBackTransition ?? defaultBackTransition
-    return (
-      <StackScreen
-        key={route.key}
-        title={title}
-        headerShown={headerShown}
-        headerTintColor={descriptor.options.headerTintColor}
-        presentation={presentation}
-        onAndroidBackPress={descriptor.options.onAndroidBackPress}
-        androidBackTransition={androidBackTransition}
-        sharedElementId={descriptor.options.sharedElementId}
-        sheetAllowedDetents={sheetAllowedDetents}
-        sheetInitialDetentIndex={sheetInitialDetentIndex}
-        sheetGrabberVisible={sheetGrabberVisible}
-        sheetCornerRadius={sheetCornerRadius}
-        tabBarImage={undefined}
-        tabBarSFSymbol={undefined}
-        tabBarBadge={undefined}
-      >
-        {element}
-      </StackScreen>
-    )
-  })
-  const content = <NativeStackHost stack={stack} layout={{ flex: 1 }}>{screens}</NativeStackHost>
+  const content = (
+    <NativeStackHost stack={stack} layout={{ flex: 1 }}>
+      <StackScreens routes={state.routes} descriptors={descriptors} />
+    </NativeStackHost>
+  )
   return render(content)
 }
 

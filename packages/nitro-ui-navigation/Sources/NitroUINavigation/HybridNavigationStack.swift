@@ -78,8 +78,15 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   }
 
   func removeChild(child: any HybridViewSpec) throws {
-    screens.removeAll { $0 === child }
     child.parentReference = nil
+    guard let screen = child as? HybridNavigationScreen else { return }
+    remove(screen)
+  }
+
+  /// Takes a screen out of the stack, which animates it out. A closing screen leaves before React removes it.
+  func remove(_ screen: HybridNavigationScreen) {
+    guard screens.contains(where: { $0 === screen }) else { return }
+    screens.removeAll { $0 === screen }
     updateControllers()
   }
 

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { useEffectEvent, useLayoutEffect, useState, type ReactNode } from 'react'
 import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
@@ -21,6 +21,7 @@ export function StackScreen({
   tabBarImage,
   tabBarSFSymbol,
   tabBarBadge,
+  onExited,
 }: {
   children: ReactNode
   title: string
@@ -37,6 +38,8 @@ export function StackScreen({
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  /** Set when the stack navigator closes this screen. Called once its view has left the window, so it can unmount. */
+  onExited?: (() => void) | undefined
 }) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
@@ -50,6 +53,18 @@ export function StackScreen({
     screen.androidBackTransition = androidBackTransition
     return () => { screen.androidBackTransition = undefined }
   }, [screen, androidBackTransition])
+  const isClosing = onExited !== undefined
+  const exited = useEffectEvent(() => onExited?.())
+  useLayoutEffect(() => {
+    if (!isClosing) return
+    // Native back can have taken the screen out of the window already.
+    if (!screen.viewController.isViewInWindow) {
+      exited()
+      return
+    }
+    const subscription = screen.viewController.addOnViewRemovedFromWindowListener(() => exited())
+    return () => subscription.remove()
+  }, [screen, isClosing])
   return (
     <ViewControllerContext.Provider value={screen.viewController}>
       <NativeScreenHost
@@ -66,6 +81,7 @@ export function StackScreen({
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
         tabBarBadge={tabBarBadge}
+        isClosing={isClosing}
         layout={{ position: 'absolute', top: 0, left: 0, width: size.width, height: size.height }}
       >
         {children}

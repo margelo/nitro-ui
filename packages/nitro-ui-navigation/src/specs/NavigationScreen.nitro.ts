@@ -51,4 +51,9 @@ export declare class NavigationScreen extends View {
   sheetGrabberVisible: boolean | undefined
   /** The corner radius of a modal sheet's top corners. */
   sheetCornerRadius: number | undefined
+  /**
+   * Whether the stack is closing this screen. Setting it takes the screen out of its stack, which animates it out,
+   * while React keeps it mounted. Its stack removes it again when React does.
+   */
+  isClosing: boolean
 }
