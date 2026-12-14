@@ -246,7 +246,9 @@ private constructor(
         TextInputEnterKeyHint.PREVIOUS -> EditorInfo.IME_ACTION_PREVIOUS
         TextInputEnterKeyHint.SEARCH -> EditorInfo.IME_ACTION_SEARCH
         TextInputEnterKeyHint.SEND -> EditorInfo.IME_ACTION_SEND
-        TextInputEnterKeyHint.ENTER, null -> EditorInfo.IME_ACTION_UNSPECIFIED
+        // A plain Enter key. UNSPECIFIED would let single-line fields swap it for Next or Done.
+        TextInputEnterKeyHint.ENTER -> EditorInfo.IME_ACTION_NONE
+        null -> EditorInfo.IME_ACTION_UNSPECIFIED
       }
 
     fun create(multiline: Boolean): HybridTextInput {
