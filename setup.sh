@@ -1,0 +1,1 @@
+bun install --frozen-lockfile --ignore-scripts > "${EVIDENCE_DIR:-/tmp}/install.log" 2>&1 || bun install --ignore-scripts > "${EVIDENCE_DIR:-/tmp}/install2.log" 2>&1; echo install-exit=$?

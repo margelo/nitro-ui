@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/stylingScenario.test.ts 2>&1 | tail -n 60
