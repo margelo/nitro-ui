@@ -2,6 +2,7 @@
 #include <NitroModules/GlobalErrorHandler.hpp>
 #include <NitroModules/NitroDefines.hpp>
 #include <NitroModules/ThreadUtils.hpp>
+#include <NitroUIRuntimeCxx/RuntimeErrorObserver.hpp>
 #include <cassert>
 #include <stdexcept>
 #include <thread>
@@ -60,7 +61,9 @@ void AndroidDispatcher::runAsync(std::function<void()>&& function) {
     try {
       dispatcher->withJSEntry(*dispatcher->_runtime, std::move(task));
     } catch (...) {
-      GlobalErrorHandler::reportError(ErrorSource::JSCallback, std::current_exception());
+      auto caught = std::current_exception();
+      reportRuntimeError("JSCallback", caught);
+      GlobalErrorHandler::reportError(ErrorSource::JSCallback, caught);
     }
   });
 }
@@ -110,10 +113,13 @@ void AndroidDispatcher::drainMicrotasks(jsi::Runtime& runtime) noexcept {
       if (runtime.drainMicrotasks())
         return;
     } catch (...) {
-      GlobalErrorHandler::reportError(ErrorSource::Microtask, std::current_exception());
+      auto caught = std::current_exception();
+      reportRuntimeError("Microtask", caught);
+      GlobalErrorHandler::reportError(ErrorSource::Microtask, caught);
     }
   }
   auto error = std::make_exception_ptr(std::runtime_error("Stopped draining microtasks after 255 attempts."));
+  reportRuntimeError("Microtask", error);
   GlobalErrorHandler::reportError(ErrorSource::Microtask, error);
 }
 } // namespace margelo::nitro::runtime

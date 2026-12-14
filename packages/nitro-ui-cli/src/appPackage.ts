@@ -1,6 +1,15 @@
 import { join } from 'node:path'
+import { z } from 'zod'
 import { writeChanged } from './files'
 import type { NativeModule } from './nativeModules'
+import { readPackageManifest } from './packageDirectory'
+
+const iosInitializerSymbol = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'Use a C symbol name for nitroUI.ios.appInitializer.')
+const iosModulePackageSchema = z.object({
+  nitroUI: z.object({
+    ios: z.object({ appInitializer: iosInitializerSymbol.optional() }).optional(),
+  }).optional(),
+})
 
 export async function writeAppPackage(root: string, modules: NativeModule[]): Promise<void> {
   const packages = [
@@ -10,7 +19,15 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
     { wrapper: 'nitro-networking', product: 'NitroUINetworking' },
     { wrapper: 'nitro-ui-dev', product: 'NitroUIDev' },
   ]
-  for (const module of modules) packages.push({ wrapper: module.wrapper, product: module.name })
+  const iosInitializers: string[] = []
+  for (const module of modules) {
+    packages.push({ wrapper: module.wrapper, product: module.name })
+    const packagePath = join(module.directory, 'package.json')
+    const manifestContents = await readPackageManifest(packagePath)
+    const parsed = iosModulePackageSchema.parse(manifestContents)
+    const symbol = parsed.nitroUI?.ios?.appInitializer
+    if (symbol !== undefined) iosInitializers.push(symbol)
+  }
   const dependencies = packages.map((item) => `    .package(path: "../native/${item.wrapper}")`)
   const products = packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`)
   const manifest = `
@@ -38,11 +55,14 @@ ${products.join(',\n')}
 )
 `.trim()
   const includes = modules.map((module) => `#include <${module.name}/${module.name}Autolinking.hpp>`)
+  const initializerDeclarations = iosInitializers.map((symbol) => `extern "C" void ${symbol}(void);`)
   const registrations = modules.map((module) => `    margelo::nitro::${module.namespace}::registerHybridClasses();`)
+  for (const symbol of iosInitializers) registrations.push(`    ${symbol}();`)
   const source = `
 #include "NitroUIApp.h"
 #include <mutex>
 ${includes.join('\n')}
+${initializerDeclarations.join('\n')}
 
 void nitroUIRegisterAppModules(void) {
   static std::once_flag once;

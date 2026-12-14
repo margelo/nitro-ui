@@ -24,7 +24,7 @@ internal fun <G : HybridGestureRecognizerSpec> G.shouldBegin(
   val accepted = try {
     predicate?.callSync(this, view) ?: true
   } catch (error: Throwable) {
-    GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+    UIErrorObserver.report(error)
     false
   }
   return accepted && isEnabled && state == GestureRecognizerState.POSSIBLE

@@ -72,7 +72,7 @@ final class HybridImageFactory: HybridImageFactorySpec {
     }
   }
   static func hasResource(name: String) throws -> Bool {
-    return BundledImage.load(named: name, traits: .current) != nil
+    return BundledImage.hasResource(named: name, traits: .current)
   }
 
   /**

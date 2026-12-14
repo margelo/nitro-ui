@@ -14,6 +14,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.HybridApplication
+import com.margelo.nitro.renderer.OTAAssetRegistry
 
 /** Hosts a JS application whose runtime survives Activity recreation. */
 open class NitroActivity : AppCompatActivity() {
@@ -56,18 +57,46 @@ open class NitroActivity : AppCompatActivity() {
     }
   }
 
+  override fun onStart() {
+    super.onStart()
+    notifyForegroundLaunchIfNeeded()
+  }
+
   private fun start() {
     if (BuildConfig.DEBUG) DevServerStart.start(this) else startBundled()
   }
 
   private fun startBundled() {
     session.close()
-    val runtime = JSRuntime(this)
-    session.runtime = runtime
-    runtime.evaluateAsset(applicationContext.assets, bundleAsset)
-    val window = HybridApplication.createWindow()
+    val (bundle, window) =
+      OTABootCoordinator.bootWithFallback(
+        embeddedAssetName = bundleAsset,
+        isDebug = BuildConfig.DEBUG,
+        cleanupFailedAttempt = { session.close() },
+      ) { descriptor ->
+        val runtime = JSRuntime(this)
+        session.runtime = runtime
+        val filePath = descriptor.filePath
+        if (filePath != null) {
+          runtime.evaluateFile(filePath, descriptor.sourceURL)
+        } else {
+          runtime.evaluateAsset(applicationContext.assets, bundleAsset, descriptor.sourceURL)
+        }
+        HybridApplication.createWindow()
+      }
+    session.activeBundle = bundle
     session.window = window
     window.makeKeyAndVisible()
+    notifyForegroundLaunchIfNeeded()
+  }
+
+  private fun notifyForegroundLaunchIfNeeded() {
+    if (BuildConfig.DEBUG) return
+    if (!::session.isInitialized || session.notifiedForegroundLaunch) return
+    val bundle = session.activeBundle ?: return
+    if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+    session.notifiedForegroundLaunch = true
+    OTABootCoordinator.provider?.notifyForegroundLaunch(bundle)
   }
 
   private fun reload() {
@@ -78,6 +107,7 @@ open class NitroActivity : AppCompatActivity() {
     }
     lifecycle.removeObserver(reloadOnStart)
     session.runtime?.setActive(false)
+    OTAAssetRegistry.clearCaches()
     for (fragment in supportFragmentManager.fragments) {
       val transaction = supportFragmentManager.beginTransaction()
       transaction.remove(fragment)
@@ -102,5 +132,13 @@ open class NitroActivity : AppCompatActivity() {
   override fun onLowMemory() {
     super.onLowMemory()
     session.runtime?.handleMemoryPressure()
+  }
+
+  companion object {
+    var otaBundleProvider: OTABundleProvider?
+      get() = OTABootCoordinator.provider
+      set(value) {
+        OTABootCoordinator.provider = value
+      }
   }
 }

@@ -71,4 +71,7 @@ declare global {
     /** Enqueues a callback on the Hermes job queue. */
     enqueueJob(callback: () => void): void
   }
+
+  /** Native uncaught error reporter installed by the runtime host for OTA launch monitoring. */
+  var __nitroUIReportUncaughtError: ((source: string, message: string) => void) | undefined
 }

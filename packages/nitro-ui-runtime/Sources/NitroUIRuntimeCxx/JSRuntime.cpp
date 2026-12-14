@@ -10,6 +10,7 @@
 #include <NitroModules/InstallNitro.hpp>
 #include <NitroUILayout/InstallHermesBindings.hpp>
 #include <NitroUIRuntimeCxx/JSRuntime.hpp>
+#include <NitroUIRuntimeCxx/RuntimeErrorObserver.hpp>
 #include <NitroUIRuntimeCxx/StaticFramework.h>
 #include <exception>
 #include <hermes/hermes.h>
@@ -52,6 +53,17 @@ JSRuntime::JSRuntime()
     _dispatcher->withJSEntry(*_runtime, [&] {
       nitro::layout::installHermesBindings(*_runtime);
       nitro::install(*_runtime, _dispatcher);
+      auto reportFn = jsi::Function::createFromHostFunction(
+          *_runtime,
+          jsi::PropNameID::forAscii(*_runtime, "__nitroUIReportUncaughtError"),
+          2,
+          [](jsi::Runtime& rt, const jsi::Value&, const jsi::Value* args, size_t count) -> jsi::Value {
+            std::string source = (count > 0 && args[0].isString()) ? args[0].asString(rt).utf8(rt) : "JS";
+            std::string message = (count > 1 && args[1].isString()) ? args[1].asString(rt).utf8(rt) : "Unknown JS error";
+            reportRuntimeErrorMessage(source.c_str(), message.c_str());
+            return jsi::Value::undefined();
+          });
+      _runtime->global().setProperty(*_runtime, "__nitroUIReportUncaughtError", std::move(reportFn));
     });
 
     // Register the shared HybridClass descriptors once for all runtimes.

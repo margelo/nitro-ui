@@ -2,6 +2,7 @@
 #include <NitroModules/GlobalErrorHandler.hpp>
 #include <NitroModules/NitroDefines.hpp>
 #include <NitroModules/ThreadUtils.hpp>
+#include <NitroUIRuntimeCxx/RuntimeErrorObserver.hpp>
 #include <cassert>
 #include <dispatch/dispatch.h>
 #include <stdexcept>
@@ -46,7 +47,9 @@ void NitroUIDispatcher::runAsync(std::function<void()>&& function) {
     try {
       dispatcher->withJSEntry(*dispatcher->_runtime, task);
     } catch (...) {
-      nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::JSCallback, std::current_exception());
+      auto caught = std::current_exception();
+      reportRuntimeError("JSCallback", caught);
+      nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::JSCallback, caught);
     }
   });
 }
@@ -105,13 +108,17 @@ void NitroUIDispatcher::drainMicrotasks(jsi::Runtime& runtime) noexcept {
     } catch (...) {
       // Hermes can stop at a throwing job. Report it independently of the
       // entry's result, then resume the remaining jobs.
-      nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::Microtask, std::current_exception());
+      auto caught = std::current_exception();
+      reportRuntimeError("Microtask", caught);
+      nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::Microtask, caught);
     }
   }
   try {
     throw std::runtime_error("Stopped draining microtasks after 255 attempts!");
   } catch (...) {
-    nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::Microtask, std::current_exception());
+    auto caught = std::current_exception();
+    reportRuntimeError("Microtask", caught);
+    nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::Microtask, caught);
   }
 }
 

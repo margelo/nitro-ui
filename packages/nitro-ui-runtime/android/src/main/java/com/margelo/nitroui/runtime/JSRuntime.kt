@@ -18,6 +18,7 @@ class JSRuntime(context: Context) : AutoCloseable {
     checkMainThread()
     HybridNetworking.initialize(context)
     mHybridData = initHybrid()
+    setErrorObserverEnabledNative(OTABootCoordinator.provider != null)
     RuntimeResources.setActive(true)
   }
 
@@ -29,10 +30,10 @@ class JSRuntime(context: Context) : AutoCloseable {
   }
 
   /** Runs the asset [name] from [assets], mapped from the APK when it is stored uncompressed. */
-  fun evaluateAsset(assets: AssetManager, name: String): String {
+  fun evaluateAsset(assets: AssetManager, name: String, sourceURL: String = "app:///$name"): String {
     checkMainThread()
     check(mHybridData.isValid) { "The JavaScript runtime is closed." }
-    return evaluateAssetNative(assets, name)
+    return evaluateAssetNative(assets, name, sourceURL)
   }
 
   internal fun setActive(active: Boolean) {
@@ -69,12 +70,24 @@ class JSRuntime(context: Context) : AutoCloseable {
 
   private external fun evaluateFileNative(path: String, sourceURL: String): String
 
-  private external fun evaluateAssetNative(assets: AssetManager, name: String): String
+  private external fun evaluateAssetNative(assets: AssetManager, name: String, sourceURL: String): String
 
   companion object {
     init {
       RuntimeLibrary.load()
     }
+
+    @JvmStatic
+    internal fun onNativeRuntimeError(source: String, message: String) {
+      OTABootCoordinator.reportUncaughtError(source, message)
+    }
+
+    internal fun syncErrorObserver(enabled: Boolean) {
+      setErrorObserverEnabledNative(enabled)
+    }
+
+    @JvmStatic
+    private external fun setErrorObserverEnabledNative(enabled: Boolean)
   }
 }
 
@@ -87,11 +100,20 @@ internal object RuntimeLibrary {
 
   fun load() = library.value
 
+  fun isLoaded(): Boolean = library.isInitialized()
+
   /** Starts loading the library in the background, so creating the first runtime does not wait for it. */
   fun preload() {
     if (library.isInitialized()) return
     // NativeLoader initialization is not thread-safe, so only the library load leaves this thread.
     NativeLoader.initIfUninitialized(SystemDelegate())
     thread(name = "NitroUILibrary") { runCatching { library.value } }
+  }
+}
+
+/** Public entry point for native modules whose JNI symbols live in `libNitroUIRuntime.so`. */
+object NitroRuntimeLibrary {
+  fun ensureLoaded() {
+    RuntimeLibrary.load()
   }
 }

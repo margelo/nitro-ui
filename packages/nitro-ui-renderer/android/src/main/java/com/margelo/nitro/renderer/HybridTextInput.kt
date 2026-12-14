@@ -34,7 +34,7 @@ private constructor(
         try {
           callback.callSync(edit)
         } catch (error: Throwable) {
-          GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+          UIErrorObserver.report(error)
           current
         }
       }

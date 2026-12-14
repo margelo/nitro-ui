@@ -22,7 +22,19 @@ internal object AssetFonts {
     val context = AndroidHost.context
     val resources = context.resources
     val id = resources.getIdentifier(name, "font", context.packageName)
-    require(id != 0) { "Font asset $name is missing from the app's resources. Import the font file and rebuild the app." }
-    return resources.getFont(id)
+    if (id != 0) return resources.getFont(id)
+    val otaFile = OTAAssetRegistry.provider?.resolveFont(name)
+    if (otaFile != null) {
+      val typeface = Typeface.createFromFile(otaFile)
+      registered[name] = typeface
+      return typeface
+    }
+    throw IllegalArgumentException(
+      "Font asset $name is missing from the app's resources. Import the font file and rebuild the app."
+    )
+  }
+
+  internal fun clearCache() {
+    registered.clear()
   }
 }

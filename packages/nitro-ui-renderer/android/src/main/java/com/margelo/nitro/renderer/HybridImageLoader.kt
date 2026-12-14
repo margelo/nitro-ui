@@ -154,7 +154,7 @@ private constructor(
         RuntimeResources.whenActive {
           val view = target.get()
           if (view != null && requests[view] === token)
-            GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+            UIErrorObserver.report(error)
         }
       }
     }

@@ -78,7 +78,7 @@ class ViewState(
         layoutNode.layoutIfNeeded()
       } catch (error: Throwable) {
         // A measure function or a view can throw. No JavaScript call is on the stack here to take the error.
-        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+        UIErrorObserver.report(error)
       }
     }
   }

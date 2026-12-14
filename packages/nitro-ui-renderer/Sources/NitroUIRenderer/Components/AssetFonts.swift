@@ -1,10 +1,15 @@
 internal import CoreText
+internal import Foundation
 internal import NitroModules
 internal import UIKit
 
 enum AssetFonts {
   // The UIKit renderer accesses the font cache on the main thread.
   private static var descriptors: [String: CTFontDescriptor] = [:]
+
+  static func clearCache() {
+    descriptors.removeAll()
+  }
 
   static func registerFont(name: String, data: Data) throws {
     guard let descriptor = CTFontManagerCreateFontDescriptorFromData(data as CFData) else {
@@ -17,16 +22,22 @@ enum AssetFonts {
     let descriptor: CTFontDescriptor
     if let cached = descriptors[name] {
       descriptor = cached
-    } else {
-      guard let asset = NSDataAsset(name: name) else {
-        throw RuntimeError("Font asset \(name) is missing from the app's asset catalog. Import the font file and rebuild the app.")
-      }
+    } else if let asset = NSDataAsset(name: name) {
       let data = asset.data as CFData
       guard let loaded = CTFontManagerCreateFontDescriptorFromData(data) else {
         throw RuntimeError("Font asset \(name) could not be decoded.")
       }
       descriptors[name] = loaded
       descriptor = loaded
+    } else if let fontURL = OTAAssetRegistry.provider?.resolveFont(named: name) {
+      let data = try Data(contentsOf: fontURL) as CFData
+      guard let loaded = CTFontManagerCreateFontDescriptorFromData(data) else {
+        throw RuntimeError("OTA font asset \(name) could not be decoded.")
+      }
+      descriptors[name] = loaded
+      descriptor = loaded
+    } else {
+      throw RuntimeError("Font asset \(name) is missing from the app's asset catalog. Import the font file and rebuild the app.")
     }
     let font = CTFontCreateWithFontDescriptor(descriptor, size, nil)
     return font as UIFont
