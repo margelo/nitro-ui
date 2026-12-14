@@ -405,26 +405,9 @@ these native edit events. Replacements are deferred until composition ends;
 equal text updates preserve the native selection and composition.
 
 `onSubmitEditing` receives the same snapshot when Return submits. `enterKeyHint`
-sets the Return key's label (`enter`, `done`, `go`, `next`, `previous`, `search`
-or `send`; iOS has no `previous` key, and Android multiline inputs show the hint only when Return submits). `submitBehavior` decides what Return does:
-`blurAndSubmit` submits and ends editing, `submit` keeps focus, and `newline`
-inserts a line break without submitting. Single-line inputs default to
-`blurAndSubmit` and treat `newline` as `submit`; multiline inputs default to
-`newline`. A Return that only confirms keyboard composition does not submit. A
-word still being composed when Return submits is committed first, so
-`setText('')` in `onSubmitEditing` clears the input right away.
-
-```tsx
-<TextInput
-  multiline
-  placeholder="Message"
-  enterKeyHint="send"
-  submitBehavior="submit"
-  onSubmitEditing={(change) => {
-    send(change.text);
-  }}
-/>;
-```
+sets the Return key's label, and `submitBehavior` (`blurAndSubmit`, `submit` or
+`newline`) decides what Return does.
+[Submit on Return](../../docs/content/docs/components/text-input.mdx#submit-on-return)
 
 Inputs default to 44 points high, or 120 for multiline. Override their dimensions
 with `layout`. Overflow defaults to `hidden` to keep text inside the input's
