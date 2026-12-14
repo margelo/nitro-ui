@@ -71,6 +71,7 @@ release = app / "android/app/src/release"
 kotlin = release / "java/com/margelo/nitroui/example"
 kotlin.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(sources / "BenchmarkSnapshot.kt", kotlin / "BenchmarkSnapshot.kt")
+shutil.copyfile(sources / "BenchmarkApplicationStart.kt", kotlin / "BenchmarkApplicationStart.kt")
 shutil.copyfile(sources / "BenchmarkInteraction.kt", kotlin / "BenchmarkInteraction.kt")
 shutil.copyfile(sources / "BenchmarkPaintActivity.kt", kotlin / "BenchmarkPaintActivity.kt")
 suite_sha = suite_digest(workload)
@@ -89,6 +90,7 @@ xml.mkdir(parents=True, exist_ok=True)
   <application android:networkSecurityConfig="@xml/benchmark_network">
     <activity android:name=".BenchmarkPaintActivity" android:exported="true" android:permission="android.permission.DUMP"
       android:theme="@style/NitroUIExampleLaunchTheme" />
+    <receiver android:name=".BenchmarkApplicationStart" android:exported="true" android:permission="android.permission.DUMP" />
     <receiver android:name=".BenchmarkInteraction" android:exported="true" android:permission="android.permission.DUMP" />
     <receiver android:name=".BenchmarkSnapshot" android:exported="true" android:permission="android.permission.DUMP" />
   </application>

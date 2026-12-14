@@ -3,7 +3,7 @@ import { driveInteraction } from './drive'
 
 const argsSchema = z.tuple([
   z.string(), z.enum(['com.margelo.nitroui.example.baseline', 'com.margelo.nitroui.example.candidate']),
-  z.string(), z.coerce.number().int().positive().optional(), z.enum(['timing', 'counters', 'suite', 'paint']).optional(),
+  z.string(), z.coerce.number().int().positive().optional(), z.enum(['timing', 'counters', 'suite', 'paint', 'application-start']).optional(),
 ])
 const [serial, applicationId, output, readPasses = 128, mode = 'timing'] = argsSchema.parse(process.argv.slice(2))
 const measurePaint = mode === 'suite' || mode === 'paint'
@@ -151,6 +151,47 @@ async function paintSnapshot(firstName: string, readyName: string, colorScheme: 
     await Bun.sleep(100)
   }
   throw new Error(`The SDK did not produce ${firstName} and ${readyName} in ${colorScheme} mode`)
+}
+
+const applicationStartSchema = z.object({ pid: z.number().int().positive(), startMs: z.number().positive(), running: z.literal(true) })
+const applicationStateSchema = z.object({ pid: z.number().int().positive(), running: z.literal(true), windowShown: z.literal(true) })
+
+async function askApplicationStart(...extras: string[]) {
+  const receiver = `${applicationId}/com.margelo.nitroui.example.BenchmarkApplicationStart`
+  const response = await adb('shell', 'am', 'broadcast', '--include-stopped-packages', '--receiver-foreground', '-n', receiver, ...extras)
+  const result = /^Broadcast completed: result=0(?:, data="(.+)")?$/m.exec(response)
+  if (result === null) throw new Error(`Android rejected the application start request: ${response.slice(0, 300)}`)
+  const data = result[1]
+  if (data === undefined) return undefined
+  const json: unknown = JSON.parse(data)
+  return json
+}
+
+/**
+ * Times `NitroApplication.start` in a new process that has no Activity. Afterwards it opens the Activity and checks
+ * that the same process shows a window and ran the bundle once. The host's port is not forwarded, so the fixture stays idle.
+ * @returns The duration, or undefined when this revision has no `NitroApplication`.
+ */
+async function measureApplicationStart() {
+  await adb('shell', 'am', 'force-stop', applicationId)
+  const started = await askApplicationStart()
+  if (started === undefined) return undefined
+  const start = applicationStartSchema.parse(started)
+  await adb('shell', 'am', 'start', '-W', '-n', `${applicationId}/com.margelo.nitroui.example.MainActivity`)
+  const deadline = performance.now() + 8_000
+  let state: z.infer<typeof applicationStateSchema> | undefined
+  while (state === undefined && performance.now() < deadline) {
+    const reply = await askApplicationStart('--ez', 'state', 'true')
+    const parsed = applicationStateSchema.safeParse(reply)
+    if (parsed.success) state = parsed.data
+    else await Bun.sleep(100)
+  }
+  if (state === undefined) throw new Error('The Activity did not show a window after NitroApplication.start')
+  if (state.pid !== start.pid) throw new Error('The Activity opened in another process than NitroApplication.start')
+  const log = await adb('logcat', '-d', `--pid=${start.pid}`)
+  const runs = log.split('\n').filter((line) => line.includes('Benchmark bundle ran')).length
+  if (runs !== 1) throw new Error(`Expected the bundle to run once for the service start and its Activity, it ran ${runs} times`)
+  return start.startMs
 }
 
 type Snapshot = Awaited<ReturnType<typeof snapshotAtOrAfter>>
@@ -354,6 +395,15 @@ const receiver = Bun.serve({
     }
   },
 })
+
+if (mode === 'application-start') {
+  const applicationStartMs = await measureApplicationStart()
+  if (applicationStartMs === undefined) throw new Error('This revision has no NitroApplication to start')
+  const serialized = JSON.stringify({ metrics: { applicationStartMs: applicationStartMs } })
+  await Bun.write(output, serialized)
+  await receiver.stop()
+  process.exit(0)
+}
 
 const devicePort = 'tcp:9875'
 const deadline = setTimeout(() => completion.resolve(new Error('Release benchmark timed out')), 120_000)
