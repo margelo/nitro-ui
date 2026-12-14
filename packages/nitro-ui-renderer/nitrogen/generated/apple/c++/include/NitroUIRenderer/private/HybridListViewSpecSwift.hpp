@@ -70,6 +70,7 @@ namespace margelo::nitro::renderer {
     void setContentPadding(const ::NitroUIRenderer::EdgeInsets& padding);
     void setOnStartReached(double threshold, const swift::Optional<Callback<void(double)>>& callback);
     void setOnEndReached(double threshold, const swift::Optional<Callback<void(double)>>& callback);
+    void setStickyItemIds(const swift::Array<swift::String>& ids);
     void applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied);
     void clearDataSource();
     // Constructor

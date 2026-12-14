@@ -18,9 +18,9 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JEdgeInsets.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double.hpp>
-#include <NitroUIRenderer/private/JListItemDescriptor.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroUIRenderer/private/JListItemDescriptor.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
 #include <NitroUIRenderer/private/JHybridViewSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -51,6 +51,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setContentPadding", &JHybridListViewSpec::setContentPadding);
       clazz.registerHybridMethod("setOnStartReached", &JHybridListViewSpec::setOnStartReached);
       clazz.registerHybridMethod("setOnEndReached", &JHybridListViewSpec::setOnEndReached);
+      clazz.registerHybridMethod("setStickyItemIds", &JHybridListViewSpec::setStickyItemIds);
       clazz.registerHybridMethod("applySnapshot", &JHybridListViewSpec::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &JHybridListViewSpec::clearDataSource);
       clazz.registerHybridConstructor(&JHybridListViewSpec::constructor);
@@ -147,6 +148,10 @@ namespace margelo::nitro::renderer {
   void JHybridListViewSpec::setOnEndReached(jdouble threshold, const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>>& callback) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* threshold */, jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>> /* callback */)>("setOnEndReached");
     __method(_javaPart, CxxPart::getClass(), threshold, callback);
+  }
+  void JHybridListViewSpec::setStickyItemIds(const jni::local_ref<jni::JArrayClass<jni::JString>>& ids) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<jni::JString>> /* ids */)>("setStickyItemIds");
+    __method(_javaPart, CxxPart::getClass(), ids);
   }
   void JHybridListViewSpec::applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JListItemDescriptor>> /* items */, jboolean /* animated */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>> /* renderer */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* onApplied */)>("applySnapshot");

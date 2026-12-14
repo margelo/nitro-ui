@@ -95,7 +95,7 @@ class FakeLabel extends FakeView {
   constructor() { super('text') }
 }
 
-class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setOnEndReached' | 'setOnStartReached' | 'setRefreshControl'> {
+class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setOnEndReached' | 'setOnStartReached' | 'setRefreshControl' | 'setStickyItemIds'> {
   showsVerticalScrollIndicator = true
   showsHorizontalScrollIndicator = true
   descriptors: ListItemDescriptor[] = []
@@ -142,6 +142,13 @@ class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapsh
   }
   setOnEndReached(threshold: number, callback: ((distance: number) => void) | undefined) {
     this.endReached = callback === undefined ? undefined : { threshold: threshold, callback: callback }
+  }
+  stickyItemIds: string[] = []
+  /** Native `setStickyItemIds` calls made by the List. */
+  stickyUpdates = 0
+  setStickyItemIds(ids: string[]) {
+    this.stickyItemIds = ids
+    this.stickyUpdates += 1
   }
   refreshCallback: (() => void) | undefined
   setRefreshControl(onRefresh: () => void) { this.refreshCallback = onRefresh }

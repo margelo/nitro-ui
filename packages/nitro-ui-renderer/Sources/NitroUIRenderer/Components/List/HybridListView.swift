@@ -69,6 +69,10 @@ final class HybridListView: HybridListViewSpec {
     view.collectionView.setOnEndReached(threshold: threshold, callback: callback)
   }
 
+  func setStickyItemIds(ids: [String]) throws {
+    view.collectionView.setStickyItemIds(ids)
+  }
+
   func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws {
     let list = view.collectionView
     guard list.isHorizontal == false else { return }

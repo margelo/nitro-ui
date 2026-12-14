@@ -104,10 +104,13 @@ export function ListScreen() {
   const getSnapshot = useCallback(() => dataSource.getSnapshot(), [dataSource])
   const snapshot = useSyncExternalStore(subscribe, getSnapshot)
   const nextInsertedId = useRef(0)
+  const [stickyHeaders, setStickyHeaders] = useState<{ type: 'header'; key: string }[]>([])
   const insertRow = useCallback(() => {
     const key = `inserted-${nextInsertedId.current}`
     nextInsertedId.current += 1
     dataSource.insertItem(0, { key: key, type: 'header', data: { title: 'Inserted header' } })
+    // Inserted headers stay at the top of the vertical list once they are scrolled past.
+    setStickyHeaders(headers => [{ type: 'header', key: key }, ...headers])
   }, [dataSource])
   const updateRow = useCallback(() => {
     if (dataSource.itemCount === 0) return
@@ -227,6 +230,7 @@ export function ListScreen() {
             refreshControl={horizontal ? undefined : { refreshing: refreshing, onRefresh: refreshRows }}
             horizontal={horizontal}
             anchorItem={anchor}
+            stickyItems={stickyHeaders}
             onEndReached={showFewerItems ? loadNextPage : undefined}
             showsVerticalScrollIndicator={showIndicators}
             showsHorizontalScrollIndicator={showIndicators}

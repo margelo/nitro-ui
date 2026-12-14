@@ -37,6 +37,12 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
    * requests a new anchor. Removing the prop cancels it.
    */
   anchorItem?: Pick<ListItem<Types>, 'type' | 'key'> & { alignment?: number }
+  /**
+   * Rows of a vertical list that stay at its top edge once they are scrolled past, such as section headers.
+   * The last one scrolled past is shown, and the next one pushes it out. The list renders a second copy of the
+   * row for this, so state inside the row is not shared with the copy.
+   */
+  stickyItems?: readonly Pick<ListItem<Types>, 'type' | 'key'>[]
   /** Renders each item type using its corresponding payload type. */
   renderers: ListRenderers<Types>
   /**

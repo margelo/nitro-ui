@@ -26,6 +26,7 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
   func setContentPadding(padding: EdgeInsets) throws -> Void
   func setOnStartReached(threshold: Double, callback: (any Callback<(/* distance */ Double), Void>)?) throws -> Void
   func setOnEndReached(threshold: Double, callback: (any Callback<(/* distance */ Double), Void>)?) throws -> Void
+  func setStickyItemIds(ids: [String]) throws -> Void
   func applySnapshot(items: [ListItemDescriptor], animated: Bool, renderer: any Callback<(/* cellId */ Double, /* container */ (any HybridViewSpec), /* itemId */ String, /* index */ Double), Void>, onApplied: any Callback<(), Void>) throws -> Void
   func clearDataSource() throws -> Void
 
