@@ -12,6 +12,7 @@ def suite_digest(workload):
     files.extend(sorted(path for path in (directory / "assets").iterdir() if path.is_file()))
     files.extend([
         workload, directory / "entry.tsx",
+        app / ANDROID_SOURCES / "BenchmarkApplicationStart.kt",
         app / ANDROID_SOURCES / "BenchmarkInteraction.kt",
         app / ANDROID_SOURCES / "BenchmarkPaintActivity.kt",
         app / ANDROID_SOURCES / "BenchmarkSnapshot.kt",

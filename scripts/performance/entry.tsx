@@ -80,6 +80,9 @@ function BenchmarkRoot() {
   return harness ? <HarnessRoot /> : <PaintContent />
 }
 
+// The host counts this line to check that an Activity showed its window in the runtime NitroApplication started.
+console.log('Benchmark bundle ran')
+
 Application.registerRoot((scene) => {
   PerformanceAnalytics.init({
     host: resultHost,
