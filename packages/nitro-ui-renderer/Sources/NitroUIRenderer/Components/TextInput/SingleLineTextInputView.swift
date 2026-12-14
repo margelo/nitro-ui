@@ -3,6 +3,7 @@ internal import UIKit
 final class SingleLineTextInputView: UITextField, NativeTextInput, UITextFieldDelegate {
   var contentInsets: UIEdgeInsets = .zero
   var onBeforeTextChange: ((NSRange, String) -> Bool)?
+  var onReturn: (() -> Bool)?
   private var onChange: (() -> Void)?
 
   var inputText: String {
@@ -21,6 +22,11 @@ final class SingleLineTextInputView: UITextField, NativeTextInput, UITextFieldDe
 
   func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
     return onBeforeTextChange?(range, string) ?? true
+  }
+
+  func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+    _ = onReturn?()
+    return false
   }
 
   func textFieldDidChangeSelection(_ textField: UITextField) {

@@ -48,8 +48,10 @@ internal class TextInputConnection(
 
   override fun finishComposingText() = mutate { super.finishComposingText() }
 
-  override fun commitText(text: CharSequence?, newCursorPosition: Int) = mutate {
-    super.commitText(text, newCursorPosition)
+  override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
+    // Some keyboards commit a newline for their Return key instead of sending an editor action.
+    if (text?.toString() == "\n" && editor.onReturn?.invoke() == true) return true
+    return mutate { super.commitText(text, newCursorPosition) }
   }
 
   override fun deleteSurroundingText(beforeLength: Int, afterLength: Int) = mutate {
