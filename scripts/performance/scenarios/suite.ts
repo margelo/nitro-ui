@@ -11,7 +11,12 @@ import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
-import { prepareCssListUpdate, prepareCssMount, prepareCssThemeSwitch } from './styling'
+import {
+  prepareCssListUpdate,
+  prepareCssMount,
+  prepareCssStaticMount,
+  prepareCssThemeSwitch,
+} from './styling'
 
 export function registerSuite(nonce: string) {
   const measuredScenarios = [
@@ -29,6 +34,7 @@ export function registerSuite(nonce: string) {
     })],
     ['css-mount-raw', () => prepareCssMount('raw')],
     ['css-mount-compiled', () => prepareCssMount('compiled')],
+    ['css-mount-static', prepareCssStaticMount],
     ['css-theme-switch', prepareCssThemeSwitch],
     ['css-list-update', prepareCssListUpdate],
   ] as const

@@ -9,7 +9,7 @@ import time
 
 WORKLOADS = [
     "mount", "update", "list-equivalent-update", "text-update-label", "text-update-core-text",
-    "css-mount-raw", "css-mount-compiled", "css-theme-switch", "css-list-update",
+    "css-mount-raw", "css-mount-compiled", "css-mount-static", "css-theme-switch", "css-list-update",
 ]
 INTERACTIONS = ["self-sizing-input"]
 # The commit after each display link callback draws that callback's edit. A frame that draws two edits counts once.
