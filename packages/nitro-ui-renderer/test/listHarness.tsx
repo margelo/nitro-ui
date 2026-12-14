@@ -95,7 +95,7 @@ class FakeLabel extends FakeView {
   constructor() { super('text') }
 }
 
-class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setRefreshControl'> {
+class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setOnEndReached' | 'setOnStartReached' | 'setRefreshControl'> {
   showsVerticalScrollIndicator = true
   showsHorizontalScrollIndicator = true
   descriptors: ListItemDescriptor[] = []
@@ -134,6 +134,14 @@ class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapsh
     if (item === undefined || render === undefined) throw new Error('Missing list snapshot')
     this.cells.set(cellId, { content: content, itemId: item.id })
     render(cellId, content, item.id, index)
+  }
+  startReached?: { threshold: number; callback: (distance: number) => void }
+  endReached?: { threshold: number; callback: (distance: number) => void }
+  setOnStartReached(threshold: number, callback: ((distance: number) => void) | undefined) {
+    this.startReached = callback === undefined ? undefined : { threshold: threshold, callback: callback }
+  }
+  setOnEndReached(threshold: number, callback: ((distance: number) => void) | undefined) {
+    this.endReached = callback === undefined ? undefined : { threshold: threshold, callback: callback }
   }
   refreshCallback: (() => void) | undefined
   setRefreshControl(onRefresh: () => void) { this.refreshCallback = onRefresh }

@@ -55,6 +55,20 @@ final class HybridListView: HybridListViewSpec {
     view.collectionView.setAnchorItemId(id, alignment: fraction)
   }
 
+  func setOnStartReached(threshold: Double, callback: (any Callback<Double, Void>)?) throws {
+    guard threshold.isFinite, threshold >= 0 else {
+      throw RuntimeError("List onStartReachedThreshold must be finite and non-negative.")
+    }
+    view.collectionView.setOnStartReached(threshold: threshold, callback: callback)
+  }
+
+  func setOnEndReached(threshold: Double, callback: (any Callback<Double, Void>)?) throws {
+    guard threshold.isFinite, threshold >= 0 else {
+      throw RuntimeError("List onEndReachedThreshold must be finite and non-negative.")
+    }
+    view.collectionView.setOnEndReached(threshold: threshold, callback: callback)
+  }
+
   func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws {
     let list = view.collectionView
     guard list.isHorizontal == false else { return }

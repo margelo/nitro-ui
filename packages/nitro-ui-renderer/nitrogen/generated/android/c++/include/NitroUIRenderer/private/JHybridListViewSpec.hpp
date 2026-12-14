@@ -23,6 +23,7 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JEdgeInsets.hpp>
+#include <NitroUIRenderer/private/JCallback_void_double.hpp>
 #include <NitroUIRenderer/private/JListItemDescriptor.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
@@ -95,6 +96,8 @@ namespace margelo::nitro::renderer {
     void setEstimatedItemSize(const jni::local_ref<JOptional<jni::JDouble>>& size);
     void setAnchorItemId(const jni::local_ref<JOptional<jni::JString>>& id, const jni::local_ref<JOptional<jni::JDouble>>& alignment);
     void setContentPadding(const jni::local_ref<JEdgeInsets>& padding);
+    void setOnStartReached(jdouble threshold, const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>>& callback);
+    void setOnEndReached(jdouble threshold, const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>>& callback);
     void applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied);
     void clearDataSource();
 

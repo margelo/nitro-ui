@@ -8,7 +8,7 @@ import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
 import type { SharedViewProps } from '../View'
 import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
-import { ListHost } from './ListHost'
+import { ListHost, type ListEdgeObserver } from './ListHost'
 
 type CellSlot<Types> = {
   id: number
@@ -59,6 +59,23 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
   contentPadding?: Partial<EdgeInsets>
   /** Called when the native content offset changes. */
   onScroll?: (event: ScrollEvent) => void
+  /**
+   * Called once when the scroll position comes within `onStartReachedThreshold` of the first row, for example to
+   * load earlier rows. Called again after the position has left the threshold or the row count has changed.
+   * The list checks the distance natively and only calls JavaScript when the start is reached.
+   */
+  onStartReached?: (info: { distanceFromStart: number }) => void
+  /** Distance from the start in viewport lengths. Defaults to 0.5. Zero means the leading edge. */
+  onStartReachedThreshold?: number
+  /**
+   * Called once when the scroll position comes within `onEndReachedThreshold` of the last row, for example to
+   * load the next page. Rows that do not fill the viewport are at their end. Called again after the position has
+   * left the threshold or the row count has changed. The list checks the distance natively and only calls
+   * JavaScript when the end is reached.
+   */
+  onEndReached?: (info: { distanceFromEnd: number }) => void
+  /** Distance from the end in viewport lengths. Defaults to 0.5. Zero means the trailing edge. */
+  onEndReachedThreshold?: number
   /** Enables native pull-to-refresh on vertical lists. Removing it disables the gesture. */
   refreshControl?: RefreshControl
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
@@ -84,12 +101,20 @@ function ListCell<Types>({ entry, index, renderers }: {
   return useMemo(() => renderItem(renderers, entry.item, index), [entry, index, renderers])
 }
 
+function validateThreshold(name: string, threshold: number | undefined) {
+  if (threshold !== undefined && (Number.isFinite(threshold) === false || threshold < 0)) {
+    throw new RangeError(`List ${name} must be finite and non-negative.`)
+  }
+}
+
 /** A recycling native list driven by stable, typed data-source snapshots. */
 export function List<Types>(props: ListProps<Types>) {
   const estimate = props.estimatedItemSize
   if (estimate !== undefined && (Number.isFinite(estimate) === false || estimate <= 0)) {
     throw new RangeError('List estimatedItemSize must be a positive, finite number.')
   }
+  validateThreshold('onStartReachedThreshold', props.onStartReachedThreshold)
+  validateThreshold('onEndReachedThreshold', props.onEndReachedThreshold)
   const [instance, setInstance] = useState(() => ({ dataSource: props.dataSource, key: 0 }))
   if (instance.dataSource !== props.dataSource) {
     setInstance({ dataSource: props.dataSource, key: instance.key + 1 })
@@ -101,8 +126,25 @@ export function List<Types>(props: ListProps<Types>) {
 function ListInstance<Types>(props: ListProps<Types>) {
   // The React Compiler skips this component, because it changes the slots Map in place.
   'use no memo'
-  const { dataSource, renderers, anchorItem, horizontal = false, onScroll, layout, ...viewProps } = props
+  const {
+    dataSource, renderers, anchorItem, horizontal = false, onScroll, layout,
+    onStartReached, onStartReachedThreshold = 0.5, onEndReached, onEndReachedThreshold = 0.5, ...viewProps
+  } = props
   const listRef = useOnScroll<ListView>(onScroll)
+  const startReached = useMemo((): ListEdgeObserver | undefined => {
+    if (onStartReached === undefined) return undefined
+    return {
+      threshold: onStartReachedThreshold,
+      callback: (distance) => onStartReached({ distanceFromStart: distance }),
+    }
+  }, [onStartReached, onStartReachedThreshold])
+  const endReached = useMemo((): ListEdgeObserver | undefined => {
+    if (onEndReached === undefined) return undefined
+    return {
+      threshold: onEndReachedThreshold,
+      callback: (distance) => onEndReached({ distanceFromEnd: distance }),
+    }
+  }, [onEndReached, onEndReachedThreshold])
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a NitroUI root.')
@@ -281,6 +323,8 @@ function ListInstance<Types>(props: ListProps<Types>) {
       <ListHost
         {...viewProps}
         anchorItem={anchorItem}
+        startReached={startReached}
+        endReached={endReached}
         ref={attachList}
         horizontal={horizontal}
         layout={{ flex: 1, overflow: 'hidden', ...layout }}

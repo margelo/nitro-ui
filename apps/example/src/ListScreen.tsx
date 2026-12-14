@@ -122,6 +122,13 @@ export function ListScreen() {
     if (dataSource.itemCount === 0) return
     dataSource.removeItem(0)
   }, [dataSource])
+  // The short list pages through the same rows, 100 at a time.
+  const loadNextPage = useCallback(() => {
+    const count = dataSource.itemCount
+    if (count >= items.length) return
+    const next = items.slice(0, count + 100)
+    dataSource.replaceData(next)
+  }, [dataSource])
   const rowCountLabel = showFewerItems ? 'Show 1,000 rows' : 'Show 100 rows'
   const expansionLabel = expandedRows ? 'Collapse rows' : 'Expand rows'
   const axisLabel = horizontal ? 'Scroll vertically' : 'Scroll horizontally'
@@ -220,6 +227,7 @@ export function ListScreen() {
             refreshControl={horizontal ? undefined : { refreshing: refreshing, onRefresh: refreshRows }}
             horizontal={horizontal}
             anchorItem={anchor}
+            onEndReached={showFewerItems ? loadNextPage : undefined}
             showsVerticalScrollIndicator={showIndicators}
             showsHorizontalScrollIndicator={showIndicators}
             estimatedItemSize={horizontal ? 200 : undefined}

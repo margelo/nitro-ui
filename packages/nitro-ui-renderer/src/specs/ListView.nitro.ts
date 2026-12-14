@@ -49,6 +49,21 @@ export declare class ListView extends View {
   /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
   showsHorizontalScrollIndicator: boolean
 
+  /**
+   * Reports once when the scroll position comes within `threshold` viewport lengths of the first row, with the
+   * distance to it in points. Reports again after the position has left the threshold or the row count has changed.
+   * Passing `undefined` stops observing. The threshold must be finite and non-negative.
+   */
+  setOnStartReached(threshold: number, callback: ((distance: number) => void) | undefined): void
+
+  /**
+   * Reports once when the scroll position comes within `threshold` viewport lengths of the last row, with the
+   * distance to it in points. Content shorter than the viewport is at its end. Reports again after the position
+   * has left the threshold or the row count has changed. Passing `undefined` stops observing.
+   * The threshold must be finite and non-negative.
+   */
+  setOnEndReached(threshold: number, callback: ((distance: number) => void) | undefined): void
+
   /** Applies an ordered snapshot after the current React commit has finished. */
   applySnapshot(
     items: ListItemDescriptor[],

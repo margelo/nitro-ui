@@ -7,6 +7,7 @@ import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
+import { prepareListEndReached } from './listEndReached'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareMount, prepareUpdate } from './render'
@@ -22,6 +23,7 @@ export function registerSuite(nonce: string) {
       await post('/verify-image-cache', { nonce: nonce, color: color, count: count })
     })],
     ['list-equivalent-update', prepareListEquivalentUpdate],
+    ['list-end-reached', prepareListEndReached],
     ['box-shadow-mount', prepareBoxShadowMount],
     ['scroll-view-text-mount', prepareScrollViewTextMount],
     ['scroll-view-content-update', () => prepareScrollViewContentUpdate(async (contentHeight) => {

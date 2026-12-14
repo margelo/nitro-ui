@@ -21,6 +21,9 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private var hasScheduledLayoutInvalidation = false
   private(set) var crossAxisSize: CGFloat = 0
   var onScroll: (any Callback<ScrollEvent, Void>)?
+  private var startObserver: NativeListEdgeObserver?
+  private var endObserver: NativeListEdgeObserver?
+  private var hasScheduledEdgeCheck = false
 
   init() {
     let layout = UICollectionViewFlowLayout()
@@ -54,7 +57,67 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     setNeedsLayout()
   }
 
+  func setOnStartReached(threshold: CGFloat, callback: (any Callback<Double, Void>)?) {
+    startObserver = callback.map { NativeListEdgeObserver(threshold: threshold, callback: $0, replacing: startObserver) }
+    scheduleEdgeCheck()
+  }
+
+  func setOnEndReached(threshold: CGFloat, callback: (any Callback<Double, Void>)?) {
+    endObserver = callback.map { NativeListEdgeObserver(threshold: threshold, callback: $0, replacing: endObserver) }
+    scheduleEdgeCheck()
+  }
+
+  // Scrolling, layout and snapshots all move the edges. Layout can run inside a React commit,
+  // so the check runs after it, once for all changes of this turn.
+  private func scheduleEdgeCheck() {
+    guard startObserver != nil || endObserver != nil, hasScheduledEdgeCheck == false else { return }
+    hasScheduledEdgeCheck = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.hasScheduledEdgeCheck = false
+      self.checkEdges()
+    }
+  }
+
+  private func checkEdges() {
+    // An applying snapshot reports its own row count once it has finished.
+    guard onApplied == nil else { return }
+    let count = snapshot?.items.count ?? 0
+    guard count > 0 else {
+      startObserver?.reset()
+      endObserver?.reset()
+      return
+    }
+    let viewport = isHorizontal ? bounds.width : bounds.height
+    let length = isHorizontal ? contentSize.width : contentSize.height
+    guard viewport > 0, length > 0 else { return }
+    let offset = isHorizontal ? contentOffset.x : contentOffset.y
+    let leading = max(0, offset)
+    let trailing = max(0, length - viewport - offset)
+    let flipped = flowLayout.flipsHorizontallyInOppositeLayoutDirection
+    let reversed = isHorizontal && flipped && effectiveUserInterfaceLayoutDirection == .rightToLeft
+    let start = reversed ? trailing : leading
+    let end = reversed ? leading : trailing
+    // The callbacks can replace the observers, so each one is read again after its state is stored.
+    let pixel = 1 / traitCollection.displayScale
+    if startObserver?.reaches(distance: start, viewport: viewport, count: count, tolerance: pixel) == true {
+      report(start, to: startObserver)
+    }
+    if endObserver?.reaches(distance: end, viewport: viewport, count: count, tolerance: pixel) == true {
+      report(end, to: endObserver)
+    }
+  }
+
+  private func report(_ distance: CGFloat, to observer: NativeListEdgeObserver?) {
+    do {
+      try observer?.callback.callSync(distance)
+    } catch {
+      UIErrorHandler.report(error)
+    }
+  }
+
   func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    scheduleEdgeCheck()
     guard let onScroll else { return }
     ScrollEventDelegate.report(scrollView, to: onScroll)
   }
@@ -73,6 +136,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   // the cells so the anchor stays aligned through those later size changes.
   override func layoutSubviews() {
     super.layoutSubviews()
+    scheduleEdgeCheck()
     guard let anchorId, bounds.width > 0, bounds.height > 0,
           let indexPath = diffableDataSource.indexPath(for: anchorId),
           let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return }
@@ -108,6 +172,8 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   }
 
   func disconnectRenderer() {
+    startObserver?.reset()
+    endObserver?.reset()
     anchorId = nil
     applyGeneration += 1
     cellRenderer = nil
@@ -233,6 +299,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     }
     let completion = onApplied
     onApplied = nil
+    scheduleEdgeCheck()
     do {
       try completion?.callSync(())
     } catch {

@@ -11,10 +11,18 @@ export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
   anchorItem?: { type: string; key: string; alignment?: number }
   refreshControl?: RefreshControl
+  startReached?: ListEdgeObserver
+  endReached?: ListEdgeObserver
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
   showsHorizontalScrollIndicator?: boolean
+}
+
+export type ListEdgeObserver = { threshold: number; callback: (distance: number) => void }
+
+function isSameObserver(value: ListEdgeObserver | undefined, previous: ListEdgeObserver | undefined) {
+  return value?.threshold === previous?.threshold && value?.callback === previous?.callback
 }
 
 export const ListHost = registerView('ListView', (props) => {
@@ -46,6 +54,14 @@ export const ListHost = registerView('ListView', (props) => {
         previous.tintColor === value.tintColor && (previous.progressViewOffset ?? 0) === offset) return
     const tint = value.tintColor === undefined ? undefined : processColor(value.tintColor)
     list.setRefreshControl(value.onRefresh, value.refreshing, offset, tint)
+  },
+  startReached(list, value, previous) {
+    if (isSameObserver(value, previous)) return
+    list.setOnStartReached(value?.threshold ?? 0, value?.callback)
+  },
+  endReached(list, value, previous) {
+    if (isSameObserver(value, previous)) return
+    list.setOnEndReached(value?.threshold ?? 0, value?.callback)
   },
   contentPadding(list, value, previous) {
     const top = value?.top ?? 0
