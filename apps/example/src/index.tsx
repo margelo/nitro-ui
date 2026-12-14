@@ -5,8 +5,10 @@ import {
   Window,
 } from "nitro-ui-renderer";
 import { App } from "./App";
+import { markWindowCreated } from "./startup";
 
 Application.registerRoot((scene) => {
+  markWindowCreated();
   const viewController = new ViewController();
 
   viewController.view.setBackgroundColor(0xffffffff);

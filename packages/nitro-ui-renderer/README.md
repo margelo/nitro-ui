@@ -31,7 +31,8 @@ Application.registerRoot((scene) => {
 });
 ```
 
-The runtime can outlive a window, as when an iOS scene disconnects. The closed listener
+The runtime can outlive a window: an iOS scene disconnects, or an Android Activity
+finishes while `NitroApplication` keeps the JavaScript running. The closed listener
 unmounts that window's React root, and the callback runs again for the next window.
 `registerApp` does this for you. On iOS a scene delegate that overrides
 `sceneDidDisconnect` has to call `super`, which closes the window.
