@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+[ "${1:-}" = "-s" ] && shift 2
+echo "$*" >> "$FAKE_ADB_STATE/calls"
+args="$*"
+pid=4242
+case "$args" in
+  "shell am force-stop "*) exit 0 ;;
+  "shell am start -W -n "*) echo "Starting: Intent { cmp=x }"; echo "Status: ok"; echo "LaunchState: COLD"; exit 0 ;;
+  "logcat -d --pid=$pid")
+    n=1; [ "${SCENARIO:-}" = twice ] && n=2; [ "${SCENARIO:-}" = never ] && n=0
+    echo "--------- beginning of main"
+    for i in $(seq 1 $n); do echo "12-14 10:00:00.000  $pid  $pid I NitroUI: Benchmark bundle ran"; done
+    echo "12-14 10:00:00.100  $pid  $pid I ActivityThread: unrelated"
+    exit 0 ;;
+  "shell am broadcast --include-stopped-packages --receiver-foreground -n "*BenchmarkApplicationStart" --ez state true")
+    polls=$(( $(cat "$FAKE_ADB_STATE/polls" 2>/dev/null || echo 0) + 1 )); echo $polls > "$FAKE_ADB_STATE/polls"
+    shown=true; if [ "${SCENARIO:-}" = slow ] && [ $polls -le 3 ]; then shown=false; fi
+    spid=$pid; [ "${SCENARIO:-}" = otherpid ] && spid=5151
+    echo "Broadcasting: Intent { flg=0x10000000 cmp=x (has extras) }"
+    echo "Broadcast completed: result=0, data=\"{\"pid\":$spid,\"running\":true,\"windowShown\":$shown}\""
+    exit 0 ;;
+  "shell am broadcast --include-stopped-packages --receiver-foreground -n "*BenchmarkApplicationStart)
+    echo "Broadcasting: Intent { flg=0x10000000 cmp=x }"
+    if [ "${SCENARIO:-}" = missing ]; then echo "Broadcast completed: result=0"; exit 0; fi
+    ms=12.5; case "$args" in *candidate*) ms=13.25 ;; esac
+    echo "Broadcast completed: result=0, data=\"{\"pid\":$pid,\"startMs\":$ms,\"running\":true}\""
+    exit 0 ;;
+esac
+echo "fake adb: unexpected $args" >&2
+exit 1

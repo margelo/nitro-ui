@@ -1,0 +1,1 @@
+bash .pr-test/run.sh
