@@ -66,7 +66,9 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   }
 
   func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-    if text == "\n", markedTextRange == nil, onReturn?() == true {
+    // A keyboard that confirms composition with Return, such as Japanese or Chinese, never sends "\n" here.
+    // A "\n" that arrives while text is marked is a real Return, as with Korean, so it submits and commits first.
+    if text == "\n", onReturn?() == true {
       return false
     }
     return onBeforeTextChange?(range, text) ?? true
