@@ -50,10 +50,18 @@ function closingScreens(previous: ShownScreens, routes: Routes): StackDescriptor
   return [...popped, ...previous.closing]
 }
 
+/**
+ * Whether every route still has the descriptor that was shown. React Navigation reuses a route's descriptor until the
+ * route or its options change, but builds a new record of them on every render.
+ */
+function sameDescriptors(shown: ShownScreens, routes: Routes, descriptors: StackDescriptors) {
+  return routes.every((route) => shown.descriptors[route.key] === descriptors[route.key])
+}
+
 /** Renders the stack's routes, and keeps popped screens mounted until their views have left the window. */
 function StackScreens({ routes, descriptors }: { routes: Routes; descriptors: StackDescriptors }) {
   const [shown, setShown] = useState<ShownScreens>({ routes: routes, descriptors: descriptors, closing: [] })
-  if (shown.routes !== routes || shown.descriptors !== descriptors) {
+  if (shown.routes !== routes || !sameDescriptors(shown, routes, descriptors)) {
     // The popped routes' descriptors are only in the previous render's props.
     setShown({ routes: routes, descriptors: descriptors, closing: closingScreens(shown, routes) })
   }
