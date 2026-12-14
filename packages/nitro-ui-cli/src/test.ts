@@ -26,7 +26,9 @@ async function selectSimulator(requested: string | undefined, root: string) {
   const output = await deviceOutput(['xcrun', 'simctl', 'list', 'devices', 'available', '--json'], root)
   const contents: unknown = JSON.parse(output)
   const { devices } = simulatorsSchema.parse(contents)
-  const simulators = Object.values(devices).flat()
+  const simulators = Object.entries(devices)
+    .filter(([runtime]) => runtime.includes('SimRuntime.iOS-'))
+    .flatMap(([, runtimeDevices]) => runtimeDevices)
   if (requested !== undefined) {
     const matches = simulators.filter((device) => device.udid === requested || device.name === requested)
     const [device] = matches
