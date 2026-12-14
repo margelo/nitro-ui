@@ -2,6 +2,7 @@ package com.margelo.nitro.navigation
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.StateListDrawable
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.FragmentActivity
@@ -76,10 +77,32 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       field = value
     }
 
+  override var tabBarSelectedImage: TabBarImage? = null
+    set(value) {
+      field = value
+      needsTabBarSelectedIconUpdate = true
+    }
+
+  override var tabBarSelectedSFSymbol: String? = null
+    set(value) {
+      require(value == null) { "SF Symbols are only available on iOS. Use Platform.select to pass an image on Android." }
+      field = value
+    }
+
+  /** The tab bar icon, which shows the selected image while its tab is checked. */
   internal var tabBarIconDrawable: Drawable? = null
     private set
 
+  private var unselectedIconDrawable: Drawable? = null
+  private var selectedIconDrawable: Drawable? = null
+
   override var tabBarBadge: String? = null
+    set(value) {
+      field = value
+      onTabBarItemChanged?.invoke()
+    }
+
+  override var tabBarButtonTestID: String? = null
     set(value) {
       field = value
       onTabBarItemChanged?.invoke()
@@ -88,6 +111,7 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   internal var onTabBarItemChanged: (() -> Unit)? = null
 
   private var needsTabBarIconUpdate = false
+  private var needsTabBarSelectedIconUpdate = false
   private val handler = createMainHandler()
 
   init {
@@ -159,28 +183,37 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       checkSheetOptions()
       onOptionsChanged?.invoke()
     }
-    if (!needsTabBarIconUpdate) return
-    needsTabBarIconUpdate = false
-    updateTabBarIcon()
-  }
-
-  private fun updateTabBarIcon() {
-    when (val image = tabBarImage) {
-      is TabBarImage.First -> setTabBarIcon(image.value)
-      is TabBarImage.Second -> loadTabBarIcon(image.value)
-      null -> setTabBarIcon(null)
+    if (needsTabBarIconUpdate) {
+      needsTabBarIconUpdate = false
+      updateTabBarIcon(selected = false)
+    }
+    if (needsTabBarSelectedIconUpdate) {
+      needsTabBarSelectedIconUpdate = false
+      updateTabBarIcon(selected = true)
     }
   }
 
-  private fun loadTabBarIcon(loader: HybridImageLoaderSpec) {
+  private fun tabBarImage(selected: Boolean): TabBarImage? {
+    return if (selected) tabBarSelectedImage else tabBarImage
+  }
+
+  private fun updateTabBarIcon(selected: Boolean) {
+    when (val image = tabBarImage(selected)) {
+      is TabBarImage.First -> setTabBarIcon(image.value, selected)
+      is TabBarImage.Second -> loadTabBarIcon(image.value, selected)
+      null -> setTabBarIcon(null, selected)
+    }
+  }
+
+  private fun loadTabBarIcon(loader: HybridImageLoaderSpec, selected: Boolean) {
     val result = loader.loadImage()
-    result.then { image -> onMain { if (isTabBarIcon(loader)) setTabBarIcon(image) } }
+    result.then { image -> onMain { if (isTabBarIcon(loader, selected)) setTabBarIcon(image, selected) } }
     result.catch { error -> onMain { GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error) } }
   }
 
   // The icon can change while an earlier one is still loading, and that load must not replace it.
-  private fun isTabBarIcon(loader: HybridImageLoaderSpec): Boolean {
-    return when (val image = tabBarImage) {
+  private fun isTabBarIcon(loader: HybridImageLoaderSpec, selected: Boolean): Boolean {
+    return when (val image = tabBarImage(selected)) {
       is TabBarImage.Second -> image.value === loader
       is TabBarImage.First, null -> false
     }
@@ -190,10 +223,17 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
     handler.post { RuntimeResources.whenActive(action) }
   }
 
-  private fun setTabBarIcon(image: HybridImageSpec?) {
-    if (image == null) tabBarIconDrawable = null
+  private fun setTabBarIcon(image: HybridImageSpec?, selected: Boolean) {
+    val drawable = image?.makeDrawable()
+    if (selected) selectedIconDrawable = drawable else unselectedIconDrawable = drawable
+    val unselectedIcon = unselectedIconDrawable
+    val selectedIcon = selectedIconDrawable
+    if (selectedIcon == null) tabBarIconDrawable = unselectedIcon
     else {
-      tabBarIconDrawable = image.makeDrawable()
+      val states = StateListDrawable()
+      states.addState(intArrayOf(android.R.attr.state_checked), selectedIcon)
+      if (unselectedIcon != null) states.addState(intArrayOf(), unselectedIcon)
+      tabBarIconDrawable = states
     }
     onTabBarItemChanged?.invoke()
   }

@@ -101,8 +101,14 @@ namespace margelo::nitro::navigation {
     void setTabBarImage(const jni::local_ref<JOptional<JTabBarImage>>& tabBarImage);
     jni::local_ref<JOptional<jni::JString>> getTabBarSFSymbol();
     void setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol);
+    jni::local_ref<JOptional<JTabBarImage>> getTabBarSelectedImage();
+    void setTabBarSelectedImage(const jni::local_ref<JOptional<JTabBarImage>>& tabBarSelectedImage);
+    jni::local_ref<JOptional<jni::JString>> getTabBarSelectedSFSymbol();
+    void setTabBarSelectedSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSelectedSFSymbol);
     jni::local_ref<JOptional<jni::JString>> getTabBarBadge();
     void setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge);
+    jni::local_ref<JOptional<jni::JString>> getTabBarButtonTestID();
+    void setTabBarButtonTestID(const jni::local_ref<JOptional<jni::JString>>& tabBarButtonTestID);
     jni::local_ref<JOptional<jni::JArrayDouble>> getSheetAllowedDetents();
     void setSheetAllowedDetents(const jni::local_ref<JOptional<jni::JArrayDouble>>& sheetAllowedDetents);
     jni::local_ref<JOptional<jni::JDouble>> getSheetInitialDetentIndex();

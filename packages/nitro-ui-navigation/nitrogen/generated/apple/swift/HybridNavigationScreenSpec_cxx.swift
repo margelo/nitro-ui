@@ -220,6 +220,24 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarSFSymbol = tabBarSFSymbol
   }
 
+  public final func getTabBarSelectedImage() -> TabBarImage_cxx? {
+    let value = __implementation.tabBarSelectedImage
+    return value.map { TabBarImage_cxx($0) }
+  }
+
+  public final func setTabBarSelectedImage(tabBarSelectedImage: TabBarImage_cxx?) -> Void {
+    __implementation.tabBarSelectedImage = tabBarSelectedImage.map { $0.value }
+  }
+
+  public final func getTabBarSelectedSFSymbol() -> String? {
+    let value = __implementation.tabBarSelectedSFSymbol
+    return value
+  }
+
+  public final func setTabBarSelectedSFSymbol(tabBarSelectedSFSymbol: String?) -> Void {
+    __implementation.tabBarSelectedSFSymbol = tabBarSelectedSFSymbol
+  }
+
   public final func getTabBarBadge() -> String? {
     let value = __implementation.tabBarBadge
     return value
@@ -227,6 +245,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
 
   public final func setTabBarBadge(tabBarBadge: String?) -> Void {
     __implementation.tabBarBadge = tabBarBadge
+  }
+
+  public final func getTabBarButtonTestID() -> String? {
+    let value = __implementation.tabBarButtonTestID
+    return value
+  }
+
+  public final func setTabBarButtonTestID(tabBarButtonTestID: String?) -> Void {
+    __implementation.tabBarButtonTestID = tabBarButtonTestID
   }
 
   public final func getSheetAllowedDetents() -> [Double]? {

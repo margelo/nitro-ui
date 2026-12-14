@@ -75,8 +75,14 @@ namespace margelo::nitro::navigation {
     void setTabBarImage(const swift::Optional<::NitroUINavigation::TabBarImage_cxx>& tabBarImage);
     swift::Optional<swift::String> getTabBarSFSymbol();
     void setTabBarSFSymbol(const swift::Optional<swift::String>& tabBarSFSymbol);
+    swift::Optional<::NitroUINavigation::TabBarImage_cxx> getTabBarSelectedImage();
+    void setTabBarSelectedImage(const swift::Optional<::NitroUINavigation::TabBarImage_cxx>& tabBarSelectedImage);
+    swift::Optional<swift::String> getTabBarSelectedSFSymbol();
+    void setTabBarSelectedSFSymbol(const swift::Optional<swift::String>& tabBarSelectedSFSymbol);
     swift::Optional<swift::String> getTabBarBadge();
     void setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge);
+    swift::Optional<swift::String> getTabBarButtonTestID();
+    void setTabBarButtonTestID(const swift::Optional<swift::String>& tabBarButtonTestID);
     swift::Optional<swift::Array<double>> getSheetAllowedDetents();
     void setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents);
     swift::Optional<double> getSheetInitialDetentIndex();

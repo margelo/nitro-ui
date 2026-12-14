@@ -67,9 +67,14 @@ function BottomTabNavigator(props: NavigatorProps) {
     let tabBarSFSymbol: string | undefined
     if (icon !== undefined && 'sfSymbol' in icon) tabBarSFSymbol = icon.sfSymbol
     else tabBarImage = icon
+    const selectedIcon = descriptor.options.tabBarSelectedIcon
+    let tabBarSelectedImage: TabBarImage | undefined
+    let tabBarSelectedSFSymbol: string | undefined
+    if (selectedIcon !== undefined && 'sfSymbol' in selectedIcon) tabBarSelectedSFSymbol = selectedIcon.sfSymbol
+    else tabBarSelectedImage = selectedIcon
     const badge = descriptor.options.tabBarBadge?.toString()
     return (
-      <StackScreen key={route.key} title={title} headerShown={true} headerTintColor={undefined} presentation="card" sharedElementId={undefined} sheetAllowedDetents={undefined} sheetInitialDetentIndex={undefined} sheetGrabberVisible={undefined} sheetCornerRadius={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol} tabBarBadge={badge}>
+      <StackScreen key={route.key} title={title} headerShown={true} headerTintColor={undefined} presentation="card" sharedElementId={undefined} sheetAllowedDetents={undefined} sheetInitialDetentIndex={undefined} sheetGrabberVisible={undefined} sheetCornerRadius={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol} tabBarSelectedImage={tabBarSelectedImage} tabBarSelectedSFSymbol={tabBarSelectedSFSymbol} tabBarBadge={badge} tabBarButtonTestID={descriptor.options.tabBarButtonTestID}>
         {element}
       </StackScreen>
     )

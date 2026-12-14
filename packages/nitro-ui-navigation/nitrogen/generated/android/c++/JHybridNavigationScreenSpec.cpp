@@ -50,7 +50,10 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
+      clazz.registerHybridProperty("tabBarSelectedImage", &JHybridNavigationScreenSpec::getTabBarSelectedImage, &JHybridNavigationScreenSpec::setTabBarSelectedImage);
+      clazz.registerHybridProperty("tabBarSelectedSFSymbol", &JHybridNavigationScreenSpec::getTabBarSelectedSFSymbol, &JHybridNavigationScreenSpec::setTabBarSelectedSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &JHybridNavigationScreenSpec::getTabBarBadge, &JHybridNavigationScreenSpec::setTabBarBadge);
+      clazz.registerHybridProperty("tabBarButtonTestID", &JHybridNavigationScreenSpec::getTabBarButtonTestID, &JHybridNavigationScreenSpec::setTabBarButtonTestID);
       clazz.registerHybridProperty("sheetAllowedDetents", &JHybridNavigationScreenSpec::getSheetAllowedDetents, &JHybridNavigationScreenSpec::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &JHybridNavigationScreenSpec::getSheetInitialDetentIndex, &JHybridNavigationScreenSpec::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
@@ -180,6 +183,24 @@ namespace margelo::nitro::navigation {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarSFSymbol */)>("setTabBarSFSymbol");
     __method(_javaPart, CxxPart::getClass(), tabBarSFSymbol);
   }
+  jni::local_ref<JOptional<JTabBarImage>> JHybridNavigationScreenSpec::getTabBarSelectedImage() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JTabBarImage>>()>("getTabBarSelectedImage");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarSelectedImage(const jni::local_ref<JOptional<JTabBarImage>>& tabBarSelectedImage) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JTabBarImage>> /* tabBarSelectedImage */)>("setTabBarSelectedImage");
+    __method(_javaPart, CxxPart::getClass(), tabBarSelectedImage);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTabBarSelectedSFSymbol() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTabBarSelectedSFSymbol");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarSelectedSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSelectedSFSymbol) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarSelectedSFSymbol */)>("setTabBarSelectedSFSymbol");
+    __method(_javaPart, CxxPart::getClass(), tabBarSelectedSFSymbol);
+  }
   jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTabBarBadge() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTabBarBadge");
     auto __result = __method(_javaPart, CxxPart::getClass());
@@ -188,6 +209,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarBadge */)>("setTabBarBadge");
     __method(_javaPart, CxxPart::getClass(), tabBarBadge);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTabBarButtonTestID() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTabBarButtonTestID");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarButtonTestID(const jni::local_ref<JOptional<jni::JString>>& tabBarButtonTestID) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarButtonTestID */)>("setTabBarButtonTestID");
+    __method(_javaPart, CxxPart::getClass(), tabBarButtonTestID);
   }
   jni::local_ref<JOptional<jni::JArrayDouble>> JHybridNavigationScreenSpec::getSheetAllowedDetents() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayDouble>>()>("getSheetAllowedDetents");

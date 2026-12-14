@@ -94,12 +94,36 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarSFSymbol(tabBarSFSymbol);
   }
 
+  swift::Optional<::NitroUINavigation::TabBarImage_cxx> HybridNavigationScreenSpecSwift::getTabBarSelectedImage() {
+    return _swiftPart.getTabBarSelectedImage();
+  }
+
+  void HybridNavigationScreenSpecSwift::setTabBarSelectedImage(const swift::Optional<::NitroUINavigation::TabBarImage_cxx>& tabBarSelectedImage) {
+    return _swiftPart.setTabBarSelectedImage(tabBarSelectedImage);
+  }
+
+  swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getTabBarSelectedSFSymbol() {
+    return _swiftPart.getTabBarSelectedSFSymbol();
+  }
+
+  void HybridNavigationScreenSpecSwift::setTabBarSelectedSFSymbol(const swift::Optional<swift::String>& tabBarSelectedSFSymbol) {
+    return _swiftPart.setTabBarSelectedSFSymbol(tabBarSelectedSFSymbol);
+  }
+
   swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getTabBarBadge() {
     return _swiftPart.getTabBarBadge();
   }
 
   void HybridNavigationScreenSpecSwift::setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge) {
     return _swiftPart.setTabBarBadge(tabBarBadge);
+  }
+
+  swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getTabBarButtonTestID() {
+    return _swiftPart.getTabBarButtonTestID();
+  }
+
+  void HybridNavigationScreenSpecSwift::setTabBarButtonTestID(const swift::Optional<swift::String>& tabBarButtonTestID) {
+    return _swiftPart.setTabBarButtonTestID(tabBarButtonTestID);
   }
 
   swift::Optional<swift::Array<double>> HybridNavigationScreenSpecSwift::getSheetAllowedDetents() {
@@ -158,7 +182,10 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
+      clazz.registerHybridProperty("tabBarSelectedImage", &HybridNavigationScreenSpecSwift::getTabBarSelectedImage, &HybridNavigationScreenSpecSwift::setTabBarSelectedImage);
+      clazz.registerHybridProperty("tabBarSelectedSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSelectedSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSelectedSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
+      clazz.registerHybridProperty("tabBarButtonTestID", &HybridNavigationScreenSpecSwift::getTabBarButtonTestID, &HybridNavigationScreenSpecSwift::setTabBarButtonTestID);
       clazz.registerHybridProperty("sheetAllowedDetents", &HybridNavigationScreenSpecSwift::getSheetAllowedDetents, &HybridNavigationScreenSpecSwift::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);

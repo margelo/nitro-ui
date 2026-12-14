@@ -24,7 +24,10 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var sharedElementId: String? { get set }
   var tabBarImage: TabBarImage? { get set }
   var tabBarSFSymbol: String? { get set }
+  var tabBarSelectedImage: TabBarImage? { get set }
+  var tabBarSelectedSFSymbol: String? { get set }
   var tabBarBadge: String? { get set }
+  var tabBarButtonTestID: String? { get set }
   var sheetAllowedDetents: [Double]? { get set }
   var sheetInitialDetentIndex: Double? { get set }
   var sheetGrabberVisible: Bool? { get set }

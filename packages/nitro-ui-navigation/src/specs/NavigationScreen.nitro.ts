@@ -41,8 +41,14 @@ export declare class NavigationScreen extends View {
   tabBarImage: TabBarImage | undefined
   /** The SF Symbol shown in the native tab bar on iOS, in place of {@linkcode tabBarImage}. */
   tabBarSFSymbol: string | undefined
+  /** The native tab bar image while the tab is selected. Defaults to {@linkcode tabBarImage}. */
+  tabBarSelectedImage: TabBarImage | undefined
+  /** The SF Symbol shown in the native tab bar on iOS while the tab is selected, in place of {@linkcode tabBarSelectedImage}. */
+  tabBarSelectedSFSymbol: string | undefined
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge: string | undefined
+  /** Identifies the tab's button in UI tests: its accessibility identifier on iOS and its resource ID on Android. */
+  tabBarButtonTestID: string | undefined
   /** Heights a modal sheet can rest at, as fractions of the screen height, from lowest to highest. Android allows at most 3. */
   sheetAllowedDetents: number[] | undefined
   /** The height a modal sheet opens at: an index into {@linkcode sheetAllowedDetents}, or -1 for the highest. */

@@ -14,7 +14,10 @@ interface NativeScreenHostProps extends SharedViewProps {
   sheetCornerRadius: number | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
+  tabBarSelectedImage: TabBarImage | undefined
+  tabBarSelectedSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  tabBarButtonTestID: string | undefined
 }
 
 declare module 'nitro-ui-renderer' {
@@ -36,5 +39,8 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   sheetCornerRadius: (screen, radius) => { screen.sheetCornerRadius = radius },
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
   tabBarSFSymbol: (screen, symbol) => { screen.tabBarSFSymbol = symbol },
+  tabBarSelectedImage: (screen, image) => { screen.tabBarSelectedImage = image },
+  tabBarSelectedSFSymbol: (screen, symbol) => { screen.tabBarSelectedSFSymbol = symbol },
   tabBarBadge: (screen, badge) => { screen.tabBarBadge = badge },
+  tabBarButtonTestID: (screen, testID) => { screen.tabBarButtonTestID = testID },
 })
