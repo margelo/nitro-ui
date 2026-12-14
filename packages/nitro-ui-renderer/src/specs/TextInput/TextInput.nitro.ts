@@ -8,16 +8,9 @@ import type { TextRange } from '../TextRange'
 
 export * from '#nitro/TextInput'
 
-/**
- * The action the Return key shows, named after HTML `enterkeyhint`.
- * iOS has no `previous` key and shows its default Return key instead.
- * Android multiline inputs with `newline` behavior keep the newline key, so they show the hint only when Return submits.
- */
+/** The action the Return key shows, as in HTML `enterkeyhint`. iOS shows its default key for `previous`. */
 export type TextInputEnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send'
-/**
- * What pressing Return does. `submit` keeps focus, `blurAndSubmit` also ends editing,
- * and `newline` inserts a line break without submitting.
- */
+/** What pressing Return does. `submit` keeps focus, `blurAndSubmit` ends editing, `newline` inserts a line break. */
 export type TextInputSubmitBehavior = 'submit' | 'blurAndSubmit' | 'newline'
 
 /** An editable view created by {@linkcode Application.createTextInput}. */
@@ -34,12 +27,9 @@ export declare class TextInput extends View {
   readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
-  /** The action the Return key shows. Undefined uses the platform default. */
+  /** The action the Return key shows. */
   enterKeyHint?: TextInputEnterKeyHint
-  /**
-   * What pressing Return does. Undefined uses `blurAndSubmit` for single-line inputs and `newline` for multiline ones.
-   * Single-line inputs cannot insert a line break and treat `newline` as `submit`.
-   */
+  /** What pressing Return does. Undefined uses `blurAndSubmit` for single-line inputs and `newline` for multiline ones. */
   submitBehavior?: TextInputSubmitBehavior
   /** Whether this input is the first responder. */
   readonly isFocused: boolean
@@ -66,12 +56,7 @@ export declare class TextInput extends View {
   blur(): boolean
   /** Observes native text or marked-text changes. Remove the subscription when observation ends. */
   addOnTextChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription
-  /**
-   * Observes Return presses that submit, as decided by {@linkcode TextInput.submitBehavior}.
-   * A Return that only confirms keyboard composition does not submit. A word still being composed
-   * when Return submits is committed first, so the reported text is final.
-   * Remove the subscription when observation ends.
-   */
+  /** Observes Return presses that submit, with the final text. Remove the subscription when observation ends. */
   addOnSubmitEditingListener(listener: (change: TextInputChange) => void): ListenerSubscription
   /** Observes native selection or marked-text changes, including changes without a text edit. */
   addOnSelectionChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription

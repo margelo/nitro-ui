@@ -15,9 +15,7 @@ import android.widget.TextView
 internal class NativeTextInputView(context: Context) : EditText(context) {
   var decideEdit: ((String, String) -> String)? = null
   var onNativeChange: (() -> Unit)? = null
-  /** Handles a Return press and reports whether it was consumed instead of inserting a line break. */
   var onReturn: (() -> Boolean)? = null
-  /** Whether Return submits. A multiline input then asks the keyboard for its action key instead of a newline key. */
   var submitsOnReturn = false
   var applyingText = false
   private var mutationDepth = 0
@@ -70,7 +68,6 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
     onNativeChange?.invoke()
   }
 
-  /** Decides a finished composition like a confirmed edit. */
   private fun decideComposition() {
     val original = compositionStart ?: return
     compositionStart = null
@@ -79,10 +76,6 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
     if (accepted != proposed) replaceText(accepted)
   }
 
-  /**
-   * Commits the active composition, decides it like a confirmed edit, and tells the keyboard to drop it.
-   * A Return can submit while a keyboard still composes a word, and the submitted text should be final.
-   */
   internal fun finishComposition() {
     val editable = text ?: return
     if (markedRange == null) return
