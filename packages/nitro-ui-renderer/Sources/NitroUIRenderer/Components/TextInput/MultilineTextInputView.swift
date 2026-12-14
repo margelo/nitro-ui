@@ -5,6 +5,7 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   var onReturn: (() -> Bool)?
   private let placeholderLabel = UILabel()
   private var onChange: (() -> Void)?
+  private var isPasting = false
 
   var inputText: String {
     get { return text ?? "" }
@@ -22,6 +23,13 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   var contentInsets: UIEdgeInsets {
     get { return textContainerInset }
     set { textContainerInset = newValue }
+  }
+
+  // A pasted lone line break arrives like a Return press, so tell the two apart.
+  override func paste(_ sender: Any?) {
+    isPasting = true
+    defer { isPasting = false }
+    super.paste(sender)
   }
 
   func observeChanges(_ listener: @escaping () -> Void) {
@@ -68,7 +76,7 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
     // A keyboard that confirms composition with Return, such as Japanese or Chinese, never sends "\n" here.
     // A "\n" that arrives while text is marked is a real Return, as with Korean, so it submits and commits first.
-    if text == "\n", onReturn?() == true {
+    if text == "\n", isPasting == false, onReturn?() == true {
       return false
     }
     return onBeforeTextChange?(range, text) ?? true
