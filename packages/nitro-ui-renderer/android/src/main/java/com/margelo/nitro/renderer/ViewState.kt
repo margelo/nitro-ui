@@ -35,7 +35,7 @@ class ViewState(
   internal var borderPixels = 0
     private set
   internal val clipsContent: Boolean get() = clipsToBounds
-  private val background = GradientDrawable()
+  private var background: GradientDrawable? = null
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
@@ -52,7 +52,8 @@ class ViewState(
     AndroidHost.register(this)
     this.owner = owner
     view.tag = this
-    showBackground(background)
+    // A stock view such as an EditText comes with a themed background. A view shows only what its style sets.
+    if (view.background != null) showBackground(null)
   }
 
   /**
@@ -83,8 +84,17 @@ class ViewState(
     }
   }
 
+  /** Creates the solid background on first use, so a view that draws no color, border or corners carries none. */
+  private fun solidBackground(): GradientDrawable {
+    background?.let { return it }
+    val created = GradientDrawable()
+    background = created
+    if (gradientBackground == null) showBackground(created)
+    return created
+  }
+
   // A TextureView throws on any background drawable, so it shows no background color, gradient or border.
-  private fun showBackground(drawable: Drawable) {
+  private fun showBackground(drawable: Drawable?) {
     if (view !is TextureView) view.background = drawable
   }
 
@@ -231,11 +241,11 @@ class ViewState(
     }
     cornerPixels = radii
     val firstRadius = radii[0]
-    if (radii.all { it == firstRadius }) {
+    val solid = if (radii.any { it > 0f }) solidBackground() else background
+    if (solid != null) {
       // Android versions before 13 require a round-rect outline to clip rounded corners.
-      background.cornerRadius = firstRadius
-    } else {
-      background.cornerRadii = radii
+      if (radii.all { it == firstRadius }) solid.cornerRadius = firstRadius
+      else solid.cornerRadii = radii
     }
     gradientBackground?.setCorners(radii)
     view.invalidateOutline()
@@ -465,15 +475,15 @@ class ViewState(
   }
 
   private fun updateSolidColor(color: Int?) {
-    if (color == null) background.setColor(null)
-    else background.setColor(color)
+    if (color == null) background?.setColor(null)
+    else solidBackground().setColor(color)
   }
 
   internal fun applyAnimatedBorder(color: Int, width: Double) {
     val pixels = (width * density).roundToInt()
     borderPixels = pixels.coerceAtLeast(0)
-    val border = gradientBackground?.border ?: background
-    border.setStroke(pixels, color)
+    val border = gradientBackground?.border ?: if (pixels > 0) solidBackground() else background
+    border?.setStroke(pixels, color)
   }
 
   internal fun applyAnimatedRadius(radius: Double) {

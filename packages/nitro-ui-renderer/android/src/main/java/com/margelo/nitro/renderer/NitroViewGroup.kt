@@ -24,6 +24,8 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
       }
       if (shadows?.matches(options, useRenderEffectForOutsets) == true) return
       shadows = BoxShadowRenderer(options, useRenderEffectForOutsets)
+      // A view group without a background skips draw(), which draws the outsets.
+      setWillNotDraw(false)
       paintAlpha = (alpha * 255).toInt()
     }
     val state = tag as ViewState

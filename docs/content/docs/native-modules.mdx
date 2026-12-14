@@ -183,6 +183,8 @@ val measure = LayoutNode.Measure { width, widthMode, height, heightMode ->
 val state = ViewState(control, measure)
 ```
 
+A view has no background drawable until its style sets a color, a border or a corner radius. A custom `ViewGroup` that paints in `onDraw` must call `setWillNotDraw(false)`, because Android skips `onDraw` for a view group without a background.
+
 ### When the content size changes
 
 The layout engine keeps a measured size until the view marks its node dirty. Call `layoutNode.markDirty()` in Swift, or `nativeState.layoutNode.markDirty()` in Kotlin, in each prop setter that changes the content's size. The renderer runs layout at the end of the React update, which measures the view again.

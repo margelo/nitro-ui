@@ -12,6 +12,8 @@ class MaskedViewGroup(context: Context) : NitroViewGroup(context) {
 
   init {
     maskPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+    // A view group without a background skips draw(), which applies the mask.
+    setWillNotDraw(false)
   }
 
   override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
