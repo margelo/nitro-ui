@@ -33,7 +33,7 @@ type CoreTextRendererProps = {
 export type TextProps = Omit<SharedViewProps, "children"> &
   Partial<Pick<Label,
     "text" | "fontSize" | "fontWeight" |
-    "lineHeight" | "textAlign" | "ellipsizeMode"
+    "lineHeight" | "letterSpacing" | "fontVariant" | "textAlign" | "ellipsizeMode"
   >> & {
     /** Text color. Defaults to opaque black. */
     color?: ColorValue;
@@ -80,6 +80,8 @@ export const Text = registerView(
     font(view, value) { view.font = value; },
     textAlign(view, value) { view.textAlign = value; },
     lineHeight(view, value) { view.lineHeight = value; },
+    letterSpacing(view, value) { view.letterSpacing = value; },
+    fontVariant(view, value) { view.fontVariant = value; },
     numberOfLines(view, value) { view.numberOfLines = value ?? 0; },
     ellipsizeMode(view, value) { view.ellipsizeMode = value ?? "tail"; },
     iosRenderer(view, value) {

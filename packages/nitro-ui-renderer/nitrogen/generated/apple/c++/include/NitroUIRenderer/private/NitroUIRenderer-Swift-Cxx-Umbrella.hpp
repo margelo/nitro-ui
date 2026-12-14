@@ -95,6 +95,7 @@
 #include <NitroUIRenderer/private/KeyboardDismissOptions-Swift.hpp>
 #include <NitroUIRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/FontWeight-Swift.hpp>
+#include <NitroUIRenderer/private/FontVariant-Swift.hpp>
 #include <NitroUIRenderer/private/TextAlignment-Swift.hpp>
 #include <NitroUIRenderer/private/EllipsizeMode-Swift.hpp>
 #include <NitroUIRenderer/private/IOSTextRenderer-Swift.hpp>

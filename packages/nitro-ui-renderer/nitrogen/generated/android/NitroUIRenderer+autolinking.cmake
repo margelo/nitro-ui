@@ -43,6 +43,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JEdgeInsets.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JEllipsizeMode.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JEncodedImageData.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFontVariant.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFontWeight.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFrame.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JGestureRecognizerState.cpp"

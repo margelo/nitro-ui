@@ -29,6 +29,24 @@ Text wraps to the available width. `numberOfLines` sets a line limit, and `ellip
 
 Use `color` for the text color and `style.background` for the fill behind it.
 
+## Space letters and align digits
+
+`letterSpacing` adds space after each character, in the same units as `fontSize`. A negative value tightens the text. `fontVariant` turns on OpenType features of the font. A timer or counter that changes often keeps its width with `tabular-nums`, which gives every digit the same width.
+
+```tsx
+import { Text } from 'nitro-ui-renderer'
+
+export function Elapsed({ time }: { time: string }) {
+  return (
+    <Text fontSize={15} letterSpacing={0.5} fontVariant={['tabular-nums']}>
+      {time}
+    </Text>
+  )
+}
+```
+
+Layout measures the text with both props applied. A font draws its default glyphs for a feature it does not have. On iOS, `letterSpacing={0}` also turns off the font's kerning, as it does in React Native. Leave the prop out to keep it.
+
 ## Draw one line faster on iOS
 
 On iOS, `Text` measures and draws with a `UILabel` by default. A label that stays on one line does not need most of that work. Set `numberOfLines={1}` and `iosRenderer="core-text"` to shape the line once with Core Text and draw it directly.
@@ -65,6 +83,8 @@ In development builds on iOS, NitroUI logs a `[Text]` warning for a `Text` on th
 | `color` | `ColorValue` | Text color. Defaults to opaque black. |
 | `textAlign` | `TextAlignment` | Use `start`, `center`, `end`, or `justify` within the label. |
 | `lineHeight` | `number` | Positive line spacing in the same units as `fontSize`. Defaults to the font’s metrics. |
+| `letterSpacing` | `number` | Space after each character in the same units as `fontSize`. Defaults to the font’s spacing. |
+| `fontVariant` | `FontVariant[]` | OpenType features: `small-caps`, `oldstyle-nums`, `lining-nums`, `tabular-nums`, or `proportional-nums`. |
 | `numberOfLines` | `number` | Maximum line count. The default of 0 allows unlimited lines. |
 | `ellipsizeMode` | `'tail'` or `'clip'` | Add a trailing ellipsis (default) or clip text at the line limit. |
 | `iosRenderer` | `'label'` or `'core-text'` | iOS only. `core-text` draws one line faster and requires `numberOfLines={1}`. Fixed once the `Text` mounts. Defaults to `label`. [Draw one line faster on iOS](#draw-one-line-faster-on-ios) |

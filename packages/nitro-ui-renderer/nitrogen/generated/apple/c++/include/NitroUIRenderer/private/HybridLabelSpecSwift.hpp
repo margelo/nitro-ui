@@ -68,6 +68,10 @@ namespace margelo::nitro::renderer {
     void setFont(const swift::Optional<swift::String>& font);
     swift::Optional<double> getLineHeight();
     void setLineHeight(const swift::Optional<double>& lineHeight);
+    swift::Optional<double> getLetterSpacing();
+    void setLetterSpacing(const swift::Optional<double>& letterSpacing);
+    swift::Optional<swift::Array<::NitroUIRenderer::FontVariant>> getFontVariant();
+    void setFontVariant(const swift::Optional<swift::Array<::NitroUIRenderer::FontVariant>>& fontVariant);
     swift::Optional<::NitroUIRenderer::TextAlignment> getTextAlign();
     void setTextAlign(const swift::Optional<::NitroUIRenderer::TextAlignment>& textAlign);
     double getNumberOfLines();

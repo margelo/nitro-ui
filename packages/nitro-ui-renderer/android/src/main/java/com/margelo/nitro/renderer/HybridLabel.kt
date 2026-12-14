@@ -50,6 +50,7 @@ private constructor(
       require(value.isFinite() && value > 0) { "fontSize must be positive and finite." }
       field = value
       label.textSize = value.toFloat()
+      updateLetterSpacing()
       nativeState.layoutNode.markDirty()
     }
 
@@ -74,6 +75,42 @@ private constructor(
       }
       field = value
       updateLineHeight()
+    }
+
+  override var letterSpacing: Double? = null
+    set(value) {
+      if (value != null) {
+        require(value.isFinite()) { "letterSpacing must be finite." }
+      }
+      field = value
+      updateLetterSpacing()
+    }
+
+  // TextView takes the spacing in ems, so it depends on the font size.
+  private fun updateLetterSpacing() {
+    val spacing = letterSpacing ?: 0.0
+    val ems = (spacing / fontSize).toFloat()
+    if (label.letterSpacing == ems) return
+    label.letterSpacing = ems
+    nativeState.layoutNode.markDirty()
+  }
+
+  override var fontVariant: Array<FontVariant>? = null
+    set(value) {
+      // Apps pass a new array on every render.
+      if (value.contentEquals(field)) return
+      field = value
+      val features = value?.joinToString(", ") { variant ->
+        when (variant) {
+          FontVariant.SMALL_CAPS -> "'smcp'"
+          FontVariant.OLDSTYLE_NUMS -> "'onum'"
+          FontVariant.LINING_NUMS -> "'lnum'"
+          FontVariant.TABULAR_NUMS -> "'tnum'"
+          FontVariant.PROPORTIONAL_NUMS -> "'pnum'"
+        }
+      }
+      label.fontFeatureSettings = if (features.isNullOrEmpty()) null else features
+      nativeState.layoutNode.markDirty()
     }
 
   override var textAlign: TextAlignment?

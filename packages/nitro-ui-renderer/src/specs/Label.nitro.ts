@@ -9,6 +9,8 @@ export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold'
 export type EllipsizeMode = 'tail' | 'clip'
 /** Horizontal alignment relative to the view's layout direction. */
 export type TextAlignment = 'start' | 'center' | 'end' | 'justify'
+/** OpenType features accepted by {@linkcode Label.fontVariant}. A font without a feature draws its default glyphs. */
+export type FontVariant = 'small-caps' | 'oldstyle-nums' | 'lining-nums' | 'tabular-nums' | 'proportional-nums'
 /**
  * iOS text renderers accepted by {@linkcode Label.iosRenderer}.
  * `label` supports every text property. `core-text` draws a single line and costs less to measure and draw.
@@ -47,6 +49,16 @@ export declare class Label extends View {
   font?: string
   /** Positive line spacing in the same units as fontSize. Undefined uses the font's metrics. */
   lineHeight?: number
+  /**
+   * Space added after each character, in the same units as fontSize. Negative values tighten the text.
+   * Zero turns off the font's kerning on iOS and changes nothing on Android. Undefined uses the font's spacing.
+   */
+  letterSpacing?: number
+  /**
+   * OpenType features of the font, such as `tabular-nums` for digits of equal width.
+   * Undefined or empty uses the font's defaults.
+   */
+  fontVariant?: FontVariant[]
   /** Paragraph alignment inside the label. Undefined preserves native text alignment. */
   textAlign?: TextAlignment
   /** Maximum number of lines. Zero allows unlimited lines. Defaults to zero. */

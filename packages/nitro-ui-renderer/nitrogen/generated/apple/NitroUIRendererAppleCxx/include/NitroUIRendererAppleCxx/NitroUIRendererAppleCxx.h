@@ -110,6 +110,8 @@ namespace NitroUIRenderer { class KeyboardDismissOptions; }
 namespace NitroUIRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `FontWeight` to properly resolve imports.
 namespace NitroUIRenderer { class FontWeight; }
+// Forward declaration of `FontVariant` to properly resolve imports.
+namespace NitroUIRenderer { class FontVariant; }
 // Forward declaration of `TextAlignment` to properly resolve imports.
 namespace NitroUIRenderer { class TextAlignment; }
 // Forward declaration of `EllipsizeMode` to properly resolve imports.
