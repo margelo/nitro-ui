@@ -6,7 +6,7 @@ import {
   type TypedNavigator,
 } from '@react-navigation/core'
 import { StackActions, StackRouter, type StackActionHelpers, type StackNavigationState, type StackRouterOptions } from '@react-navigation/routers'
-import { useLayoutEffect, useState } from 'react'
+import { memo, useLayoutEffect, useMemo, useState } from 'react'
 import { useRootContext } from 'nitro-ui-renderer'
 import { defaultBackTransition } from './androidBackTransitions'
 import { NativeStackHost } from './NativeStackHost'
@@ -61,23 +61,35 @@ function sameDescriptors(shown: ShownScreens, routes: Routes, descriptors: Stack
 /** Renders the stack's routes, and keeps popped screens mounted until their views have left the window. */
 function StackScreens({ routes, descriptors }: { routes: Routes; descriptors: StackDescriptors }) {
   const [shown, setShown] = useState<ShownScreens>({ routes: routes, descriptors: descriptors, closing: [] })
-  if (shown.routes !== routes || !sameDescriptors(shown, routes, descriptors)) {
-    // The popped routes' descriptors are only in the previous render's props.
-    setShown({ routes: routes, descriptors: descriptors, closing: closingScreens(shown, routes) })
-  }
-  const removeClosing = (key: string) => {
-    setShown((current) => ({ ...current, closing: current.closing.filter((descriptor) => descriptor.route.key !== key) }))
-  }
-  const open = routes.map((route) => {
+  // Kept across renders, so a closing screen leaving doesn't render the open screens again.
+  const open = useMemo(() => routes.map((route) => {
     const descriptor = descriptors[route.key]
     if (descriptor === undefined) {
       throw new Error(`Missing descriptor for ${route.name}`)
     }
     return renderScreen(descriptor, undefined)
-  })
-  const closing = shown.closing.map((descriptor) => renderScreen(descriptor, () => removeClosing(descriptor.route.key)))
+  }), [routes, descriptors])
+  const closing = useMemo(() => shown.closing.map((descriptor) => {
+    const key = descriptor.route.key
+    const exited = () => setShown((current) => ({ ...current, closing: current.closing.filter((other) => other.route.key !== key) }))
+    return renderScreen(descriptor, exited)
+  }), [shown.closing])
+  if (shown.routes !== routes || !sameDescriptors(shown, routes, descriptors)) {
+    // The popped routes' descriptors are only in the previous render's props. React renders this component again
+    // right away, before using what it returns.
+    setShown({ routes: routes, descriptors: descriptors, closing: closingScreens(shown, routes) })
+    return null
+  }
   return [...open, ...closing]
 }
+
+/**
+ * A screen's content. React Navigation keeps a route's descriptor until the route or its options change, so the
+ * content doesn't render again when only the stack around it changes, such as when the screen starts closing.
+ */
+const ScreenContent = memo(function ScreenContent({ descriptor }: { descriptor: StackDescriptor }) {
+  return descriptor.render()
+})
 
 /** Renders a route's screen. A closing screen gets `onExited`, called once its view has left the window. */
 function renderScreen(descriptor: StackDescriptor, onExited: (() => void) | undefined) {
@@ -108,7 +120,7 @@ function renderScreen(descriptor: StackDescriptor, onExited: (() => void) | unde
       tabBarBadge={undefined}
       onExited={onExited}
     >
-      {descriptor.render()}
+      <ScreenContent descriptor={descriptor} />
     </StackScreen>
   )
 }
