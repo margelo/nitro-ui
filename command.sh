@@ -1,0 +1,1 @@
+set -o pipefail; export EVIDENCE_DIR="${EVIDENCE_DIR:-/tmp}"; cd packages/nitro-ui-cli && bun test test/appPackage.ota.test.ts 2>&1 | tee "$EVIDENCE_DIR/cli-apppackage.log" | tail -80
