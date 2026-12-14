@@ -222,11 +222,20 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     if multiline && behavior == .newline {
       return false
     }
+    finishComposition()
     emit(Self.getChange(for: view), to: submitListeners)
     if behavior == .blurandsubmit {
       view.resignFirstResponder()
     }
     return true
+  }
+
+  /// Commits a word that the keyboard is still composing and decides it like a confirmed edit.
+  /// A Return can submit while composition is active, and the submitted text should be final.
+  private func finishComposition() {
+    guard view.markedTextRange != nil else { return }
+    view.unmarkText()
+    didChange()
   }
 
   private static func returnKeyType(for hint: TextInputEnterKeyHint?) -> UIReturnKeyType {
