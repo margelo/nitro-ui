@@ -40,7 +40,7 @@ For a press effect that returns to its starting scale on both release and cancel
 
 Set `gestureRecognizerShouldBegin` on a tap, pan, or long press to decide whether to recognize it. It runs synchronously once the recognizer meets its requirements: on the final tap, when a drag crosses the movement threshold, or when a press reaches its minimum duration. Returning `false` fails that attempt and skips the gesture's event callback. Omit the predicate to accept gestures normally.
 
-The Animations example accepts a drag on the box when it starts horizontally. Vertical drags can scroll the surrounding view.
+A pan inside a `ScrollView` or `List` takes every drag it begins on, along the scroll axis too. The Animations example accepts a drag on the box only when it starts horizontally, so vertical drags scroll the surrounding view.
 
 ```ts
 const pan = new PanGestureRecognizer()

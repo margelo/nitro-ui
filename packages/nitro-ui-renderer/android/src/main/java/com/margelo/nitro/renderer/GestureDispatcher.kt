@@ -32,7 +32,10 @@ internal fun <G : HybridGestureRecognizerSpec> G.shouldBegin(
 
 class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGestureRecognizerSpec>) :
   View.OnTouchListener, View.OnAttachStateChangeListener {
-  private val view = host.view
+  internal val view = host.view
+
+  /** The arbiter of the touch these gestures are part of. */
+  private var arbiter: TouchArbiter? = null
   private val handlers: List<AndroidGesture> =
     recognizers.map { recognizer ->
       require(recognizer is AndroidGesture) { "Unsupported Android gesture recognizer." }
@@ -40,7 +43,7 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
     }
 
   init {
-    if (view is GestureHost) view.observeTouch = { event -> onTouch(view, event) }
+    if (view is GestureHost) view.observeTouch = { event -> onDispatched(event) }
     else view.setOnTouchListener(this)
     val clickable =
       handlers.any {
@@ -60,17 +63,53 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
 
   override fun onTouch(v: View, event: MotionEvent): Boolean {
     if (!v.isEnabled) return false
-    for (handler in handlers) handler.onTouch(host, event)
+    onDispatched(event)
     return true
+  }
+
+  /** An event reached the view through normal dispatch. */
+  private fun onDispatched(event: MotionEvent) {
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> {
+        arbiter?.leave(this)
+        arbiter = TouchArbiter.of(view)?.also { it.join(this) }
+        receive(event)
+      }
+      MotionEvent.ACTION_MOVE -> {
+        val current = arbiter
+        val delivered = current != null && current.deliveredEarly && current.contains(this)
+        if (!delivered) receive(event)
+      }
+      // An ancestor that takes the touch sends ACTION_CANCEL through normal dispatch.
+      MotionEvent.ACTION_UP,
+      MotionEvent.ACTION_CANCEL -> {
+        receive(event)
+        leaveTouch()
+      }
+      else -> receive(event)
+    }
+  }
+
+  /** Hands [event], in the view's coordinates, to the gestures. */
+  internal fun receive(event: MotionEvent) {
+    if (!view.isEnabled) return
+    for (handler in handlers) handler.onTouch(host, event)
+  }
+
+  private fun leaveTouch() {
+    arbiter?.leave(this)
+    arbiter = null
   }
 
   override fun onViewAttachedToWindow(v: View) {}
 
   override fun onViewDetachedFromWindow(v: View) {
+    leaveTouch()
     for (handler in handlers) handler.cancel(host.owner)
   }
 
   fun detach() {
+    leaveTouch()
     for (handler in handlers) handler.cancel(host.owner)
     if (view is GestureHost) view.observeTouch = null else view.setOnTouchListener(null)
     view.setOnClickListener(null)

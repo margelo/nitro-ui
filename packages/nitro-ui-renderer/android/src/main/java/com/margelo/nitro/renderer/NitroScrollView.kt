@@ -16,6 +16,8 @@ import kotlin.math.abs
 class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   override var observeTouch: ((MotionEvent) -> Unit)? = null
 
+  override var touchArbiter: TouchArbiter? = null
+
   /** Called with the content offset in pixels when either axis scrolls. */
   var onContentOffsetChange: ((x: Int, y: Int) -> Unit)? = null
 
@@ -46,9 +48,7 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (!isEnabled) return false
-    observeTouch?.invoke(event)
-    val handled = super.dispatchTouchEvent(event)
-    return handled || observeTouch != null
+    return dispatchObserved(event) { super.dispatchTouchEvent(it) }
   }
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
