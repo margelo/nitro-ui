@@ -70,6 +70,7 @@ function makeStubBridge(): { bridge: OTANativeBridge; confirmCalls: () => number
     embeddedBuildId: 'build-1',
     embeddedBaseSha256: 'a'.repeat(64),
     embeddedBuiltAt: '2026-01-01T00:00:00.000Z',
+    embeddedChannel: '',
     fingerprint: 'fp-ios-1',
     frameworkId: 'fw-1',
     hbcVersion: 100,

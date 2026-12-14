@@ -15,6 +15,7 @@ try {
       'static-framework-output': { type: 'string' },
       'sourcemap-output': { type: 'string' },
       'ota-artifacts-dir': { type: 'string' },
+      'build-configuration': { type: 'string' },
       'base-dir': { type: 'string' },
       'output-dir': { type: 'string' },
       'release-id': { type: 'string' },
@@ -45,7 +46,7 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui fingerprint [--platform ios|android] [--explain] [--json] [--compare <fingerprint.json>]\nnitro-ui bundle-ota --platform ios|android --base-dir <dir> --output-dir <dir> [--release-id <id>] [--previous-bundle <file.hbc>]... [--no-sourcemap] [--json]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c> [--sourcemap-output <file.map>]] [--ota-artifacts-dir <directory>]')
+    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui fingerprint [--platform ios|android] [--explain] [--json] [--compare <fingerprint.json>]\nnitro-ui bundle-ota --platform ios|android --base-dir <dir> --output-dir <dir> [--release-id <id>] [--previous-bundle <file.hbc>]... [--no-sourcemap] [--json]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c> [--sourcemap-output <file.map>]] [--ota-artifacts-dir <directory>] [--build-configuration <android variant>]')
   } else {
     switch (command) {
       case 'start':
@@ -76,6 +77,7 @@ try {
           staticFrameworkOutput: values['static-framework-output'],
           sourceMapOutput: values['sourcemap-output'],
           otaArtifactsDirectory: values['ota-artifacts-dir'],
+          buildConfiguration: values['build-configuration'],
           platform: values.platform,
           xcode: values.xcode,
         })

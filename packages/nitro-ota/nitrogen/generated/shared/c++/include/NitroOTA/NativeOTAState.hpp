@@ -23,6 +23,7 @@ namespace margelo::nitro::ota {
     std::string embeddedBuildId     SWIFT_PRIVATE;
     std::string embeddedBaseSha256     SWIFT_PRIVATE;
     std::string embeddedBuiltAt     SWIFT_PRIVATE;
+    std::string embeddedChannel     SWIFT_PRIVATE;
     std::string fingerprint     SWIFT_PRIVATE;
     std::string frameworkId     SWIFT_PRIVATE;
     double hbcVersion     SWIFT_PRIVATE;
@@ -37,7 +38,7 @@ namespace margelo::nitro::ota {
     std::vector<std::string> failedReleaseIds     SWIFT_PRIVATE;
 
   public:
-    explicit NativeOTAState(std::string embeddedBuildId, std::string embeddedBaseSha256, std::string embeddedBuiltAt, std::string fingerprint, std::string frameworkId, double hbcVersion, std::string installId, double lastSeenCatalogVersion, std::string runningReleaseId, std::string activeReleaseId, std::string stagedReleaseId, std::string previousHealthyReleaseId, std::string launchState, double launchAttempts, std::vector<std::string> failedReleaseIds): embeddedBuildId(std::move(embeddedBuildId)), embeddedBaseSha256(std::move(embeddedBaseSha256)), embeddedBuiltAt(std::move(embeddedBuiltAt)), fingerprint(std::move(fingerprint)), frameworkId(std::move(frameworkId)), hbcVersion(hbcVersion), installId(std::move(installId)), lastSeenCatalogVersion(lastSeenCatalogVersion), runningReleaseId(std::move(runningReleaseId)), activeReleaseId(std::move(activeReleaseId)), stagedReleaseId(std::move(stagedReleaseId)), previousHealthyReleaseId(std::move(previousHealthyReleaseId)), launchState(std::move(launchState)), launchAttempts(launchAttempts), failedReleaseIds(std::move(failedReleaseIds)) {}
+    explicit NativeOTAState(std::string embeddedBuildId, std::string embeddedBaseSha256, std::string embeddedBuiltAt, std::string embeddedChannel, std::string fingerprint, std::string frameworkId, double hbcVersion, std::string installId, double lastSeenCatalogVersion, std::string runningReleaseId, std::string activeReleaseId, std::string stagedReleaseId, std::string previousHealthyReleaseId, std::string launchState, double launchAttempts, std::vector<std::string> failedReleaseIds): embeddedBuildId(std::move(embeddedBuildId)), embeddedBaseSha256(std::move(embeddedBaseSha256)), embeddedBuiltAt(std::move(embeddedBuiltAt)), embeddedChannel(std::move(embeddedChannel)), fingerprint(std::move(fingerprint)), frameworkId(std::move(frameworkId)), hbcVersion(hbcVersion), installId(std::move(installId)), lastSeenCatalogVersion(lastSeenCatalogVersion), runningReleaseId(std::move(runningReleaseId)), activeReleaseId(std::move(activeReleaseId)), stagedReleaseId(std::move(stagedReleaseId)), previousHealthyReleaseId(std::move(previousHealthyReleaseId)), launchState(std::move(launchState)), launchAttempts(launchAttempts), failedReleaseIds(std::move(failedReleaseIds)) {}
 
   public:
     friend bool operator==(const NativeOTAState& lhs, const NativeOTAState& rhs) = default;

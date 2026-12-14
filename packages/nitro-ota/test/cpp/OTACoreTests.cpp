@@ -115,7 +115,7 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   }
 
   OTAStore store(tempDir + "/store");
-  OTABinaryIdentity bin{"build-1", "base-sha-0", "2026-01-01T00:00:00Z", "fp-ios-1", "fw-1", 100};
+  OTABinaryIdentity bin{"build-1", "base-sha-0", "2026-01-01T00:00:00Z", "fp-ios-1", "fw-1", 100, ""};
   store.configureBinary(bin);
 
   // Initially boots embedded.
@@ -214,7 +214,7 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   // 7. Cross-fingerprint catalogVersion reset (prevents lockout after native update).
   store.updateLastSeenCatalogVersion("production:fp-ios-1", 40);
   assert(store.getLastSeenCatalogVersion("production:fp-ios-1") == 40);
-  OTABinaryIdentity binNewFp{"build-2", "base-sha-2", "2026-02-01T00:00:00Z", "fp-ios-2", "fw-2", 100};
+  OTABinaryIdentity binNewFp{"build-2", "base-sha-2", "2026-02-01T00:00:00Z", "fp-ios-2", "fw-2", 100, ""};
   store.configureBinary(binNewFp);
   assert(store.getLastSeenCatalogVersion("production:fp-ios-2") == 0);
   assert(store.getState().lastSeenCatalogVersion == 0);

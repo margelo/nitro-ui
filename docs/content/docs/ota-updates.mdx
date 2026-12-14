@@ -36,6 +36,26 @@ Release builds compile React and NitroUI into native code with Static Hermes whi
 
 Archive that `ota/` directory alongside your store build symbols and source maps. You need it as `--base-dir` whenever you build an OTA release targeting that binary.
 
+## Channels
+
+Each Release build reads updates from one channel, which the build bakes into its `fingerprint.json`. Updates never change it, so an update tested on staging can be promoted to production as is. Map your build configurations to channels in `app.json`:
+
+```json
+{
+  "ota": {
+    "enabled": true,
+    "channels": {
+      "Release": "production",
+      "Staging": "staging"
+    }
+  }
+}
+```
+
+Keys are Xcode configuration names or Android variant names, matched case-insensitively. Set `NITRO_OTA_CHANNEL` to override the channel for one build, for example in CI. Builds without an entry read `production`.
+
+The channel is part of the build's identity: installing a production build over a staging build of the same code clears the staging updates the device had downloaded.
+
 ## Fingerprinting
 
 Every store build gets a deterministic SHA-256 fingerprint per platform. Devices only accept OTA updates whose fingerprint, Static Hermes `frameworkId`, and Hermes bytecode version (`hbcVersion`) match the running binary.
@@ -98,20 +118,21 @@ bun run nitro-ui bundle-ota \
 
 Configure `OTA` once at startup with a driver and your Ed25519 public keys, then use `useOTA` (or `OTA` methods directly) in your app.
 
+The client reads the channel the build embedded. Pass `channel` only to switch channels at runtime, for example from an internal settings screen.
+
 ```ts
 import { CallstackOTADriver, OTA } from 'nitro-ota'
 import { Platform } from 'nitro-ui-core'
 
 OTA.configure({
   driver: new CallstackOTADriver({
-    appId: 'com.example.app',
+    projectId: 'your-project-id',
     catalogBaseUrl: 'https://ota.example.com',
     publicKeys: {
       k1: '<base64-encoded-32-byte-ed25519-public-key>',
     },
   }),
   platform: Platform.OS === 'android' ? 'android' : 'ios',
-  channel: 'production',
   onEvent(event) {
     if (event.type === 'error') {
       console.warn('OTA error:', event.phase, event.message)
@@ -167,10 +188,10 @@ export function App() {
 `CallstackOTADriver` fetches a CDN-cacheable signed JSON envelope at:
 
 ```text
-<catalogBaseUrl>/<appId>/<platform>/<channel>/<fingerprint>/catalog.json
+<catalogBaseUrl>/<projectId>/<platform>/<channel>/<fingerprint>/catalog.json
 ```
 
-The C++ core verifies the RFC 8032 Ed25519 signature against `publicKeys[keyId]` (supporting key rotation with multiple keys), checks that the signed payload scope matches `(appId, platform, channel, fingerprint, frameworkId, hbcVersion)`, enforces `expiresAt` and per-scope monotonic `catalogVersion`, and supports conditional `If-None-Match` / `304 Not Modified` responses.
+The C++ core verifies the RFC 8032 Ed25519 signature against `publicKeys[keyId]` (supporting key rotation with multiple keys), checks that the signed payload scope matches `(projectId, platform, channel, fingerprint, frameworkId, hbcVersion)`, enforces `expiresAt` and per-scope monotonic `catalogVersion`, and supports conditional `If-None-Match` / `304 Not Modified` responses.
 
 To integrate a different update backend or protocol later, implement the `UpdateDriver` interface and pass it to `OTA.configure({ driver })`:
 

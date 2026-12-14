@@ -32,6 +32,12 @@ export const appConfigSchema = z.object({
   ota: z.object({
     /** Enables full-surface static framework compilation and OTA artifact generation on Release builds. */
     enabled: z.boolean().default(false),
+    /**
+     * The update channel each Release build reads, keyed by Xcode configuration or Android variant
+     * name (case-insensitive), e.g. `{ "Release": "production", "Staging": "staging" }`.
+     * `NITRO_OTA_CHANNEL` overrides it for one build. Builds without an entry read `production`.
+     */
+    channels: z.record(z.string(), z.string().min(1)).default({}),
   }).prefault({}),
 })
 

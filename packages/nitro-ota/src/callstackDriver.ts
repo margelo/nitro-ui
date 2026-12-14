@@ -11,8 +11,9 @@ import type {
 } from './types'
 
 export interface CallstackOTADriverConfig {
-  appId: string
-  /** Base URL hosting `/{appId}/{platform}/{channel}/{fingerprint}/catalog.json`. */
+  /** The project the app belongs to on the update server. */
+  projectId: string
+  /** Base URL hosting `/{projectId}/{platform}/{channel}/{fingerprint}/catalog.json`. */
   catalogBaseUrl: string
   /** Map of `keyId -> base64(32-byte Ed25519 public key)` for signature verification and key rotation. */
   publicKeys: Record<string, string>
@@ -71,7 +72,7 @@ const catalogReleaseSchema = z.object({
 })
 
 const catalogPayloadSchema = z.object({
-  appId: z.string().min(1),
+  projectId: z.string().min(1),
   platform: z.enum(['ios', 'android']),
   channel: z.string().min(1),
   fingerprint: z.string().min(1),
@@ -161,7 +162,7 @@ function extractOrigin(url: string): string | undefined {
 
 /**
  * CDN-first Callstack OTA protocol driver:
- * - Fetches a signed edge-cacheable `catalog.json` keyed by `(appId, platform, channel, fingerprint)`
+ * - Fetches a signed edge-cacheable `catalog.json` keyed by `(projectId, platform, channel, fingerprint)`
  * - Supports conditional requests (`If-None-Match` / `304 Not Modified`)
  * - Verifies mandatory Ed25519 signature, multi-key rotation, per-scope monotonic `catalogVersion`, and `expiresAt`
  * - Prevents downgrading newer embedded builds or devices already on a paused/reduced rollout
@@ -194,7 +195,7 @@ export class CallstackOTADriver implements UpdateDriver {
     }
 
     const base = this.config.catalogBaseUrl.replace(/\/+$/, '')
-    const url = `${base}/${encodeURIComponent(this.config.appId)}/${platform}/${encodeURIComponent(channel)}/${encodeURIComponent(state.fingerprint)}/catalog.json`
+    const url = `${base}/${encodeURIComponent(this.config.projectId)}/${platform}/${encodeURIComponent(channel)}/${encodeURIComponent(state.fingerprint)}/catalog.json`
     assertAllowedUrl(url, allowInsecureHttp)
     const catalogOrigin = extractOrigin(url)
 
@@ -239,12 +240,12 @@ export class CallstackOTADriver implements UpdateDriver {
       validateReleaseUrls(release, allowInsecureHttp)
     }
     if (
-      payload.appId !== this.config.appId ||
+      payload.projectId !== this.config.projectId ||
       payload.platform !== platform ||
       payload.channel !== channel ||
       payload.fingerprint !== state.fingerprint
     ) {
-      throw new Error('Signed OTA catalog scope does not match this app, platform, channel, or fingerprint.')
+      throw new Error('Signed OTA catalog scope does not match this project, platform, channel, or fingerprint.')
     }
     if (payload.frameworkId !== state.frameworkId) {
       throw new Error('Signed OTA catalog frameworkId does not match the running native binary.')

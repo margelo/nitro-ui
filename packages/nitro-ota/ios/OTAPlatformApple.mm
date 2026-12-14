@@ -76,6 +76,9 @@ OTABinaryIdentity platformReadBinaryIdentity() {
     if ([dict[@"frameworkId"] isKindOfClass:[NSString class]]) {
       identity.frameworkId = [dict[@"frameworkId"] UTF8String];
     }
+    if ([dict[@"channel"] isKindOfClass:[NSString class]]) {
+      identity.channel = [dict[@"channel"] UTF8String];
+    }
     if ([dict[@"hbcVersion"] isKindOfClass:[NSNumber class]]) {
       identity.hbcVersion = [dict[@"hbcVersion"] unsignedIntValue];
     }

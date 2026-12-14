@@ -25,6 +25,7 @@ struct OTABinaryIdentity {
   std::string fingerprint;
   std::string frameworkId;
   std::uint32_t hbcVersion = 100;
+  std::string channel;
 };
 
 struct OTAReleaseAssetRecord {

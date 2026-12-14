@@ -19,6 +19,7 @@ namespace margelo::nitro {
       JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedBuildId"))),
       JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedBaseSha256"))),
       JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedBuiltAt"))),
+      JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedChannel"))),
       JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "fingerprint"))),
       JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "frameworkId"))),
       JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hbcVersion"))),
@@ -39,6 +40,7 @@ namespace margelo::nitro {
     obj.setProperty(runtime, PropNameIDCache::get(runtime, "embeddedBuildId"), JSIConverter<std::string>::toJSI(runtime, arg.embeddedBuildId));
     obj.setProperty(runtime, PropNameIDCache::get(runtime, "embeddedBaseSha256"), JSIConverter<std::string>::toJSI(runtime, arg.embeddedBaseSha256));
     obj.setProperty(runtime, PropNameIDCache::get(runtime, "embeddedBuiltAt"), JSIConverter<std::string>::toJSI(runtime, arg.embeddedBuiltAt));
+    obj.setProperty(runtime, PropNameIDCache::get(runtime, "embeddedChannel"), JSIConverter<std::string>::toJSI(runtime, arg.embeddedChannel));
     obj.setProperty(runtime, PropNameIDCache::get(runtime, "fingerprint"), JSIConverter<std::string>::toJSI(runtime, arg.fingerprint));
     obj.setProperty(runtime, PropNameIDCache::get(runtime, "frameworkId"), JSIConverter<std::string>::toJSI(runtime, arg.frameworkId));
     obj.setProperty(runtime, PropNameIDCache::get(runtime, "hbcVersion"), JSIConverter<double>::toJSI(runtime, arg.hbcVersion));
@@ -65,6 +67,7 @@ namespace margelo::nitro {
     if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedBuildId")))) return false;
     if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedBaseSha256")))) return false;
     if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedBuiltAt")))) return false;
+    if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "embeddedChannel")))) return false;
     if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "fingerprint")))) return false;
     if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "frameworkId")))) return false;
     if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hbcVersion")))) return false;

@@ -7,6 +7,8 @@ export interface NativeOTAState {
   embeddedBuildId: string
   embeddedBaseSha256: string
   embeddedBuiltAt: string
+  /** The channel this binary reads updates from, set at build time. Empty when the build set none. */
+  embeddedChannel: string
   fingerprint: string
   frameworkId: string
   hbcVersion: number

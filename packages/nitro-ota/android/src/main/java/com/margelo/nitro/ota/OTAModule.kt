@@ -66,6 +66,7 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
       fingerprint = binary.fingerprint,
       frameworkId = binary.frameworkId,
       hbcVersion = binary.hbcVersion,
+      channel = binary.channel,
       assetManager = context.assets,
       embeddedAssetName = embeddedAssetName,
     )
@@ -184,6 +185,7 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
     val fingerprint: String,
     val frameworkId: String,
     val hbcVersion: Int,
+    val channel: String,
   )
 
   private fun readEmbeddedFingerprint(assets: AssetManager): BinaryIdentity? {
@@ -200,6 +202,7 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
         fingerprint = fingerprint,
         frameworkId = frameworkId,
         hbcVersion = json.optInt("hbcVersion", 100),
+        channel = json.optString("channel", ""),
       )
     } catch (_: Throwable) {
       null
@@ -214,6 +217,7 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
     fingerprint: String,
     frameworkId: String,
     hbcVersion: Int,
+    channel: String,
     assetManager: AssetManager,
     embeddedAssetName: String,
   )

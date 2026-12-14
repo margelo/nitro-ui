@@ -58,6 +58,7 @@ function makeSimulatedDevice(embeddedBytes: Uint8Array, fingerprint: string, fra
     embeddedBuildId: 'build-1',
     embeddedBaseSha256: embeddedSha,
     embeddedBuiltAt: '2026-01-01T00:00:00.000Z',
+    embeddedChannel: '',
     fingerprint: fingerprint,
     frameworkId: frameworkId,
     hbcVersion: 100,
@@ -158,7 +159,7 @@ function makeSimulatedDevice(embeddedBytes: Uint8Array, fingerprint: string, fra
  * its bundle folder, and one signed catalog for the channel, the way the
  * Callstack platform writes them.
  */
-function createTestCDN(scope: { appId: string; channel: string; fingerprint: string }) {
+function createTestCDN(scope: { projectId: string; channel: string; fingerprint: string }) {
   const baseUrl = 'https://cdn.test'
   const files = new Map<string, Uint8Array>()
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
@@ -168,7 +169,7 @@ function createTestCDN(scope: { appId: string; channel: string; fingerprint: str
   const revokedReleaseIds: string[] = []
   let manifest: OTAReleaseManifest | undefined
   let catalogVersion = 0
-  const catalogPath = `${scope.appId}/ios/${scope.channel}/${scope.fingerprint}/catalog.json`
+  const catalogPath = `${scope.projectId}/ios/${scope.channel}/${scope.fingerprint}/catalog.json`
   const url = (objectPath: string) => `${baseUrl}/${objectPath}`
 
   async function upload(bundleDir: string, objectPath: string) {
@@ -329,25 +330,25 @@ test('a device updates through bundled releases: patch from the embedded build, 
       previousBundles: [r1.bytecodePath],
     })
 
-    // 3. Publish R1 to the channel the device reads.
+    // 3. Publish R1 to staging, the channel this build embedded.
     const fingerprint = 'fp-ios-e2e'
-    const cdn = createTestCDN({ appId: 'com.callstack.demo', channel: 'production', fingerprint })
+    const cdn = createTestCDN({ projectId: 'com.callstack.demo', channel: 'staging', fingerprint })
     await cdn.publish(r1Dir, r1.manifest, '2026-02-01T00:00:00.000Z')
 
     // 4. The device stages R1 with a compact bsdiff patch from its embedded bytecode.
     const device = makeSimulatedDevice(r0Bytes, fingerprint, r0Split.frameworkId)
+    device.state.embeddedChannel = 'staging'
     const events: OTATelemetryEvent[] = []
     const client = new OTAClient()
     client.configure({
       driver: new CallstackOTADriver({
-        appId: 'com.callstack.demo',
+        projectId: 'com.callstack.demo',
         catalogBaseUrl: cdn.baseUrl,
         publicKeys: cdn.publicKeys,
         fetchImpl: cdn.fetch,
         nativeBridge: device.bridge,
       }),
       platform: 'ios',
-      channel: 'production',
       fetchImpl: cdn.fetch,
       nativeBridge: device.bridge,
       onEvent: (event) => events.push(event),

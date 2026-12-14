@@ -101,6 +101,7 @@ NativeOTAState HybridOTA::getState() {
       binary.embeddedBuildId,
       binary.embeddedBaseSha256,
       binary.embeddedBuiltAt,
+      binary.channel,
       binary.fingerprint,
       binary.frameworkId,
       static_cast<double>(binary.hbcVersion),

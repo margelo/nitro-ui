@@ -84,6 +84,7 @@ class NitroUIAppPlugin : Plugin<Project> {
     components.onVariants { variant ->
       val capitalized = variant.name.replaceFirstChar { it.uppercase() }
       val production = variant.debuggable == false
+      val variantName = variant.name
       val assetsDirectory = project.layout.buildDirectory.dir("generated/nitroUI/assets/${variant.name}")
       val imagesDirectory = project.layout.buildDirectory.dir("generated/nitroUI/images/${variant.name}")
       val resourcesDirectory = project.layout.buildDirectory.dir("generated/nitroUI/res/${variant.name}")
@@ -130,6 +131,8 @@ class NitroUIAppPlugin : Plugin<Project> {
           task.inputs.files(patchFiles)
         }
         task.inputs.property("production", production)
+        // The OTA channel is baked into Release builds, so a new channel must rebundle.
+        task.inputs.property("otaChannel", System.getenv("NITRO_OTA_CHANNEL") ?: "")
         task.inputs.property("bun", config.bun)
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
         val appSources = project.fileTree(applicationRoot) { tree ->
@@ -175,6 +178,8 @@ class NitroUIAppPlugin : Plugin<Project> {
             arguments.add(framework.absolutePath)
             arguments.add("--sourcemap-output")
             arguments.add(sourceMap.get().asFile.absolutePath)
+            arguments.add("--build-configuration")
+            arguments.add(variantName)
           }
           task.setArgs(arguments)
         }

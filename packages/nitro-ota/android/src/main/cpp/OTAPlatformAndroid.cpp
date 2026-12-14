@@ -97,6 +97,7 @@ JNIEXPORT void JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeInitialize(
     jstring fingerprint,
     jstring frameworkId,
     jint hbcVersion,
+    jstring channel,
     jobject assetManager,
     jstring embeddedAssetName) {
   try {
@@ -116,6 +117,7 @@ JNIEXPORT void JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeInitialize(
         toString(fingerprint),
         toString(frameworkId),
         static_cast<std::uint32_t>(hbcVersion),
+        toString(channel),
     };
     const std::string asset = toString(embeddedAssetName);
 

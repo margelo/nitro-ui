@@ -7,14 +7,31 @@ import { writeChanged } from './files'
 import { computeFingerprint, type FingerprintPlatform } from './fingerprint'
 import { platformSchema } from './upgrade'
 
+/**
+ * The channel a Release build reads updates from: `NITRO_OTA_CHANNEL`, then the app.json
+ * `ota.channels` entry for the build configuration, then `production`.
+ */
+function otaChannel(channels: Record<string, string>, buildConfiguration: string | undefined): string {
+  const override = process.env.NITRO_OTA_CHANNEL
+  if (override !== undefined && override !== '') return override
+  if (buildConfiguration !== undefined) {
+    const wanted = buildConfiguration.toLowerCase()
+    for (const [name, channel] of Object.entries(channels)) {
+      if (name.toLowerCase() === wanted) return channel
+    }
+  }
+  return 'production'
+}
+
 async function writeOTAArtifacts(params: {
   root: string
   platform: FingerprintPlatform
+  channel: string
   bundleOutput: string
   artifactsDirectory: string
   releaseResult: StaticFrameworkReleaseResult
 }): Promise<void> {
-  const { root, platform, bundleOutput, artifactsDirectory, releaseResult } = params
+  const { root, platform, channel, bundleOutput, artifactsDirectory, releaseResult } = params
   const embeddedSvgHashes: Array<{ name: string; sha256: string }> = []
   for (const asset of releaseResult.embeddedManifest.assets) {
     if (asset.kind === 'vector') {
@@ -27,13 +44,16 @@ async function writeOTAArtifacts(params: {
     frameworkId: releaseResult.frameworkId,
     embeddedSvgHashes: embeddedSvgHashes,
   })
-  const embeddedBuildId = sha256Hex(`${report.fingerprint}:${releaseResult.launchAssetSha256}`)
+  // The channel is part of the build's identity, so moving between a staging and a production
+  // build of the same code clears the OTA store instead of keeping the other channel's release.
+  const embeddedBuildId = sha256Hex(`${report.fingerprint}:${releaseResult.launchAssetSha256}:${channel}`)
   const builtAt = new Date().toISOString()
   const fingerprintPayload = `${JSON.stringify({
     ...report,
     embeddedBuildId: embeddedBuildId,
     embeddedBaseSha256: releaseResult.launchAssetSha256,
     builtAt: builtAt,
+    channel: channel,
   }, undefined, 2)}\n`
   await mkdir(artifactsDirectory, { recursive: true })
   await writeFile(join(artifactsDirectory, 'fingerprint.json'), fingerprintPayload)
@@ -51,6 +71,8 @@ export async function bundleApp(options: {
   staticFrameworkOutput?: string
   sourceMapOutput?: string
   otaArtifactsDirectory?: string
+  /** The Android variant being built, which picks its OTA channel. Xcode builds read `CONFIGURATION`. */
+  buildConfiguration?: string
   platform: string | undefined
   xcode: boolean
 }): Promise<void> {
@@ -98,6 +120,7 @@ export async function bundleApp(options: {
         await writeOTAArtifacts({
           root: root,
           platform: 'ios',
+          channel: otaChannel(config.ota.channels, process.env.CONFIGURATION),
           bundleOutput: destination,
           artifactsDirectory: otaDir,
           releaseResult: releaseResult,
@@ -144,6 +167,7 @@ export async function bundleApp(options: {
       await writeOTAArtifacts({
         root: root,
         platform: 'android',
+        channel: otaChannel(config.ota.channels, options.buildConfiguration),
         bundleOutput: destination,
         artifactsDirectory: otaDir,
         releaseResult: releaseResult,

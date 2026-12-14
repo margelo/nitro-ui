@@ -34,6 +34,7 @@ function makeFakeNativeBridge(embeddedBytes: Uint8Array, initialState: Partial<N
     embeddedBuildId: 'build-1',
     embeddedBaseSha256: embeddedSha,
     embeddedBuiltAt: '2026-01-01T00:00:00.000Z',
+    embeddedChannel: '',
     fingerprint: 'fp-ios-001',
     frameworkId: 'fw-001',
     hbcVersion: 100,
@@ -238,7 +239,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
           primaryRelease,
         ]
         const payloadObj = {
-          appId: 'com.example.app',
+          projectId: 'com.example.app',
           platform: 'ios',
           channel: 'production',
           fingerprint: 'fp-ios-001',
@@ -293,7 +294,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     const client1 = new OTAClient()
     client1.configure({
       driver: new CallstackOTADriver({
-        appId: 'com.example.app',
+        projectId: 'com.example.app',
         catalogBaseUrl: baseUrl,
         publicKeys: publicKeys,
         allowInsecureHttp: true,
@@ -335,7 +336,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     const client2 = new OTAClient()
     client2.configure({
       driver: new CallstackOTADriver({
-        appId: 'com.example.app',
+        projectId: 'com.example.app',
         catalogBaseUrl: baseUrl,
         publicKeys: publicKeys,
         allowInsecureHttp: true,
@@ -361,7 +362,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     const clientStagedRevoked = new OTAClient()
     clientStagedRevoked.configure({
       driver: new CallstackOTADriver({
-        appId: 'com.example.app',
+        projectId: 'com.example.app',
         catalogBaseUrl: baseUrl,
         publicKeys: publicKeys,
         allowInsecureHttp: true,
@@ -380,7 +381,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     // 3b. Revoking the currently running release produces a rollback plan.
     const env3 = makeFakeNativeBridge(embeddedHbc, { runningReleaseId: 'rel_001', activeReleaseId: 'rel_001' })
     const driver3 = new CallstackOTADriver({
-      appId: 'com.example.app',
+      projectId: 'com.example.app',
       catalogBaseUrl: baseUrl,
       publicKeys: publicKeys,
       allowInsecureHttp: true,
@@ -395,7 +396,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     releaseCreatedAt = '2026-01-01T00:00:00.000Z'
     const newerEmbeddedEnv = makeFakeNativeBridge(embeddedHbc, { embeddedBuiltAt: '2026-06-15T00:00:00.000Z' })
     const newerDriver = new CallstackOTADriver({
-      appId: 'com.example.app',
+      projectId: 'com.example.app',
       catalogBaseUrl: baseUrl,
       publicKeys: publicKeys,
       allowInsecureHttp: true,
@@ -414,7 +415,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     extraReleases = [{ releaseId: 'rel_002', createdAt: '2026-07-01T00:00:00.000Z', rolloutPercent: 0 }]
     const runningR2Env = makeFakeNativeBridge(embeddedHbc, { runningReleaseId: 'rel_002', activeReleaseId: 'rel_002' })
     const r2Driver = new CallstackOTADriver({
-      appId: 'com.example.app',
+      projectId: 'com.example.app',
       catalogBaseUrl: baseUrl,
       publicKeys: publicKeys,
       allowInsecureHttp: true,
@@ -431,7 +432,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     // 6. Stale catalogVersion replay is rejected per scope.
     const staleEnv = makeFakeNativeBridge(embeddedHbc, { lastSeenCatalogVersion: 99 })
     const staleDriver = new CallstackOTADriver({
-      appId: 'com.example.app',
+      projectId: 'com.example.app',
       catalogBaseUrl: baseUrl,
       publicKeys: publicKeys,
       allowInsecureHttp: true,
@@ -459,7 +460,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
 
     // 9. Non-HTTPS URL rejected when allowInsecureHttp is false.
     const httpsOnlyDriver = new CallstackOTADriver({
-      appId: 'com.example.app',
+      projectId: 'com.example.app',
       catalogBaseUrl: baseUrl,
       publicKeys: publicKeys,
       nativeBridge: env3.bridge,
