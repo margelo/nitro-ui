@@ -14,7 +14,10 @@ export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<T
   onTextChanged?: (change: TextInputChange) => void
   /** Reports native selection or marked-text changes, including changes without a text edit. */
   onSelectionChanged?: (change: TextInputChange) => void
-  /** The action the Return key shows. Undefined uses the platform default. */
+  /**
+   * The action the Return key shows. Undefined uses the platform default.
+   * Android multiline inputs with `newline` behavior keep the newline key, so they show the hint only when Return submits.
+   */
   enterKeyHint?: TextInputEnterKeyHint
   /**
    * What pressing Return does: `submit` keeps focus, `blurAndSubmit` also ends editing,

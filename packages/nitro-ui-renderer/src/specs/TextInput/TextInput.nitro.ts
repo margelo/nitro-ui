@@ -11,6 +11,7 @@ export * from '#nitro/TextInput'
 /**
  * The action the Return key shows, named after HTML `enterkeyhint`.
  * iOS has no `previous` key and shows its default Return key instead.
+ * Android multiline inputs with `newline` behavior keep the newline key, so they show the hint only when Return submits.
  */
 export type TextInputEnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send'
 /**

@@ -406,7 +406,7 @@ equal text updates preserve the native selection and composition.
 
 `onSubmitEditing` receives the same snapshot when Return submits. `enterKeyHint`
 sets the Return key's label (`enter`, `done`, `go`, `next`, `previous`, `search`
-or `send`; iOS has no `previous` key). `submitBehavior` decides what Return does:
+or `send`; iOS has no `previous` key, and Android multiline inputs show the hint only when Return submits). `submitBehavior` decides what Return does:
 `blurAndSubmit` submits and ends editing, `submit` keeps focus, and `newline`
 inserts a line break without submitting. Single-line inputs default to
 `blurAndSubmit` and treat `newline` as `submit`; multiline inputs default to
