@@ -2,7 +2,9 @@ package com.margelo.nitro.renderer
 
 import android.content.Context
 import android.content.MutableContextWrapper
+import android.content.res.Configuration
 import android.view.ViewGroup
+import androidx.core.util.Consumer
 import androidx.fragment.app.FragmentActivity
 import java.util.WeakHashMap
 
@@ -10,6 +12,9 @@ interface ActivityAttachment {
   fun onActivityAttached(activity: FragmentActivity)
 
   fun onActivityDetached()
+
+  /** The Activity handled a configuration change itself, so it was not recreated. */
+  fun onConfigurationChanged(configuration: Configuration) = Unit
 }
 
 object AndroidHost {
@@ -17,6 +22,11 @@ object AndroidHost {
   private var currentRootContainer: ViewGroup? = null
   private var viewContext: MutableContextWrapper? = null
   private val attachments = WeakHashMap<ActivityAttachment, Unit>()
+  private val configurationListener =
+    Consumer<Configuration> { configuration ->
+      val current = buildList { for (attachment in attachments.keys) add(attachment) }
+      for (attachment in current) attachment.onConfigurationChanged(configuration)
+    }
   val activity: FragmentActivity
     get() = checkNotNull(currentActivity) { "The NitroUI Activity is detached." }
 
@@ -55,6 +65,7 @@ object AndroidHost {
         "The Activity must contain the NitroUI root container."
       }
       currentRootContainer = root
+      activity.addOnConfigurationChangedListener(configurationListener)
     }
     currentActivity = activity
     if (keyboardDismissal == null) keyboardDismissal = KeyboardDismissal(activity)
@@ -70,6 +81,7 @@ object AndroidHost {
 
   fun detach(activity: FragmentActivity, preserve: Boolean) {
     if (currentActivity !== activity) return
+    activity.removeOnConfigurationChangedListener(configurationListener)
     keyboardDismissal?.close()
     keyboardDismissal = null
     val current = buildList { for (attachment in attachments.keys) add(attachment) }
