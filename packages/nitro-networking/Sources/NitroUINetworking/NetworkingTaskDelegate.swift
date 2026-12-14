@@ -24,6 +24,7 @@ class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
     completionHandler: @escaping (URLRequest?) -> Void
   ) {
     var redirectRequest = request
+    redirectRequest.httpShouldHandleCookies = originalRequest.httpShouldHandleCookies
     if let headers = originalRequest.allHTTPHeaderFields, !headers.isEmpty {
       if !crossedOrigin {
         let source = Origin(url: response.url)
@@ -32,6 +33,7 @@ class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
       }
       if crossedOrigin {
         redirectRequest.setValue(nil, forHTTPHeaderField: "Authorization")
+        redirectRequest.setValue(nil, forHTTPHeaderField: "Cookie")
       } else {
         // URLSession can remove Authorization even on same-origin redirects.
         for (name, value) in headers {
