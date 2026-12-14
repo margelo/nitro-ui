@@ -16,6 +16,7 @@ import {
   NavigationContainer,
   useNavigation,
   zoomBackTransition,
+  type ScreenAnimation,
   type StackNavigationProp,
 } from 'nitro-ui-navigation';
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
@@ -57,7 +58,10 @@ type Routes = {
   Modal: undefined
   NestedModal: undefined
   SheetOptions: undefined
+  StackAnimation: { animation: ScreenAnimation }
 } & ImageRoutes
+
+const stackAnimations: ScreenAnimation[] = ['default', 'fade', 'slide_from_right', 'slide_from_left'];
 
 type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: undefined }
 const NestedModalStack = createStackNavigator<NestedModalRoutes>();
@@ -75,6 +79,21 @@ function ModalScreen() {
         <Item text="Close" onTap={() => navigation.goBack()} />
         <Item text="Close all" onTap={() => navigation.popToTop()} />
         <Item text="Replace" onTap={() => navigation.replace('Modal')} />
+      </ScrollViewContent>
+    </ScrollView>
+  );
+}
+
+function StackAnimationScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  return (
+    <ScrollView>
+      <ScrollViewContent>
+        {stackAnimations.map((animation) => (
+          <Item key={animation} text={`Open with ${animation}`} onTap={() => navigation.push('StackAnimation', { animation: animation })} />
+        ))}
+        <Item text="Replace with slide_from_right" onTap={() => navigation.replace('StackAnimation', { animation: 'slide_from_right' })} />
+        <Item text="Back" onTap={() => navigation.goBack()} />
       </ScrollViewContent>
     </ScrollView>
   );
@@ -190,6 +209,7 @@ function HomeScreen() {
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
+          <Item text="Stack animations" onTap={() => navigation.push('StackAnimation', { animation: 'default' })} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -260,6 +280,11 @@ function ExamplesTab() {
           />
           <Stack.Screen name="RestoredSheet" component={InitialSheetScreen} options={{ title: 'Restored sheet', presentation: 'modal' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
+          <Stack.Screen
+            name="StackAnimation"
+            component={StackAnimationScreen}
+            options={({ route }) => ({ title: route.params.animation, animation: route.params.animation })}
+          />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen

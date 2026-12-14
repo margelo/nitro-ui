@@ -62,6 +62,8 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   override var presentation: ScreenPresentation = ScreenPresentation.CARD
 
+  override var animation: ScreenAnimation = ScreenAnimation.DEFAULT
+
   internal var onOptionsChanged: (() -> Unit)? = null
 
   override var tabBarImage: TabBarImage? = null

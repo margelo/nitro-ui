@@ -10,6 +10,9 @@ export type TabBarImage = Image | ImageLoader
 /** How a stack shows a screen: pushed onto it, or presented as a sheet over the screens below. */
 export type ScreenPresentation = 'card' | 'modal'
 
+/** How a stack animates a card screen in when it opens and out when it closes. */
+export type ScreenAnimation = 'default' | 'fade' | 'slide_from_right' | 'slide_from_left'
+
 /** A React host view whose native placement is managed by the stack controller. */
 @Android({
   language: 'kotlin',
@@ -27,6 +30,8 @@ export declare class NavigationScreen extends View {
   headerShown: boolean
   /** How the stack shows this screen. */
   presentation: ScreenPresentation
+  /** How the stack animates this screen in when it opens and out when it closes. */
+  animation: ScreenAnimation
   /** Called instead of the default stack action when Android delivers system Back to this screen. */
   onAndroidBackPress?: () => void
   /** Computes the Android predictive back transition for this screen. */

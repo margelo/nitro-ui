@@ -2,7 +2,7 @@ import type { ColorValue } from 'nitro-ui-renderer'
 import type { createStackNavigator } from './createStackNavigator'
 import type { SharedElement } from './SharedElement'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
-import type { ScreenPresentation } from './specs/NavigationScreen.nitro'
+import type { ScreenAnimation, ScreenPresentation } from './specs/NavigationScreen.nitro'
 
 /** Screen options accepted by {@link createStackNavigator}. */
 export interface StackNavigationOptions {
@@ -18,6 +18,12 @@ export interface StackNavigationOptions {
   headerTintColor?: ColorValue
   /** `card` pushes the screen onto the stack. `modal` shows it as a sheet over the screens below: a page sheet on iOS and a bottom sheet on Android. Defaults to `card`. */
   presentation?: ScreenPresentation
+  /**
+   * How a `card` screen animates in when it opens and out when it closes. Opening a screen uses its own animation, and closing it uses the animation of the screen that closes.
+   * `default` plays the stack's standard transition. `fade` fades between the two screens without moving them. `slide_from_right` and `slide_from_left` slide the screen in from that edge and push the screen below out the other side, then reverse when it closes.
+   * Android only: iOS plays the standard push for every value. Defaults to `default`.
+   */
+  animation?: ScreenAnimation
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */
   sharedElementId?: string
   /** Heights a `modal` sheet can rest at, as fractions of the screen height above 0 and at most 1, from lowest to highest. Android allows at most 3. Unset or empty, it defaults to full height on iOS, and half then full height on Android. */

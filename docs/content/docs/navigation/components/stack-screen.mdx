@@ -47,4 +47,5 @@ These fields go inside `options` or `screenOptions`.
 | `title` | `string` | Native navigation bar title. Defaults to the route name. |
 | `headerShown` | `boolean` | Show the native navigation bar. Defaults to `true`. |
 | `onAndroidBackPress` | `() => void` | Handle Android system Back while this screen is focused, including at the root of a stack. |
+| `animation` | `'default' \| 'fade' \| 'slide_from_right' \| 'slide_from_left'` | How the screen animates in when it opens and out when it closes. A push uses the opening screen's value and Back uses the closing screen's. Android only: iOS plays the standard push. Defaults to `default`. |
 | `sharedElementId` | `string` | Select the shared element for the transition into and out of this screen. Supported on iOS 18+ and Android. |

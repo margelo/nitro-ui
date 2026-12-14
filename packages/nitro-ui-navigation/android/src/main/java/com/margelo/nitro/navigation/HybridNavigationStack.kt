@@ -452,8 +452,7 @@ private constructor(
       } else {
         null
       }
-    if (animated && content.isAttachedToWindow)
-      transaction.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+    if (animated && content.isAttachedToWindow) animateScreens(transaction, previous, next, cards)
     for (fragment in manager.fragments) {
       if (fragment.id == content.id && fragment !in expected) transaction.remove(fragment)
     }
@@ -478,8 +477,31 @@ private constructor(
       updateScreenHeaders(cards)
     } finally {
       active?.sharedElementEnterTransition = null
+      // A fragment the transaction left alone did not take its animation, and must not play it in a later one.
+      previous?.fragment?.nextAnimation = null
+      next?.fragment?.nextAnimation = null
     }
     updateModals(manager, animated)
+  }
+
+  // Opening a screen uses its own animation, and closing one uses the animation of the screen that closes, like React Navigation.
+  private fun animateScreens(
+    transaction: FragmentTransaction,
+    previous: HybridNavigationScreen?,
+    next: HybridNavigationScreen?,
+    cards: List<HybridNavigationScreen>,
+  ) {
+    if (previous != null && next != null && previous !== next) {
+      // React owns the back stack, so a closing screen is one that left while the screen below it was already in the stack.
+      val closing = previous !in cards && next.fragment.isAdded
+      val animations = if (closing) previous.animation.closing else next.animation.opening
+      if (animations != null) {
+        next.fragment.nextAnimation = animations.enter()
+        previous.fragment.nextAnimation = animations.exit()
+        return
+      }
+    }
+    transaction.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
   }
 
   private fun updateModals(manager: FragmentManager, animated: Boolean) {

@@ -12,6 +12,7 @@ import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
+import { prepareStackSlideTransition } from './stackTransition'
 
 export function registerSuite(nonce: string) {
   const measuredScenarios = [
@@ -28,6 +29,7 @@ export function registerSuite(nonce: string) {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['stack-slide-transition', prepareStackSlideTransition],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {
