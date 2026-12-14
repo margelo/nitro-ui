@@ -64,6 +64,12 @@ export declare class ListView extends View {
    */
   setOnEndReached(threshold: number, callback: ((distance: number) => void) | undefined): void
 
+  /**
+   * Pins a copy of each of these snapshot identifiers to the top edge of a vertical list while it is the last
+   * one scrolled past. The next one pushes it out. Identifiers outside the snapshot are ignored.
+   */
+  setStickyItemIds(ids: string[]): void
+
   /** Applies an ordered snapshot after the current React commit has finished. */
   applySnapshot(
     items: ListItemDescriptor[],

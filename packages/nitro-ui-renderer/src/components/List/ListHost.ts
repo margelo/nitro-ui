@@ -11,6 +11,7 @@ export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
   anchorItem?: { type: string; key: string; alignment?: number }
   refreshControl?: RefreshControl
+  stickyItems?: readonly { type: string; key: string }[]
   startReached?: ListEdgeObserver
   endReached?: ListEdgeObserver
   estimatedItemSize?: number
@@ -62,6 +63,17 @@ export const ListHost = registerView('ListView', (props) => {
   endReached(list, value, previous) {
     if (isSameObserver(value, previous)) return
     list.setOnEndReached(value?.threshold ?? 0, value?.callback)
+  },
+  stickyItems(list, value, previous) {
+    const items = value ?? []
+    const previousItems = previous ?? []
+    const unchanged = items.length === previousItems.length && items.every((item, index) => {
+      const other = previousItems[index]
+      return other !== undefined && other.type === item.type && other.key === item.key
+    })
+    if (unchanged) return
+    const ids = items.map((item) => listItemId(item.type, item.key))
+    list.setStickyItemIds(ids)
   },
   contentPadding(list, value, previous) {
     const top = value?.top ?? 0

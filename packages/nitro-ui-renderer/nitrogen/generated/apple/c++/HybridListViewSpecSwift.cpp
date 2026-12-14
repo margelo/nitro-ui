@@ -101,6 +101,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridListViewSpecSwift::setStickyItemIds(const swift::Array<swift::String>& ids) {
+    auto __result = _swiftPart.setStickyItemIds(ids);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridListViewSpecSwift::applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied) {
     auto __result = ([&](const void* renderer) {
       return ([&](const void* onApplied) {
@@ -144,6 +151,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setContentPadding", &HybridListViewSpecSwift::setContentPadding);
       clazz.registerHybridMethod("setOnStartReached", &HybridListViewSpecSwift::setOnStartReached);
       clazz.registerHybridMethod("setOnEndReached", &HybridListViewSpecSwift::setOnEndReached);
+      clazz.registerHybridMethod("setStickyItemIds", &HybridListViewSpecSwift::setStickyItemIds);
       clazz.registerHybridMethod("applySnapshot", &HybridListViewSpecSwift::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &HybridListViewSpecSwift::clearDataSource);
       clazz.registerHybridConstructor(&HybridListViewSpecSwift::constructor);

@@ -2,6 +2,13 @@ internal import Dispatch
 internal import NitroModules
 internal import UIKit
 
+/// What the pinned copy of a sticky row was last rendered with.
+private struct StickyBinding: Equatable {
+  let item: ListItemDescriptor
+  let index: Int
+  let crossAxisSize: CGFloat
+}
+
 final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate {
   private let flowLayout: UICollectionViewFlowLayout
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
@@ -24,6 +31,12 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private var startObserver: NativeListEdgeObserver?
   private var endObserver: NativeListEdgeObserver?
   private var hasScheduledEdgeCheck = false
+  private var stickyIds: [String] = []
+  // Snapshot indices of the sticky rows, in order.
+  private var stickyIndices: [Int] = []
+  // Draws the pinned row above the cells. It is bound through the same renderer as a cell.
+  private var stickyCell: NativeListCell?
+  private var stickyBinding: StickyBinding?
 
   init() {
     let layout = UICollectionViewFlowLayout()
@@ -55,6 +68,85 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     anchorAlignment = alignment
     anchorId = id
     setNeedsLayout()
+  }
+
+  func setStickyItemIds(_ ids: [String]) {
+    stickyIds = ids
+    updateStickyIndices()
+    setNeedsLayout()
+  }
+
+  private func updateStickyIndices() {
+    let indices = snapshot?.indices ?? [:]
+    stickyIndices = stickyIds.compactMap { indices[$0] }.sorted()
+  }
+
+  private func stickyAttributes(at position: Int) -> UICollectionViewLayoutAttributes? {
+    guard stickyIndices.indices.contains(position), numberOfSections > 0 else { return nil }
+    let index = stickyIndices[position]
+    // UIKit can still hold the previous rows while a snapshot is applying.
+    guard index < numberOfItems(inSection: 0) else { return nil }
+    let indexPath = IndexPath(item: index, section: 0)
+    return flowLayout.layoutAttributesForItem(at: indexPath)
+  }
+
+  /// The position in `stickyIndices` of the last sticky row whose top edge has scrolled past `top`.
+  private func pinnedStickyPosition(at top: CGFloat) -> Int? {
+    var low = 0
+    var high = stickyIndices.count
+    while low < high {
+      let middle = (low + high) / 2
+      guard let attributes = stickyAttributes(at: middle) else { return nil }
+      if attributes.frame.minY < top {
+        low = middle + 1
+      } else {
+        high = middle
+      }
+    }
+    return low == 0 ? nil : low - 1
+  }
+
+  private func updateStickyCell() {
+    let top = contentOffset.y
+    guard isHorizontal == false, stickyIndices.isEmpty == false, cellRenderer != nil,
+          let position = pinnedStickyPosition(at: top),
+          let attributes = stickyAttributes(at: position),
+          let itemId = diffableDataSource.itemIdentifier(for: attributes.indexPath),
+          let item = itemsById[itemId] else {
+      // The copy leaves the view tree while no row is pinned.
+      stickyCell?.removeFromSuperview()
+      return
+    }
+    let cell: NativeListCell
+    if let stickyCell {
+      cell = stickyCell
+    } else {
+      cell = NativeListCell(frame: .zero)
+      cell.cellId = nextCellId
+      nextCellId += 1
+      cell.collectionView = self
+      cell.layer.zPosition = 1
+      stickyCell = cell
+    }
+    if cell.superview !== self {
+      addSubview(cell)
+    }
+    let binding = StickyBinding(item: item, index: attributes.indexPath.item, crossAxisSize: crossAxisSize)
+    if stickyBinding != binding {
+      cell.itemId = itemId
+      bind(cell, itemId: itemId)
+      stickyBinding = binding
+    }
+    var frame = attributes.frame
+    let height = cell.container.view.bounds.height
+    if height > 0 {
+      frame.size.height = height
+    }
+    frame.origin.y = top
+    if let next = stickyAttributes(at: position + 1) {
+      frame.origin.y = min(top, next.frame.minY - frame.height)
+    }
+    cell.frame = frame
   }
 
   func setOnStartReached(threshold: CGFloat, callback: (any Callback<Double, Void>)?) {
@@ -137,6 +229,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   override func layoutSubviews() {
     super.layoutSubviews()
     scheduleEdgeCheck()
+    defer { updateStickyCell() }
     guard let anchorId, bounds.width > 0, bounds.height > 0,
           let indexPath = diffableDataSource.indexPath(for: anchorId),
           let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return }
@@ -174,6 +267,8 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   func disconnectRenderer() {
     startObserver?.reset()
     endObserver?.reset()
+    stickyBinding = nil
+    stickyCell?.removeFromSuperview()
     anchorId = nil
     applyGeneration += 1
     cellRenderer = nil
@@ -237,11 +332,13 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
       nativeSnapshot.appendItems(identifiers)
       nativeSnapshot.reconfigureItems(reconfiguredIds)
       snapshot = target
+      updateStickyIndices()
       cellRenderer = renderer
       onApplied = completion
       animated = shouldAnimate
     case .clear:
       snapshot = nil
+      updateStickyIndices()
       cellRenderer = nil
       onApplied = nil
       renderableIds.removeAll()
@@ -269,6 +366,11 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
 
   func contentSizeChanged(in cell: NativeListCell, from previousSize: CGSize, to size: CGSize) {
     guard bindingCell !== cell else { return }
+    if cell === stickyCell {
+      // The pinned copy is outside the flow layout. Its frame follows its content in the next layout.
+      setNeedsLayout()
+      return
+    }
     let mainAxisChanged = isHorizontal ? size.width != previousSize.width : size.height != previousSize.height
     guard mainAxisChanged else { return }
     if LayoutRequests.shared.isRunning {

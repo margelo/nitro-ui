@@ -1,7 +1,9 @@
 package com.margelo.nitro.renderer
 
 import android.content.Context
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DiffUtil
@@ -14,6 +16,7 @@ import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.core.callSync
 import com.margelo.nitro.core.createMainHandler
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class HybridListView private constructor(
@@ -57,6 +60,12 @@ class HybridListView private constructor(
   private var startObserver: EdgeObserver? = null
   private var endObserver: EdgeObserver? = null
   private var isEdgeCheckScheduled = false
+  private var stickyIds = emptyList<String>()
+  // Adapter positions of the sticky rows, in order.
+  private var stickyPositions = emptyList<Int>()
+  // Draws the pinned row above the RecyclerView. It is bound through the same renderer as a cell.
+  private var stickyCell: CellHolder? = null
+  private var stickyBinding: StickyBinding? = null
   private val edgeCheck = Runnable {
     isEdgeCheckScheduled = false
     checkEdges()
@@ -75,6 +84,7 @@ class HybridListView private constructor(
 
       override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
         updateScrollOffset(dx, dy)
+        updateStickyCell()
         scheduleEdgeCheck()
       }
     })
@@ -89,6 +99,8 @@ class HybridListView private constructor(
     shell.onLayoutRequested = {
       if (isApplying == false) scheduleApply()
     }
+    shell.scrollContent = { refreshLayout ?: recyclerView }
+    shell.isScrolling = { recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE }
   }
 
   override var showsVerticalScrollIndicator: Boolean
@@ -180,6 +192,73 @@ class HybridListView private constructor(
     onScroll?.reportScroll(x, y, nativeState.density)
   }
 
+  override fun setStickyItemIds(ids: Array<String>) {
+    stickyIds = ids.toList()
+    updateStickyPositions()
+    scheduleApply()
+  }
+
+  private fun updateStickyPositions() {
+    if (stickyIds.isEmpty()) {
+      stickyPositions = emptyList()
+      return
+    }
+    val sticky = stickyIds.toSet()
+    stickyPositions = items.indices.filter { items[it].descriptor.id in sticky }
+  }
+
+  /** The index in `stickyPositions` of the last sticky row whose top edge has scrolled past the list's, or -1. */
+  private fun pinnedStickyIndex(): Int {
+    val first = layoutManager.getChildAt(0) ?: return -1
+    val firstPosition = layoutManager.getPosition(first)
+    // Rows before the first laid out row have scrolled past. Laid out rows are checked by their edge.
+    val insertion = stickyPositions.binarySearch(firstPosition)
+    var index = if (insertion >= 0) insertion - 1 else -insertion - 2
+    while (index + 1 < stickyPositions.size) {
+      val next = layoutManager.findViewByPosition(stickyPositions[index + 1]) ?: break
+      if (next.top >= 0) break
+      index += 1
+    }
+    return index
+  }
+
+  private fun updateStickyCell() {
+    val index = if (horizontal || cellRenderer == null) -1 else pinnedStickyIndex()
+    if (index == -1) {
+      stickyCell?.let { shell.removeView(it.itemView) }
+      return
+    }
+    val position = stickyPositions[index]
+    val item = items[position]
+    // One holder draws every row type. React renders the row's own content into it.
+    val holder = stickyCell ?: adapter.createViewHolder(recyclerView, item.viewType).also {
+      // The copy takes the touches on it, so a tap does not press the row below. The shell passes drags on.
+      it.itemView.isClickable = true
+      // Being clickable is no action of its own. The row's content stays reachable.
+      it.itemView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+      shell.stickyView = it.itemView
+      stickyCell = it
+    }
+    val binding = StickyBinding(item.descriptor, position, appliedCrossAxisSize)
+    if (stickyBinding != binding) {
+      adapter.onBindViewHolder(holder, position)
+      stickyBinding = binding
+    }
+    val view = holder.itemView
+    val width = recyclerView.width - recyclerView.paddingLeft - recyclerView.paddingRight
+    val widthSpec = View.MeasureSpec.makeMeasureSpec(width.coerceAtLeast(0), View.MeasureSpec.EXACTLY)
+    val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+    view.measure(widthSpec, heightSpec)
+    val left = recyclerView.paddingLeft
+    view.layout(left, 0, left + view.measuredWidth, view.measuredHeight)
+    var top = 0
+    val next = stickyPositions.getOrNull(index + 1)?.let(layoutManager::findViewByPosition)
+    if (next != null) top = minOf(top, next.top - view.measuredHeight)
+    view.translationY = top.toFloat()
+    // The copy leaves the view tree while no row is pinned.
+    if (view.parent == null) shell.addView(view)
+  }
+
   override fun setOnStartReached(threshold: Double, callback: Callback<(Double) -> Unit>?) {
     require(threshold.isFinite() && threshold >= 0) { "List onStartReachedThreshold must be finite and non-negative." }
     startObserver = callback?.let { EdgeObserver(threshold, it, startObserver) }
@@ -264,6 +343,7 @@ class HybridListView private constructor(
     shell.removeView(recyclerView)
     control.addView(recyclerView)
     shell.addView(control)
+    stickyCell?.let { it.itemView.bringToFront() }
     refreshLayout = control
     scheduleApply()
     return control
@@ -276,6 +356,7 @@ class HybridListView private constructor(
     control.removeView(recyclerView)
     shell.removeView(control)
     shell.addView(recyclerView)
+    stickyCell?.let { it.itemView.bringToFront() }
     refreshLayout = null
     refreshOffset = null
     scheduleApply()
@@ -422,6 +503,7 @@ class HybridListView private constructor(
       // Take in what the layout moved before aligning the anchor, which scrolls from there.
       updateScrollOffset(0, 0)
       if (hasAnchor) positionMeasuredAnchor()
+      updateStickyCell()
       scheduleEdgeCheck()
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
@@ -443,6 +525,9 @@ class HybridListView private constructor(
     recyclerView.itemAnimator?.endAnimations()
     val previousCount = items.size
     items = emptyList()
+    stickyPositions = emptyList()
+    stickyBinding = null
+    stickyCell?.let { shell.removeView(it.itemView) }
     if (isClosed) {
       recyclerView.adapter = null
     } else {
@@ -481,6 +566,7 @@ class HybridListView private constructor(
       recyclerView.itemAnimator = null
     }
     items = next
+    updateStickyPositions()
     updateAnchorPosition()
     cellRenderer = snapshot.renderer
     snapshotCompletion = snapshot.onApplied
@@ -593,6 +679,9 @@ class HybridListView private constructor(
     }
   }
 
+  /** What the pinned copy of a sticky row was last rendered with. */
+  private data class StickyBinding(val descriptor: ListItemDescriptor, val position: Int, val crossAxisSize: Double)
+
   private class TrackedRow {
     var holder: RecyclerView.ViewHolder? = null
     var itemId = RecyclerView.NO_ID
@@ -643,6 +732,58 @@ class HybridListView private constructor(
   private class ListViewShell(context: Context) : NitroViewGroup(context) {
     override var hasPendingLayout = false
     var onLayoutRequested: (() -> Unit)? = null
+    /** The pinned copy of a sticky row. It lies above the scrolling content, which cannot see touches on it. */
+    var stickyView: View? = null
+    var scrollContent: (() -> View)? = null
+    var isScrolling: (() -> Boolean)? = null
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var stickyDown: MotionEvent? = null
+    private var isForwardingDrag = false
+
+    private fun endStickyTouch() {
+      stickyDown?.recycle()
+      stickyDown = null
+      isForwardingDrag = false
+    }
+
+    // A drag that starts on the pinned copy scrolls the list, as it does on the row itself.
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+      when (event.actionMasked) {
+        MotionEvent.ACTION_DOWN -> {
+          endStickyTouch()
+          val sticky = stickyView
+          if (sticky != null && sticky.parent === this) {
+            val top = sticky.top + sticky.translationY
+            val inside = event.y >= top && event.y < top + sticky.height && event.x >= sticky.left && event.x < sticky.right
+            if (inside && isScrolling?.invoke() == true) {
+              // A touch on a moving list stops it, as it does on a row, and is no tap on the copy.
+              isForwardingDrag = true
+              return true
+            }
+            if (inside) stickyDown = MotionEvent.obtain(event)
+          }
+        }
+        MotionEvent.ACTION_MOVE -> {
+          val down = stickyDown ?: return false
+          if (abs(event.y - down.y) <= touchSlop) return false
+          val content = scrollContent?.invoke() ?: return false
+          content.dispatchTouchEvent(down)
+          content.dispatchTouchEvent(event)
+          isForwardingDrag = true
+          return true
+        }
+        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> endStickyTouch()
+      }
+      return false
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+      if (isForwardingDrag == false) return super.onTouchEvent(event)
+      scrollContent?.invoke()?.dispatchTouchEvent(event)
+      val action = event.actionMasked
+      if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) endStickyTouch()
+      return true
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
       val width = MeasureSpec.getSize(widthMeasureSpec)

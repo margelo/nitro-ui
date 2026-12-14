@@ -9,6 +9,7 @@ import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEndReached } from './listEndReached'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
+import { prepareListStickyItems } from './listStickyItems'
 import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
@@ -24,6 +25,7 @@ export function registerSuite(nonce: string) {
     })],
     ['list-equivalent-update', prepareListEquivalentUpdate],
     ['list-end-reached', prepareListEndReached],
+    ['list-sticky-items', prepareListStickyItems],
     ['box-shadow-mount', prepareBoxShadowMount],
     ['scroll-view-text-mount', prepareScrollViewTextMount],
     ['scroll-view-content-update', () => prepareScrollViewContentUpdate(async (contentHeight) => {

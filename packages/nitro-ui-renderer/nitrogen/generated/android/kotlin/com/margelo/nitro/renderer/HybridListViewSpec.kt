@@ -79,6 +79,10 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
+  abstract fun setStickyItemIds(ids: Array<String>): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun applySnapshot(items: Array<ListItemDescriptor>, animated: Boolean, renderer: Callback<(cellId: Double, container: HybridViewSpec, itemId: String, index: Double) -> Unit>, onApplied: Callback<() -> Unit>): Unit
 
   @DoNotStrip
