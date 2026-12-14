@@ -136,6 +136,14 @@ final class HybridListView: HybridListViewSpec {
     try scheduleApply()
   }
 
+  func disconnectDataSource() throws {
+    let list = view.collectionView
+    list.disconnectRenderer()
+    pendingUpdate = nil
+    // Without a renderer, a cell that scrolls in would keep the row it was last bound to.
+    list.setContentOffset(list.contentOffset, animated: false)
+  }
+
   func setFrame(frame: Frame) throws {
     let baseView: any View = self
     try baseView.setFrame(frame: frame)

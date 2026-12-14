@@ -11,4 +11,10 @@ import type { View } from "../specs/View.nitro";
  */
 export type ReactRoot = {
   rootView: View
+  /**
+   * Set by the container's owner while React deletes it along with the container. The renderer then
+   * leaves the native views of the container's children in place, as it does for the children of any
+   * deleted view, so they stay visible while an ancestor animates out.
+   */
+  isDeletedWithOwner?: boolean
 }

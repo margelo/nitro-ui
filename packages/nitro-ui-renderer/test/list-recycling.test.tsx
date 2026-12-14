@@ -53,7 +53,10 @@ test('requested cells render synchronously in the app context', () => {
   expect(updatedText).toEqual(['light:item-400:item-400'])
   app.unmount()
   expect(list.renderCell).toBeUndefined()
-  expect(list.cells.size).toBe(0)
+  // The rows leave with the native list, so a list that an ancestor animates out keeps showing them.
+  expect(list.cells.size).toBe(8)
+  const unmountedText = texts(first)
+  expect(unmountedText).toEqual(['light:item-400:item-400'])
   const snapshotBeforeUpdate = list.descriptors
   source.replaceData([])
   expect(list.descriptors).toBe(snapshotBeforeUpdate)

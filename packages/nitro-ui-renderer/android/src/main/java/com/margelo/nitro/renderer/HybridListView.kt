@@ -279,14 +279,20 @@ class HybridListView private constructor(
   }
 
   override fun clearDataSource() {
-    snapshotGeneration += 1
-    pendingSnapshot = null
-    snapshotCompletion = null
-    cellRenderer = null
+    disconnectDataSource()
     anchorId = null
     anchorPosition = RecyclerView.NO_POSITION
     needsClearDataSource = true
     scheduleApply()
+  }
+
+  override fun disconnectDataSource() {
+    snapshotGeneration += 1
+    pendingSnapshot = null
+    snapshotCompletion = null
+    cellRenderer = null
+    // Without a renderer, a cell that scrolls in would keep the row it was last bound to.
+    recyclerView.stopScroll()
   }
 
   override fun getFrame(): Frame = nativeState.layoutFrame

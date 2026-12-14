@@ -50,6 +50,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setContentPadding", &JHybridListViewSpec::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &JHybridListViewSpec::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &JHybridListViewSpec::clearDataSource);
+      clazz.registerHybridMethod("disconnectDataSource", &JHybridListViewSpec::disconnectDataSource);
       clazz.registerHybridConstructor(&JHybridListViewSpec::constructor);
     });
     return hybridClass;
@@ -143,6 +144,10 @@ namespace margelo::nitro::renderer {
   }
   void JHybridListViewSpec::clearDataSource() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("clearDataSource");
+    __method(_javaPart, CxxPart::getClass());
+  }
+  void JHybridListViewSpec::disconnectDataSource() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("disconnectDataSource");
     __method(_javaPart, CxxPart::getClass());
   }
 

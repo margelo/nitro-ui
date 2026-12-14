@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { useOnScroll } from '../../hooks/useOnScroll'
 import type { ScrollEvent } from '../../specs/ScrollEvent'
 import { RendererContext } from '../../contexts/RendererContext'
@@ -112,6 +112,24 @@ function ListInstance<Types>(props: ListProps<Types>) {
     return new Map<number, CellSlot<Types>>()
   })
   const [, setRevision] = useState(0)
+  // Cell containers marked when the List's effects last unmounted.
+  const [releasedContainers] = useState(() => new Set<ReactRoot>())
+  const [previousRows] = useState(() => ({ onScreen: false }))
+
+  // React removes the rows' portals without rendering the List only when it deletes the List. A List
+  // that renders is staying, so React must take the rows it drops out of their cells.
+  for (const container of releasedContainers) {
+    container.isDeletedWithOwner = false
+  }
+  releasedContainers.clear()
+  useLayoutEffect(() => () => {
+    // When React deletes the List, it removes the rows' portals after this cleanup. The rows then leave
+    // with the native list, so a list that an ancestor animates out keeps showing them.
+    for (const slot of slots.values()) {
+      slot.container.isDeletedWithOwner = true
+      releasedContainers.add(slot.container)
+    }
+  }, [slots, releasedContainers])
 
   const attachList = useCallback((view: ListView | null) => {
     listRef.current = view
@@ -119,6 +137,12 @@ function ListInstance<Types>(props: ListProps<Types>) {
       return
     }
     const list = view
+    if (previousRows.onScreen) {
+      // A list that connects again, such as one shown again after it was hidden, starts without the rows
+      // of its last connection.
+      previousRows.onScreen = false
+      list.clearDataSource()
+    }
     const warnedTypes = __DEV__ ? new Set<string>() : undefined
     let connected = true
     let applying = false
@@ -263,10 +287,12 @@ function ListInstance<Types>(props: ListProps<Types>) {
       unsubscribe()
       pending = undefined
       list.clearRefreshControl()
-      list.clearDataSource()
+      // The rows stay on screen while an ancestor animates a deleted list out.
+      list.disconnectDataSource()
+      previousRows.onScreen = true
       slots.clear()
     }
-  }, [dataSource, renderer, slots, listRef])
+  }, [dataSource, renderer, slots, listRef, previousRows])
 
   const portals: ReactNode[] = []
   for (const slot of slots.values()) {

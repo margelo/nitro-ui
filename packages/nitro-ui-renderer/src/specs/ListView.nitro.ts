@@ -59,4 +59,10 @@ export declare class ListView extends View {
 
   /** Disconnects the borrowed data source and releases its renderer callbacks. */
   clearDataSource(): void
+
+  /**
+   * Releases the renderer callbacks and pending snapshots like {@linkcode clearDataSource}, and stops
+   * scrolling, but keeps the current rows on screen. For a list that React is deleting.
+   */
+  disconnectDataSource(): void
 }
