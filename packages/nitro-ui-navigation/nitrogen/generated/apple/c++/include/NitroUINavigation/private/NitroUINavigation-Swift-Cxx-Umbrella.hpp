@@ -67,4 +67,3 @@
 #include <NitroUINavigation/private/ListenerSubscription-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationStackSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationTabsSpec_cxx-Swift.hpp>
-#include <NitroUINavigation/private/TabBarColors-Swift.hpp>

@@ -144,7 +144,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   );
 }
 
-const TabColorsContext = createContext({ custom: true, toggle: () => {} });
+const TabColorsContext = createContext({ custom: false, toggle: () => {} });
 
 function HomeScreen() {
   const tabColors = useContext(TabColorsContext);
@@ -198,22 +198,23 @@ function TypographyTab() {
 
 export function App({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
-  const [customTabColors, setCustomTabColors] = useState(true);
+  const [customTabColors, setCustomTabColors] = useState(false);
   const tabColors = customTabColors ? {
     tabBarActiveTintColor: '#f97316',
     tabBarInactiveTintColor: '#d1d5db',
     tabBarBackgroundColor: '#132238',
     tabBarActiveIndicatorColor: '#334155',
   } : {};
+  const splitColors = customTabColors ? { tabBarActiveTintColor: '#22c55e' } : {};
 
   return (
     <TabColorsContext.Provider value={{ custom: customTabColors, toggle: () => setCustomTabColors((value) => !value) }}>
     <BundledImagesProvider>
       <NavigationContainer>
-        <Tab.Navigator {...tabColors}>
+        <Tab.Navigator screenOptions={tabColors}>
           <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
           <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
-          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
+          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', ...splitColors, tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
         </Tab.Navigator>
       </NavigationContainer>
     </BundledImagesProvider>

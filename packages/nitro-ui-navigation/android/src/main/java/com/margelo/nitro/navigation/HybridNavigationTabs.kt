@@ -13,7 +13,6 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.color.MaterialColors
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.*
@@ -25,41 +24,58 @@ private constructor(
   private var bar: BottomNavigationView,
   override val nativeState: ViewState,
 ) : HybridNavigationTabsSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
-  private var defaultIconTint = bar.itemIconTintList
-  private var defaultTextTint = bar.itemTextColor
-  private var defaultBackground = bar.background
-  private var defaultBackgroundTint = bar.backgroundTintList
-  private var defaultIndicator = bar.itemActiveIndicatorColor
+  private var originalIconTint = checkNotNull(bar.itemIconTintList)
+  private var originalTextTint = checkNotNull(bar.itemTextColor)
+  private var originalBackground = bar.background
+  private var originalBackgroundTint = bar.backgroundTintList
+  private var originalIndicator = bar.itemActiveIndicatorColor
 
-  override var colors: TabBarColors? = null
+  override var tabBarActiveTintColor: Double? = null
+    set(value) {
+      field = value
+      updateColors()
+    }
+
+  override var tabBarInactiveTintColor: Double? = null
+    set(value) {
+      field = value
+      updateColors()
+    }
+
+  override var tabBarBackgroundColor: Double? = null
+    set(value) {
+      field = value
+      updateColors()
+    }
+
+  override var tabBarActiveIndicatorColor: Double? = null
     set(value) {
       field = value
       updateColors()
     }
 
   private fun updateColors() {
-    val active = colors?.activeTint?.let { ViewState.colorToArgb(it) }
-    val inactive = colors?.inactiveTint?.let { ViewState.colorToArgb(it) }
-    fun tint(default: ColorStateList?): ColorStateList? {
-      if (active == null && inactive == null) return default
+    val active = tabBarActiveTintColor?.let { ViewState.colorToArgb(it) }
+    val inactive = tabBarInactiveTintColor?.let { ViewState.colorToArgb(it) }
+    fun tint(original: ColorStateList): ColorStateList {
+      if (active == null && inactive == null) return original
       val disabled = intArrayOf(-android.R.attr.state_enabled)
       val checked = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked)
       val normal = intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked)
-      val fallback = MaterialColors.getColor(bar, com.google.android.material.R.attr.colorOnSurface)
-      fun color(state: IntArray) = default?.getColorForState(state, default.defaultColor) ?: fallback
+      fun color(state: IntArray) = original.getColorForState(state, original.defaultColor)
       return ColorStateList(arrayOf(disabled, checked, normal), intArrayOf(color(disabled), active ?: color(checked), inactive ?: color(normal)))
     }
-    bar.itemIconTintList = tint(defaultIconTint)
-    bar.itemTextColor = tint(defaultTextTint)
-    val background = colors?.background?.let { ViewState.colorToArgb(it) }
+    bar.itemIconTintList = tint(originalIconTint)
+    bar.itemTextColor = tint(originalTextTint)
+    val background = tabBarBackgroundColor?.let { ViewState.colorToArgb(it) }
     if (background == null) {
-      bar.background = defaultBackground
-      bar.backgroundTintList = defaultBackgroundTint
+      bar.background = originalBackground
+      bar.backgroundTintList = originalBackgroundTint
     } else {
       bar.background = ColorDrawable(background)
       bar.backgroundTintList = null
     }
-    bar.itemActiveIndicatorColor = colors?.indicator?.let { ColorStateList.valueOf(ViewState.colorToArgb(it)) } ?: defaultIndicator
+    bar.itemActiveIndicatorColor = tabBarActiveIndicatorColor?.let { ColorStateList.valueOf(ViewState.colorToArgb(it)) } ?: originalIndicator
   }
 
   private var boundFragment: NitroFragment? = null
@@ -139,11 +155,11 @@ private constructor(
     container.removeView(bar)
     container.addView(replacement, bar.layoutParams)
     bar = replacement
-    defaultIconTint = bar.itemIconTintList
-    defaultTextTint = bar.itemTextColor
-    defaultBackground = bar.background
-    defaultBackgroundTint = bar.backgroundTintList
-    defaultIndicator = bar.itemActiveIndicatorColor
+    originalIconTint = checkNotNull(bar.itemIconTintList)
+    originalTextTint = checkNotNull(bar.itemTextColor)
+    originalBackground = bar.background
+    originalBackgroundTint = bar.backgroundTintList
+    originalIndicator = bar.itemActiveIndicatorColor
     updateColors()
     listenToBar()
     updateMenu()

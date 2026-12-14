@@ -14,7 +14,6 @@
 #include <NitroUINavigation/private/JHybridNavigationTabsSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroUINavigation/private/JTabBarColors.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUINavigation/private/JListenerSubscription.hpp>
@@ -75,8 +74,14 @@ namespace margelo::nitro::navigation {
     // Properties
     jdouble getSelectedIndex();
     void setSelectedIndex(jdouble selectedIndex);
-    jni::local_ref<JOptional<JTabBarColors>> getColors();
-    void setColors(const jni::local_ref<JOptional<JTabBarColors>>& colors);
+    jni::local_ref<JOptional<jni::JDouble>> getTabBarActiveTintColor();
+    void setTabBarActiveTintColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarActiveTintColor);
+    jni::local_ref<JOptional<jni::JDouble>> getTabBarInactiveTintColor();
+    void setTabBarInactiveTintColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarInactiveTintColor);
+    jni::local_ref<JOptional<jni::JDouble>> getTabBarBackgroundColor();
+    void setTabBarBackgroundColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarBackgroundColor);
+    jni::local_ref<JOptional<jni::JDouble>> getTabBarActiveIndicatorColor();
+    void setTabBarActiveIndicatorColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarActiveIndicatorColor);
 
   public:
     // Methods

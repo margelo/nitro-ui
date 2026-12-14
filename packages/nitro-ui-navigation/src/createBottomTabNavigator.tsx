@@ -6,32 +6,25 @@ import {
   type TypedNavigator,
 } from '@react-navigation/core'
 import { TabActions, TabRouter, type TabActionHelpers, type TabNavigationState, type TabRouterOptions } from '@react-navigation/routers'
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { useRootContext } from 'nitro-ui-renderer'
 import { NativeTabsHost } from './NativeTabsHost'
 import { StackScreen } from './StackScreen'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
 import { NavigationTabs } from './specs/NavigationTabs.nitro'
-import type { TabBarOptions, TabNavigationOptions } from './TabNavigationOptions'
+import type { TabNavigationOptions } from './TabNavigationOptions'
 import type { TabNavigationProp } from './TabNavigationProp'
 
 type NavigatorProps = DefaultNavigatorOptions<
   ParamListBase, undefined, TabNavigationState<ParamListBase>,
   TabNavigationOptions, {}, TabNavigationProp<ParamListBase>
-> & TabRouterOptions & TabBarOptions
+> & TabRouterOptions
 
 function BottomTabNavigator(props: NavigatorProps) {
-  const { tabBarActiveTintColor, tabBarInactiveTintColor, tabBarBackgroundColor, tabBarActiveIndicatorColor, ...navigatorProps } = props
-  const colors = useMemo(() => ({
-    tabBarActiveTintColor: tabBarActiveTintColor,
-    tabBarInactiveTintColor: tabBarInactiveTintColor,
-    tabBarBackgroundColor: tabBarBackgroundColor,
-    tabBarActiveIndicatorColor: tabBarActiveIndicatorColor,
-  }), [tabBarActiveTintColor, tabBarInactiveTintColor, tabBarBackgroundColor, tabBarActiveIndicatorColor])
   const { state, navigation, descriptors, render } = useNavigationBuilder<
     TabNavigationState<ParamListBase>, TabRouterOptions,
     TabActionHelpers<ParamListBase>, TabNavigationOptions, {}
-  >(TabRouter, navigatorProps)
+  >(TabRouter, props)
   const parent = useRootContext()
   const [tabs] = useState(() => new NavigationTabs())
 
@@ -60,6 +53,11 @@ function BottomTabNavigator(props: NavigatorProps) {
   if (!loaded.includes(focusedRoute.key)) {
     setLoaded([...loaded, focusedRoute.key])
   }
+  const focusedDescriptor = descriptors[focusedRoute.key]
+  if (focusedDescriptor === undefined) {
+    throw new Error(`Missing descriptor for ${focusedRoute.name}`)
+  }
+  const { tabBarActiveTintColor, tabBarInactiveTintColor, tabBarBackgroundColor, tabBarActiveIndicatorColor } = focusedDescriptor.options
 
   const screens = state.routes.map((route) => {
     const descriptor = descriptors[route.key]
@@ -81,7 +79,7 @@ function BottomTabNavigator(props: NavigatorProps) {
       </StackScreen>
     )
   })
-  const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} colors={colors} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
+  const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} tabBarActiveTintColor={tabBarActiveTintColor} tabBarInactiveTintColor={tabBarInactiveTintColor} tabBarBackgroundColor={tabBarBackgroundColor} tabBarActiveIndicatorColor={tabBarActiveIndicatorColor} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
   return render(content)
 }
 

@@ -40,7 +40,25 @@ abstract class HybridNavigationTabsSpec: com.margelo.nitro.renderer.HybridViewSp
   @get:Keep
   @set:DoNotStrip
   @set:Keep
-  abstract var colors: TabBarColors?
+  abstract var tabBarActiveTintColor: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarInactiveTintColor: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarBackgroundColor: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarActiveIndicatorColor: Double?
 
   // Methods
   @DoNotStrip

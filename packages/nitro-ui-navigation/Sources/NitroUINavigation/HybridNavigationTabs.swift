@@ -22,46 +22,41 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     didSet { updateSelection() }
   }
 
-  var colors: TabBarColors? {
-    didSet { updateColors() }
+  var tabBarActiveTintColor: Double? {
+    didSet { needsColorsUpdate = true }
   }
 
-  private func updateColors() {
-    func color(_ value: Double?) -> UIColor? {
-      guard let value, let rgba = UInt32(exactly: value) else { return nil }
-      return UIColor(rgba: rgba)
+  var tabBarInactiveTintColor: Double? {
+    didSet { needsColorsUpdate = true }
+  }
+
+  var tabBarBackgroundColor: Double? {
+    didSet { needsColorsUpdate = true }
+  }
+
+  var tabBarActiveIndicatorColor: Double?
+
+  private var needsColorsUpdate = false
+
+  func afterUpdate() throws {
+    if needsColorsUpdate {
+      needsColorsUpdate = false
+      try updateColors()
     }
-    let active = color(colors?.activeTint)
-    let inactive = color(colors?.inactiveTint)
-    let background = color(colors?.background)
-    func appearance(_ original: UITabBarAppearance) -> UITabBarAppearance {
-      let appearance = UITabBarAppearance(barAppearance: original)
-      if let background { appearance.backgroundColor = background }
-      for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
-        if let inactive {
-          item.normal.iconColor = inactive
-          var attributes = item.normal.titleTextAttributes
-          attributes[.foregroundColor] = inactive
-          item.normal.titleTextAttributes = attributes
-        }
-        if let active {
-          item.selected.iconColor = active
-          var attributes = item.selected.titleTextAttributes
-          attributes[.foregroundColor] = active
-          item.selected.titleTextAttributes = attributes
-        }
-      }
-      return appearance
-    }
+  }
+
+  private func updateColors() throws {
+    let active = try color(tabBarActiveTintColor)
+    let inactive = try color(tabBarInactiveTintColor)
+    let background = try color(tabBarBackgroundColor)
     let bar = tabBarController.tabBar
-    bar.tintColor = active
-    bar.unselectedItemTintColor = inactive
+    tabBarController.view.tintColor = active
     if background != nil || active != nil || inactive != nil {
-      bar.standardAppearance = appearance(originalAppearance)
+      bar.standardAppearance = appearance(originalAppearance, active: active, inactive: inactive, background: background)
       if let originalScrollEdgeAppearance {
-        bar.scrollEdgeAppearance = appearance(originalScrollEdgeAppearance)
+        bar.scrollEdgeAppearance = appearance(originalScrollEdgeAppearance, active: active, inactive: inactive, background: background)
       } else if background != nil {
-        bar.scrollEdgeAppearance = appearance(originalAppearance)
+        bar.scrollEdgeAppearance = appearance(originalAppearance, active: active, inactive: inactive, background: background)
       } else {
         bar.scrollEdgeAppearance = nil
       }
@@ -69,6 +64,34 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
       bar.standardAppearance = originalAppearance
       bar.scrollEdgeAppearance = originalScrollEdgeAppearance
     }
+  }
+
+  private func color(_ value: Double?) throws -> UIColor? {
+    guard let value else { return nil }
+    guard let rgba = UInt32(exactly: value) else {
+      throw RuntimeError("Invalid tab bar color \(value): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
+    }
+    return UIColor(rgba: rgba)
+  }
+
+  private func appearance(_ original: UITabBarAppearance, active: UIColor?, inactive: UIColor?, background: UIColor?) -> UITabBarAppearance {
+    let appearance = UITabBarAppearance(barAppearance: original)
+    if let background { appearance.backgroundColor = background }
+    for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+      if let inactive {
+        item.normal.iconColor = inactive
+        var attributes = item.normal.titleTextAttributes
+        attributes[.foregroundColor] = inactive
+        item.normal.titleTextAttributes = attributes
+      }
+      if let active {
+        item.selected.iconColor = active
+        var attributes = item.selected.titleTextAttributes
+        attributes[.foregroundColor] = active
+        item.selected.titleTextAttributes = attributes
+      }
+    }
+    return appearance
   }
 
   override init() throws {
@@ -86,7 +109,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     tabBarController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     view.addSubview(tabBarController.view)
     tabBarController.didMove(toParent: parentController)
-    updateColors()
+    try updateColors()
   }
 
   func removeFromParent() throws {
@@ -102,7 +125,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     screens.removeAll { $0 === screen }
     screens.append(screen)
     screen.parentReference = self
-    updateControllers()
+    try updateControllers()
   }
 
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
@@ -116,13 +139,13 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     }
     screens.insert(screen, at: index)
     screen.parentReference = self
-    updateControllers()
+    try updateControllers()
   }
 
   func removeChild(child: any HybridViewSpec) throws {
     screens.removeAll { $0 === child }
     child.parentReference = nil
-    updateControllers()
+    try updateControllers()
   }
 
   func addOnTabSelectedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
@@ -134,10 +157,10 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     return ListenerSubscription(remove: remove)
   }
 
-  private func updateControllers() {
+  private func updateControllers() throws {
     let controllers = screens.map { $0.viewController.viewController }
     tabBarController.setViewControllers(controllers, animated: false)
-    updateColors()
+    try updateColors()
     updateSelection()
   }
 
