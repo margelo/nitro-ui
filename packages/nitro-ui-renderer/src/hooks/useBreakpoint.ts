@@ -10,41 +10,41 @@ interface SortedBreakpoint<Name extends string> {
   readonly minWidth: number
 }
 
+type NonEmptyBreakpoints<Name extends string> = readonly [
+  SortedBreakpoint<Name>,
+  ...SortedBreakpoint<Name>[],
+]
+
 function sortBreakpoints<T extends Breakpoints>(
   breakpoints: T,
-): readonly SortedBreakpoint<Extract<keyof T, string>>[] {
+): NonEmptyBreakpoints<Extract<keyof T, string>> {
   const entries: SortedBreakpoint<Extract<keyof T, string>>[] = []
   for (const name in breakpoints) {
     if (!Object.prototype.hasOwnProperty.call(breakpoints, name)) continue
-    const minWidth = breakpoints[name]
-    if (__DEV__ && (typeof minWidth !== 'number' || !Number.isFinite(minWidth) || minWidth < 0)) {
+    const minWidth: unknown = breakpoints[name]
+    if (typeof minWidth !== 'number' || !Number.isFinite(minWidth) || minWidth < 0) {
       throw new Error(`Breakpoint "${name}" must be a non-negative finite number.`)
     }
-    if (minWidth === undefined) continue
     entries.push({ name: name, minWidth: minWidth })
   }
-  if (entries.length === 0) {
+  entries.sort((left, right) => left.minWidth - right.minWidth)
+  const [first, ...rest] = entries
+  if (first === undefined) {
     throw new Error('useBreakpoint requires at least one breakpoint.')
   }
-  entries.sort((left, right) => left.minWidth - right.minWidth)
-  const first = entries[0]
-  if (__DEV__ && first !== undefined && first.minWidth !== 0) {
+  if (first.minWidth !== 0) {
     throw new Error(
       `useBreakpoint requires a 0-width base breakpoint (smallest defined is "${first.name}": ${first.minWidth}).`,
     )
   }
-  return entries
+  return [first, ...rest]
 }
 
 function resolveSortedBreakpoint<Name extends string>(
   width: number,
-  entries: readonly SortedBreakpoint<Name>[],
+  entries: NonEmptyBreakpoints<Name>,
 ): Name {
-  const first = entries[0]
-  if (first === undefined) {
-    throw new Error('useBreakpoint requires at least one breakpoint.')
-  }
-  let active: Name = first.name
+  let active: Name = entries[0].name
   for (const entry of entries) {
     if (width >= entry.minWidth) {
       active = entry.name
@@ -59,10 +59,9 @@ function resolveSortedBreakpoint<Name extends string>(
  * Returns the active breakpoint name for the hosting window's width and only re-renders
  * when the window crosses a breakpoint threshold.
  *
- * Breakpoints follow mobile-first `min-width` rules and must include a `0` base entry
- * (checked in development builds; in release builds, widths below the smallest threshold
- * fall back to that smallest breakpoint). Define `breakpoints` as a module-level constant
- * so entries are sorted once.
+ * Breakpoints follow mobile-first `min-width` rules and must include a `0` base entry with
+ * non-negative finite thresholds. Define `breakpoints` as a module-level `as const` object
+ * or `type` alias so entries are sorted once.
  * @throws When called outside a NitroUI window root or with an empty/invalid breakpoint map.
  */
 export function useBreakpoint<T extends Breakpoints>(

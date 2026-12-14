@@ -69,7 +69,7 @@ final class HybridWindow: HybridWindowSpec {
     window.hideSplashScreen()
   }
 
-  func dispose() {
+  private func removeSizeSubscriptions() {
     let subscriptions = Array(sizeSubscriptions.values)
     sizeSubscriptions.removeAll()
     for subscription in subscriptions {
@@ -79,6 +79,14 @@ final class HybridWindow: HybridWindowSpec {
         UIErrorHandler.report(error)
       }
     }
+  }
+
+  deinit {
+    removeSizeSubscriptions()
+  }
+
+  func dispose() {
+    removeSizeSubscriptions()
     let window = window as? SplashScreenWindow
     window?.hideSplashScreen()
   }
