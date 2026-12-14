@@ -27,6 +27,10 @@ private constructor(
   // A fragment that is removed and added again has a new Lifecycle, which is the one to follow.
   private var boundLifecycle: Lifecycle? = null
   private var parentController: HybridViewController? = null
+  // The screens in React's order. A closing screen stays here until React removes it.
+  private val children = mutableListOf<HybridNavigationScreen>()
+  // The children the stack shows: not closing, and not taken away by Back or a dismissed sheet.
+  // A split sets these directly and adds no children.
   private val screens = mutableListOf<HybridNavigationScreen>()
   private val presentedModals = mutableListOf<ModalSheet>()
   // A sheet sliding away still holds its screen's fragment until it is gone.
@@ -307,10 +311,9 @@ private constructor(
     require(child is HybridNavigationScreen) {
       "NavigationStack only accepts NavigationScreen children."
     }
-    screens.remove(child)
-    screens.add(child)
-    bindScreen(child)
-    updateScreens()
+    children.remove(child)
+    children.add(child)
+    show(child)
   }
 
   override fun insertBefore(child: HybridViewSpec, beforeChild: HybridViewSpec) {
@@ -318,11 +321,20 @@ private constructor(
     require(child is HybridNavigationScreen) {
       "NavigationStack only accepts NavigationScreen children."
     }
-    require(beforeChild in screens) { "beforeChild does not belong to this stack." }
-    screens.remove(child)
-    val index = screens.indexOf(beforeChild)
-    screens.add(index, child)
-    bindScreen(child)
+    require(beforeChild in children) { "beforeChild does not belong to this stack." }
+    children.remove(child)
+    children.add(children.indexOf(beforeChild), child)
+    show(child)
+  }
+
+  // Shows a child at its place in React's order. A closing child only moves among the children.
+  private fun show(screen: HybridNavigationScreen) {
+    screens.remove(screen)
+    if (!screen.isClosing) {
+      val earlier = children.subList(0, children.indexOf(screen))
+      screens.add(screens.count { it in earlier }, screen)
+      bindScreen(screen)
+    }
     updateScreens()
   }
 
@@ -330,20 +342,32 @@ private constructor(
     // Native back can already have removed this screen before React reconciles it.
     if (child !is HybridNavigationScreen)
       error("NavigationStack only accepts NavigationScreen children.")
-    val removed = screens.remove(child)
-    child.nativeState.parentReference = null
-    child.onOptionsChanged = null
-    child.onClosing = null
-    if (removed) {
-      releaseScreenSurface(child)
-      updateScreens()
-    }
+    children.remove(child)
+    leave(child)
+  }
+
+  private fun leave(screen: HybridNavigationScreen) {
+    screen.nativeState.parentReference = null
+    screen.onOptionsChanged = null
+    screen.onClosingChanged = null
+    hide(screen)
+  }
+
+  // Takes a screen out of the shown screens, which animates it out.
+  private fun hide(screen: HybridNavigationScreen) {
+    if (!screens.remove(screen)) return
+    releaseScreenSurface(screen)
+    updateScreens()
+  }
+
+  // A closing screen leaves the shown screens before React removes it. It is shown again if its route comes back while it leaves.
+  private fun closingChanged(screen: HybridNavigationScreen) {
+    if (screen.isClosing) hide(screen) else if (screen in children) show(screen)
   }
 
   private fun bindScreen(screen: HybridNavigationScreen) {
     screen.nativeState.parentReference = this
-    // A closing screen leaves the stack, which animates it out, before React removes it.
-    screen.onClosing = { removeChild(screen) }
+    screen.onClosingChanged = { closingChanged(screen) }
     screen.onOptionsChanged = {
       val cards = cards()
       val index = cards.indexOf(screen)

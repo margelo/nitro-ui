@@ -40,14 +40,15 @@ function useStackNavigationBuilder(props: NavigatorProps) {
 
 /**
  * The screens that are still closing once the routes change. A pop keeps the popped screens, so they can animate out
- * with their content. Any other change ends the closing screens.
+ * with their content. A closing screen stays until its view has left the window, unless its route comes back.
  */
 function closingScreens(previous: ShownScreens, routes: Routes): StackDescriptor[] {
   if (previous.routes === routes) return previous.closing
   const isPop = routes.length < previous.routes.length && routes.every((route, index) => previous.routes[index]?.key === route.key)
-  if (!isPop) return []
-  const popped = previous.routes.slice(routes.length).flatMap((route) => previous.descriptors[route.key] ?? [])
-  return [...popped, ...previous.closing]
+  const popped = isPop ? previous.routes.slice(routes.length).flatMap((route) => previous.descriptors[route.key] ?? []) : []
+  const open = new Set(routes.map((route) => route.key))
+  const stillClosing = previous.closing.filter((descriptor) => !open.has(descriptor.route.key))
+  return [...popped, ...stillClosing]
 }
 
 /**

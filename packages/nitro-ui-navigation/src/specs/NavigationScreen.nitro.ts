@@ -53,7 +53,7 @@ export declare class NavigationScreen extends View {
   sheetCornerRadius: number | undefined
   /**
    * Whether the stack is closing this screen. Setting it takes the screen out of its stack, which animates it out,
-   * while React keeps it mounted. Its stack removes it again when React does.
+   * while React keeps it mounted. Clearing it shows the screen again. Its stack removes it when React does.
    */
   isClosing: boolean
 }
