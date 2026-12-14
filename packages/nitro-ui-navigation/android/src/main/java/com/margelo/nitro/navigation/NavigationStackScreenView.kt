@@ -47,6 +47,7 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     if (canGoBack != (toolbar.navigationIcon != null) || (canGoBack && tint != navigationIconTint)) {
       if (canGoBack) {
         toolbar.setNavigationIcon(com.margelo.nitroui.runtime.R.drawable.nitro_arrow_back)
+        toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
         if (tint != null) toolbar.navigationIcon?.mutate()?.setTint(tint)
       } else {
         toolbar.navigationIcon = null
