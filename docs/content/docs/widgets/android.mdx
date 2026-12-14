@@ -92,8 +92,12 @@ Every Android widget renders inside `GlanceTheme`, which binds Android 12+ `Dyna
 | Scrollable `<List>` | Glance `LazyColumn` |
 | Live `<DateText format="timer" \| "relative" />` | Native Android `Chronometer` (`RemoteViews`) |
 | `<Toggle style="switch" \| "checkbox" />` | Glance `Switch` / `CheckBox` |
-| Gradients, `ProgressRing`, `Gauge`, `Chart` | Rendered into high-DPI bitmaps |
+| Gradients, `ProgressRing`, `Gauge`, `Chart` | Rendered into `ARGB_8888` bitmaps (clamped to 1024 px per axis; 64×64 px for gradients) |
 | Per-widget settings (`parameters`) | Generated `NitroWidgetConfigActivity` (`APPWIDGET_CONFIGURE`, `reconfigurable`) |
 | Controls (`*.control.ts`) | `NitroTileService` Quick Settings Tiles + `ACTION_QS_TILE_PREFERENCES` |
 | Live Activities (`*.activity.tsx`) | Ongoing progress notifications (`ProgressStyle` on Android 16+) + inline `Notification.Action` buttons |
 | Lock Screen accessory families, Smart Stack recommendations, custom fonts | iOS only (ignored on Android) |
+
+### Bitmap memory limits
+
+Android caps the total bitmap memory of a single `RemoteViews` widget update at `1.5 × screenWidth × screenHeight × 4` bytes (typically 6 to 15 MB depending on screen resolution). NitroUI clamps charts and progress rings to `1024` px per axis (`160×80dp` by default for `<Chart>`), draws gradients at `64×64` px, and downsamples `<Image>` bitmaps toward `512` px. All bitmaps in a widget share that budget, so pass explicit display `width` and `height` props on charts and avoid stacking many large bitmaps in one layout.

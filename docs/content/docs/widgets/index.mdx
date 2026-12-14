@@ -191,10 +191,10 @@ Open it in any of three ways while running `nitro-ui start`:
 - Press **`⌘⇧W`** in the iOS Simulator.
 - Open the Dev Menu (**`m`** in the terminal or **`⌘M`** in Simulator) and tap **Open Widget Preview**.
 
-The preview sheet automatically discovers every `*.widget.tsx` file in your `widgets/` folder and presents them like the native iOS Add Widget gallery:
+The preview sheet automatically discovers every `*.widget.tsx` file in your `widgets/` folder and opens directly on a 2-column live gallery (or straight into the widget stage when you only have one widget):
 
-- **Horizontal family carousel**: swipe left and right across every declared family (`small`, `medium`, `large`, `extraLarge`, and Lock Screen families) at native proportions, or open the **All** gallery grid to jump between widgets.
-- **Live interactivity**: tap `Button` and `Toggle` controls right inside the preview to execute their real `actions` handlers, update shared state, and re-render immediately. Tapping a `Link` or widget entry `url` displays the resolved deep link banner and logs the event.
-- **Modes, environment, and parameters**: switch between `timeline` and redacted `placeholder` views, toggle System, Light, and Dark color schemes, test iOS Rendering Modes (`Full Color`, `Accented`, `Vibrant`) and StandBy / Container Background removal, flip `LTR` / `RTL` layout direction, scrub multi-entry timelines, apply Smart Stack recommendations, and edit declared `parameters` live.
+- **Gallery and focused stage**: tap any widget in the live 2-column grid to focus it on a clean stage, switch widgets from the pull-down title menu, and swipe horizontally (or tap the page dots and toolbar arrows) across every declared family (`small`, `medium`, `large`, `extraLarge`, and Lock Screen families) at native proportions.
+- **Live interactivity**: tap `Button` and `Toggle` controls right inside the preview to execute their real `actions` handlers, update shared state, and re-render immediately. Tapping a `Link` or widget entry `url` flashes the resolved result below the preview and records it in the **Interaction Log** inside the options menu.
+- **Modes, environment, and inline parameters**: toggle Light and Dark appearance, redacted `placeholder` mode, and manual reloads from the bottom toolbar. Open the top-right options menu to test iOS Rendering Modes (`Full Color`, `Accented`, `Vibrant`), StandBy / Container Background removal, `LTR` / `RTL` layout direction, multi-entry timelines, Smart Stack recommendations, and the inline **Edit Parameters** drawer, which animates up from the bottom while scaling the live widget above it.
 
 While `nitro-ui start` is running, saving any file in `widgets/` live-reloads the open Widget Preview sheet and rebuilds the debug iOS extension bundle in the App Group so Home Screen widgets refresh too. Re-run `nitro-ui prepare` whenever you change build-time metadata such as `families`, `parameters`, or `kind`.
