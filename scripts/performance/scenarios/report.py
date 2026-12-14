@@ -42,6 +42,9 @@ DIAGNOSTICS += ["scrollViewTextMountElapsedMs", "scrollViewTextMountThreadCpuMs"
 DIAGNOSTICS += ["scrollViewContentUpdateElapsedMs", "scrollViewContentUpdateThreadCpuMs"]
 DIAGNOSTICS += ["memoizedRerenderElapsedMs", "memoizedRerenderThreadCpuMs"]
 DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]
+# Mounting a screen of views with no color, border or corner radius, then the memory of the process while they are shown.
+DIAGNOSTICS += ["layoutViewMount" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
+DIAGNOSTICS += ["layoutViewMount" + suffix for suffix in ("PssBytes", "NativeHeapBytes", "BackgroundDrawables")]
 DIAGNOSTICS += [case + suffix for case in ("textInput", "selfSizingInput", "scroll", "images") for suffix in FRAME_SUFFIXES]
 # Memory after the first workload, then with every decoded photo of the image scenario still loaded.
 PHOTO_MEMORY = ("PssBytes", "NativeHeapBytes", "GraphicsBytes", "HardwareBitmaps")

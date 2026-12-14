@@ -55,6 +55,12 @@ const sessionSchema = z.looseObject({
 const paintRequest = base.extend({ colorScheme: z.enum(['light', 'dark']) })
 const imageCacheRequest = base.extend({ color: z.enum(['red', 'blue']), count: z.number().int().positive() })
 const scrollContentRequest = base.extend({ height: z.number().int().positive() })
+const layoutViewsRequest = base.extend({ count: z.number().int().positive() })
+const layoutViewReadings = z.object({
+  pssBytes: z.number().int().positive(),
+  nativeHeapBytes: z.number().int().positive(),
+  backgroundDrawables: z.number().int().nonnegative(),
+})
 
 async function adb(...command: string[]) {
   const proc = Bun.spawn(['adb', '-s', serial, ...command], { stdout: 'pipe', stderr: 'inherit' })
@@ -105,6 +111,25 @@ async function verifyScrollContent(height: number) {
     ['--ei', 'scroll-content-height', String(height)],
     `Expected the native scroll view to scroll over content ${height} points tall`,
   )
+}
+
+/** Reads the process memory once the app shows at least this many plain Nitro views. */
+async function readLayoutViews(count: number) {
+  const receiver = `${applicationId}/com.margelo.nitroui.example.BenchmarkSnapshot`
+  const deadline = performance.now() + 8_000
+  while (performance.now() < deadline) {
+    const response = await adb('shell', 'am', 'broadcast', '--receiver-foreground', '-n', receiver, '--ei', 'layout-view-count', String(count))
+    const result = /^Broadcast completed: result=0, data="([A-Za-z0-9+/=]+)"$/m.exec(response)
+    const encoded = result?.[1]
+    if (encoded !== undefined) {
+      const bytes = Buffer.from(encoded, 'base64')
+      const content = bytes.toString('utf8')
+      const json: unknown = JSON.parse(content)
+      return layoutViewReadings.parse(json)
+    }
+    await Bun.sleep(16)
+  }
+  throw new Error(`Expected ${count} visible native layout views`)
 }
 
 async function snapshotAtOrAfter(timestamp: number) {
@@ -197,7 +222,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 
 const measuredScenarioNames = [
   'mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount',
-  'scroll-view-content-update', 'memoized-rerender',
+  'scroll-view-content-update', 'memoized-rerender', 'layout-view-mount',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
 const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions] as const
@@ -207,6 +232,7 @@ type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
 type ScenarioReading = { window: SdkWindow, frames?: NativeInteraction['frames'], readings?: NativeInteraction['readings'] }
 const scenarios: Partial<Record<ScenarioName, ScenarioReading>> = {}
 let nextScenario = 0
+let layoutViews: z.infer<typeof layoutViewReadings> | undefined
 
 function beginScenario(name: ScenarioName) {
   if (mode !== 'suite' || scenarioNames[nextScenario] !== name || readings === undefined) {
@@ -230,6 +256,7 @@ function suiteMetrics() {
     else if (name === 'scroll-view-text-mount') key = 'scrollViewTextMount'
     else if (name === 'scroll-view-content-update') key = 'scrollViewContentUpdate'
     else if (name === 'memoized-rerender') key = 'memoizedRerender'
+    else if (name === 'layout-view-mount') key = 'layoutViewMount'
     else if (name === 'hardware-images') key = 'hardwareImages'
     else key = name
     const window = sample.window
@@ -300,6 +327,10 @@ const receiver = Bun.serve({
           beginScenario(record.name)
           if (record.name !== record.window.name) throw new Error('The benchmark window name differs from the scenario')
           scenarios[record.name] = { window: record.window }
+          if (record.name === 'layout-view-mount') {
+            if (layoutViews === undefined) throw new Error('The layout views were not verified')
+            scenarios[record.name] = { window: record.window, readings: layoutViews }
+          }
           break
         }
         case '/verify-image-cache': {
@@ -316,6 +347,14 @@ const receiver = Bun.serve({
             throw new Error('Unexpected scroll content verification request')
           }
           await verifyScrollContent(request.height)
+          break
+        }
+        case '/verify-layout-views': {
+          const request = layoutViewsRequest.parse(json)
+          if (mode !== 'suite' || scenarioNames[nextScenario] !== 'layout-view-mount') {
+            throw new Error('Unexpected layout view verification request')
+          }
+          layoutViews = await readLayoutViews(request.count)
           break
         }
         case '/drive': {

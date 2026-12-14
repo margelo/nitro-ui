@@ -6,6 +6,7 @@ import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
+import { prepareLayoutViewMount } from './layoutViews'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
@@ -28,6 +29,9 @@ export function registerSuite(nonce: string) {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['layout-view-mount', () => prepareLayoutViewMount(async (viewCount) => {
+      await post('/verify-layout-views', { nonce: nonce, count: viewCount })
+    })],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {

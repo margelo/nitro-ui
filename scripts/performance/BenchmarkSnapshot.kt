@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
+import android.os.Debug
 import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +13,9 @@ import android.view.inspector.WindowInspector
 import android.widget.ImageView
 import android.widget.ScrollView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
+import com.margelo.nitro.renderer.NitroViewGroup
 import kotlin.math.roundToInt
+import org.json.JSONObject
 
 class BenchmarkSnapshot : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -30,6 +33,11 @@ class BenchmarkSnapshot : BroadcastReceiver() {
     val contentHeight = intent.getIntExtra("scroll-content-height", 0)
     if (contentHeight > 0) {
       if (scrollContentMatches(contentHeight)) resultData = "ready"
+      return
+    }
+    val layoutViews = intent.getIntExtra("layout-view-count", 0)
+    if (layoutViews > 0) {
+      resultData = layoutViewReadings(layoutViews)
       return
     }
 
@@ -64,6 +72,41 @@ class BenchmarkSnapshot : BroadcastReceiver() {
       return true
     }
     return matches(root) && count == expectedCount
+  }
+
+  /** The memory of the process while it shows at least this many plain Nitro views, or null until it does. */
+  private fun layoutViewReadings(expectedCount: Int): String? {
+    val windows = WindowInspector.getGlobalWindowViews()
+    val root = windows.singleOrNull { it.hasWindowFocus() } ?: return null
+    var count = 0
+    var backgrounds = 0
+    fun visit(view: View) {
+      if (!view.isShown) return
+      if (view.javaClass == NitroViewGroup::class.java) {
+        count += 1
+        if (view.background != null) backgrounds += 1
+      }
+      if (view is ViewGroup) {
+        for (index in 0 until view.childCount) {
+          val child = view.getChildAt(index)
+          visit(child)
+        }
+      }
+    }
+    visit(root)
+    if (count < expectedCount) return null
+    // Free what the earlier scenarios left unreferenced, so the readings cover the views shown now.
+    Runtime.getRuntime().gc()
+    System.runFinalization()
+    val memory = Debug.MemoryInfo()
+    Debug.getMemoryInfo(memory)
+    val readings = JSONObject().apply {
+      put("pssBytes", memory.totalPss * 1024L)
+      put("nativeHeapBytes", memory.getMemoryStat("summary.native-heap").toLong() * 1024)
+      put("backgroundDrawables", backgrounds)
+    }
+    val bytes = readings.toString().toByteArray(Charsets.UTF_8)
+    return Base64.encodeToString(bytes, Base64.NO_WRAP)
   }
 
   /** Whether the one visible scroll view scrolls over content of this height, in density-independent pixels. */
