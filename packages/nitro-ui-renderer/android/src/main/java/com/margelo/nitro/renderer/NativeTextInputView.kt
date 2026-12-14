@@ -8,12 +8,17 @@ import android.text.TextWatcher
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 
 internal class NativeTextInputView(context: Context) : EditText(context) {
   var decideEdit: ((String, String) -> String)? = null
   var onNativeChange: (() -> Unit)? = null
+  /** Handles a Return press and reports whether it was consumed instead of inserting a line break. */
+  var onReturn: (() -> Boolean)? = null
+  /** Whether Return submits. A multiline input then asks the keyboard for its action key instead of a newline key. */
+  var submitsOnReturn = false
   var applyingText = false
   private var mutationDepth = 0
   private var compositionStart: String? = null
@@ -61,14 +66,30 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
 
   private fun changed() {
     if (applyingText || mutationDepth > 0) return
-    val original = compositionStart
-    if (markedRange == null && original != null) {
-      compositionStart = null
-      val proposed = text.toString()
-      val accepted = decideEdit?.invoke(original, proposed) ?: proposed
-      if (accepted != proposed) replaceText(accepted)
-    }
+    if (markedRange == null) decideComposition()
     onNativeChange?.invoke()
+  }
+
+  /** Decides a finished composition like a confirmed edit. */
+  private fun decideComposition() {
+    val original = compositionStart ?: return
+    compositionStart = null
+    val proposed = text.toString()
+    val accepted = decideEdit?.invoke(original, proposed) ?: proposed
+    if (accepted != proposed) replaceText(accepted)
+  }
+
+  /**
+   * Commits the active composition, decides it like a confirmed edit, and tells the keyboard to drop it.
+   * A Return can submit while a keyboard still composes a word, and the submitted text should be final.
+   */
+  internal fun finishComposition() {
+    val editable = text ?: return
+    if (markedRange == null) return
+    BaseInputConnection.removeComposingSpans(editable)
+    decideComposition()
+    onNativeChange?.invoke()
+    context.getSystemService(InputMethodManager::class.java).restartInput(this)
   }
 
   internal fun beginMutation(composing: Boolean = false) {
@@ -106,6 +127,9 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
 
   override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
     val connection = super.onCreateInputConnection(outAttrs) ?: return null
+    if (submitsOnReturn) {
+      outAttrs.imeOptions = outAttrs.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION.inv()
+    }
     return TextInputConnection(connection, this)
   }
 }

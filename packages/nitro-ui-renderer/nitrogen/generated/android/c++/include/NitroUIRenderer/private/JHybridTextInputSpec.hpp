@@ -19,6 +19,8 @@
 #include <NitroUIRenderer/private/JTextRange.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JTextInputEnterKeyHint.hpp>
+#include <NitroUIRenderer/private/JTextInputSubmitBehavior.hpp>
 #include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JCallback_std__string_TextInputEdit.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -74,6 +76,10 @@ namespace margelo::nitro::renderer {
     jni::local_ref<JOptional<JTextRange>> getMarkedTextRange();
     jni::local_ref<JOptional<jni::JString>> getPlaceholder();
     void setPlaceholder(const jni::local_ref<JOptional<jni::JString>>& placeholder);
+    jni::local_ref<JOptional<JTextInputEnterKeyHint>> getEnterKeyHint();
+    void setEnterKeyHint(const jni::local_ref<JOptional<JTextInputEnterKeyHint>>& enterKeyHint);
+    jni::local_ref<JOptional<JTextInputSubmitBehavior>> getSubmitBehavior();
+    void setSubmitBehavior(const jni::local_ref<JOptional<JTextInputSubmitBehavior>>& submitBehavior);
     jboolean getIsFocused();
 
   public:
@@ -83,6 +89,7 @@ namespace margelo::nitro::renderer {
     jboolean focus();
     jboolean blur();
     jni::local_ref<JListenerSubscription> addOnTextChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_TextInputChange::JavaPart>>& listener);
+    jni::local_ref<JListenerSubscription> addOnSubmitEditingListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_TextInputChange::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnSelectionChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_TextInputChange::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnLayoutInvalidatedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& listener);
 

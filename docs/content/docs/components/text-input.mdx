@@ -33,6 +33,42 @@ The event passed to `onTextChanged` contains `text`, `selectedTextRange`, and `m
 
 To keep a bottom-aligned field above the keyboard, adjust the screen's bottom padding with the keyboard inset. [useKeyboardInset](/docs/keyboard/use-keyboard-inset)
 
+## Submit on Return
+
+`onSubmitEditing` fires when the user presses Return or the keyboard's action key. It receives the same snapshot as `onTextChanged`. `enterKeyHint` picks the key's label or icon, and `submitBehavior` decides what Return does:
+
+| `submitBehavior` | Return |
+| --- | --- |
+| `blurAndSubmit` | Calls `onSubmitEditing` and ends editing, which hides the keyboard. The default for single-line fields. |
+| `submit` | Calls `onSubmitEditing` and keeps the keyboard up. |
+| `newline` | Inserts a line break and does not submit. The default for multiline fields. Single-line fields treat it as `submit`. |
+
+A chat composer is multiline but sends on Return and stays focused:
+
+```tsx
+import { useRef } from 'react'
+import { TextInput, type TextInputRef } from 'nitro-ui-renderer'
+
+export function Composer({ onSend }: { onSend: (text: string) => void }) {
+  const input = useRef<TextInputRef>(null)
+  return (
+    <TextInput
+      ref={input}
+      multiline
+      placeholder="Message"
+      enterKeyHint="send"
+      submitBehavior="submit"
+      onSubmitEditing={(change) => {
+        onSend(change.text)
+        input.current?.setText('')
+      }}
+    />
+  )
+}
+```
+
+To move to the next field, set `enterKeyHint="next"` and `submitBehavior="submit"`, then call `focus()` on the next field's ref in `onSubmitEditing`. A Return that only confirms keyboard composition does not submit. A word still being composed when Return submits is committed first, so the submitted text is final and `setText('')` clears the field right away.
+
 ## Limit a short code
 
 `onBeforeTextChange` receives both the previous and proposed text. Return the proposed text to accept it, the previous text to reject it, or a replacement string to transform it. This field accepts up to six ASCII letters or digits and displays them in uppercase.
@@ -66,6 +102,9 @@ The decision runs synchronously. The keyboard can finish composing a character b
 | `onBeforeTextChange` | `(edit: TextInputEdit) => string` | Return the accepted text synchronously. Composing keyboards call this when an edit is confirmed. |
 | `onTextChanged` | `(change: TextInputChange) => void` | Receive text changes, including provisional keyboard input. |
 | `onSelectionChanged` | `(change: TextInputChange) => void` | Receive selection and marked-text changes, including caret moves. |
+| `onSubmitEditing` | `(change: TextInputChange) => void` | Receive a Return press that submits. [Submit on Return](#submit-on-return) |
+| `enterKeyHint` | `'enter' \| 'done' \| 'go' \| 'next' \| 'previous' \| 'search' \| 'send'` | Pick the Return key's label. Defaults to the platform's key. iOS shows its default key for `previous`. |
+| `submitBehavior` | `'submit' \| 'blurAndSubmit' \| 'newline'` | Decide what Return does. Defaults to `blurAndSubmit`, or `newline` for multiline. |
 | `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
 | `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |

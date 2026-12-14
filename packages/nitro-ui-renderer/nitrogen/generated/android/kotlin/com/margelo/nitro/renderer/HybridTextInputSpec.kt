@@ -51,6 +51,18 @@ abstract class HybridTextInputSpec: HybridViewSpec() {
 
   @get:DoNotStrip
   @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var enterKeyHint: TextInputEnterKeyHint?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var submitBehavior: TextInputSubmitBehavior?
+
+  @get:DoNotStrip
+  @get:Keep
   abstract val isFocused: Boolean
 
   // Methods
@@ -73,6 +85,10 @@ abstract class HybridTextInputSpec: HybridViewSpec() {
   @DoNotStrip
   @Keep
   abstract fun addOnTextChangedListener(listener: Callback<(change: TextInputChange) -> Unit>): ListenerSubscription
+
+  @DoNotStrip
+  @Keep
+  abstract fun addOnSubmitEditingListener(listener: Callback<(change: TextInputChange) -> Unit>): ListenerSubscription
 
   @DoNotStrip
   @Keep

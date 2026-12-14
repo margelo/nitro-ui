@@ -73,6 +73,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   val gesture = when (action) {
     "text-input" -> textEdits(root, deadline, selfSizing = false)
     "self-sizing-input" -> textEdits(root, deadline, selfSizing = true)
+    "submit-editing" -> submitEdits(root)
     // A pan that recognizes simultaneously with scrolling takes the same drag as a plain scroll.
     "scroll", "pan-with-scroll" -> scrollDrag(root)
     "pan-in-scroll" -> panDrag(root)
@@ -191,6 +192,24 @@ private fun textEdits(root: View, deadline: Long, selfSizing: Boolean): Gesture 
     } else {
       check(editor.text.toString() == input.uppercase(java.util.Locale.ROOT)) { "The native editor did not apply every transformed edit" }
     }
+  })
+}
+
+/** Presses the keyboard's send key once per frame in a multiline TextInput that submits on Return. */
+private fun submitEdits(root: View): Gesture {
+  val editor = root.descendants().filterIsInstance<EditText>().single()
+  check(editor.requestFocus()) { "The mounted TextInput could not take focus" }
+  val info = EditorInfo()
+  val connection = editor.onCreateInputConnection(info) ?: error("Missing TextInput input connection")
+  check((info.imeOptions and EditorInfo.IME_MASK_ACTION) == EditorInfo.IME_ACTION_SEND) { "The TextInput did not ask for a send key" }
+  check((info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0) { "The multiline TextInput did not ask for an action key" }
+  val text = editor.text.toString()
+  return Gesture(24, { _ ->
+    check(connection.performEditorAction(EditorInfo.IME_ACTION_SEND)) { "Native editor action failed" }
+  }, {
+    connection.closeConnection()
+    check(editor.hasFocus()) { "Submitting ended editing" }
+    check(editor.text.toString() == text) { "Submitting changed the text" }
   })
 }
 

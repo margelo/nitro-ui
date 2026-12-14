@@ -18,6 +18,8 @@ public protocol HybridTextInputSpec_protocol: HybridTextInputSpec_base, HybridOb
   var selectedTextRange: TextRange? { get }
   var markedTextRange: TextRange? { get }
   var placeholder: String? { get set }
+  var enterKeyHint: TextInputEnterKeyHint? { get set }
+  var submitBehavior: TextInputSubmitBehavior? { get set }
   var isFocused: Bool { get }
 
   // Methods
@@ -26,6 +28,7 @@ public protocol HybridTextInputSpec_protocol: HybridTextInputSpec_base, HybridOb
   func focus() throws -> Bool
   func blur() throws -> Bool
   func addOnTextChangedListener(listener: any Callback<(/* change */ TextInputChange), Void>) throws -> ListenerSubscription
+  func addOnSubmitEditingListener(listener: any Callback<(/* change */ TextInputChange), Void>) throws -> ListenerSubscription
   func addOnSelectionChangedListener(listener: any Callback<(/* change */ TextInputChange), Void>) throws -> ListenerSubscription
   func addOnLayoutInvalidatedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
 
