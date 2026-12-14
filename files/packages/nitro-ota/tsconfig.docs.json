@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["bun", "nitro-ui-runtime"],
+    "paths": {
+      "nitro-ota": ["./src/index.ts"],
+      "nitro-ui-core": ["../nitro-ui-core/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "nitrogen/generated/shared/javascript/*.d.cts", "docs-snippets"]
+}
