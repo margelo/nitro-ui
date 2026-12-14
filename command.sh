@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun test test/prProbe.test.ts test/otaStaticFramework.test.ts > "$EVIDENCE_DIR/bundler-probe.log" 2>&1; code=$?; grep -E '\[probe|\(pass\)|\(fail\)|error:|Expected|Received|^ +[-+] |pass$|fail$|Ran ' "$EVIDENCE_DIR/bundler-probe.log" | head -80; echo exit=$code

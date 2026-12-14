@@ -1,0 +1,1 @@
+bun install --frozen-lockfile > /tmp/install.log 2>&1 || bun install > /tmp/install2.log 2>&1; echo install-exit=$?; tail -5 /tmp/install*.log

@@ -1,0 +1,11 @@
+{
+  "name": "nitro-ui-core",
+  "private": true,
+  "exports": {
+    "./fixture": "./framework.ts",
+    "./shared": "./probeShared.ts",
+    "./cjs": "./probeCjs.cjs",
+    "./fn": "./probeFn.cjs",
+    "./defaulted": "./probeDefault.ts"
+  }
+}
