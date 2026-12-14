@@ -32,97 +32,127 @@ export type BreakpointKey = keyof NitroBreakpoints extends never
 /** A property value or a mobile-first breakpoint map (`{ sm: ..., md: ... }`). */
 export type ResponsiveValue<Value> = Value | Partial<Record<BreakpointKey, Value>>
 
-type SafeAreaLength = LayoutLength | SafeAreaValue
-type SafeAreaMargin = 'auto' | LayoutLength | SafeAreaValue
+type AddSafeArea<Value> = LayoutLength extends Value ? Value | SafeAreaValue : Value
 
-/** Layout properties accepted in `defineStyles(...)`, supporting breakpoints and `safeArea`. */
-export interface LayoutProperties {
-  readonly position?: ResponsiveValue<LayoutStyleProps['position']>
-  readonly top?: ResponsiveValue<SafeAreaLength>
-  readonly right?: ResponsiveValue<SafeAreaLength>
-  readonly bottom?: ResponsiveValue<SafeAreaLength>
-  readonly left?: ResponsiveValue<SafeAreaLength>
-  readonly flex?: ResponsiveValue<number>
-  readonly flexDirection?: ResponsiveValue<LayoutStyleProps['flexDirection']>
-  readonly flexWrap?: ResponsiveValue<LayoutStyleProps['flexWrap']>
-  readonly gap?: ResponsiveValue<SafeAreaLength>
-  readonly rowGap?: ResponsiveValue<SafeAreaLength>
-  readonly columnGap?: ResponsiveValue<SafeAreaLength>
-  readonly flexShrink?: ResponsiveValue<number>
-  readonly flexGrow?: ResponsiveValue<number>
-  readonly justifyContent?: ResponsiveValue<LayoutStyleProps['justifyContent']>
-  readonly alignItems?: ResponsiveValue<LayoutStyleProps['alignItems']>
-  readonly alignSelf?: ResponsiveValue<LayoutStyleProps['alignSelf']>
-  readonly width?: ResponsiveValue<SafeAreaLength>
-  readonly height?: ResponsiveValue<SafeAreaLength>
-  readonly aspectRatio?: ResponsiveValue<number>
-  readonly minWidth?: ResponsiveValue<SafeAreaLength>
-  readonly maxWidth?: ResponsiveValue<SafeAreaLength>
-  readonly minHeight?: ResponsiveValue<SafeAreaLength>
-  readonly maxHeight?: ResponsiveValue<SafeAreaLength>
-  readonly margin?: ResponsiveValue<SafeAreaMargin>
-  readonly marginHorizontal?: ResponsiveValue<SafeAreaMargin>
-  readonly marginVertical?: ResponsiveValue<SafeAreaMargin>
-  readonly marginTop?: ResponsiveValue<SafeAreaMargin>
-  readonly marginBottom?: ResponsiveValue<SafeAreaMargin>
-  readonly marginLeft?: ResponsiveValue<SafeAreaMargin>
-  readonly marginRight?: ResponsiveValue<SafeAreaMargin>
-  readonly padding?: ResponsiveValue<SafeAreaLength>
-  readonly paddingTop?: ResponsiveValue<SafeAreaLength>
-  readonly paddingBottom?: ResponsiveValue<SafeAreaLength>
-  readonly paddingLeft?: ResponsiveValue<SafeAreaLength>
-  readonly paddingRight?: ResponsiveValue<SafeAreaLength>
-  readonly paddingHorizontal?: ResponsiveValue<SafeAreaLength>
-  readonly paddingVertical?: ResponsiveValue<SafeAreaLength>
-  readonly overflow?: ResponsiveValue<LayoutStyleProps['overflow']>
-  readonly borderWidth?: ResponsiveValue<number>
+type MakeResponsive<Props> = {
+  readonly [K in keyof Props]?: ResponsiveValue<Exclude<Props[K], undefined>>
+}
+
+/** Concrete layout properties without breakpoint maps or `safeArea` tokens (used by dynamic rules). */
+export interface DynamicLayoutProperties {
+  readonly position?: LayoutStyleProps['position']
+  readonly top?: LayoutLength
+  readonly right?: LayoutLength
+  readonly bottom?: LayoutLength
+  readonly left?: LayoutLength
+  readonly flex?: number
+  readonly flexDirection?: LayoutStyleProps['flexDirection']
+  readonly flexWrap?: LayoutStyleProps['flexWrap']
+  readonly gap?: LayoutLength
+  readonly rowGap?: LayoutLength
+  readonly columnGap?: LayoutLength
+  readonly flexShrink?: number
+  readonly flexGrow?: number
+  readonly justifyContent?: LayoutStyleProps['justifyContent']
+  readonly alignItems?: LayoutStyleProps['alignItems']
+  readonly alignSelf?: LayoutStyleProps['alignSelf']
+  readonly width?: LayoutLength
+  readonly height?: LayoutLength
+  readonly aspectRatio?: number
+  readonly minWidth?: LayoutLength
+  readonly maxWidth?: LayoutLength
+  readonly minHeight?: LayoutLength
+  readonly maxHeight?: LayoutLength
+  readonly margin?: 'auto' | LayoutLength
+  readonly marginHorizontal?: 'auto' | LayoutLength
+  readonly marginVertical?: 'auto' | LayoutLength
+  readonly marginTop?: 'auto' | LayoutLength
+  readonly marginBottom?: 'auto' | LayoutLength
+  readonly marginLeft?: 'auto' | LayoutLength
+  readonly marginRight?: 'auto' | LayoutLength
+  readonly padding?: LayoutLength
+  readonly paddingTop?: LayoutLength
+  readonly paddingBottom?: LayoutLength
+  readonly paddingLeft?: LayoutLength
+  readonly paddingRight?: LayoutLength
+  readonly paddingHorizontal?: LayoutLength
+  readonly paddingVertical?: LayoutLength
+  readonly overflow?: LayoutStyleProps['overflow']
+  readonly borderWidth?: number
+}
+
+/** Concrete shared visual properties without breakpoint maps (used by dynamic rules). */
+export interface DynamicSharedVisualProperties {
+  readonly opacity?: number
+  /** CSS-aligned alias for NitroUI's `background` fill. */
+  readonly backgroundColor?: ColorValue
+  /** Background color or linear gradient (gradients require `<View>`). */
+  readonly background?: ColorValue | LinearGradientBackground
+  readonly borderColor?: ColorValue
+  /** CSS-aligned alias for NitroUI's `cornerRadius`. */
+  readonly borderRadius?: number
+  readonly cornerRadius?: number
+  readonly cornerCurve?: CornerCurve
+  readonly maskedCorners?: Corner[]
+  readonly translateX?: number
+  readonly translateY?: number
+  readonly translateZ?: number
+  readonly scale?: number
+  readonly scaleX?: number
+  readonly scaleY?: number
+  readonly rotate?: number
+}
+
+/** Concrete visual properties supported on `<View>` without breakpoint maps. */
+export interface DynamicContainerOnlyProperties {
+  readonly boxShadow?: readonly BoxShadow[]
+  readonly androidBoxShadowRenderer?: 'renderEffect'
+}
+
+/** Concrete visual properties supported on `<Image>` without breakpoint maps. */
+export interface DynamicImageOnlyProperties {
+  readonly filter?: readonly { dropShadow: DropShadow }[]
+  readonly tintColor?: ColorValue
+}
+
+/** Concrete typography properties supported on `<Text>` without breakpoint maps. */
+export interface DynamicTextOnlyProperties {
+  readonly color?: ColorValue
+  readonly fontSize?: number
+  readonly fontWeight?: FontWeight
+  readonly font?: FontAsset
+  readonly lineHeight?: number
+  readonly textAlign?: TextAlignment
+  readonly ellipsizeMode?: EllipsizeMode
+  readonly numberOfLines?: number
+}
+
+/** Layout properties accepted in static and variant `defineStyles(...)` rules, supporting breakpoints and `safeArea`. */
+export type LayoutProperties = {
+  readonly [K in keyof DynamicLayoutProperties]?: ResponsiveValue<
+    AddSafeArea<Exclude<DynamicLayoutProperties[K], undefined>>
+  >
 }
 
 /** Shared visual style properties with CSS-aligned aliases (`backgroundColor`, `borderRadius`). */
-export interface SharedVisualProperties {
-  readonly opacity?: ResponsiveValue<number>
-  /** CSS-aligned alias for NitroUI's `background` fill. */
-  readonly backgroundColor?: ResponsiveValue<ColorValue>
-  /** Background color or linear gradient (gradients require `<View>`). */
-  readonly background?: ResponsiveValue<ColorValue | LinearGradientBackground>
-  readonly borderColor?: ResponsiveValue<ColorValue>
-  /** CSS-aligned alias for NitroUI's `cornerRadius`. */
-  readonly borderRadius?: ResponsiveValue<number>
-  readonly cornerRadius?: ResponsiveValue<number>
-  readonly cornerCurve?: ResponsiveValue<CornerCurve>
-  readonly maskedCorners?: ResponsiveValue<Corner[]>
-  readonly translateX?: ResponsiveValue<number>
-  readonly translateY?: ResponsiveValue<number>
-  readonly translateZ?: ResponsiveValue<number>
-  readonly scale?: ResponsiveValue<number>
-  readonly scaleX?: ResponsiveValue<number>
-  readonly scaleY?: ResponsiveValue<number>
-  readonly rotate?: ResponsiveValue<number>
-}
+export type SharedVisualProperties = MakeResponsive<DynamicSharedVisualProperties>
 
 /** Visual properties supported on `<View>`. */
-export interface ContainerOnlyProperties {
-  readonly boxShadow?: ResponsiveValue<readonly BoxShadow[]>
-  readonly androidBoxShadowRenderer?: ResponsiveValue<'renderEffect'>
-}
+export type ContainerOnlyProperties = MakeResponsive<DynamicContainerOnlyProperties>
 
 /** Visual properties supported on `<Image>`. */
-export interface ImageOnlyProperties {
-  readonly filter?: ResponsiveValue<readonly { dropShadow: DropShadow }[]>
-  readonly tintColor?: ResponsiveValue<ColorValue>
-}
+export type ImageOnlyProperties = MakeResponsive<DynamicImageOnlyProperties>
 
 /** Typography properties supported on `<Text>`. */
-export interface TextOnlyProperties {
-  readonly color?: ResponsiveValue<ColorValue>
-  readonly fontSize?: ResponsiveValue<number>
-  readonly fontWeight?: ResponsiveValue<FontWeight>
-  readonly font?: ResponsiveValue<FontAsset>
-  readonly lineHeight?: ResponsiveValue<number>
-  readonly textAlign?: ResponsiveValue<TextAlignment>
-  readonly ellipsizeMode?: ResponsiveValue<EllipsizeMode>
-  readonly numberOfLines?: ResponsiveValue<number>
-}
+export type TextOnlyProperties = MakeResponsive<DynamicTextOnlyProperties>
+
+/** Concrete style object returned by dynamic style functions (no breakpoint maps or `safeArea` tokens). */
+export type DynamicStyleDeclaration =
+  & DynamicLayoutProperties
+  & DynamicSharedVisualProperties
+  & DynamicContainerOnlyProperties
+  & DynamicImageOnlyProperties
+  & DynamicTextOnlyProperties
 
 /** Unified style object accepted inside `defineStyles(...)` rules and variants. */
 export type StyleDeclaration =
@@ -371,12 +401,31 @@ function assignPropertyIntoBuckets(
   key: string,
   rawValue: unknown,
   context: ResolveRuntimeContext,
+  allowReactive: boolean,
   layout: Record<string, unknown>,
   style: Record<string, unknown>,
   text: Record<string, unknown>,
   flags: { hasLayout: boolean; hasStyle: boolean; hasText: boolean },
 ): void {
   if (rawValue === undefined) return
+  if (!allowReactive) {
+    if (isBreakpointMap(rawValue)) {
+      if (__DEV__) {
+        throw new Error(
+          `Dynamic style rule property "${key}" cannot return a breakpoint map. Move responsive breakpoints to a static or variant rule.`,
+        )
+      }
+      return
+    }
+    if (isSafeAreaValue(rawValue)) {
+      if (__DEV__) {
+        throw new Error(
+          `Dynamic style rule property "${key}" cannot return a safeArea token. Move safeArea values to a static or variant rule.`,
+        )
+      }
+      return
+    }
+  }
   let resolved = resolveResponsive(rawValue, context)
   if (resolved === undefined) return
 
@@ -448,6 +497,7 @@ function assignPropertyIntoBuckets(
 export function compileDeclarations(
   declarations: readonly Record<string, unknown>[],
   context: ResolveRuntimeContext,
+  allowReactive = true,
 ): CompiledStyle<Record<string, unknown>, boolean, CompiledStyleTarget> {
   const layout: Record<string, unknown> = {}
   const style: Record<string, unknown> = {}
@@ -458,7 +508,16 @@ export function compileDeclarations(
     for (const key in declaration) {
       if (!Object.prototype.hasOwnProperty.call(declaration, key)) continue
       if (key === 'variants' || key === 'compoundVariants' || key === 'defaultVariants') continue
-      assignPropertyIntoBuckets(key, declaration[key], context, layout, style, text, flags)
+      assignPropertyIntoBuckets(
+        key,
+        declaration[key],
+        context,
+        allowReactive,
+        layout,
+        style,
+        text,
+        flags,
+      )
     }
   }
 

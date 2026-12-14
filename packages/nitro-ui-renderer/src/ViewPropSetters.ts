@@ -1,5 +1,5 @@
 import { applyLayoutProps } from "./LayoutPropSetters";
-import { applyStyleProps, stylePropSetters } from "./StylePropSetters";
+import { createStylePropSetter, stylePropSetters } from "./StylePropSetters";
 import type { StyleProp } from "./CompiledStyle";
 import type { SharedStyleProps } from "./components/View";
 import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro";
@@ -28,9 +28,7 @@ export const viewPropsSetters: {
   ) => void
 } = {
   layout: applyLayoutProps,
-  style: (view, style, previousStyle) => {
-    applyStyleProps(view, style, previousStyle, stylePropSetters);
-  },
+  style: createStylePropSetter(stylePropSetters),
   gestureRecognizers: (view, value) => {
     view.setGestureRecognizers(value)
   },

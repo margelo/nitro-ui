@@ -8,8 +8,7 @@ import { groupPropSetter, type PropSetter } from "./PropSetter";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import { processColor } from "./ColorValue";
 import {
-  isCompiledOrArrayStyle,
-  resolveStyleProp,
+  resolveVisualStyleProp,
   type CompiledStyleTarget,
   type StyleProp,
 } from "./CompiledStyle";
@@ -247,37 +246,43 @@ function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearG
   return arePropArraysEqual(locations, previousLocations);
 }
 
+const builtInStyleSetters = new WeakSet<Function>();
+
+/** Wraps a built-in view's visual style setter so the host config only flattens plain arrays for built-in styles. */
+export function createStylePropSetter<TView extends View, Props extends object>(
+  setters: ReadonlyMap<keyof Props, PropSetter<TView, Partial<Props>>>,
+): (
+  view: TView,
+  style: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
+  previousStyle?: StyleProp<Partial<Props>, boolean, CompiledStyleTarget>,
+) => void {
+  const setter = (
+    view: TView,
+    style: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
+    previousStyle?: StyleProp<Partial<Props>, boolean, CompiledStyleTarget>,
+  ): void => {
+    applyStyleProps(view, style, previousStyle, setters);
+  };
+  builtInStyleSetters.add(setter);
+  return setter;
+}
+
+/** Returns whether {@linkcode setter} is a built-in NitroUI style setter created by {@linkcode createStylePropSetter}. */
+export function isBuiltInStyleSetter(setter: unknown): boolean {
+  return typeof setter === "function" && builtInStyleSetters.has(setter);
+}
+
 export function applyStyleProps<TView extends View, Props extends object>(
   view: TView,
-  props: StyleProp<Props, boolean, CompiledStyleTarget> | undefined,
-  previousProps: StyleProp<Props, boolean, CompiledStyleTarget> | undefined,
+  props: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
+  previousProps: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
   setters: ReadonlyMap<keyof Props, PropSetter<TView, Partial<Props>>>,
 ): void {
   if (props === previousProps) {
     return;
   }
-  let resolvedNext: unknown
-  if (isCompiledOrArrayStyle(props)) {
-    resolvedNext = resolveStyleProp(props).style
-  } else {
-    resolvedNext = props
-  }
-  let resolvedPrevious: unknown
-  if (isCompiledOrArrayStyle(previousProps)) {
-    resolvedPrevious = resolveStyleProp(previousProps).style
-  } else {
-    resolvedPrevious = previousProps
-  }
-  let nextProps: Partial<Props>
-  if (isStyleRecord<Props>(resolvedNext)) {
-    nextProps = resolvedNext
-  } else {
-    nextProps = emptyStyleProps
-  }
-  let prevProps: Partial<Props> | undefined
-  if (isStyleRecord<Props>(resolvedPrevious)) {
-    prevProps = resolvedPrevious
-  }
+  const nextProps: Partial<Props> = resolveVisualStyleProp(props) ?? emptyStyleProps;
+  const prevProps: Partial<Props> | undefined = resolveVisualStyleProp(previousProps);
   if (nextProps === prevProps) {
     return;
   }
@@ -321,8 +326,4 @@ export function applyStyleProps<TView extends View, Props extends object>(
     // in this case the prop exists on the previousProps but not in nextProps, so the read here will be "undefined"
     setter(view, nextProps, key, prevProps);
   }
-}
-
-function isStyleRecord<Props extends object>(value: unknown): value is Partial<Props> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

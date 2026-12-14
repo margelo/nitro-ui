@@ -138,3 +138,18 @@ defineStyles({
     flexDirection: { sm: 'column', xl: 'row' },
   },
 })
+
+// Dynamic style functions reject safeArea tokens and breakpoint maps:
+defineStyles({
+  // @ts-expect-error safeArea tokens are disallowed in dynamic rules
+  badDynamicSafeArea: (offset: number) => ({
+    paddingTop: safeArea.top.add(offset),
+  }),
+})
+
+defineStyles({
+  // @ts-expect-error breakpoint maps are disallowed in dynamic rules
+  badDynamicBreakpoint: (wide: boolean) => ({
+    flexDirection: { sm: 'column', md: wide ? 'row' : 'column' },
+  }),
+})

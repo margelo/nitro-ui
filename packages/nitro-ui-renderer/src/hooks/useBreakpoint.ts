@@ -1,6 +1,14 @@
-import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useContext, useMemo, useSyncExternalStore } from 'react'
+import { WindowContext } from '../contexts/WindowContext'
 import { getWindowSizeStore } from '../windowSizeStore'
 import { useWindowContext } from './useWindowSize'
+
+const NOOP_UNSUBSCRIBE = () => {}
+const NOOP_SUBSCRIBE = () => NOOP_UNSUBSCRIBE
+const GET_UNDEFINED = () => undefined
+
+const MISSING_WINDOW_ERROR =
+  'This hook must be used inside a NitroUI window root created by registerApp() or renderRoot(element, viewController, window).'
 
 /** Map of string breakpoint names to their minimum window widths in points. */
 export type Breakpoints = Readonly<Record<string, number>> & Readonly<Record<number, never>>
@@ -75,4 +83,32 @@ export function useBreakpoint<T extends Breakpoints>(
     [store, sorted],
   )
   return useSyncExternalStore(store.subscribe, getSnapshot)
+}
+
+/**
+ * Like {@linkcode useBreakpoint}, but accepts `undefined` to stay inactive without requiring
+ * a hosting window or subscribing to resize events while preserving a fixed hook call order.
+ */
+export function useOptionalBreakpoint<T extends Breakpoints>(
+  breakpoints: T | undefined,
+): Extract<keyof T, string> | undefined {
+  const window = useContext(WindowContext)
+  if (breakpoints !== undefined && window === undefined) {
+    throw new Error(MISSING_WINDOW_ERROR)
+  }
+  const subscription = useMemo(() => {
+    if (breakpoints === undefined || window === undefined) {
+      return {
+        subscribe: NOOP_SUBSCRIBE,
+        getSnapshot: GET_UNDEFINED,
+      }
+    }
+    const store = getWindowSizeStore(window)
+    const sorted = sortBreakpoints(breakpoints)
+    return {
+      subscribe: store.subscribe,
+      getSnapshot: () => resolveSortedBreakpoint(store.getSnapshot().width, sorted),
+    }
+  }, [breakpoints, window])
+  return useSyncExternalStore(subscription.subscribe, subscription.getSnapshot)
 }

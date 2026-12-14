@@ -14,43 +14,19 @@ export type ThemeTokens = {
   readonly [key: string]: ThemeTokenValue
 }
 
-/** Map of named themes passed to {@linkcode defineThemes}. */
-export type ThemeCollection = Readonly<Record<string, ThemeTokens>>
-
-type WidenThemeAtom<T> =
-  T extends string
-    ? string
-    : T extends number
-      ? number
-      : T extends boolean
-        ? boolean
-        : T extends readonly (infer Item)[]
-          ? readonly WidenThemeValue<Item>[]
-          : T
-
-/** Widens literal theme values and collapses multi-theme unions into a single object type. */
-export type WidenThemeValue<T> =
-  [T] extends [readonly unknown[]]
-    ? T extends readonly (infer Item)[]
-      ? readonly WidenThemeValue<Item>[]
-      : never
-    : [T] extends [Readonly<Record<string, unknown>>]
-      ? { readonly [K in keyof T]: WidenThemeValue<T[K]> }
-      : WidenThemeAtom<T>
-
-/** Single non-union theme token type returned by `useTheme()` and `getTheme()`. */
-export type ResolvedTheme<Themes extends ThemeCollection> = {
-  readonly [K in keyof Themes[Extract<keyof Themes, string>]]: WidenThemeValue<
-    Themes[Extract<keyof Themes, string>][K]
-  >
-}
+/** Map of named themes sharing a common token shape, passed to {@linkcode defineThemes}. */
+export type ThemeCollection<
+  Theme extends ThemeTokens = ThemeTokens,
+  Name extends string = string,
+> = Readonly<Record<Name, Theme>>
 
 /** Configuration accepted by {@linkcode defineThemes}. */
 export interface DefineThemesConfig<
-  Themes extends ThemeCollection,
+  Theme extends ThemeTokens,
+  Name extends string,
   Bp extends Breakpoints | undefined = undefined,
 > {
-  readonly themes: Themes
+  readonly themes: ThemeCollection<Theme, Name>
   /** Mobile-first `min-width` breakpoint map in points (must include a `0`-width base entry). */
   readonly breakpoints?: Bp
   /**
@@ -59,29 +35,28 @@ export interface DefineThemesConfig<
    */
   readonly adaptive?: boolean
   /** Fallback theme name when adaptive mode is off or no matching scheme exists. */
-  readonly initialTheme?: Extract<keyof Themes, string>
+  readonly initialTheme?: NoInfer<Name>
 }
 
-export type ThemeSelection<Themes extends ThemeCollection> =
-  | Extract<keyof Themes, string>
-  | 'system'
+export type ThemeSelection<Name extends string> = Name | 'system'
 
-export interface ThemeProviderProps<Themes extends ThemeCollection> {
+export interface ThemeProviderProps<Name extends string> {
   /** Overrides the active theme for this subtree, or `'system'` to follow the global/system theme. */
-  readonly theme: ThemeSelection<Themes>
+  readonly theme: ThemeSelection<Name>
   readonly children: ReactNode
 }
 
 export interface DefinedThemes<
-  Themes extends ThemeCollection,
+  Theme extends ThemeTokens,
+  Name extends string,
   Bp extends Breakpoints | undefined,
 > {
-  readonly ThemeProvider: (props: ThemeProviderProps<Themes>) => ReactNode
-  readonly useTheme: () => ResolvedTheme<Themes>
-  readonly setTheme: (theme: ThemeSelection<Themes>) => void
-  readonly getTheme: () => ResolvedTheme<Themes>
-  readonly getThemeName: () => Extract<keyof Themes, string>
-  readonly themes: Themes
+  readonly ThemeProvider: (props: ThemeProviderProps<Name>) => ReactNode
+  readonly useTheme: () => Theme
+  readonly setTheme: (theme: ThemeSelection<Name>) => void
+  readonly getTheme: () => Theme
+  readonly getThemeName: () => Name
+  readonly themes: ThemeCollection<Theme, Name>
   readonly breakpoints: Bp
 }
 
@@ -155,13 +130,6 @@ function readSystemColorScheme(): ColorSchemeName | undefined {
   }
 }
 
-function toResolvedTheme<Themes extends ThemeCollection>(
-  theme: Themes[Extract<keyof Themes, string>],
-): ResolvedTheme<Themes>
-function toResolvedTheme(theme: ThemeTokens): unknown {
-  return theme
-}
-
 /**
  * Defines your app's static theme tokens and optional breakpoints, returning a global store
  * (`setTheme`, `useTheme`) and a subtree override component (`ThemeProvider`).
@@ -169,22 +137,25 @@ function toResolvedTheme(theme: ThemeTokens): unknown {
  * Also registers the themes and breakpoints for `defineStyles((t) => ...)` and `useStyles(...)`.
  */
 export function defineThemes<
-  Themes extends ThemeCollection,
+  Theme extends ThemeTokens,
+  Name extends string,
   const Bp extends Breakpoints,
 >(
-  config: DefineThemesConfig<Themes, Bp> & { readonly breakpoints: Bp },
-): DefinedThemes<Themes, Bp>
+  config: DefineThemesConfig<Theme, Name, Bp> & { readonly breakpoints: Bp },
+): DefinedThemes<Theme, Name, Bp>
 export function defineThemes<
-  Themes extends ThemeCollection,
+  Theme extends ThemeTokens,
+  Name extends string,
 >(
-  config: DefineThemesConfig<Themes, undefined>,
-): DefinedThemes<Themes, undefined>
+  config: DefineThemesConfig<Theme, Name, undefined>,
+): DefinedThemes<Theme, Name, undefined>
 export function defineThemes<
-  Themes extends ThemeCollection,
+  Theme extends ThemeTokens,
+  Name extends string,
   const Bp extends Breakpoints | undefined = undefined,
->(config: DefineThemesConfig<Themes, Bp>): DefinedThemes<Themes, Bp | undefined> {
+>(config: DefineThemesConfig<Theme, Name, Bp>): DefinedThemes<Theme, Name, Bp | undefined> {
   const { themes, breakpoints, adaptive = true, initialTheme } = config
-  const themeNames: Extract<keyof Themes, string>[] = []
+  const themeNames: Name[] = []
   for (const name in themes) {
     if (!Object.prototype.hasOwnProperty.call(themes, name)) continue
     if (__DEV__) {
@@ -197,7 +168,7 @@ export function defineThemes<
     throw new Error('defineThemes() requires at least one theme.')
   }
 
-  let fallbackThemeName: Extract<keyof Themes, string>
+  let fallbackThemeName: Name
   if (initialTheme !== undefined) {
     if (!Object.prototype.hasOwnProperty.call(themes, initialTheme)) {
       throw new Error(`Unknown initialTheme "${initialTheme}" in defineThemes().`)
@@ -210,7 +181,7 @@ export function defineThemes<
     fallbackThemeName = firstThemeName
   }
 
-  let selectedMode: Extract<keyof Themes, string> | 'system'
+  let selectedMode: Name | 'system'
   if (adaptive) {
     selectedMode = 'system'
   } else {
@@ -225,7 +196,7 @@ export function defineThemes<
     hasTaskSchemeRead = false
   }
 
-  const resolveThemeName = (override?: string): Extract<keyof Themes, string> => {
+  const resolveThemeName = (override?: string): Name => {
     if (override !== undefined && override !== 'system') {
       const matchedOverride = themeNames.find((name) => name === override)
       if (matchedOverride !== undefined) return matchedOverride
@@ -281,13 +252,13 @@ export function defineThemes<
     }
   }
 
-  const getThemeByName = (name: string): Themes[Extract<keyof Themes, string>] => {
+  const getThemeByName = (name: string): Theme => {
     const matched = themeNames.find((candidate) => candidate === name)
     const key = matched ?? fallbackThemeName
     return themes[key]
   }
 
-  const setTheme = (next: ThemeSelection<Themes>): void => {
+  const setTheme = (next: ThemeSelection<Name>): void => {
     if (next !== 'system' && !Object.prototype.hasOwnProperty.call(themes, next)) {
       throw new Error(`Unknown theme "${next}" passed to setTheme().`)
     }
@@ -296,17 +267,17 @@ export function defineThemes<
     notifySubscribers()
   }
 
-  const getThemeName = (): Extract<keyof Themes, string> => resolveThemeName()
+  const getThemeName = (): Name => resolveThemeName()
 
-  const getTheme = (): ResolvedTheme<Themes> => toResolvedTheme<Themes>(themes[resolveThemeName()])
+  const getTheme = (): Theme => themes[resolveThemeName()]
 
-  const useTheme = (): ResolvedTheme<Themes> => {
+  const useTheme = (): Theme => {
     const override = useContext(ThemeOverrideContext)
     const activeName = useSyncExternalStore(subscribe, () => resolveThemeName(override))
-    return toResolvedTheme<Themes>(themes[activeName])
+    return themes[activeName]
   }
 
-  function ThemeProvider(props: ThemeProviderProps<Themes>): ReactNode {
+  function ThemeProvider(props: ThemeProviderProps<Name>): ReactNode {
     return (
       <ThemeOverrideContext value={props.theme}>
         {props.children}

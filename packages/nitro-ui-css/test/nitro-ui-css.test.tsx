@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, mock } from 'bun:test'
-import type { ReactNode } from 'react'
+import { createElement, type ReactNode } from 'react'
 import type { HybridObject } from 'nitro-core'
 import type {
   ColorSchemeName,
@@ -303,11 +303,16 @@ hybridClasses['renderer.Application'] = { createView: () => new FakeView('view')
 hybridClasses['renderer.Label'] = FakeLabel
 hybridClasses['renderer.Appearance'] = FakeNativeAppearance
 
+let platformOS: 'ios' | 'android' = 'android'
 mock.module('nitro-ui-runtime', () => ({
   addConsoleWarningAndErrorListener: () => () => {},
 }))
 mock.module('nitro-ui-core', () => ({
-  Platform: { OS: 'android' },
+  Platform: {
+    get OS() {
+      return platformOS
+    },
+  },
   AnimationFrameScheduler: class FakeAnimationFrameScheduler {},
   Logger: { debug() {}, info() {}, warn() {}, error() {} },
   Performance: class FakePerformance {},
@@ -379,6 +384,7 @@ beforeEach(() => {
   layoutChildrenByNode.clear()
   systemScheme = 'light'
   appearanceListeners.clear()
+  platformOS = 'android'
 })
 
 describe('nitro-ui-css + renderer COMPILED_STYLE routing', () => {
@@ -931,5 +937,183 @@ describe('nitro-ui-css + renderer COMPILED_STYLE routing', () => {
     expect(view?.opacity).toBe(1)
 
     host.unmount()
+  })
+
+  it('rejects safeArea and breakpoint maps returned from dynamic style rules in __DEV__', () => {
+    const dynamicSheet = defineStyles({
+      // @ts-expect-error intentionally invalid reactive return to verify __DEV__ guard for JS callers
+      withSafeArea: () => ({
+        paddingTop: safeArea.top,
+      }),
+      // @ts-expect-error intentionally invalid reactive return to verify __DEV__ guard for JS callers
+      withBreakpoint: () => ({
+        padding: { sm: 8, md: 16 },
+      }),
+    })
+
+    const compiled = dynamicSheet.__static
+    expect(compiled).toBeDefined()
+    const withSafeArea: unknown = Reflect.get(compiled ?? {}, 'withSafeArea')
+    const withBreakpoint: unknown = Reflect.get(compiled ?? {}, 'withBreakpoint')
+    expect(typeof withSafeArea).toBe('function')
+    expect(typeof withBreakpoint).toBe('function')
+    if (typeof withSafeArea === 'function') {
+      expect(() => withSafeArea()).toThrow('cannot return a safeArea token')
+    }
+    if (typeof withBreakpoint === 'function') {
+      expect(() => withBreakpoint()).toThrow('cannot return a breakpoint map')
+    }
+  })
+
+  it('keeps hook order stable when switching between static and reactive stylesheets or theme-dependent deps', async () => {
+    const { setTheme } = defineThemes({
+      themes: {
+        light: {
+          colors: { bg: '#ffffff', surface: '#f4f4f5', text: '#1c1c1e', accent: '#007aff' },
+          space: { sm: 8, md: 16, lg: 24 },
+          radius: { md: 12, lg: 16 },
+        },
+        dark: {
+          colors: { bg: '#111113', surface: '#1c1c1e', text: '#f4f4f5', accent: '#0a84ff' },
+          space: { sm: 8, md: 16, lg: 24 },
+          radius: { md: 12, lg: 16 },
+        },
+      },
+      breakpoints: { sm: 0, md: 600, lg: 1024 },
+      adaptive: false,
+      initialTheme: 'light',
+    })
+
+    const staticSheet = defineStyles({
+      box: { backgroundColor: '#ff0000', padding: 8 },
+    })
+    const reactiveSheet = defineStyles((t) => ({
+      box: {
+        backgroundColor: t.colors.bg,
+        paddingTop: safeArea.top.add(t.space.sm),
+        flexDirection: { sm: 'column', md: 'row' },
+      },
+    }))
+    // Theme-dependent deps: light has no safeArea/breakpoints, dark adds both.
+    const themeVaryingDeps = defineStyles((t) => ({
+      box:
+        t.colors.bg === '#111113'
+          ? {
+              backgroundColor: t.colors.bg,
+              paddingTop: safeArea.top,
+              flexDirection: { sm: 'column', md: 'row' },
+            }
+          : {
+              backgroundColor: t.colors.bg,
+              paddingTop: 10,
+              flexDirection: 'column',
+            },
+    }))
+
+    const window = new FakeWindow({ width: 700, height: 800 })
+    const controller = new FakeViewController()
+    controller.setSafeAreaInsets({ top: 40, right: 0, bottom: 0, left: 0 })
+
+    function SwitchingScreen({ useReactive }: { useReactive: boolean }) {
+      const s = useStyles(useReactive ? reactiveSheet : staticSheet)
+      return <View style={s.box} />
+    }
+
+    const host = mountApp({ window: window, controller: controller })
+    host.render(<SwitchingScreen useReactive={false} />)
+    expect(host.root.children[0]?.backgroundColor).toBe(0xff0000ff)
+
+    host.render(<SwitchingScreen useReactive />)
+    const view = host.root.children[0]
+    expect(view?.backgroundColor).toBe(0xffffffff)
+    expect(layoutPropsByNode.get(view?.layoutNodePtr ?? -1)?.flexDirection).toBe(2) // NLRow
+    expect(layoutPropsByNode.get(view?.layoutNodePtr ?? -1)?.['padding:1']).toEqual({ value: 48, unit: 0 })
+
+    host.render(<SwitchingScreen useReactive={false} />)
+    expect(host.root.children[0]?.backgroundColor).toBe(0xff0000ff)
+
+    function VaryingDepsScreen() {
+      const s = useStyles(themeVaryingDeps)
+      return <View style={s.box} />
+    }
+
+    host.render(<VaryingDepsScreen />)
+    const varyingView = host.root.children[0]
+    expect(layoutPropsByNode.get(varyingView?.layoutNodePtr ?? -1)?.['padding:1']).toEqual({ value: 10, unit: 0 })
+    expect(layoutPropsByNode.get(varyingView?.layoutNodePtr ?? -1)?.flexDirection).toBe(0) // NLColumn
+
+    setTheme('dark')
+    await flushTasks()
+    expect(layoutPropsByNode.get(varyingView?.layoutNodePtr ?? -1)?.['padding:1']).toEqual({ value: 40, unit: 0 })
+    expect(layoutPropsByNode.get(varyingView?.layoutNodePtr ?? -1)?.flexDirection).toBe(2) // NLRow
+
+    host.unmount()
+  })
+
+  it('does not hijack plain array style props on custom host views with bespoke style setters', async () => {
+    const receivedStyles: unknown[] = []
+    const { viewRegistry } = await import('../../nitro-ui-renderer/src/ViewRegistry')
+    const customType = 'CustomArrayStyleView'
+    // Register a custom host view directly with a non-built-in style setter accepting a custom array.
+    Reflect.set(viewRegistry.factories, customType, () => new FakeView('custom'))
+    Reflect.set(viewRegistry.propSetters, customType, {
+      style(_view: unknown, propValue: unknown) {
+        receivedStyles.push(propValue)
+      },
+    })
+
+    try {
+      const customArray = [{ layer: 'base' }, { layer: 'overlay' }]
+      const host = mountApp()
+      host.render(createElement(customType, { style: customArray }))
+      expect(receivedStyles).toHaveLength(1)
+      expect(receivedStyles[0]).toBe(customArray)
+      host.unmount()
+    } finally {
+      Reflect.deleteProperty(viewRegistry.factories, customType)
+      Reflect.deleteProperty(viewRegistry.propSetters, customType)
+    }
+  })
+
+  it('surfaces compiled Text numberOfLines to createTextRendererHint on iOS', () => {
+    platformOS = 'ios'
+    const warnings: string[] = []
+    const originalWarn = console.warn
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.map((arg) => String(arg)).join(' '))
+    }
+
+    try {
+      const textStyles = defineStyles({
+        singleLine: {
+          numberOfLines: 1,
+          fontSize: 16,
+        },
+        multiLine: {
+          numberOfLines: 3,
+          fontSize: 16,
+        },
+      })
+
+      function HintScreen() {
+        const s = useStyles(textStyles)
+        return (
+          <View>
+            <Text style={s.singleLine}>One line from compiled style</Text>
+            <Text style={s.multiLine}>Allowed to wrap up to three lines</Text>
+          </View>
+        )
+      }
+
+      const host = mountApp()
+      host.render(<HintScreen />)
+      host.unmount()
+
+      expect(warnings).toHaveLength(1)
+      expect(warnings[0]).toContain('sets numberOfLines={1} with the default iOS renderer')
+      expect(warnings[0]).toContain('One line from compiled style')
+    } finally {
+      console.warn = originalWarn
+    }
   })
 })

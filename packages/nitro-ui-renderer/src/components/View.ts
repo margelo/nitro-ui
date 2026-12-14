@@ -4,7 +4,7 @@ import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from
 import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
 import type { BoxShadowOptions, LinearGradientOptions } from "../specs/ContainerView.nitro";
-import { applyStyleProps, containerStylePropSetters } from "../StylePropSetters";
+import { containerStylePropSetters, createStylePropSetter } from "../StylePropSetters";
 import type { StyleProp } from "../CompiledStyle";
 import type { ColorValue } from "../ColorValue";
 
@@ -69,8 +69,6 @@ export const View = registerView(
   () => Application.createView(),
   {
     ...viewPropsSetters,
-    style: (view, style, previousStyle) => {
-      applyStyleProps(view, style, previousStyle, containerStylePropSetters);
-    },
+    style: createStylePropSetter(containerStylePropSetters),
   },
 );

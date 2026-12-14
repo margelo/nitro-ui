@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import {
-  useBreakpoint,
-  useSafeAreaInsets,
+  useOptionalBreakpoint,
+  useOptionalSafeAreaInsets,
+  type Breakpoints,
   type CompiledStyle,
   type CompiledStyleTarget,
   type EdgeInsets,
@@ -16,6 +17,7 @@ import {
   compileDeclarations,
   scanDeclarationDeps,
   type BreakpointKey,
+  type DynamicStyleDeclaration,
   type ResolveRuntimeContext,
   type StyleDeclaration,
   type StyleHasText,
@@ -65,8 +67,12 @@ export type VariantStyleRule<V extends VariantGroups = VariantGroups> = StyleDec
   readonly defaultVariants?: VariantSelection<V>
 }
 
-/** Explicit dynamic style function accepting runtime arguments. */
-export type DynamicStyleRule = (...args: never[]) => StyleDeclaration
+/**
+ * Explicit dynamic style function accepting runtime arguments.
+ * Dynamic rules return concrete scalar values only; breakpoint maps and `safeArea` tokens
+ * belong in static or variant rules.
+ */
+export type DynamicStyleRule = (...args: never[]) => DynamicStyleDeclaration
 
 /** Any single rule allowed inside `defineStyles(...)`. */
 export type StyleRuleDefinition =
@@ -147,9 +153,24 @@ type ValidateVariantRule<Rule> = {
           : never
 }
 
+type ValidateDynamicProperty<Value> =
+  Value extends SafeAreaValue
+    ? never
+    : Value extends LinearGradientBackground | readonly unknown[]
+      ? Value
+      : Value extends Readonly<Record<string, unknown>>
+        ? never
+        : Value
+
+type ValidateDynamicDeclaration<Decl> = {
+  readonly [K in keyof Decl]: K extends keyof DynamicStyleDeclaration
+    ? ValidateDynamicProperty<Decl[K]>
+    : never
+}
+
 type ValidateRule<Rule> =
   Rule extends (...args: infer Args) => infer Return
-    ? (...args: Args) => ValidateDeclaration<Return>
+    ? (...args: Args) => ValidateDynamicDeclaration<Return>
     : Rule extends { readonly variants: VariantGroups }
       ? ValidateVariantRule<Rule>
       : ValidateDeclaration<Rule>
@@ -164,7 +185,7 @@ type RuleHasText<Rule> =
 /** Compiled return type for a single rule inside `useStyles(styles)`. */
 export type CompiledRule<Rule> =
   Rule extends (...args: infer Args) => infer Return
-    ? Return extends StyleDeclaration
+    ? Return extends DynamicStyleDeclaration
       ? (...args: Args) => CompiledStyle<
           StyleTargetBucket<Return>,
           StyleHasText<Return>,
@@ -185,8 +206,8 @@ export type CompiledStyleSheet<Rules extends StyleRulesInput> = {
 }
 
 type CompiledRuleRuntimeValue =
-  | CompiledStyle<Record<string, unknown>, boolean, CompiledStyleTarget>
-  | ((...args: unknown[]) => CompiledStyle<Record<string, unknown>, boolean, CompiledStyleTarget>)
+  | CompiledStyle<object, boolean, CompiledStyleTarget>
+  | ((...args: never[]) => CompiledStyle<object, boolean, CompiledStyleTarget>)
 
 type RawVariantRuleRuntime = Record<string, unknown> & {
   readonly variants: Record<string, Record<string, Record<string, unknown>>>
@@ -205,7 +226,8 @@ export interface StyleSheet<Rules extends StyleRulesInput> {
 
 interface InternalStyleSheet<Rules extends StyleRulesInput> extends StyleSheet<Rules> {
   __deps: number
-  __resolvedDeps: number | undefined
+  readonly __precomputedDeps: number | undefined
+  readonly __depsByTheme: Map<string, number>
   __cacheKey: string | undefined
   __cachedSheet: CompiledStyleSheet<Rules> | undefined
   readonly __cache: Map<string, CompiledStyleSheet<Rules>>
@@ -219,6 +241,9 @@ const STATIC_CONTEXT: ResolveRuntimeContext = {
 
 const EMPTY_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 }
 const MAX_STYLESHEET_CACHE_ENTRIES = 16
+const NOOP_UNSUBSCRIBE = () => {}
+const NOOP_SUBSCRIBE = () => NOOP_UNSUBSCRIBE
+const GET_EMPTY_STRING = () => ''
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -375,9 +400,9 @@ function compileSingleRule(
     return (...args: unknown[]) => {
       const result: unknown = Reflect.apply(rule, undefined, args)
       if (!isRecord(result)) {
-        return compileDeclarations([], context)
+        return compileDeclarations([], context, false)
       }
-      return compileDeclarations([result], context)
+      return compileDeclarations([result], context, false)
     }
   }
   if (isVariantRuleRuntime(rule)) {
@@ -389,6 +414,8 @@ function compileSingleRule(
   return compileDeclarations([], context)
 }
 
+// TypeScript cannot evaluate a generic mapped conditional type (`CompiledStyleSheet<Rules>`)
+// when constructing entries dynamically by key; each compiled entry matches `CompiledRule<Rules[K]>`.
 function compileRulesMap<Rules extends StyleRulesInput>(
   rules: Rules,
   context: ResolveRuntimeContext,
@@ -396,7 +423,7 @@ function compileRulesMap<Rules extends StyleRulesInput>(
 function compileRulesMap(
   rules: Record<string, unknown>,
   context: ResolveRuntimeContext,
-): unknown {
+): Readonly<Record<string, CompiledRuleRuntimeValue>> {
   const compiled: Record<string, CompiledRuleRuntimeValue> = {}
   for (const key in rules) {
     if (!Object.prototype.hasOwnProperty.call(rules, key)) continue
@@ -422,18 +449,19 @@ export function defineStyles<const Rules extends StyleRulesInput>(
 ): StyleSheet<Rules> {
   if (typeof source === 'function') {
     let initialDeps: number
-    let resolvedDeps: number | undefined
+    let stampedDeps: number | undefined
     if (precomputedDeps !== undefined) {
       initialDeps = precomputedDeps | StyleDep.Theme
-      resolvedDeps = initialDeps
+      stampedDeps = initialDeps
     } else {
       initialDeps = StyleDep.Theme
-      resolvedDeps = undefined
+      stampedDeps = undefined
     }
     const sheet: InternalStyleSheet<Rules> = {
       __deps: initialDeps,
       __source: source,
-      __resolvedDeps: resolvedDeps,
+      __precomputedDeps: stampedDeps,
+      __depsByTheme: new Map(),
       __cacheKey: undefined,
       __cachedSheet: undefined,
       __cache: new Map(),
@@ -455,7 +483,8 @@ export function defineStyles<const Rules extends StyleRulesInput>(
     __deps: detectedDeps,
     __source: source,
     __static: staticCompiled,
-    __resolvedDeps: detectedDeps,
+    __precomputedDeps: detectedDeps,
+    __depsByTheme: new Map(),
     __cacheKey: undefined,
     __cachedSheet: staticCompiled,
     __cache: new Map(),
@@ -471,8 +500,9 @@ function requireThemeStore(): RegisteredThemeStore {
   return store
 }
 
+// `NitroTheme` is an open module-augmentation interface populated by the app's `defineThemes()` call.
 function resolveThemeFromStore(store: RegisteredThemeStore, themeName: string): NitroTheme
-function resolveThemeFromStore(store: RegisteredThemeStore, themeName: string): unknown {
+function resolveThemeFromStore(store: RegisteredThemeStore, themeName: string): object {
   return store.getThemeByName(themeName)
 }
 
@@ -480,81 +510,104 @@ function resolveThemeFromStore(store: RegisteredThemeStore, themeName: string): 
  * Resolves a {@linkcode StyleSheet} into compiled descriptors for the active theme, breakpoint,
  * and safe-area insets.
  *
- * Static stylesheets subscribe to zero hooks and return a frozen descriptor map directly.
- * Reactive stylesheets subscribe only to the signals they actually reference and share cached
- * descriptors across renders and sibling components.
+ * All underlying hooks run unconditionally with no-op subscriptions for unused signals so
+ * Fast Refresh edits and conditional stylesheet selection keep a stable React hook order.
+ * Static stylesheets skip native subscriptions and return their frozen descriptor map directly.
  */
-export function useStyles<Rules extends StyleRulesInput>(
+type RulesOfStyleSheet<Sheet> = Sheet extends StyleSheet<infer Rules> ? Rules : never
+
+export function useStyles<
+  Sheet extends StyleSheet<RulesOfStyleSheet<Sheet>>,
+>(
+  sheet: Sheet,
+): CompiledStyleSheet<RulesOfStyleSheet<Sheet>> {
+  'use no memo'
+  return useStylesForRules<RulesOfStyleSheet<Sheet>>(sheet)
+}
+
+function useStylesForRules<Rules extends StyleRulesInput>(
   sheet: StyleSheet<Rules>,
 ): CompiledStyleSheet<Rules> {
   'use no memo'
 
-  if (sheet.__deps === StyleDep.None && sheet.__static !== undefined) {
-    return sheet.__static
-  }
-
+  const isStatic = sheet.__deps === StyleDep.None && sheet.__static !== undefined
   let internal: InternalStyleSheet<Rules> | undefined
   if (isInternalStyleSheet(sheet)) {
     internal = sheet
   }
   const source = sheet.__source
-  const usesTheme = typeof source === 'function' || (sheet.__deps & StyleDep.Theme) !== 0
+  const usesTheme = !isStatic && (typeof source === 'function' || (sheet.__deps & StyleDep.Theme) !== 0)
   let themeStore: RegisteredThemeStore | undefined
   if (usesTheme) {
     themeStore = requireThemeStore()
-  } else {
+  } else if (!isStatic) {
     themeStore = getRegisteredThemeStore()
   }
 
-  // 1. Theme subscription (only for theme-driven stylesheets).
-  let activeThemeName = ''
-  let rawRules: Rules | undefined
+  // 1. Theme subscription (no-op for static / non-themed stylesheets).
+  const override = useThemeOverride()
+  let themeSubscribe: (onChange: () => void) => () => void = NOOP_SUBSCRIBE
+  let getThemeSnapshot: () => string = GET_EMPTY_STRING
   if (usesTheme && themeStore !== undefined) {
-    const override = useThemeOverride()
-    activeThemeName = useSyncExternalStore(themeStore.subscribe, () =>
-      themeStore.getActiveThemeName(override),
-    )
+    const activeStore = themeStore
+    themeSubscribe = activeStore.subscribe
+    getThemeSnapshot = () => activeStore.getActiveThemeName(override)
   }
+  const activeThemeName = useSyncExternalStore(themeSubscribe, getThemeSnapshot)
 
-  // 2. Determine full dependency bitmask once before subscribing to Breakpoint / SafeArea.
-  //    Because a stylesheet's structure is constant across renders, the hook call order is fixed.
-  let deps = internal?.__resolvedDeps ?? sheet.__deps
-  if (internal !== undefined && internal.__resolvedDeps === undefined) {
-    if (typeof source === 'function' && themeStore !== undefined) {
-      const theme = resolveThemeFromStore(themeStore, activeThemeName)
-      rawRules = source(theme)
-      deps = StyleDep.Theme | scanRulesMapDeps(rawRules)
+  // 2. Resolve dependency mask for the active theme (re-evaluated per theme unless compiler-stamped).
+  let rawRules: Rules | undefined
+  const storeId = themeStore?.id ?? 0
+  let deps = sheet.__deps
+  if (!isStatic && internal !== undefined) {
+    if (internal.__precomputedDeps !== undefined) {
+      deps = internal.__precomputedDeps
+    } else if (typeof source === 'function' && themeStore !== undefined) {
+      const themeDepsKey = `${storeId}|${activeThemeName}`
+      const cachedDeps = internal.__depsByTheme.get(themeDepsKey)
+      if (cachedDeps !== undefined) {
+        deps = cachedDeps
+      } else {
+        const theme = resolveThemeFromStore(themeStore, activeThemeName)
+        rawRules = source(theme)
+        deps = StyleDep.Theme | scanRulesMapDeps(rawRules)
+        internal.__depsByTheme.set(themeDepsKey, deps)
+        internal.__deps |= deps
+      }
     } else if (typeof source !== 'function') {
       deps = scanRulesMapDeps(source)
     }
-    internal.__resolvedDeps = deps
-    internal.__deps = deps
   }
 
-  // 3. Breakpoint subscription (only when the stylesheet uses breakpoint maps).
-  let orderedBreakpoints: readonly string[] = []
-  let activeBreakpointIndex = -1
-  let activeBreakpointName = ''
-  if ((deps & StyleDep.Breakpoint) !== 0) {
+  // 3. Breakpoint subscription (no-op when unused; does not require a Window when inactive).
+  let activeBreakpoints: Breakpoints | undefined
+  if (!isStatic && (deps & StyleDep.Breakpoint) !== 0) {
     const breakpoints = themeStore?.breakpoints
     if (breakpoints === undefined) {
       throw new Error(
         'Stylesheets using breakpoint maps require `breakpoints` in defineThemes().',
       )
     }
-    activeBreakpointName = useBreakpoint(breakpoints)
+    activeBreakpoints = breakpoints
+  }
+  const activeBreakpointName = useOptionalBreakpoint(activeBreakpoints) ?? ''
+
+  // 4. Safe-area subscription (no-op when unused; does not require a ViewController when inactive).
+  const needsSafeArea = !isStatic && (deps & StyleDep.SafeArea) !== 0
+  const insets = useOptionalSafeAreaInsets(needsSafeArea)
+
+  if (isStatic && sheet.__static !== undefined) {
+    return sheet.__static
+  }
+
+  let orderedBreakpoints: readonly string[] = []
+  let activeBreakpointIndex = -1
+  if (activeBreakpoints !== undefined) {
     orderedBreakpoints = themeStore?.orderedBreakpoints ?? []
     activeBreakpointIndex = orderedBreakpoints.indexOf(activeBreakpointName)
   }
 
-  // 4. Safe-area subscription (only when the stylesheet uses `safeArea` tokens).
-  let insets: EdgeInsets | undefined
-  if ((deps & StyleDep.SafeArea) !== 0) {
-    insets = useSafeAreaInsets()
-  }
-
   const resolvedInsets = insets ?? EMPTY_INSETS
-  const storeId = themeStore?.id ?? 0
   const cacheKey = `${storeId}|${activeThemeName}|${activeBreakpointName}|${resolvedInsets.top},${resolvedInsets.right},${resolvedInsets.bottom},${resolvedInsets.left}`
 
   if (internal !== undefined) {

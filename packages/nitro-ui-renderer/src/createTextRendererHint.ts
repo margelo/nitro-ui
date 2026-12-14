@@ -1,4 +1,5 @@
 import { Platform } from "nitro-ui-core";
+import { isCompiledOrArrayStyle, resolveStyleProp } from "./CompiledStyle";
 import type { View } from "./specs/View.nitro";
 import type { ReconcilerProps } from "./types/NitroUIReconcilerHostConfig";
 
@@ -66,7 +67,10 @@ function getHintKind(props: ReconcilerProps): HintKind | undefined {
     // The app chose a renderer for this Text.
     return undefined;
   }
-  const lines = props.numberOfLines;
+  let lines = props.numberOfLines;
+  if (lines === undefined && isCompiledOrArrayStyle(props.style)) {
+    lines = resolveStyleProp(props.style).text?.numberOfLines;
+  }
   if (lines === 1) {
     return "renderer";
   }

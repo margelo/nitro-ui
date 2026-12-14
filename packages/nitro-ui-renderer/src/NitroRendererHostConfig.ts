@@ -16,12 +16,13 @@ import { getViewLayoutNode } from "./getViewLayoutNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import { createTextRendererHint } from "./createTextRendererHint";
 import {
+  containsCompiledStyle,
   isCompiledOrArrayStyle,
   mergeLayoutProps,
   resolveStyleProp,
   TEXT_STYLE_KEYS,
 } from "./CompiledStyle";
-import type { LayoutStyleProps } from "./types/LayoutStyleProps";
+import { isBuiltInStyleSetter } from "./StylePropSetters";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
 
@@ -378,10 +379,6 @@ function insertBefore(parent: View, child: View, beforeChild: View): void {
 
 const TEXT_STYLE_KEY_SET: ReadonlySet<string> = new Set(TEXT_STYLE_KEYS);
 
-function isLayoutRecord(value: unknown): value is LayoutStyleProps {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 const updatePropsOnView = ((
   view: View,
   type: ReconcilerElementType,
@@ -392,8 +389,15 @@ const updatePropsOnView = ((
   let needsAfterUpdate = prevProps === undefined
   const nextRawStyle = props.style
   const prevRawStyle = prevProps?.style
-  const hasCompiledStyle =
-    isCompiledOrArrayStyle(nextRawStyle) || isCompiledOrArrayStyle(prevRawStyle)
+  const styleSetter = propSetters?.style
+  let hasCompiledStyle: boolean
+  if (isBuiltInStyleSetter(styleSetter)) {
+    hasCompiledStyle =
+      isCompiledOrArrayStyle(nextRawStyle) || isCompiledOrArrayStyle(prevRawStyle)
+  } else {
+    hasCompiledStyle =
+      containsCompiledStyle(nextRawStyle) || containsCompiledStyle(prevRawStyle)
+  }
 
   if (!hasCompiledStyle) {
     // Check if a prop has been removed
@@ -495,23 +499,14 @@ const updatePropsOnView = ((
 
     const layoutSetter = propSetters?.layout
     if (layoutSetter != null && (!sameRawStyle || props.layout !== prevProps?.layout)) {
-      let nextPropLayout: LayoutStyleProps | undefined
-      if (isLayoutRecord(props.layout)) {
-        nextPropLayout = props.layout
-      }
-      let prevPropLayout: LayoutStyleProps | undefined
-      if (isLayoutRecord(prevProps?.layout)) {
-        prevPropLayout = prevProps.layout
-      }
-      const nextLayout = mergeLayoutProps(nextBuckets.layout, nextPropLayout)
-      const prevLayout = mergeLayoutProps(prevBuckets.layout, prevPropLayout)
+      const nextLayout = mergeLayoutProps(nextBuckets.layout, props.layout)
+      const prevLayout = mergeLayoutProps(prevBuckets.layout, prevProps?.layout)
       if (nextLayout !== prevLayout) {
         layoutSetter(view, nextLayout, prevLayout)
         needsAfterUpdate = true
       }
     }
 
-    const styleSetter = propSetters?.style
     if (styleSetter != null && !sameRawStyle && nextBuckets.style !== prevBuckets.style) {
       styleSetter(view, nextBuckets.style, prevBuckets.style)
       needsAfterUpdate = true

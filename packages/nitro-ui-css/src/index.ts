@@ -51,6 +51,12 @@ export {
 export type {
   BreakpointKey,
   ContainerOnlyProperties,
+  DynamicContainerOnlyProperties,
+  DynamicImageOnlyProperties,
+  DynamicLayoutProperties,
+  DynamicSharedVisualProperties,
+  DynamicStyleDeclaration,
+  DynamicTextOnlyProperties,
   ImageOnlyProperties,
   LayoutProperties,
   ResponsiveValue,

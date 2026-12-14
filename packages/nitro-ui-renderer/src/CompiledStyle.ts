@@ -104,6 +104,81 @@ export function isCompiledOrArrayStyle(value: unknown): boolean {
   return isCompiledStyle(value)
 }
 
+/** Returns whether {@linkcode value} is a {@linkcode CompiledStyle} or an array containing one. */
+export function containsCompiledStyle(value: unknown): boolean {
+  if (value === undefined || value === null || value === false) return false
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      if (containsCompiledStyle(item)) return true
+    }
+    return false
+  }
+  return isCompiledStyle(value)
+}
+
+function isStylePropArray<Style extends object>(
+  value:
+    | Style
+    | CompiledStyle<Style, boolean, CompiledStyleTarget>
+    | readonly StyleProp<Style, boolean, CompiledStyleTarget>[],
+): value is readonly StyleProp<Style, boolean, CompiledStyleTarget>[] {
+  return Array.isArray(value)
+}
+
+function isCompiledStyleEntry<Style extends object>(
+  value: Style | CompiledStyle<Style, boolean, CompiledStyleTarget>,
+): value is CompiledStyle<Style, boolean, CompiledStyleTarget> {
+  return COMPILED_STYLE in value && Reflect.get(value, COMPILED_STYLE) === true
+}
+
+function collectVisualStyleEntries<Style extends object>(
+  value: StyleProp<Style, boolean, CompiledStyleTarget> | undefined,
+  entries: Partial<Style>[],
+): void {
+  if (value === undefined || value === null || value === false) return
+  if (isStylePropArray(value)) {
+    for (const item of value) {
+      collectVisualStyleEntries(item, entries)
+    }
+    return
+  }
+  if (isCompiledStyleEntry(value)) {
+    if (value.style !== undefined) {
+      entries.push(value.style)
+    }
+    return
+  }
+  entries.push(value)
+}
+
+/** Resolves a typed visual `style` prop (raw object, {@linkcode CompiledStyle}, or nested array). */
+export function resolveVisualStyleProp<Style extends object>(
+  value: StyleProp<Style, boolean, CompiledStyleTarget> | undefined,
+): Partial<Style> | undefined {
+  if (value === undefined || value === null || value === false) {
+    return undefined
+  }
+  if (!isStylePropArray(value)) {
+    if (isCompiledStyleEntry(value)) {
+      return value.style
+    }
+    return value
+  }
+  const entries: Partial<Style>[] = []
+  collectVisualStyleEntries(value, entries)
+  if (entries.length === 0) {
+    return undefined
+  }
+  if (entries.length === 1) {
+    return entries[0]
+  }
+  let merged: Partial<Style> = {}
+  for (const entry of entries) {
+    merged = { ...merged, ...entry }
+  }
+  return merged
+}
+
 function collectStyleEntries(value: unknown, entries: unknown[]): void {
   if (value === undefined || value === null || value === false) return
   if (Array.isArray(value)) {
@@ -197,11 +272,15 @@ export function resolveStyleProp(value: unknown): ResolvedStyleBuckets {
 /** Merges compiled layout props with an explicit `layout` prop; explicit props win. */
 export function mergeLayoutProps(
   styleLayout: LayoutStyleProps | undefined,
-  propLayout: LayoutStyleProps | undefined,
-): LayoutStyleProps | undefined {
-  if (styleLayout === undefined) return propLayout
-  if (propLayout === undefined) return styleLayout
-  return { ...styleLayout, ...propLayout }
+  propLayout: unknown,
+): LayoutStyleProps | Record<string, unknown> | undefined {
+  let explicitLayout: Record<string, unknown> | undefined
+  if (isObjectRecord(propLayout)) {
+    explicitLayout = propLayout
+  }
+  if (styleLayout === undefined) return explicitLayout
+  if (explicitLayout === undefined) return styleLayout
+  return { ...styleLayout, ...explicitLayout }
 }
 
 /** Extracts the `layout` bucket from a compiled or array `style` prop without altering raw styles. */

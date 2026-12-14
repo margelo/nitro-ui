@@ -6,7 +6,7 @@ import { registerView } from "../../ViewRegistry";
 import type { SharedStyleProps, SharedViewProps } from "../View";
 import type { ColorValue } from "../../ColorValue";
 import type { StyleProp } from "../../CompiledStyle";
-import { applyStyleProps, imageStylePropSetters } from "../../StylePropSetters";
+import { createStylePropSetter, imageStylePropSetters } from "../../StylePropSetters";
 
 /** A shadow cast by the painted alpha, in logical units. */
 export type DropShadow = Pick<DropShadowOptions, "offsetX" | "offsetY"> & {
@@ -29,9 +29,7 @@ export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
 
 export const Image = registerView("Image", () => new ImageView(), {
   ...viewPropsSetters,
-  style(view, style, previousStyle) {
-    applyStyleProps(view, style, previousStyle, imageStylePropSetters);
-  },
+  style: createStylePropSetter(imageStylePropSetters),
   image(view, propValue) {
     view.image = propValue;
   },
