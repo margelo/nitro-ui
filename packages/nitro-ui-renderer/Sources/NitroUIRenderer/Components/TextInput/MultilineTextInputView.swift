@@ -1,11 +1,11 @@
 internal import UIKit
 
-final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDelegate {
+final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDelegate, UITextPasteDelegate {
   var onBeforeTextChange: ((NSRange, String) -> Bool)?
   var onReturn: (() -> Bool)?
   private let placeholderLabel = UILabel()
   private var onChange: (() -> Void)?
-  private var isPasting = false
+  private var isPastePending = false
 
   var inputText: String {
     get { return text ?? "" }
@@ -25,16 +25,10 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
     set { textContainerInset = newValue }
   }
 
-  // A pasted lone line break arrives like a Return press, so tell the two apart.
-  override func paste(_ sender: Any?) {
-    isPasting = true
-    defer { isPasting = false }
-    super.paste(sender)
-  }
-
   func observeChanges(_ listener: @escaping () -> Void) {
     onChange = listener
     delegate = self
+    pasteDelegate = self
     textContainer.lineFragmentPadding = 0
     placeholderLabel.font = font
     placeholderLabel.textColor = .placeholderText
@@ -74,12 +68,28 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   }
 
   func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+    let isPaste = isPastePending
+    isPastePending = false
     // A keyboard that confirms composition with Return, such as Japanese or Chinese, never sends "\n" here.
     // A "\n" that arrives while text is marked is a real Return, as with Korean, so it submits and commits first.
-    if text == "\n", isPasting == false, onReturn?() == true {
+    if text == "\n", isPaste == false, onReturn?() == true {
       return false
     }
     return onBeforeTextChange?(range, text) ?? true
+  }
+
+  // A pasted or dropped lone line break arrives like a Return press, so tell the two apart.
+  // UIKit inserts the combined items as the next text change, in a later main queue block than paste(_:).
+  func textPasteConfigurationSupporting(
+    _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
+    combineItemAttributedStrings itemStrings: [NSAttributedString],
+    for textRange: UITextRange
+  ) -> NSAttributedString {
+    // Keep UIKit's default, which joins the items without delimiters.
+    let combined = NSMutableAttributedString()
+    itemStrings.forEach(combined.append)
+    isPastePending = combined.length > 0
+    return combined
   }
 
   func textViewDidChangeSelection(_ textView: UITextView) {
