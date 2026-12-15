@@ -18,7 +18,7 @@ export interface StackNavigationOptions {
   headerTintColor?: ColorValue
   /** `card` pushes the screen onto the stack. `modal` shows it as a sheet over the screens below: a page sheet on iOS and a bottom sheet on Android. Cards pushed after a `modal` open inside its sheet, until the sheet closes. Defaults to `card`. */
   presentation?: ScreenPresentation
-  /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */
+  /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Only `card` screens use it. Available on iOS 18+ and Android. */
   sharedElementId?: string
   /** Heights a `modal` sheet can rest at, as fractions of the screen height above 0 and at most 1, from lowest to highest. Android allows at most 3. Unset or empty, it defaults to full height on iOS, and half then full height on Android. */
   sheetAllowedDetents?: number[]
