@@ -1,0 +1,1 @@
+bash cc-fixture/run.sh
