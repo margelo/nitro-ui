@@ -1,9 +1,16 @@
 # NitroUI Hermes
 
-An Apple Swift package that builds **Hermes `static_h` at `563b73fc86`** and its matching
-JSI implementation directly from the `hermes/` Git submodule. This pins the upstream
-development branch, whose package version is `260318099.0.0`. Requires Swift 6.4
+An Apple Swift package that builds **Hermes `hermes-v260318099.0.9`** and its matching
+JSI implementation directly from the `hermes/` Git submodule. This pins the latest stable
+Hermes V1 release. Requires Swift 6.4
 (Xcode 27), and supports iOS 16+ and macOS 12+ on 64-bit Apple architectures.
+
+TODO: move back to the `static_h` development branch once
+[meta/hermes#2410](https://github.com/meta/hermes/issues/2410) is fixed
+([fix: meta/hermes#2411](https://github.com/meta/hermes/pull/2411)). Since `static_h`
+commit `ec4160d0b`, `hermesc -base-bytecode` crashes on React 19 bundles, so OTA updates
+can't be built. The stable release predates that commit. It also predates `TypedLib`,
+so `scripts/generate.py` no longer copies the typed-library data.
 
 The `Hermes` library product includes the JavaScript compiler and VM, Hades GC,
 Unicode support, and Apple's `Intl` implementation. It can evaluate JavaScript
@@ -63,8 +70,7 @@ unused code.
 SwiftPM builds Hermes' internal JavaScript, including promises and iterator
 helpers, from the checked-in Static Hermes unit `Generated/internal_unit.c`.
 Android builds the same native unit through upstream CMake. Extension JavaScript
-uses bytecode. The generated headers, extension bytecode, and typed-library data
-are also checked in. Public headers are relative symlinks into the submodule.
+uses bytecode. The generated headers and extension bytecode are also checked in. Public headers are relative symlinks into the submodule.
 
 The package uses compiler flags to preserve Hermes' aliasing, exception, and RTTI
 requirements. Warning settings use SwiftPM's typed APIs. The remaining unsafe
@@ -74,7 +80,7 @@ later; this package requires 6.4.
 After changing the Hermes submodule, review the source lists and build settings
 in `Package.swift` against upstream CMake, update `HERMES_RELEASE_VERSION`, and
 regenerate the configuration headers, native builtins, extension bytecode,
-typed-library data, and header links on macOS:
+and header links on macOS:
 
 ```sh
 brew install cmake ninja
