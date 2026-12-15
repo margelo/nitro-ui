@@ -1,0 +1,1 @@
+cd packages/nitro-ui-renderer && bun test --isolate test/accessibility-actions.test.tsx --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit-actions.xml" 2>&1 | tee "$EVIDENCE_DIR/actions.log" | tail -40; echo actions-exit=${PIPESTATUS[0]}; bun test --isolate > "$EVIDENCE_DIR/full-suite.log" 2>&1; echo full-suite-exit=$?; tail -8 "$EVIDENCE_DIR/full-suite.log"
