@@ -161,6 +161,7 @@ export async function test(options: {
       root: root,
       entry: resolve(root, config.entry),
       reactCompiler: config.reactCompiler,
+      plugins: config.bundler.plugins,
       platform: platform,
       patterns: patterns,
       ignored: ignored,

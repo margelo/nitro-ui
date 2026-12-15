@@ -1,0 +1,10 @@
+{
+  "name": "app-plugins-fixture",
+  "private": true,
+  "imports": {
+    "#condition": {
+      "nitro-ui": "./condition/nitro.ts",
+      "import": "./condition/web.ts"
+    }
+  }
+}
