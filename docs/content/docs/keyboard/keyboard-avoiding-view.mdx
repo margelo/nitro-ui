@@ -7,6 +7,8 @@ description: Keep inputs and bottom actions above the software keyboard.
 
 The container defaults to `flex: 1`. Use `layout` to position and size it, and `contentLayout` to arrange its children and add padding. Use `useSafeAreaInsets()` for top and side padding where your screen needs it.
 
+Place `KeyboardAvoidingView` in the screen layout, with any scrollable content inside it. The component measures its position after renderer layout passes. If scrolling or a transform moves the container without a layout pass, its overlap measurement updates on the next renderer layout.
+
 ```tsx
 import { useMemo } from 'react'
 import { Keyboard, KeyboardAvoidingView, TapGestureRecognizer, Text, TextInput } from 'nitro-ui-renderer'
