@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun --version && timeout 300 bun test tests/devServer.test.ts --timeout 30000 --reporter=junit --reporter-outfile="$EVIDENCE_DIR/devServer.xml" > "$EVIDENCE_DIR/devServer.log" 2>&1; code=$?; tail -n 40 "$EVIDENCE_DIR/devServer.log"; echo "exit=$code"; exit $code
