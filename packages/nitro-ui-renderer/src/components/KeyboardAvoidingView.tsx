@@ -21,7 +21,7 @@ export function KeyboardAvoidingView({ children, layout, contentLayout, ...props
 
   useLayoutEffect(() => {
     const view = ref.current
-    if (view === null || renderer === undefined) return
+    if (view === null || renderer?.addLayoutListener === undefined) return
 
     const root = controller.view
     let previous: typeof bounds | undefined
