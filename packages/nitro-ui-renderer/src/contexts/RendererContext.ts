@@ -5,6 +5,8 @@ import type { ReactRoot } from '../types/ReactRoot'
 export interface RendererContextValue {
   createPortal(children: ReactNode, container: ReactRoot, key: string): ReactPortal
   flushSync(update: () => void): void
+  layoutPortal?(container: ReactRoot): void
+  requestPortalLayout?(container: ReactRoot): void
 }
 
 /**

@@ -67,7 +67,7 @@ function PreviewBody({ content }: { content: PreviewContent }) {
     const subscription = content.controller.addOnSizeChangedListener(({ width, height }) => {
       if (width <= 0 || height <= 0) return
       applyLayoutProps(content.container.rootView, { width: width, height: height })
-      renderer?.requestPortalLayout(content.container)
+      renderer?.requestPortalLayout?.(content.container)
     })
     return subscription.remove
   }, [content, renderer])
@@ -119,7 +119,7 @@ function LongPress({ screen, params, children, ...viewProps }: LongPressProps) {
     }
     return recognizer
   })
-  const canPreview = resolve !== null && renderer !== undefined
+  const canPreview = resolve !== null && renderer?.layoutPortal !== undefined
   const gestureRecognizers = useMemo(() => {
     if (androidLongPress === undefined || !canPreview) return viewProps.gestureRecognizers
     return [...(viewProps.gestureRecognizers ?? []), androidLongPress]
@@ -136,7 +136,8 @@ function LongPress({ screen, params, children, ...viewProps }: LongPressProps) {
 
   useLayoutEffect(() => {
     const nativeInteraction = interaction ?? androidInteraction
-    if (nativeInteraction === undefined || renderer === undefined || resolve === null) return
+    const layoutPortal = renderer?.layoutPortal
+    if (nativeInteraction === undefined || renderer === undefined || layoutPortal === undefined || resolve === null) return
     nativeInteraction.prepare = (windowWidth, windowHeight) => {
       const destination = resolve(screen, params)
       if (destination === undefined) return undefined
@@ -156,7 +157,7 @@ function LongPress({ screen, params, children, ...viewProps }: LongPressProps) {
       }
       applyLayoutProps(container.rootView, { width: width, height: height })
       renderer.flushSync(() => setContent(next))
-      renderer.layoutPortal(container)
+      layoutPortal(container)
       return {
         controller: controller,
         width: width,
