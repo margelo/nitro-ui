@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/imageSize.test.ts test/imageSizeProbe.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/bundler-junit.xml" > "$EVIDENCE_DIR/bundler-test.log" 2>&1; code=$?; grep -E 'PROBE|\(pass\)|\(fail\)|error|Error|expect|Received|Expected| pass| fail' "$EVIDENCE_DIR/bundler-test.log" | head -80; echo exit=$code
