@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -29,6 +29,7 @@ import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
+import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
 import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
@@ -55,6 +56,7 @@ type Routes = {
   Appearance: undefined
   Shadows: undefined
   MaskedView: undefined
+  RestoredSheet: undefined
   ScrollContentOffset: undefined
   Platform: undefined
   Modal: undefined
@@ -156,6 +158,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
 }
 
 function HomeScreen() {
+  const [restoreReady, setRestoreReady] = useState(false);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
   return (
@@ -174,6 +177,10 @@ function HomeScreen() {
             flexGrow: 1,
           }}
         >
+          <Item text={restoreReady ? 'Ready: restart app' : 'Restore sheet on next launch'} onTap={() => {
+            restoreSheetOnNextLaunch();
+            setRestoreReady(true);
+          }} />
           <Item text="Scroll content offsets" onTap={() => navigation.push('ScrollContentOffset')} />
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
@@ -218,8 +225,25 @@ export function App({ onReady }: { onReady: () => void }) {
 }
 
 function ExampleNavigator() {
+  const [initialState] = useState(() => consumeInitialSheet() ? {
+    index: 0,
+    routes: [{
+      name: 'Tabs',
+      state: {
+        index: 0,
+        routes: [{
+          name: 'Examples',
+          state: {
+            index: 1,
+            routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
+          },
+        }],
+      },
+    }],
+  } : undefined);
+
   return (
-    <NavigationContainer>
+    <NavigationContainer initialState={initialState}>
       <RootStack.Navigator>
         <RootStack.Screen name="Tabs" component={ExampleTabs} options={{ headerShown: false, title: 'Playground' }} />
         <RootStack.Screen name="Chats" component={ChatListScreen} />
@@ -296,6 +320,7 @@ function ExamplesTab() {
               sheetGrabberVisible: true,
             }}
           />
+          <Stack.Screen name="RestoredSheet" component={InitialSheetScreen} options={{ title: 'Restored sheet', presentation: 'modal' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />

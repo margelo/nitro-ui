@@ -34,6 +34,7 @@ const { values } = parseArgs({
     publish: { type: 'boolean', default: false },
     verify: { type: 'boolean', default: false },
     notes: { type: 'boolean', default: false },
+    'pending-compiler': { type: 'string', multiple: true },
   },
 })
 if (values.publish && values.version !== undefined) throw new Error('Prepare the version with --version, land the release commit, then run with --publish.')
@@ -44,7 +45,7 @@ const rootContents: unknown = await Bun.file(rootManifestPath).json()
 const rootManifest = rootSchema.parse(rootContents)
 const directory = join(root, 'packages')
 const packageDirectories = await readdir(directory)
-const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-mmkv', 'nitro-networking'])
+const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-links', 'nitro-mmkv', 'nitro-networking'])
 const packages = []
 for (const name of packageDirectories) {
   const source = join(directory, name)
@@ -84,10 +85,23 @@ const versions = new Map(versionEntries)
 const hostVersion = await compilerVersion()
 const linuxCompilers = 'nitro-hermes-linux-x64'
 const macCompilers = 'nitro-hermes-darwin-arm64'
+const intelMacCompilers = 'nitro-hermes-darwin-x64'
 const windowsCompilers = 'nitro-hermes-windows64'
 versions.set(linuxCompilers, hostVersion)
 versions.set(macCompilers, hostVersion)
+versions.set(intelMacCompilers, hostVersion)
 versions.set(windowsCompilers, hostVersion)
+const stagedCompilers = [{ name: linuxCompilers, host: 'Linux' }, { name: intelMacCompilers, host: 'Intel Mac' }, { name: windowsCompilers, host: 'Windows' }]
+// A release can go out before one of the CI-staged compilers is on npm. Its host builds once that version is published.
+const pendingCompilers = new Set(values['pending-compiler'])
+if (pendingCompilers.size !== 0 && values.publish === false && values.verify === false) throw new Error('Use --pending-compiler with --publish or --verify.')
+for (const name of pendingCompilers) {
+  const staged = stagedCompilers.some((compiler) => compiler.name === name)
+  if (staged) continue
+  const names = stagedCompilers.map((compiler) => compiler.name)
+  const choices = names.join(', ')
+  throw new Error(`--pending-compiler takes one of ${choices}.`)
+}
 const packageDocs = []
 for (const { manifest, readme } of packages) {
   if (readme === undefined) continue
@@ -118,6 +132,7 @@ for (const item of packages) {
     case 'nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
       break
+    case 'nitro-links':
     case 'nitro-ui-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
@@ -228,9 +243,11 @@ if (values.publish) {
   const status = await identity.exited
   if (status !== 0 || username.trim() !== 'hannojg') throw new Error('Sign in to npm as hannojg before publishing.')
   if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Publish the SDK from an Apple Silicon Mac.')
-  for (const { name, host } of [{ name: linuxCompilers, host: 'Linux' }, { name: windowsCompilers, host: 'Windows' }]) {
+  for (const { name, host } of stagedCompilers) {
     const staged = await publishedIntegrity(name, hostVersion)
-    if (staged === undefined) throw new Error(`Approve the ${host} CI stage for ${name}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+    if (staged !== undefined) continue
+    if (pendingCompilers.has(name) === false) throw new Error(`Approve the ${host} CI stage for ${name}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+    console.log(`Releasing before ${name}@${hostVersion} is on npm. ${host} hosts cannot build apps with this SDK version until it is published.`)
   }
   await hostCompilers(hostVersion, 'publish')
   while (await publishedIntegrity(macCompilers, hostVersion) === undefined) {
@@ -250,9 +267,9 @@ if (values.publish) {
   }
 }
 if (values.verify) {
-  for (const name of [linuxCompilers, macCompilers, windowsCompilers]) {
+  for (const name of [linuxCompilers, macCompilers, intelMacCompilers, windowsCompilers]) {
     const available = await publishedIntegrity(name, hostVersion)
-    if (available === undefined) throw new Error(`Awaiting publication of ${name}@${hostVersion}.`)
+    if (available === undefined && pendingCompilers.has(name) === false) throw new Error(`Awaiting publication of ${name}@${hostVersion}.`)
   }
 }
 if (values.publish || values.verify) {

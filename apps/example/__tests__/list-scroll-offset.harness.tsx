@@ -1,5 +1,5 @@
 import { describe, expect, it, render, waitFor } from 'nitro-ui-harness'
-import { createListDataSource, List, View, type ListItem, type ListRenderers, type ScrollEvent } from 'nitro-ui-renderer'
+import { List, ListDataSource, View, type ListItem, type ListRenderers, type ScrollEvent } from 'nitro-ui-renderer'
 
 // RecyclerView does not know how far its content has scrolled, so the Android list works the
 // offset out from the rows it has laid out. A jump to rows that were not laid out, such as a
@@ -32,7 +32,7 @@ const endAnchor: Anchor = { type: 'row', key: `${itemCount - 1}`, alignment: 1 }
 const startAnchor: Anchor = { type: 'row', key: '0', alignment: 0 }
 
 function createScene(horizontal: boolean) {
-  const dataSource = createListDataSource<RowTypes>()
+  const dataSource = new ListDataSource<RowTypes>()
   dataSource.replaceData(items)
   const offsets: Offset[] = []
   const onScroll = (event: ScrollEvent) => {

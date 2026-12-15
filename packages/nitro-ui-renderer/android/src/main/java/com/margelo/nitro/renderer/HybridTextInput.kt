@@ -64,7 +64,7 @@ private constructor(
       val current = placeholder
       if (current == value) return
       editor.hint = value
-      invalidateLayout()
+      contentSizeChanged()
     }
 
   override val isFocused: Boolean
@@ -82,7 +82,7 @@ private constructor(
     pendingText = null
     editor.replaceText(text)
     previous = snapshot()
-    invalidateLayout()
+    contentSizeChanged()
   }
 
   override fun setOnBeforeTextChange(callback: Callback<(TextInputEdit) -> String>?) {
@@ -121,15 +121,15 @@ private constructor(
       val current = selectionListeners.toList()
       for (listener in current) listener.callOnUI(change)
     }
-    if (change.text != old.text) invalidateLayout()
+    if (change.text != old.text) contentSizeChanged()
     if (change.markedTextRange == null) {
       val pending = pendingText
       if (pending != null) setText(pending)
     }
   }
 
-  private fun invalidateLayout() {
-    nativeState.layoutNode.markDirty()
+  private fun contentSizeChanged() {
+    nativeState.invalidateLayout()
     val current = layoutListeners.toList()
     for (listener in current) listener.callOnUI()
   }
@@ -162,7 +162,6 @@ private constructor(
   companion object : HybridTextInputSpec.Companion {
     fun create(multiline: Boolean): HybridTextInput {
       val editor = NativeTextInputView(AndroidHost.context)
-      editor.setTextColor(Color.BLACK)
       editor.setHintTextColor(Color.GRAY)
       editor.textSize = 17f
       editor.includeFontPadding = false
