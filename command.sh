@@ -1,0 +1,1 @@
+cd packages/nitro-ui-renderer && mkdir -p "${EVIDENCE_DIR:-/tmp/ev}" && bun test --isolate test/a11y-review.test.tsx > "${EVIDENCE_DIR:-/tmp/ev}/a11y.log" 2>&1; code=$?; tail -60 "${EVIDENCE_DIR:-/tmp/ev}/a11y.log"; echo exit=$code; bun test --isolate > "${EVIDENCE_DIR:-/tmp/ev}/suite.log" 2>&1; echo suite-exit=$?; tail -8 "${EVIDENCE_DIR:-/tmp/ev}/suite.log"
