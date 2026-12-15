@@ -20,7 +20,7 @@ import { SourceMaps } from './sourceMaps'
 
 type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
-type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
+type Client = { id: string; platform: BundlePlatform; bundle: PlatformBundle; ready: boolean; updates: Update[] }
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -199,7 +199,7 @@ const server = serve<Client>({
       const engine = await bundle.engine
       const id = crypto.randomUUID()
       await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, bundle, ready: false, updates: [] } }) === true) return
+      if (server.upgrade(request, { data: { id, platform, bundle, ready: false, updates: [] } }) === true) return
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
@@ -250,7 +250,7 @@ const server = serve<Client>({
       // Console output arrives as JSON. The other messages are plain text.
       if (typeof message === 'string' && message.startsWith('{')) {
         const log: ConsoleLog = JSON.parse(message)
-        return console.log(`[JS] ${log.level}: ${log.message}`)
+        return console.log(`[JS ${socket.data.platform}] ${log.level}: ${log.message}`)
       }
       const bundle = socket.data.bundle
       const engine = await bundle.engine
