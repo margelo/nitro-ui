@@ -26,6 +26,7 @@ namespace margelo::nitro {
       case hashString("center"): return 0;
       case hashString("start"): return 1;
       case hashString("end"): return 2;
+      case hashString("justify"): return 3;
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum TextAlignment - invalid value!");
     }
@@ -36,6 +37,7 @@ namespace margelo::nitro {
       case 0: return createJSIString<"center">(runtime);
       case 1: return createJSIString<"start">(runtime);
       case 2: return createJSIString<"end">(runtime);
+      case 3: return createJSIString<"justify">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert TextAlignment to JS - invalid value: " + std::to_string(value->value()) + "!");
     }
@@ -48,6 +50,7 @@ namespace margelo::nitro {
       case hashString("center"): return true;
       case hashString("start"): return true;
       case hashString("end"): return true;
+      case hashString("justify"): return true;
       default: return false;
     }
   }

@@ -160,6 +160,16 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  ::NitroUIRenderer::Frame HybridViewSpecSwift::getFrameInWindow() {
+    auto __result = receiveSwiftResult<::NitroUIRenderer::Frame>([&](const void* __onResult) {
+      return _swiftPart.getFrameInWindow(__onResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   void HybridViewSpecSwift::setFrame(const ::NitroUIRenderer::Frame& frame) {
     auto __result = _swiftPart.setFrame(frame);
     if (__result.hasError()) [[unlikely]] {
@@ -246,6 +256,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setScale", &HybridViewSpecSwift::setScale);
       clazz.registerHybridMethod("setRotation", &HybridViewSpecSwift::setRotation);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame);
+      clazz.registerHybridMethod("getFrameInWindow", &HybridViewSpecSwift::getFrameInWindow);
       clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame);
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore);

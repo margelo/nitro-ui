@@ -25,3 +25,14 @@ export function NotePage({ body }: { body: string }) {
 ```
 
 Here the 20-point padding scrolls with the text. Place a fixed header outside the `ScrollView` when it should stay on screen. [ScrollView](/docs/components/scroll-view#scroll-several-sections-together)
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `ReactNode` | The sections, controls or other views that scroll together. |
+| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
+| `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
+| `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |
+| `ref` | React ref | Access the native scroll content view instance. |

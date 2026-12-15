@@ -3,6 +3,7 @@ package com.margelo.nitro.renderer
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
@@ -13,7 +14,12 @@ import android.widget.TextView
 import kotlin.math.ceil
 
 class HybridLabel
-private constructor(private val label: ParagraphTextView, override val nativeState: ViewState) :
+private constructor(
+  private val label: ParagraphTextView,
+  override val nativeState: ViewState,
+  // Only iOS uses this.
+  override val iosRenderer: IOSTextRenderer,
+) :
   HybridLabelSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
   init {
     nativeState.bind(this)
@@ -91,6 +97,17 @@ private constructor(private val label: ParagraphTextView, override val nativeSta
       nativeState.layoutNode.markDirty()
     }
 
+  override val lineCount: Double
+    get() {
+      // TextView lays out empty text as one line, and as one line per character without a width.
+      if (label.text.isEmpty()) return 0.0
+      val width = label.width - label.totalPaddingLeft - label.totalPaddingRight
+      if (width <= 0) return 0.0
+      // ViewState.setFrame measures the label at its frame, so its layout matches the drawn text.
+      // Without an ellipsis the layout keeps every line and the view clips them at maxLines.
+      return label.lineCount.coerceAtMost(label.maxLines).toDouble()
+    }
+
   override fun afterUpdate() {
     nativeState.afterUpdate()
     if (needsFontUpdate) {
@@ -157,7 +174,7 @@ private constructor(private val label: ParagraphTextView, override val nativeSta
     }
 
   companion object : HybridLabelSpec.Companion {
-    override fun constructor(): HybridLabel {
+    override fun constructor(iosRenderer: IOSTextRenderer?): HybridLabel {
       val label = ParagraphTextView(AndroidHost.context)
       label.setTextColor(Color.BLACK)
       label.textSize = 17f
@@ -165,7 +182,7 @@ private constructor(private val label: ParagraphTextView, override val nativeSta
       label.ellipsize = TextUtils.TruncateAt.END
       val measure = textMeasure(label)
       val state = ViewState(label, measure)
-      return HybridLabel(label, state)
+      return HybridLabel(label, state, iosRenderer ?: IOSTextRenderer.LABEL)
     }
   }
 }
@@ -179,6 +196,7 @@ private class ParagraphTextView(context: Context) : TextView(context) {
       field = value
       // TextView resolves textAlignment to GRAVITY in apps without Android RTL support.
       textAlignment = if (value == null) defaultAlignment else AndroidView.TEXT_ALIGNMENT_GRAVITY
+      justificationMode = if (value == TextAlignment.JUSTIFY) Layout.JUSTIFICATION_MODE_INTER_WORD else Layout.JUSTIFICATION_MODE_NONE
       updateHorizontalGravity(layoutDirection)
     }
 
@@ -193,6 +211,7 @@ private class ParagraphTextView(context: Context) : TextView(context) {
       TextAlignment.START -> if (rtl) Gravity.RIGHT else Gravity.LEFT
       TextAlignment.CENTER -> Gravity.CENTER_HORIZONTAL
       TextAlignment.END -> if (rtl) Gravity.LEFT else Gravity.RIGHT
+      TextAlignment.JUSTIFY -> if (rtl) Gravity.RIGHT else Gravity.LEFT
       null -> defaultGravity
     }
     val aligned = (gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK.inv()) or horizontal

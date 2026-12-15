@@ -3,16 +3,22 @@ internal import UIKit
 
 final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UILongPressGestureRecognizer = UILongPressGestureRecognizer()
-  weak var owner: (any View)?
-  var onLongPress: any Callback<any HybridLongPressGestureRecognizerSpec, Void>?
+  private lazy var recognitionDelegate = GestureRecognizerDelegate(self) { recognizer, view in
+    try recognizer.gestureRecognizerShouldBegin?.callSync((recognizer, view)) ?? true
+  }
+  weak var owner: (any HybridViewSpec)?
+  var gestureRecognizerShouldBegin: (any Callback<(any HybridLongPressGestureRecognizerSpec, any HybridViewSpec), Bool>)?
+  var onLongPress: any Callback<(any HybridLongPressGestureRecognizerSpec, any HybridViewSpec), Void>?
 
   override init() throws {
     try super.init()
+    gestureRecognizer.delegate = recognitionDelegate
     let action = #selector(handleLongPress(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }
 
   func dispose() {
+    gestureRecognizerShouldBegin = nil
     onLongPress = nil
     disposeGestureRecognizer()
   }
@@ -54,6 +60,7 @@ final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSp
   }
 
   @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) throws {
-    try self.onLongPress?.callSync(self)
+    guard let owner else { return }
+    try onLongPress?.callSync((self, owner))
   }
 }

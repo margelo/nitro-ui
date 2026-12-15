@@ -128,6 +128,28 @@ export async function generateBindings(
   const publicTypes = new Map<string, string>();
   const constants = new Map<string, string>();
 
+  function namesAnonymousRecord(node: AstNode): boolean {
+    if (node.kind === 'RecordType') return node.decl?.name === '';
+    return node.inner?.some(namesAnonymousRecord) ?? false;
+  }
+
+  function resolveRecord(
+    spelling: string,
+    visiting = new Set<string>(),
+  ): { name: string; constant: boolean } | undefined {
+    const constant = spelling.startsWith('const ');
+    const unqualified = constant ? spelling.slice(6) : spelling;
+    if (/^(struct|union) [A-Za-z_][A-Za-z0-9_]*$/.test(unqualified)) {
+      return { name: unqualified, constant: constant };
+    }
+    const typedef = typedefs.get(unqualified);
+    if (typedef?.type === undefined || visiting.has(unqualified) || namesAnonymousRecord(typedef)) return undefined;
+    visiting.add(unqualified);
+    const record = resolveRecord(typedef.type.qualType, visiting);
+    if (record === undefined) return undefined;
+    return { name: record.name, constant: constant || record.constant };
+  }
+
   function resolveType(spelling: string, visiting = new Set<string>()): Type {
     const trimmed = spelling.trim();
     // Top-level const has no effect for scalar values passed by value.
@@ -150,11 +172,11 @@ export async function generateBindings(
       if (resolved.public !== name) publicTypes.set(name, resolved.public);
       return { ...resolved, public: name, c: spelling };
     }
-    const pointer = /^(const )?(struct|union) ([A-Za-z_][A-Za-z0-9_]*) \*$/.exec(name);
-    if (pointer !== null) {
-      const record = `${pointer[2]} ${pointer[3]}`;
-      const constant = pointer[1] === undefined ? 'false' : 'boolean';
-      const publicType = `Pointer<"${record}", ${constant}>`;
+    const pointee = /^(.+) \*$/.exec(name)?.[1];
+    const record = pointee === undefined ? undefined : resolveRecord(pointee);
+    if (record !== undefined) {
+      const constant = record.constant ? 'boolean' : 'false';
+      const publicType = `Pointer<"${record.name}", ${constant}>`;
       return { kind: 'pointer', native: 'c_ptr', public: publicType, c: spelling };
     }
     if (name.startsWith('enum ')) {

@@ -46,13 +46,31 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var presentation: ScreenPresentation
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var onAndroidBackPress: Callback<() -> Unit>?
 
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var androidBackTransition: Callback<(input: AndroidBackTransitionInput) -> AndroidBackTransitionFrame>?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var title: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var headerTintColor: Double?
 
   @get:DoNotStrip
   @get:Keep
@@ -77,6 +95,30 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @set:DoNotStrip
   @set:Keep
   abstract var tabBarBadge: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetAllowedDetents: DoubleArray?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetInitialDetentIndex: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetGrabberVisible: Boolean?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetCornerRadius: Double?
 
   // Methods
 

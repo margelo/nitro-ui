@@ -31,7 +31,11 @@ try {
     await cp(template, directory, { recursive: true })
     const packageName = name.toLowerCase()
     const dependencies = {
+      'nitro-ui-core': manifest.version,
       'nitro-ui-renderer': manifest.version,
+      'nitro-ui-navigation': manifest.version,
+      'nitro-ui-glass': manifest.version,
+      'nitro-links': manifest.version,
       'nitro-ui-cli': manifest.version,
       react: '19.3.0',
     }

@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { nativePackages } from '../packages/nitro-ui-cli/src/nativePackages'
 import { run } from '../packages/nitro-ui-cli/src/run'
+import { writeDocsMarkdown } from './docsMarkdown'
 import { checkGitHubRelease, checkReleaseSource, publishGitHubRelease, releaseNotes } from './releaseGitHub'
 import { compilerVersion, hostCompilers } from './hermesCompilers'
 import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
@@ -22,6 +23,7 @@ const manifestSchema = z.object({
 }).passthrough()
 const rootSchema = z.object({ workspaces: z.object({ catalog: z.record(z.string(), z.string()) }) })
 const root = resolve(import.meta.dir, '..')
+const docsContent = join(root, 'docs', 'content', 'docs')
 const hermesDirectories = new Set(['API', 'external', 'include', 'lib', 'public', 'cmake', 'utils', 'android', 'doc'])
 const hermesExternals = new Set(['CMakeLists.txt', 'dragonbox', 'dtoa', 'fast_float', 'llvh', 'zip'])
 const webSocketDirectories = new Set(['lib', 'include', 'cmake', 'contrib', 'plugins', 'scripts', 'lwsws', 'win32port'])
@@ -32,16 +34,18 @@ const { values } = parseArgs({
     publish: { type: 'boolean', default: false },
     verify: { type: 'boolean', default: false },
     notes: { type: 'boolean', default: false },
+    'pending-compiler': { type: 'string', multiple: true },
   },
 })
 if (values.publish && values.version !== undefined) throw new Error('Prepare the version with --version, land the release commit, then run with --publish.')
 if (values.notes && (values.publish || values.verify || values.version !== undefined)) throw new Error('Use --notes on its own to preview the current version.')
+const requestedVersion = z.string().regex(/^\d+\.\d+\.\d+(?:-alpha\.\d+)?$/).optional().parse(values.version)
 const rootManifestPath = join(root, 'package.json')
 const rootContents: unknown = await Bun.file(rootManifestPath).json()
 const rootManifest = rootSchema.parse(rootContents)
 const directory = join(root, 'packages')
 const packageDirectories = await readdir(directory)
-const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-mmkv', 'nitro-networking'])
+const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-links', 'nitro-mmkv', 'nitro-networking'])
 const packages = []
 for (const name of packageDirectories) {
   const source = join(directory, name)
@@ -53,9 +57,8 @@ for (const name of packageDirectories) {
   const frameworkPackage = manifest.name.startsWith('nitro-ui-')
   const starterPackage = manifest.name === 'create-nitro-ui'
   if (frameworkPackage === false && starterPackage === false && sharedPackages.has(manifest.name) === false) continue
-  if (values.version !== undefined) {
-    const version = z.string().regex(/^\d+\.\d+\.\d+-alpha\.\d+$/).parse(values.version)
-    manifest.version = version
+  if (requestedVersion !== undefined) {
+    manifest.version = requestedVersion
     const serialized = JSON.stringify(manifest, undefined, 2)
     await writeFile(path, `${serialized}\n`)
   }
@@ -64,7 +67,7 @@ for (const name of packageDirectories) {
   const hasReadme = await readmeFile.exists()
   packages.push({ source: source, manifest: manifest, readme: hasReadme ? readmePath : undefined })
 }
-if (values.version !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
+if (requestedVersion !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
 const packageVersions = packages.map((item) => item.manifest.version)
 const releaseVersions = new Set(packageVersions)
 const [releaseVersion] = releaseVersions
@@ -76,14 +79,29 @@ if (values.notes) {
 }
 if (values.publish) await checkReleaseSource()
 const release = values.publish ? await releaseNotes(releaseVersion) : undefined
-const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag, release.commit)
+const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag, release.commit, release.prerelease)
 const versionEntries = packages.map((item) => [item.manifest.name, item.manifest.version] as const)
 const versions = new Map(versionEntries)
 const hostVersion = await compilerVersion()
 const linuxCompilers = 'nitro-hermes-linux-x64'
 const macCompilers = 'nitro-hermes-darwin-arm64'
+const intelMacCompilers = 'nitro-hermes-darwin-x64'
+const windowsCompilers = 'nitro-hermes-windows64'
 versions.set(linuxCompilers, hostVersion)
 versions.set(macCompilers, hostVersion)
+versions.set(intelMacCompilers, hostVersion)
+versions.set(windowsCompilers, hostVersion)
+const stagedCompilers = [{ name: linuxCompilers, host: 'Linux' }, { name: intelMacCompilers, host: 'Intel Mac' }, { name: windowsCompilers, host: 'Windows' }]
+// A release can go out before one of the CI-staged compilers is on npm. Its host builds once that version is published.
+const pendingCompilers = new Set(values['pending-compiler'])
+if (pendingCompilers.size !== 0 && values.publish === false && values.verify === false) throw new Error('Use --pending-compiler with --publish or --verify.')
+for (const name of pendingCompilers) {
+  const staged = stagedCompilers.some((compiler) => compiler.name === name)
+  if (staged) continue
+  const names = stagedCompilers.map((compiler) => compiler.name)
+  const choices = names.join(', ')
+  throw new Error(`--pending-compiler takes one of ${choices}.`)
+}
 const packageDocs = []
 for (const { manifest, readme } of packages) {
   if (readme === undefined) continue
@@ -114,6 +132,7 @@ for (const item of packages) {
     case 'nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
       break
+    case 'nitro-links':
     case 'nitro-ui-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
@@ -176,10 +195,19 @@ for (const item of packages) {
     await cp(readme, readmeDestination)
   }
   if (manifest.name === 'nitro-ui-cli') {
+    const docsDestination = join(destination, 'docs')
+    const sections = await writeDocsMarkdown(docsContent, docsDestination)
+    const guides = sections.map((section) => {
+      const pages = section.pages.map((page) => `- [${page.title}](docs/${page.path}): ${page.description}`)
+      const list = pages.join('\n')
+      return `### ${section.title}\n\n${list}`
+    })
+    const guideList = guides.join('\n\n')
+    const readmeList = packageDocs.join('\n')
+    const introduction = 'The guides for this SDK version are in `docs/` beside this file.'
     const index = join(destination, 'package-docs.md')
-    const entries = packageDocs.join('\n')
-    await writeFile(index, `# NitroUI package READMEs\n\n${entries}\n`)
-    files.push('package-docs.md')
+    await writeFile(index, `# NitroUI docs\n\n${introduction}\n\n## Guides\n\n${guideList}\n\n## Package READMEs\n\n${readmeList}\n`)
+    files.push('docs', 'package-docs.md')
   }
   for (const dependencies of [manifest.dependencies, manifest.peerDependencies, manifest.optionalDependencies]) {
     if (dependencies === undefined) continue
@@ -215,8 +243,12 @@ if (values.publish) {
   const status = await identity.exited
   if (status !== 0 || username.trim() !== 'hannojg') throw new Error('Sign in to npm as hannojg before publishing.')
   if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Publish the SDK from an Apple Silicon Mac.')
-  const linux = await publishedIntegrity(linuxCompilers, hostVersion)
-  if (linux === undefined) throw new Error(`Approve the Linux CI stage for ${linuxCompilers}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+  for (const { name, host } of stagedCompilers) {
+    const staged = await publishedIntegrity(name, hostVersion)
+    if (staged !== undefined) continue
+    if (pendingCompilers.has(name) === false) throw new Error(`Approve the ${host} CI stage for ${name}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+    console.log(`Releasing before ${name}@${hostVersion} is on npm. ${host} hosts cannot build apps with this SDK version until it is published.`)
+  }
   await hostCompilers(hostVersion, 'publish')
   while (await publishedIntegrity(macCompilers, hostVersion) === undefined) {
     console.log(`Waiting for npm to make ${macCompilers}@${hostVersion} available.`)
@@ -226,7 +258,7 @@ if (values.publish) {
     const published = await publishedIntegrity(item.name, item.version)
     if (published !== undefined) {
       const integrity = await archiveIntegrity(item.archive)
-      if (published !== integrity) throw new Error(`${item.name}@${item.version} already exists with different contents. Use a new alpha version.`)
+      if (published !== integrity) throw new Error(`${item.name}@${item.version} already exists with different contents. Use a new release version.`)
       console.log(`Already published ${item.name}@${item.version}`)
       continue
     }
@@ -235,9 +267,9 @@ if (values.publish) {
   }
 }
 if (values.verify) {
-  for (const name of [linuxCompilers, macCompilers]) {
+  for (const name of [linuxCompilers, macCompilers, intelMacCompilers, windowsCompilers]) {
     const available = await publishedIntegrity(name, hostVersion)
-    if (available === undefined) throw new Error(`Awaiting publication of ${name}@${hostVersion}.`)
+    if (available === undefined && pendingCompilers.has(name) === false) throw new Error(`Awaiting publication of ${name}@${hostVersion}.`)
   }
 }
 if (values.publish || values.verify) {
@@ -261,8 +293,8 @@ if (values.publish || values.verify) {
 }
 if (release !== undefined) {
   if (alreadyReleased) {
-    console.log(`GitHub prerelease ${release.tag} is already published.`)
+    console.log(`GitHub release ${release.tag} is already published.`)
   } else {
-    await publishGitHubRelease(release.tag, release.commit, release.notes, outputDirectory)
+    await publishGitHubRelease(release.tag, release.commit, release.notes, release.prerelease, outputDirectory)
   }
 }

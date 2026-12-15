@@ -103,6 +103,7 @@ namespace margelo::nitro::renderer {
     void setScale(jdouble x, jdouble y, jdouble z);
     void setRotation(jdouble degrees);
     jni::local_ref<JFrame> getFrame();
+    jni::local_ref<JFrame> getFrameInWindow();
     void setFrame(const jni::local_ref<JFrame>& frame);
     void appendChild(const jni::local_ref<JHybridViewSpecJavaPart>& child);
     void insertBefore(const jni::local_ref<JHybridViewSpecJavaPart>& child, const jni::local_ref<JHybridViewSpecJavaPart>& beforeChild);

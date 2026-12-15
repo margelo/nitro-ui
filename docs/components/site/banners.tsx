@@ -39,6 +39,8 @@ interface Banner {
   headlineSize: number
   showLede: boolean
   showCommand: boolean
+  /** A size other than the newsletter's 1200×600, in layout pixels, drawn at `ratio` times for sharp screens. */
+  size?: { w: number; h: number; ratio: number }
 }
 
 const banners: Banner[] = [
@@ -154,6 +156,40 @@ const banners: Banner[] = [
     showLede: true,
     showCommand: false,
   },
+  {
+    id: 'readme-light',
+    name: 'README, light',
+    note: 'A 1280×400 GitHub README banner, exported at 2× (2560×800). Pair it with the dark one in a <picture> so it follows the reader\'s theme.',
+    paper: CREAM,
+    ink: ORANGE,
+    text: BROWN,
+    muted: BROWN,
+    art: { x: 0, y: 90, w: 1280, h: 310 },
+    fade: 1.1,
+    align: 'center',
+    textTop: 0,
+    headlineSize: 60,
+    showLede: false,
+    showCommand: false,
+    size: { w: 1280, h: 400, ratio: 2 },
+  },
+  {
+    id: 'readme-dark',
+    name: 'README, dark',
+    note: 'The README banner for GitHub\'s dark theme.',
+    paper: DARK,
+    ink: ORANGE,
+    text: CREAM,
+    muted: CREAM,
+    art: { x: 0, y: 90, w: 1280, h: 310 },
+    fade: 1.1,
+    align: 'center',
+    textTop: 0,
+    headlineSize: 60,
+    showLede: false,
+    showCommand: false,
+    size: { w: 1280, h: 400, ratio: 2 },
+  },
 ]
 
 export function Banners() {
@@ -198,7 +234,12 @@ function BannerCard({ banner, number }: { banner: Banner; number: number }) {
           Download PNG
         </button>
       </figcaption>
-      <canvas ref={ref} width={W} height={H} className={styles.bannerCanvas} />
+      <canvas
+        ref={ref}
+        width={(banner.size?.w ?? W) * (banner.size?.ratio ?? 1)}
+        height={(banner.size?.h ?? H) * (banner.size?.ratio ?? 1)}
+        className={styles.bannerCanvas}
+      />
     </figure>
   )
 }
@@ -214,9 +255,12 @@ function fontFamily(variable: string, fallback: string) {
 function draw(canvas: HTMLCanvasElement, banner: Banner, photo: HTMLImageElement) {
   const context = canvas.getContext('2d')
   if (!context) return
+  const { w: BW, h: BH, ratio } = banner.size ?? { w: W, h: H, ratio: 1 }
+  // Lay out in banner pixels and draw at `ratio` times.
+  context.setTransform(ratio, 0, 0, ratio, 0, 0)
   context.fillStyle = banner.paper
-  context.fillRect(0, 0, W, H)
-  drawInk(context, banner, photo)
+  context.fillRect(0, 0, BW, BH)
+  drawInk(context, banner, photo, ratio)
 
   const serif = fontFamily('--font-hedvig', 'Georgia, serif')
   const sans = 'Switzer, ui-sans-serif, system-ui, sans-serif'
@@ -231,9 +275,10 @@ function draw(canvas: HTMLCanvasElement, banner: Banner, photo: HTMLImageElement
   context.fillStyle = banner.text
   context.textBaseline = 'top'
   context.textAlign = banner.align === 'center' ? 'center' : 'left'
-  const x = banner.align === 'center' ? W / 2 : margin
+  const x = banner.align === 'center' ? BW / 2 : margin
   context.font = `400 ${banner.headlineSize}px ${serif}`
-  const maxWidth = banner.align === 'center' ? 900 : 760
+  // The README banner's narrower column keeps the headline to two even lines.
+  const maxWidth = banner.size ? 720 : banner.align === 'center' ? 900 : 760
   const lines = wrap(context, headline, maxWidth)
   const lineHeight = banner.headlineSize * 1.02
   // Centred banners set the whole text block in the vertical middle.
@@ -241,7 +286,8 @@ function draw(canvas: HTMLCanvasElement, banner: Banner, photo: HTMLImageElement
   const ledeLineCount = banner.showLede ? wrap(context, lede, banner.align === 'center' ? 860 : 640).length : 0
   const blockHeight = lines.length * lineHeight + (ledeLineCount > 0 ? 22 + ledeLineCount * 36 : 0)
   // Centred banners set the text block in the middle; left ones in the bottom left, the margin from the edges.
-  const top = banner.align === 'center' ? (H - blockHeight) / 2 : H - margin - blockHeight + 8
+  // The README banners sit their headline a little below the middle, clear of the logo.
+  const top = banner.align === 'center' ? (BH - blockHeight) / 2 + (banner.size ? 20 : 0) : BH - margin - blockHeight + 8
   context.font = `400 ${banner.headlineSize}px ${serif}`
   lines.forEach((line, index) => context.fillText(line, x, top + index * lineHeight))
   let y = top + lines.length * lineHeight + 22
@@ -260,7 +306,7 @@ function draw(canvas: HTMLCanvasElement, banner: Banner, photo: HTMLImageElement
     const padX = 18
     const width = context.measureText(text).width + padX * 2
     const height = 40
-    const left = banner.align === 'center' ? W / 2 - width / 2 : margin
+    const left = banner.align === 'center' ? BW / 2 - width / 2 : margin
     context.fillStyle = banner.text
     roundRect(context, left, y, width, height, 8)
     context.fill()
@@ -272,8 +318,12 @@ function draw(canvas: HTMLCanvasElement, banner: Banner, photo: HTMLImageElement
 }
 
 /** The drawing as ink in the banner's ink colour over its paper, the top faded into the paper. */
-function drawInk(context: CanvasRenderingContext2D, banner: Banner, photo: HTMLImageElement) {
-  const { x, y, w, h } = banner.art
+function drawInk(context: CanvasRenderingContext2D, banner: Banner, photo: HTMLImageElement, ratio: number) {
+  // putImageData ignores the context's scale, so the drawing works in device pixels.
+  const x = Math.round(banner.art.x * ratio)
+  const y = Math.round(banner.art.y * ratio)
+  const w = Math.round(banner.art.w * ratio)
+  const h = Math.round(banner.art.h * ratio)
   const scale = Math.max(w / photo.naturalWidth, h / photo.naturalHeight)
   const cropW = w / scale
   const cropH = h / scale

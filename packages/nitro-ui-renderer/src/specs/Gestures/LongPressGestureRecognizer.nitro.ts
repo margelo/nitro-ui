@@ -1,5 +1,6 @@
 import { Android, iOS } from "nitro-core";
-import type { GestureRecognizer } from "./GestureRecognizer.nitro";
+import type { GestureRecognizer, GestureShouldBegin } from "./GestureRecognizer.nitro";
+import type { View } from "../View.nitro";
 
 export * from "#nitro/LongPressGestureRecognizer";
 
@@ -25,6 +26,8 @@ export declare class LongPressGestureRecognizer extends GestureRecognizer {
     numberOfTapsRequired: number;
     numberOfTouchesRequired: number;
 
-    /** Called when the long press begins, changes, ends, or is cancelled. */
-    onLongPress?: (recognizer: LongPressGestureRecognizer) => void;
+    gestureRecognizerShouldBegin?: GestureShouldBegin<LongPressGestureRecognizer>;
+
+    /** Called when the long press begins, changes, ends, or is cancelled, with the attached view. */
+    onLongPress?: (recognizer: LongPressGestureRecognizer, view: View) => void;
 }

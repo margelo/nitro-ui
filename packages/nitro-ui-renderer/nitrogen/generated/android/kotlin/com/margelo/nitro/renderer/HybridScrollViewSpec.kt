@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.renderer.HybridScrollView
 import com.margelo.nitro.core.HybridObject
 
@@ -45,8 +46,16 @@ abstract class HybridScrollViewSpec: HybridViewSpec() {
   @set:Keep
   abstract var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior
 
-  // Methods
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var isNestedScrollingEnabled: Boolean?
 
+  // Methods
+  @DoNotStrip
+  @Keep
+  abstract fun setOnScroll(callback: Callback<(event: ScrollEvent) -> Unit>?): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

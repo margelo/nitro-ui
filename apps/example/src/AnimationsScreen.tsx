@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
-import { AnimationCurve, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type Mode = 'timing' | 'spring'
@@ -56,7 +56,7 @@ function apply(view: ViewRef, property: Property, changed: boolean) {
 }
 
 function Button({ label, selected = false, onTap }: { label: string; selected?: boolean; onTap: () => void }) {
-  const gestures = useCallback(() => {
+  const gestures = useMemo(() => {
     const tap = new TapGestureRecognizer()
     tap.onTap = onTap
     return [tap]
@@ -77,6 +77,7 @@ export function AnimationsScreen() {
   const box = useRef<ViewRef>(null)
   const changed = useRef<Changed>({ ...unchanged })
   const [mode, setMode] = useState<Mode>('timing')
+  const [measured, setMeasured] = useState('Tap Measure to read the box frame in the window.')
 
   const animate = useCallback((targets: readonly Property[], next: (property: Property) => boolean) => {
     const view = box.current
@@ -94,7 +95,29 @@ export function AnimationsScreen() {
     animator.startAnimation()
   }, [mode])
 
+  const swipe = useMemo(() => {
+    const pan = new PanGestureRecognizer()
+    pan.gestureRecognizerShouldBegin = (recognizer, view) => {
+      const { x, y } = recognizer.translation(view)
+      return Math.abs(x) > Math.abs(y)
+    }
+    pan.onPan = (recognizer, view) => {
+      if (recognizer.state !== GestureRecognizerState.Ended) return
+      const { x } = recognizer.translation(view)
+      animate(['translation'], () => x > 0)
+    }
+    return [pan]
+  }, [animate])
+
   const all = properties.map(({ property }) => property)
+
+  const measure = useCallback(() => {
+    const view = box.current
+    if (view === null) return
+    const frame = view.getFrameInWindow()
+    const [x, y, width, height] = [frame.x, frame.y, frame.width, frame.height].map(Math.round)
+    setMeasured(`In window: x ${x}, y ${y}, ${width} × ${height}`)
+  }, [])
 
   return (
     <ScrollView layout={{ flex: 1 }}>
@@ -102,10 +125,12 @@ export function AnimationsScreen() {
         <View layout={{ height: 260, alignItems: 'center', justifyContent: 'center' }}>
           <View
             ref={box}
+            gestureRecognizers={swipe}
             layout={{ width: 100, height: 100, borderWidth: 4 }}
             style={{ background: orange, borderColor: 0xffffffff }}
           />
         </View>
+        <Text>Swipe the box left or right to translate it.</Text>
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Timing" selected={mode === 'timing'} onTap={() => setMode('timing')} />
           <Button label="Spring" selected={mode === 'spring'} onTap={() => setMode('spring')} />
@@ -121,7 +146,9 @@ export function AnimationsScreen() {
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <Button label="All" onTap={() => animate(all, () => true)} />
           <Button label="Reset" onTap={() => animate(all, () => false)} />
+          <Button label="Measure" onTap={measure} />
         </View>
+        <Text fontSize={13} color="gray">{measured}</Text>
       </ScrollViewContent>
     </ScrollView>
   )

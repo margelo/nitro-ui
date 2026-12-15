@@ -116,3 +116,5 @@ apps/*/.harness/
 /packages/nitro-hermes/compilers/*/bin/
 .release/
 .nitro/
+
+/.env

@@ -11,6 +11,8 @@ final class HybridWindow: HybridWindowSpec {
     self.window = window
     // The generated base initializer is empty. Wrapping this UIKit object cannot fail.
     try! super.init()
+    // Observe keyboard visibility before the window's content can receive focus.
+    _ = KeyboardDismissal.shared
   }
   
   convenience init(scene: any HybridWindowSceneSpec, rootViewController: any HybridViewControllerSpec) throws {

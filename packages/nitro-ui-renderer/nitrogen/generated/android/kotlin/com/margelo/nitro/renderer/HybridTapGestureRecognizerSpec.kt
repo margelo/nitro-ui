@@ -44,7 +44,13 @@ abstract class HybridTapGestureRecognizerSpec: HybridGestureRecognizerSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
-  abstract var onTap: Callback<(recognizer: HybridTapGestureRecognizerSpec) -> Unit>?
+  abstract var gestureRecognizerShouldBegin: Callback<(recognizer: HybridTapGestureRecognizerSpec, view: HybridViewSpec) -> Boolean>?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var onTap: Callback<(recognizer: HybridTapGestureRecognizerSpec, view: HybridViewSpec) -> Unit>?
 
   // Methods
 

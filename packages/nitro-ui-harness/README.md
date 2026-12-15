@@ -67,7 +67,7 @@ The example app's `__tests__` folder uses this for its networking tests.
 ## How it works
 
 1. The host bundles every matching test file into one script, with the harness runner as its entry.
-2. It launches the app with `-NitroUIDevServerURL <url>` on iOS, or `--es NitroUIDevServerURL <url>` on Android. The Debug launcher opens that server directly and does not add its bundle to the saved bundle list.
+2. It launches the app with `-NitroUIDevServerURL <url> -NitroUITestRun YES` on iOS, or `--es NitroUIDevServerURL <url> --ez NitroUITestRun true` on Android. The Debug launcher opens that server directly, and because it's a test run, it doesn't remember the server or add its bundle to the saved bundle list.
 3. The runner renders an empty root in the app's window and connects back over a WebSocket.
 4. The host runs one file at a time. After each file, the app reloads its JavaScript runtime, so files don't share state.
 5. If the app disconnects or stops responding, the running test fails (or the file, between tests), the host restarts the app, and the run continues with the next file.

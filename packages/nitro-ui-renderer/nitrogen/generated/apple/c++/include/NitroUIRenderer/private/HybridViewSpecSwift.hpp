@@ -86,6 +86,7 @@ namespace margelo::nitro::renderer {
     void setScale(double x, double y, double z);
     void setRotation(double degrees);
     ::NitroUIRenderer::Frame getFrame();
+    ::NitroUIRenderer::Frame getFrameInWindow();
     void setFrame(const ::NitroUIRenderer::Frame& frame);
     void appendChild(const ::NitroUIRenderer::HybridViewSpec_cxx& child);
     void insertBefore(const ::NitroUIRenderer::HybridViewSpec_cxx& child, const ::NitroUIRenderer::HybridViewSpec_cxx& beforeChild);

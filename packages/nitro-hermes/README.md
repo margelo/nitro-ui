@@ -1,6 +1,6 @@
 # NitroUI Hermes
 
-An Apple Swift package that builds **Hermes `static_h` at `26fbb82fad`** and its matching
+An Apple Swift package that builds **Hermes `static_h` at `563b73fc86`** and its matching
 JSI implementation directly from the `hermes/` Git submodule. This pins the upstream
 development branch, whose package version is `260318099.0.0`. Requires Swift 6.4
 (Xcode 27), and supports iOS 16+ and macOS 12+ on 64-bit Apple architectures.
@@ -102,7 +102,7 @@ Recompile any persisted Hermes bytecode with the matching compiler as well.
 
 The root `bun install` prepares the two executables for the current host. It reuses the matching
 workspace binaries or installs the published compiler package. For a new Hermes version, it builds
-the compilers from the pinned submodule with CMake, Ninja, and Clang. To run that step by itself:
+the compilers from the pinned submodule with CMake, Ninja, and Clang, or with CMake and Visual Studio on Windows. To run that step by itself:
 
 ```sh
 bun run --cwd packages/nitro-hermes build

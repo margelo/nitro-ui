@@ -31,8 +31,10 @@ internal object Launcher : ActivityAttachment {
   private const val LAST_SERVER_NAME = "lastServerName"
   // `adb reverse tcp:8081 tcp:8081` forwards this to the computer over USB, where network discovery can't find it.
   private const val USB_SERVER_URL = "http://localhost:8081"
-  // `am start --es NitroUIDevServerURL <url>` passes a server. Test tools use it to open their own server without the list.
+  // `am start --es NitroUIDevServerURL <url>` opens a server without the list, and the launcher remembers it like a tapped one.
   private const val LAUNCH_SERVER_URL = "NitroUIDevServerURL"
+  // `--ez NitroUITestRun true` marks the launch server as a test run's, so the launcher saves nothing about it.
+  private const val TEST_RUN = "NitroUITestRun"
 
   private var dialog: Dialog? = null
   private var browser: DevServerBrowser? = null
@@ -46,8 +48,8 @@ internal object Launcher : ActivityAttachment {
 
   val isVisible: Boolean get() = dialog != null
 
-  /** The server from the launch intent. Read on the first [show], so a later intent can't change it. */
-  var launchServerURL: String? = null
+  /** The server a test run passed at launch. Read on the first [show], so a later intent can't change it. */
+  var testServerURL: String? = null
     private set
 
   fun show(onOpen: (String, Boolean) -> Unit, onClose: (() -> Unit)?) {
@@ -60,9 +62,10 @@ internal object Launcher : ActivityAttachment {
       onOpen(pendingServer.first, pendingServer.second)
       return
     }
-    if (restoreLastServer) launchServerURL = AndroidHost.activity.intent.getStringExtra(LAUNCH_SERVER_URL)
-    val launchServer = launchServerURL
-    if (restoreLastServer && launchServer != null) {
+    val launchServer = if (restoreLastServer) AndroidHost.activity.intent.getStringExtra(LAUNCH_SERVER_URL) else null
+    if (launchServer != null) {
+      if (AndroidHost.activity.intent.getBooleanExtra(TEST_RUN, false)) testServerURL = launchServer
+      else remember(launchServer, null)
       attemptedURL = launchServer
       onOpen(launchServer, false)
       return
@@ -99,11 +102,15 @@ internal object Launcher : ActivityAttachment {
 
   private fun select(url: String, name: String?, useSavedBundle: Boolean) {
     attemptedURL = url
+    remember(url, name)
+    onOpen?.invoke(url, useSavedBundle)
+  }
+
+  private fun remember(url: String, name: String?) {
     preferences().edit {
       putString(LAST_SERVER_URL, url)
       putString(LAST_SERVER_NAME, name)
     }
-    onOpen?.invoke(url, useSavedBundle)
   }
 
   private fun preferences() = AndroidHost.activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)

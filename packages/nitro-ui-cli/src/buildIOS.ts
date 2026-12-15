@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path'
+import { devServerPort } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import { readAppConfig, type AppConfig } from './appConfig'
 import { prepare } from './prepare'
@@ -49,7 +50,7 @@ function xcodebuildArguments(root: string, config: AppConfig, release: boolean, 
   return [
     'xcodebuild', '-project', resolve(root, config.ios.project), '-scheme', config.ios.scheme,
     '-configuration', release ? 'Release' : 'Debug', '-destination', destination,
-    '-derivedDataPath', join(root, '.nitro/build'), 'CODE_SIGNING_ALLOWED=NO',
+    '-derivedDataPath', join(root, '.nitro/build'),
   ]
 }
 
@@ -70,5 +71,8 @@ export async function buildIOS(options: {
   }
   const app = await buildIOSApp({ root: root, release: release, device: device, build: true })
   await run(['xcrun', 'simctl', 'install', device, app.path], root)
-  await run(['xcrun', 'simctl', 'launch', device, app.bundleIdentifier], root)
+  const launch = ['xcrun', 'simctl', 'launch', device, app.bundleIdentifier]
+  // The dev launcher opens this server instead of showing its list. The simulator shares the Mac's localhost.
+  if (release === false) launch.push('-NitroUIDevServerURL', `http://localhost:${devServerPort}`)
+  await run(launch, root)
 }

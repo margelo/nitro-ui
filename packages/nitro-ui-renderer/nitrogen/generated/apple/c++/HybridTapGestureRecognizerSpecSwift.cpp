@@ -34,11 +34,19 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setNumberOfTouchesRequired(numberOfTouchesRequired);
   }
 
-  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&)>> HybridTapGestureRecognizerSpecSwift::getOnTap() {
+  swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridTapGestureRecognizerSpecSwift::getGestureRecognizerShouldBegin() {
+    return _swiftPart.getGestureRecognizerShouldBegin();
+  }
+
+  void HybridTapGestureRecognizerSpecSwift::setGestureRecognizerShouldBegin(const swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& gestureRecognizerShouldBegin) {
+    return _swiftPart.setGestureRecognizerShouldBegin(gestureRecognizerShouldBegin);
+  }
+
+  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridTapGestureRecognizerSpecSwift::getOnTap() {
     return _swiftPart.getOnTap();
   }
 
-  void HybridTapGestureRecognizerSpecSwift::setOnTap(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&)>>& onTap) {
+  void HybridTapGestureRecognizerSpecSwift::setOnTap(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& onTap) {
     return _swiftPart.setOnTap(onTap);
   }
 
@@ -58,6 +66,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("numberOfTapsRequired", &HybridTapGestureRecognizerSpecSwift::getNumberOfTapsRequired, &HybridTapGestureRecognizerSpecSwift::setNumberOfTapsRequired);
       clazz.registerHybridProperty("numberOfTouchesRequired", &HybridTapGestureRecognizerSpecSwift::getNumberOfTouchesRequired, &HybridTapGestureRecognizerSpecSwift::setNumberOfTouchesRequired);
+      clazz.registerHybridProperty("gestureRecognizerShouldBegin", &HybridTapGestureRecognizerSpecSwift::getGestureRecognizerShouldBegin, &HybridTapGestureRecognizerSpecSwift::setGestureRecognizerShouldBegin);
       clazz.registerHybridProperty("onTap", &HybridTapGestureRecognizerSpecSwift::getOnTap, &HybridTapGestureRecognizerSpecSwift::setOnTap);
       clazz.registerHybridConstructor(&HybridTapGestureRecognizerSpecSwift::constructor);
     });

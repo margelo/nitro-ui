@@ -6,12 +6,16 @@ import type { LayoutStyleProps } from "./types/LayoutStyleProps";
 import type { View } from "./specs/View.nitro";
 import type { ColorValue } from "./ColorValue";
 
-export type ViewProps<Background = ColorValue> = {
+// Props other packages add to every component through declaration merging. Declare them optional.
+export interface ViewPropsExtension {}
+
+export type ViewProps<Background = ColorValue> = ViewPropsExtension & {
   layout?: LayoutStyleProps;
   style?: SharedStyleProps<Background>;
 
   // Gestures:
-  gestureRecognizers?: (view: View) => GestureRecognizer[];
+  /** Recognizers attached to this view. Each callback receives the view as its second argument. */
+  gestureRecognizers?: GestureRecognizer[];
   isUserInteractionEnabled?: boolean
 }
 
@@ -27,8 +31,7 @@ export const viewPropsSetters: {
     applyStyleProps(view, style, previousStyle, stylePropSetters);
   },
   gestureRecognizers: (view, value) => {
-    const gestureRecognizers = value?.(view)
-    view.setGestureRecognizers(gestureRecognizers)
+    view.setGestureRecognizers(value)
   },
   isUserInteractionEnabled: (view: View, value?: boolean) => {
     view.isUserInteractionEnabled = value ?? true

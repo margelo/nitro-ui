@@ -12,7 +12,7 @@ const options: BindingOptions = {
   header: 'library.h',
   clangArgs: ['-I', '.', '-DTEST_FEATURE', '-fshort-enums'],
   functions: [
-    'test_new', 'test_free', 'test_set_width', 'test_get_width',
+    'test_new', 'test_new_via_typedef', 'test_free', 'test_set_width', 'test_get_width',
     'test_set_enabled', 'test_get_enabled', 'test_set_direction',
     'test_get_direction', 'test_count', 'test_scalar', 'test_config', 'test_feature',
   ],
@@ -55,6 +55,8 @@ test('generated native code and public handle types pass TypeScript checking', a
 import type { API, TestDirection, TestNodeRef, TestNodeConstRef } from './api';
 const api: API = globalThis.testLibrary;
 const node: TestNodeRef = api.test_new();
+const nodeFromTypedef = api.test_new_via_typedef();
+api.test_free(nodeFromTypedef);
 testLibrary.test_set_width(node, 12);
 testLibrary.test_get_width(node);
 testLibrary.test_set_enabled(node, true);
@@ -162,6 +164,7 @@ const unused = 1;
 
 test.each([
   ['test_struct', 'Unsupported C type'],
+  ['test_anonymous_pointer', 'Unsupported C type "AnonymousValue *"'],
   ['test_callback', 'Unsupported C type'],
   ['test_buffer', 'Unsupported C type'],
   ['test_variadic', 'variadic'],

@@ -73,8 +73,8 @@ object DevSession {
 
   /** Saves both scripts once the app has run them, so the server can be offline next time. */
   fun save(load: DevBundleLoad.Ready) {
-    // A launch server belongs to a tool, such as a test run, so its bundle stays out of the saved list.
-    if (load.fromCache || load.serverURL == Launcher.launchServerURL) return
+    // A test run's server is the harness's own, so its bundle stays out of the saved list.
+    if (load.fromCache || load.serverURL == Launcher.testServerURL) return
     downloads.execute {
       runCatching { SavedBundles.save(load.client, load.app, load.serverURL) }
         .onFailure { error -> Log.w(LOG_TAG, "Could not save the Debug bundle.", error) }

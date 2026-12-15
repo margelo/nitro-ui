@@ -9,6 +9,9 @@ final class ReloadAnimation: NSObject {
   private var animator: UIViewPropertyAnimator?
   private var hideRequested = false
   private var finishing = false
+  // Most hot updates finish sooner than this, so they don't flash the glow.
+  private static let refreshDelay: TimeInterval = 0.15
+  private var refreshShownAt: CFTimeInterval = 0
 
   private override init() {
     super.init()
@@ -97,12 +100,22 @@ final class ReloadAnimation: NSObject {
       animator = nil
       if hideRequested { finish() }
     }
-    entrance.startAnimation()
+    if mode == .refresh {
+      refreshShownAt = CACurrentMediaTime()
+      // Core Animation starts the delayed glow even while JavaScript blocks the main thread.
+      entrance.startAnimation(afterDelay: Self.refreshDelay)
+    } else {
+      entrance.startAnimation()
+    }
     // Submit before JavaScript can block the main thread.
     CATransaction.flush()
   }
 
   func hide() {
+    // The glow hasn't started yet, so there is nothing to fade out.
+    if presentation?.mode == .refresh, finishing == false, CACurrentMediaTime() - refreshShownAt < Self.refreshDelay {
+      return cancel()
+    }
     hideRequested = true
     if animator == nil { finish() }
   }

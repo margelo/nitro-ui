@@ -160,7 +160,25 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.contentInsetAdjustmentBehavior = contentInsetAdjustmentBehavior
   }
 
+  public final func getIsNestedScrollingEnabled() -> Bool? {
+    let value = __implementation.isNestedScrollingEnabled
+    return value
+  }
+
+  public final func setIsNestedScrollingEnabled(isNestedScrollingEnabled: Bool?) -> Void {
+    __implementation.isNestedScrollingEnabled = isNestedScrollingEnabled
+  }
+
   // Methods
+
+  public final func setOnScroll(callback: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__ScrollEvent)?) -> bridge.Result_void {
+    do {
+      try __implementation.setOnScroll(callback: callback.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 
   // Constructor
 

@@ -37,6 +37,7 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   func setScale(x: Double, y: Double, z: Double) throws -> Void
   func setRotation(degrees: Double) throws -> Void
   func getFrame() throws -> Frame
+  func getFrameInWindow() throws -> Frame
   func setFrame(frame: Frame) throws -> Void
   func appendChild(child: (any HybridViewSpec)) throws -> Void
   func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) throws -> Void

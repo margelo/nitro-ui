@@ -15,6 +15,11 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JScrollEvent.hpp>
 #include <NitroUIRenderer/private/JHybridScrollViewSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -72,10 +77,12 @@ namespace margelo::nitro::renderer {
     void setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator);
     jni::local_ref<JContentInsetAdjustmentBehavior> getContentInsetAdjustmentBehavior();
     void setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior);
+    jni::local_ref<JOptional<jni::JBoolean>> getIsNestedScrollingEnabled();
+    void setIsNestedScrollingEnabled(const jni::local_ref<JOptional<jni::JBoolean>>& isNestedScrollingEnabled);
 
   public:
     // Methods
-
+    void setOnScroll(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_ScrollEvent::JavaPart>>>& callback);
 
   public:
     // Constructor and static members

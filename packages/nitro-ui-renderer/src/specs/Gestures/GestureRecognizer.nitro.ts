@@ -3,6 +3,9 @@ import type { View } from "../View.nitro";
 
 export * from "#nitro/GestureRecognizer";
 
+/** Called synchronously before recognition. Return false to fail this attempt. */
+export type GestureShouldBegin<T extends GestureRecognizer> = (recognizer: T, view: View) => boolean;
+
 // https://developer.apple.com/documentation/uikit/uigesturerecognizer/state-swift.property
 export enum GestureRecognizerState {
     Possible,

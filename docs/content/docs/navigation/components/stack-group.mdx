@@ -19,3 +19,12 @@ For example, if the user switches accounts, change `navigationKey` to discard th
 ```
 
 To give several screens common defaults, set `screenOptions` on the group. Individual screens can override those options. [Stack.Navigator](/docs/navigation/components/stack-navigator)
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `ReactNode` | Required. Declare screens and groups here. Fragments can wrap either. |
+| `screenOptions` | `StackNavigationOptions` or callback | Set defaults for screens in this group. Individual screens can override them. [Stack screen options](/docs/navigation/components/stack-screen#screen-options) |
+| `screenLayout` | Render callback | Wrap each screen’s content. Overrides the enclosing group or navigator’s screen layout. |
+| `navigationKey` | `string` | Change this key to remove or reset the group’s existing routes. |

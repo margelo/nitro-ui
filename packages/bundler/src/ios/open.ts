@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { devServerPort } from '../config'
 import { run } from '../run'
 import type { IOSBuild } from './build'
 
@@ -18,7 +19,11 @@ export async function openIOS({ udid, app }: IOSBuild, signal: AbortSignal) {
     }
     throw error
   })
-  await run(['xcrun', 'simctl', 'launch', '--terminate-running-process', udid, bundleId], { signal })
+  await run([
+    'xcrun', 'simctl', 'launch', '--terminate-running-process', udid, bundleId,
+    // The dev launcher opens this server instead of showing its list.
+    '-NitroUIDevServerURL', `http://localhost:${devServerPort}`,
+  ], { signal })
   const developer = (await run(['xcode-select', '-p'], { signal })).trim()
   const deviceHub = resolve(developer, '../Applications/DeviceHub.app')
   const destination = existsSync(deviceHub)

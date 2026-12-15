@@ -15,6 +15,7 @@ public enum TextAlignment: Int32, CaseIterable, Sendable, CustomStringConvertibl
   case `center` = 0
   case `start` = 1
   case `end` = 2
+  case `justify` = 3
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -34,6 +35,8 @@ public extension TextAlignment {
         self = .start
       case "end":
         self = .end
+      case "justify":
+        self = .justify
       default:
         return nil
     }
@@ -50,6 +53,8 @@ public extension TextAlignment {
         return "start"
       case .end:
         return "end"
+      case .justify:
+        return "justify"
     }
   }
 

@@ -1,4 +1,5 @@
 import { Android, iOS } from 'nitro-core'
+import type { ScrollEvent } from './ScrollEvent'
 import type { View } from './View.nitro'
 
 export * from '#nitro/ScrollView'
@@ -25,6 +26,8 @@ export type ContentInsetAdjustmentBehavior = 'automatic' | 'scrollableAxes' | 'n
 export declare class ScrollView extends View {
   public constructor()
 
+  setOnScroll(callback: ((event: ScrollEvent) => void) | undefined): void
+
   /** Whether the vertical scroll indicator can be shown. Defaults to true. */
   showsVerticalScrollIndicator: boolean
 
@@ -33,4 +36,11 @@ export declare class ScrollView extends View {
 
   /** How iOS adds safe-area insets to the scrollable area. Defaults to `automatic`. Android ignores it. */
   contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior
+
+  /**
+   * Lets this view scroll before a scrolling parent, such as a modal sheet, takes over the drag.
+   * Android only. iOS ignores it.
+   * @default false
+   */
+  isNestedScrollingEnabled?: boolean
 }

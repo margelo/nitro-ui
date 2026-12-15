@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useRef, useState, useSyncExternalStore } from 'react'
-import { createListDataSource, List, type ListItem, type ListRenderers, TapGestureRecognizer, View, useSafeAreaInsets } from 'nitro-ui-renderer'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { List, ListDataSource, type ListItem, type ListRenderers, TapGestureRecognizer, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const RowColorContext = createContext(true)
@@ -50,7 +50,7 @@ const renderers: ListRenderers<RowTypes> = {
 }
 
 function MutationButton({ title, onPress }: { title: string; onPress: () => void }) {
-  const gestures = useCallback(() => {
+  const gestures = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = onPress
     return [gesture]
@@ -63,7 +63,7 @@ function MutationButton({ title, onPress }: { title: string; onPress: () => void
 }
 
 function createExampleDataSource() {
-  const source = createListDataSource<RowTypes>({
+  const source = new ListDataSource<RowTypes>({
     isContentEqualByType: {
       row: (previous, next) => previous.data.title === next.data.title,
       header: (previous, next) => previous.data.title === next.data.title,
@@ -137,7 +137,7 @@ export function ListScreen() {
     setHorizontal(value => value === false)
   }, [])
 
-  const toggleRowColor = useCallback(() => {
+  const toggleRowColor = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
       setBlueRows(enabled => !enabled)
@@ -145,7 +145,7 @@ export function ListScreen() {
     return [gesture]
   }, [])
 
-  const toggleRowCount = useCallback(() => {
+  const toggleRowCount = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
       const next = showFewerItems ? items : fewerItems
@@ -155,7 +155,7 @@ export function ListScreen() {
     return [gesture]
   }, [dataSource, showFewerItems])
 
-  const toggleExpandedRows = useCallback(() => {
+  const toggleExpandedRows = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
       setExpandedRows(expanded => !expanded)

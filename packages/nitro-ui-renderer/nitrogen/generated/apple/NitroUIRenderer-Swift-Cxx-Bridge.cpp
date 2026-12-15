@@ -24,6 +24,7 @@
 #include <NitroUIRenderer/private/HybridFontsSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridPanGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
@@ -42,9 +43,11 @@
 #include <NitroUIRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/ImageResource-Swift.hpp>
 #include <NitroUIRenderer/private/ImageSource-Swift.hpp>
+#include <NitroUIRenderer/private/HybridKeyboardSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridLabelSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridListViewSpecSwift.hpp>
-#include <NitroUIRenderer/private/HybridViewSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/Point-Swift.hpp>
+#include <NitroUIRenderer/private/ScrollEvent-Swift.hpp>
 #include <NitroUIRenderer/private/HybridMaskedViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScreenSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewSpecSwift.hpp>
@@ -275,27 +278,59 @@ namespace margelo::nitro::renderer::swift_bridge {
     return value;
   }
 
-  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) noexcept {
+  Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept {
     try {
-      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0));
+      return Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1)));
+    } catch (...) {
+      return Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<bool> callAsync_Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
+  }
+
+  void callAndForget_Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
+  }
+
+  Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx create_Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(std::function<Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1)> closure) {
+    return Callback_bool___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx& param0, const ::NitroUIRenderer::HybridViewSpec_cxx& param1) -> bool {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return closure(param0, param1);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
       return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
     } catch (...) {
       return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
-  Promise<void> callAsync_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
-    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0));
+  Promise<void> callAsync_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
   }
 
-  void callAndForget_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
-    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0));
+  void callAndForget_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
   }
 
-  Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx create_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
-    return Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx& param0) -> void {
+  Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx create_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1)> closure) {
+    return Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx& param0, const ::NitroUIRenderer::HybridViewSpec_cxx& param1) -> void {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
-        return closure(param0);
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return closure(param0, param1);
+        });
       });
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -317,27 +352,59 @@ namespace margelo::nitro::renderer::swift_bridge {
     return value;
   }
 
-  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) noexcept {
+  Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept {
     try {
-      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0));
+      return Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1)));
+    } catch (...) {
+      return Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<bool> callAsync_Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
+  }
+
+  void callAndForget_Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
+  }
+
+  Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx create_Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(std::function<Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1)> closure) {
+    return Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx& param0, const ::NitroUIRenderer::HybridViewSpec_cxx& param1) -> bool {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return closure(param0, param1);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
       return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
     } catch (...) {
       return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
-  Promise<void> callAsync_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
-    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0));
+  Promise<void> callAsync_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
   }
 
-  void callAndForget_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
-    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0));
+  void callAndForget_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
   }
 
-  Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx create_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
-    return Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx& param0) -> void {
+  Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx create_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1)> closure) {
+    return Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx& param0, const ::NitroUIRenderer::HybridViewSpec_cxx& param1) -> void {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
-        return closure(param0);
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return closure(param0, param1);
+        });
       });
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -359,27 +426,59 @@ namespace margelo::nitro::renderer::swift_bridge {
     return value;
   }
 
-  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) noexcept {
+  Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept {
     try {
-      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0));
+      return Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1)));
+    } catch (...) {
+      return Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<bool> callAsync_Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
+  }
+
+  void callAndForget_Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
+  }
+
+  Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx create_Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(std::function<Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1)> closure) {
+    return Callback_bool___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx& param0, const ::NitroUIRenderer::HybridViewSpec_cxx& param1) -> bool {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return closure(param0, param1);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
       return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
     } catch (...) {
       return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
-  Promise<void> callAsync_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
-    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0));
+  Promise<void> callAsync_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
   }
 
-  void callAndForget_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx(const Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
-    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0));
+  void callAndForget_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(const Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx& callback, const void* NON_NULL param0, const void* NON_NULL param1) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx>(param0), NitroModules::copySwiftValue<::NitroUIRenderer::HybridViewSpec_cxx>(param1));
   }
 
-  Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx create_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
-    return Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx& param0) -> void {
+  Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx create_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1)> closure) {
+    return Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx::make([closure = std::move(closure)](const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx& param0, const ::NitroUIRenderer::HybridViewSpec_cxx& param1) -> void {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
-        return closure(param0);
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return closure(param0, param1);
+        });
       });
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -547,6 +646,16 @@ namespace margelo::nitro::renderer::swift_bridge {
     });
   }
 
+  std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridKeyboardSpecSwift>(::NitroUIRenderer::HybridKeyboardSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridKeyboardSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridKeyboardSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
   std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::renderer::HybridLabelSpecSwift>(::NitroUIRenderer::HybridLabelSpec_cxx::fromUnsafe(pointer));
   }
@@ -573,6 +682,34 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ListView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_& value) {
     return value;
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__ScrollEvent(const Callback_void___NitroUIRenderer__ScrollEvent& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::ScrollEvent>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___NitroUIRenderer__ScrollEvent(const Callback_void___NitroUIRenderer__ScrollEvent& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::ScrollEvent>(param0));
+  }
+
+  void callAndForget_Callback_void___NitroUIRenderer__ScrollEvent(const Callback_void___NitroUIRenderer__ScrollEvent& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::ScrollEvent>(param0));
+  }
+
+  Callback_void___NitroUIRenderer__ScrollEvent create_Callback_void___NitroUIRenderer__ScrollEvent(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___NitroUIRenderer__ScrollEvent::make([closure = std::move(closure)](const ::NitroUIRenderer::ScrollEvent& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double___NitroUIRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___NitroUIRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) noexcept {

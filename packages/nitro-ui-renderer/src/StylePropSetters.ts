@@ -24,13 +24,12 @@ const translationPropSetter = groupPropSetter<View, CommonStyleProps>(
 );
 
 const scalePropSetter = groupPropSetter<View, CommonStyleProps>(
-  ["scale", "scaleX", "scaleY", "scaleZ"],
+  ["scale", "scaleX", "scaleY"],
   (view, props) => {
     const scale = props.scale ?? 1;
     const scaleX = props.scaleX ?? scale;
     const scaleY = props.scaleY ?? scale;
-    const scaleZ = props.scaleZ ?? scale;
-    view.setScale(scaleX, scaleY, scaleZ);
+    view.setScale(scaleX, scaleY, 1);
   },
 );
 
@@ -83,7 +82,6 @@ const sharedStylePropSetters = new StrictMap([
   ["scale", scalePropSetter],
   ["scaleX", scalePropSetter],
   ["scaleY", scalePropSetter],
-  ["scaleZ", scalePropSetter],
   [
     "rotate",
     (view, props) => {
@@ -128,15 +126,82 @@ function normalizeBoxShadow(shadow: BoxShadow): BoxShadowOptions {
   };
 }
 
-containerStylePropSetters.set("boxShadow", (view, props) => {
-  const shadows = props.boxShadow?.map(normalizeBoxShadow) ?? [];
-  view.setBoxShadows(shadows);
-});
+// The style diff compares by identity, so an inline shadow list is new on every render.
+// Compare the values here, like gradients, instead of converting them and crossing into native
+// only for the native side to find them equal. Equal lists written differently (e.g. 'red' and
+// 0xff0000ff) still reach native, which keeps its own equality check.
+// The comparison is inlined and stops at the first difference: on Hermes, a helper call or
+// every() made the comparison cost more than it saved when shadows change on every render.
+const setBoxShadows: PropSetter<ContainerView, StyleProps, PropertyKey> = (view, props, key, previousProps) => {
+  const shadows = props.boxShadow;
+  const previous = previousProps?.boxShadow;
+  if (shadows === undefined && previous === undefined) {
+    return;
+  }
+  const renderer = props.androidBoxShadowRenderer;
+  const rendererChanged = renderer !== previousProps?.androidBoxShadowRenderer;
+  // When both styles change, the renderer style setter sends the final pair.
+  if (rendererChanged && key === "boxShadow") {
+    return;
+  }
+  if (rendererChanged === false && shadows !== undefined && previous !== undefined && shadows.length === previous.length) {
+    let index = 0;
+    for (; index < shadows.length; index++) {
+      const shadow = shadows[index];
+      const previousShadow = previous[index];
+      if (shadow === undefined || previousShadow === undefined) {
+        break;
+      }
+      if (shadow !== previousShadow && (
+        shadow.color !== previousShadow.color ||
+        shadow.offsetX !== previousShadow.offsetX ||
+        shadow.offsetY !== previousShadow.offsetY ||
+        shadow.blurRadius !== previousShadow.blurRadius ||
+        shadow.spreadDistance !== previousShadow.spreadDistance ||
+        shadow.inset !== previousShadow.inset
+      )) {
+        break;
+      }
+    }
+    if (index === shadows.length) {
+      return;
+    }
+  }
+  const options = shadows?.map(normalizeBoxShadow) ?? [];
+  const renderEffectOnAndroid = renderer === "renderEffect";
+  view.setBoxShadows(options, renderEffectOnAndroid);
+};
+containerStylePropSetters.set("boxShadow", setBoxShadows);
+containerStylePropSetters.set("androidBoxShadowRenderer", setBoxShadows);
 
 export const imageStylePropSetters = new Map<keyof ImageStyleProps, PropSetter<ImageView, ImageStyleProps, PropertyKey>>(
   stylePropSetters,
 );
-imageStylePropSetters.set("filter", (view, props) => {
+
+imageStylePropSetters.set("filter", (view, props, _, previousProps) => {
+  const filters = props.filter;
+  const previous = previousProps?.filter;
+  if (filters !== undefined && previous !== undefined && filters.length === previous.length) {
+    let index = 0;
+    for (; index < filters.length; index++) {
+      const shadow = filters[index]?.dropShadow;
+      const previousShadow = previous[index]?.dropShadow;
+      if (shadow === undefined || previousShadow === undefined) {
+        break;
+      }
+      if (shadow !== previousShadow && (
+        shadow.color !== previousShadow.color ||
+        shadow.offsetX !== previousShadow.offsetX ||
+        shadow.offsetY !== previousShadow.offsetY ||
+        shadow.standardDeviation !== previousShadow.standardDeviation
+      )) {
+        break;
+      }
+    }
+    if (index === filters.length) {
+      return;
+    }
+  }
   const shadows = props.filter?.map(({ dropShadow }): DropShadowOptions => {
     const color = processColor(dropShadow.color);
     return {

@@ -46,6 +46,11 @@ namespace margelo::nitro::renderer {
           static const auto instance_END = jni::make_global(clazz->getStaticFieldValue(field_END));
           return instance_END;
         }
+        case 3: {
+          static const auto field_JUSTIFY = clazz->getStaticField<JTextAlignment>("JUSTIFY");
+          static const auto instance_JUSTIFY = jni::make_global(clazz->getStaticFieldValue(field_JUSTIFY));
+          return instance_JUSTIFY;
+        }
         default: [[unlikely]]
           throw std::invalid_argument("Invalid TextAlignment value: " + std::to_string(value));
       }

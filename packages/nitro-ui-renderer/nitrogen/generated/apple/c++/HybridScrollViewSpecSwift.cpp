@@ -42,7 +42,22 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setContentInsetAdjustmentBehavior(contentInsetAdjustmentBehavior);
   }
 
+  swift::Optional<bool> HybridScrollViewSpecSwift::getIsNestedScrollingEnabled() {
+    return _swiftPart.getIsNestedScrollingEnabled();
+  }
+
+  void HybridScrollViewSpecSwift::setIsNestedScrollingEnabled(const swift::Optional<bool>& isNestedScrollingEnabled) {
+    return _swiftPart.setIsNestedScrollingEnabled(isNestedScrollingEnabled);
+  }
+
   // Methods
+
+  void HybridScrollViewSpecSwift::setOnScroll(const swift::Optional<Callback<void(const ::NitroUIRenderer::ScrollEvent&)>>& callback) {
+    auto __result = _swiftPart.setOnScroll(callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
 
   // Constructor
 
@@ -59,6 +74,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridScrollViewSpecSwift::getShowsVerticalScrollIndicator, &HybridScrollViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridScrollViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridScrollViewSpecSwift::setShowsHorizontalScrollIndicator);
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &HybridScrollViewSpecSwift::getContentInsetAdjustmentBehavior, &HybridScrollViewSpecSwift::setContentInsetAdjustmentBehavior);
+      clazz.registerHybridProperty("isNestedScrollingEnabled", &HybridScrollViewSpecSwift::getIsNestedScrollingEnabled, &HybridScrollViewSpecSwift::setIsNestedScrollingEnabled);
+      clazz.registerHybridMethod("setOnScroll", &HybridScrollViewSpecSwift::setOnScroll);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);
     });
     return hybridClass;

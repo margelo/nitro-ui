@@ -23,12 +23,15 @@ concurrency:
 jobs:
   compilers:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, linux, X64, hermes-npm-stage]
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # npm trusted publishing stages the package with this job's OIDC token.
+    permissions:
+      contents: read
+      id-token: write
     env:
       CC: clang
       CXX: clang++
-      CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,7 +44,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Install npm with staging support
         run: |
@@ -62,6 +64,3 @@ jobs:
       - name: Stage new Linux compiler version for approval
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: bun scripts/hermesCompilers.ts --stage
-        env:
-          NODE_OPTIONS: --dns-result-order=ipv4first --no-network-family-autoselection
-          NODE_AUTH_TOKEN: ${{ secrets.HERMES_LINUX_NPM_TOKEN }}

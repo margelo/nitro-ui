@@ -55,6 +55,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setScale", &JHybridViewSpec::setScale);
       clazz.registerHybridMethod("setRotation", &JHybridViewSpec::setRotation);
       clazz.registerHybridMethod("getFrame", &JHybridViewSpec::getFrame);
+      clazz.registerHybridMethod("getFrameInWindow", &JHybridViewSpec::getFrameInWindow);
       clazz.registerHybridMethod("setFrame", &JHybridViewSpec::setFrame);
       clazz.registerHybridMethod("appendChild", &JHybridViewSpec::appendChild);
       clazz.registerHybridMethod("insertBefore", &JHybridViewSpec::insertBefore);
@@ -230,6 +231,11 @@ namespace margelo::nitro::renderer {
   }
   jni::local_ref<JFrame> JHybridViewSpec::getFrame() {
     static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JFrame>()>("getFrame");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  jni::local_ref<JFrame> JHybridViewSpec::getFrameInWindow() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JFrame>()>("getFrameInWindow");
     auto __result = __method(_javaPart);
     return __result;
   }

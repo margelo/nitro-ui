@@ -83,8 +83,10 @@ internal object DevMenu : ActivityAttachment {
       content.addView(view, params)
     }
     val scroll = ScrollView(activity)
+    // Lets the menu scroll before the sheet takes over the drag.
+    scroll.isNestedScrollingEnabled = true
     scroll.addView(content)
-    sheet = DevSheet(activity, style, scroll, header) { onDismissed() }
+    sheet = DevSheet(activity, style, scroll) { onDismissed() }
     ErrorSheet.updateNotification()
   }
 

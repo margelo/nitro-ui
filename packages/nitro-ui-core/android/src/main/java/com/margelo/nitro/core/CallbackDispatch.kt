@@ -20,3 +20,13 @@ internal fun <T> Callback<(T) -> Unit>.callOnUI(value: T) {
     }
   }
 }
+
+internal fun <T, U> Callback<(T, U) -> Unit>.callOnUI(first: T, second: U) {
+  RuntimeResources.whenActive {
+    try {
+      callSync(first, second)
+    } catch (error: Throwable) {
+      GlobalErrorHandler.reportError(ErrorSource.NATIVE_CALLBACK, error)
+    }
+  }
+}

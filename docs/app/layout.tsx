@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: { default: siteName, template: `%s | ${siteName}` },
   description: siteDescription,
   applicationName: siteName,
+  icons: { icon: { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' } },
 }
 
 /** The browser chrome in the page colour, cream or dark brown. */
@@ -27,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <link rel="stylesheet" href={switzerStylesheet} precedence="default" />
         <RootProvider>{children}</RootProvider>
+        <Analytics />
       </body>
     </html>
   )

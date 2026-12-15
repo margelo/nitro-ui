@@ -9,7 +9,7 @@ React state holds a draft while its screen is mounted. To reopen the same draft 
 
 Install `nitro-mmkv` as a direct app dependency matching your renderer version. The starter runs `nitro-ui prepare` during installation to discover the module. Rebuild the native app after installation.
 
-On iOS, the starter registers linked app modules at startup. On Android, `NitroActivity` initializes MMKV before it runs JavaScript. If your app hosts the Android runtime outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` before evaluating JavaScript.
+On iOS, the starter registers linked app modules at startup. On Android, `NitroActivity` initializes MMKV before it runs JavaScript. If your app hosts the Android runtime outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` before evaluating JavaScript. [Android Activity initializer](/docs/native-modules#initialize-an-android-sdk-when-the-activity-starts)
 
 ## Save and reopen a draft
 
