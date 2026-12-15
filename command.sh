@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-renderer && bun test test/aria-state.test.tsx 2>&1 | tee "$EVIDENCE_DIR/aria-state.log" | tail -n 40
