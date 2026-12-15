@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-networking && bun test ./tests/xhr-final-progress.test.ts 2>&1 | tee "$EVIDENCE_DIR/xhr-final-progress.log"
