@@ -187,6 +187,8 @@ export class XMLHttpRequest extends RequestEventTarget {
     if (password != null) parsed.password = password
 
     this.#terminate()
+    // The standard's open() unsets the upload listener flag, so the cancelled request fires no more upload events.
+    this.#uploadComplete = true
     this.#method = normalizedMethods.has(upper) ? upper : name
     this.#url = parsed.href
     this.#sending = false
@@ -234,9 +236,9 @@ export class XMLHttpRequest extends RequestEventTarget {
     this.#sendStart = Date.now()
     this.#uploadComplete = !hasBody
     this.#dispatchProgress(this, 'loadstart', 0, 0)
-    // An abort() from a loadstart listener has already ended the upload with abort and loadend events.
-    if (!this.#uploadComplete) this.#dispatchProgress(this.#upload, 'loadstart', 0, total)
-    // A listener can call open() or abort(), which ends this request before it starts.
+    // A listener can call open() or abort(), which ends this request before it starts, and then send() another one.
+    if (this.#transfer !== transfer) return
+    if (hasBody) this.#dispatchProgress(this.#upload, 'loadstart', 0, total)
     if (this.#transfer !== transfer) return
     this.#scheduleTimeout(transfer)
     void this.#run(transfer, requestBody, total)

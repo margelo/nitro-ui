@@ -482,6 +482,38 @@ describe('XMLHttpRequest - abort, timeout and errors', () => {
     expect(xhr.readyState).toBe(XMLHttpRequest.UNSENT)
   })
 
+  it('open() from a loadstart listener cancels the upload without upload events', async () => {
+    const recorded = record(new XMLHttpRequest())
+    const { xhr, events } = recorded
+    xhr.onloadstart = () => {
+      xhr.onloadstart = null
+      xhr.open('GET', `${BASE}/get`)
+    }
+    xhr.open('POST', `${BASE}/post`)
+    xhr.send('x')
+    expect(events).toEqual(['rs1', 'loadstart'])
+    expect(xhr.readyState).toBe(XMLHttpRequest.OPENED)
+  })
+
+  it('open() and send() from a loadstart listener report only the new upload', async () => {
+    const { xhr, progress } = await request((xhr) => {
+      xhr.onloadstart = () => {
+        xhr.onloadstart = null
+        xhr.open('POST', `${BASE}/post`)
+        xhr.send('second')
+      }
+      xhr.open('POST', `${BASE}/post`)
+      xhr.send('x')
+    })
+    expect(progress.filter((event) => event.startsWith('upload:'))).toEqual([
+      'upload:loadstart 0/6',
+      'upload:progress 6/6',
+      'upload:load 6/6',
+      'upload:loadend 6/6',
+    ])
+    expect(echoOf(xhr)).toMatchObject({ data: 'second' })
+  })
+
   it('abort() before send() fires nothing', () => {
     const recorded = record(new XMLHttpRequest())
     recorded.xhr.open('GET', `${BASE}/get`)
