@@ -78,6 +78,8 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   }
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+    // ScrollView also takes ACTION_DOWN while a fling runs. A disabled pan leaves every touch to the content.
+    if (!scrollPan.isEnabled) return false
     if (event.actionMasked == MotionEvent.ACTION_MOVE) {
       // ScrollView takes any drag past the touch slop vertically. Leave mostly sideways drags to the content scroller.
       if (horizontal.scrolls && abs(event.x - downX) > abs(event.y - downY)) return false
@@ -152,8 +154,8 @@ private class HorizontalScroller(context: Context) : HorizontalScrollView(contex
   // HorizontalScrollView takes sideways drags even when the content fits, which would block vertical scrolling and
   // sideways gestures in the content.
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-    if (!scrolls) return false
     val pan = scrollPan
+    if (!scrolls || pan?.isEnabled == false) return false
     if (event.actionMasked == MotionEvent.ACTION_MOVE && pan != null && !pan.mayStart()) return false
     val intercepted = super.onInterceptTouchEvent(event)
     if (intercepted) pan?.started(tookTouch = event.actionMasked == MotionEvent.ACTION_MOVE)

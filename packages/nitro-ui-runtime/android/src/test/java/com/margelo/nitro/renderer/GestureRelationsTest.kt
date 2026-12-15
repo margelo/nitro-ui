@@ -3,8 +3,11 @@ package com.margelo.nitro.renderer
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.view.children
 import androidx.fragment.app.FragmentActivity
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.RuntimeResources
@@ -156,6 +159,35 @@ class GestureRelationsTest {
     scrollView.panGestureRecognizer.isEnabled = false
     dragBy(0f, -drag, fromX = viewport - 20, fromY = viewport - 20)
     assertEquals(0.0, scrolledBy(), 0.0)
+  }
+
+  /** Starts a fling that scrolls the content up, as a flick would. */
+  private fun fling() {
+    fun find(view: View): NitroScrollView? =
+      view as? NitroScrollView ?: (view as? ViewGroup)?.children?.firstNotNullOfOrNull { find(it) }
+    val nitroScrollView = find(root) ?: throw AssertionError("The scroll view is not in the window.")
+    nitroScrollView.fling(5000)
+  }
+
+  /** Taps the middle of the handle where the scroll view shows it now. */
+  private fun tapHandle() = tapAt(y = handleTop + handleSize / 2 - scrolledBy(), after = 50)
+
+  @Test fun aTouchOnAFlingingScrollViewStopsItInsteadOfReachingTheContent() {
+    var taps = 0
+    handle.setGestureRecognizers(arrayOf(tap(1) { taps++ }))
+    fling()
+    tapHandle()
+    assertEquals(0, taps)
+  }
+
+  @Test fun aDisabledPanGestureRecognizerLeavesATouchOnAFlingingScrollViewToTheContent() {
+    var taps = 0
+    handle.setGestureRecognizers(arrayOf(tap(1) { taps++ }))
+    fling()
+    scrollView.panGestureRecognizer.isEnabled = false
+    tapHandle()
+    assertEquals(1, taps)
+    assertEquals(GestureRecognizerState.FAILED, scrollView.panGestureRecognizer.state)
   }
 
   @Test fun aPanThatRecognizesWithScrollingKeepsReportingWhileTheViewScrolls() {

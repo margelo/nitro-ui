@@ -57,7 +57,7 @@ class HybridScrollPanGestureRecognizer internal constructor(private val scrollVi
 
   /** Called when the scroll view starts dragging. [tookTouch] is true when it took the touch from its content. */
   internal fun started(tookTouch: Boolean) {
-    if (state != GestureRecognizerState.POSSIBLE) return
+    if (!isEnabled || state != GestureRecognizerState.POSSIBLE) return
     if (tookTouch) arbiter?.scrollTookTouch(scrollView)
     state = GestureRecognizerState.BEGAN
   }
