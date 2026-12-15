@@ -144,9 +144,9 @@ public final class HybridContainerViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
-  public final func setBoxShadows(shadows: [BoxShadowOptions]) -> bridge.Result_void {
+  public final func setBoxShadows(shadows: [BoxShadowOptions], renderEffectOnAndroid: Bool?) -> bridge.Result_void {
     do {
-      try __implementation.setBoxShadows(shadows: shadows)
+      try __implementation.setBoxShadows(shadows: shadows, renderEffectOnAndroid: renderEffectOnAndroid)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

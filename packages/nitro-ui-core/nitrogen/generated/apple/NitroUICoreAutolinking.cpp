@@ -9,7 +9,6 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <NitroUICore/private/HybridAnimationFrameSchedulerSpecSwift.hpp>
-#include <NitroUICore/private/HybridLinkingSpecSwift.hpp>
 #include <NitroUICore/private/HybridLoggerSpecSwift.hpp>
 #include <NitroUICore/HybridNativeURLSpec.hpp>
 #include <NitroUICore/HybridNativeURLSearchParamsSpec.hpp>
@@ -23,7 +22,6 @@ namespace margelo::nitro::core {
     using namespace margelo::nitro::core;
 
     HybridClassRegistry::registerHybridClass("core.AnimationFrameScheduler", HybridAnimationFrameSchedulerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass("core.Linking", HybridLinkingSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("core.Logger", HybridLoggerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("core.NativeURL", HybridNativeURLSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.NativeURLSearchParams", HybridNativeURLSearchParamsSpec::Class::get());

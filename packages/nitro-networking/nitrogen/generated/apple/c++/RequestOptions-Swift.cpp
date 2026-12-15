@@ -13,7 +13,7 @@ namespace margelo::nitro {
 
   ::NitroUINetworking::RequestOptions JSIConverter<::NitroUINetworking::RequestOptions>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUINetworking::RequestOptions::init_cxx(JSIConverter<swift::Optional<::NitroUINetworking::RequestMethod>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))), JSIConverter<swift::Optional<::NitroUINetworking::Variant_ArrayBuffer_String_cxx>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))), JSIConverter<swift::Optional<swift::Array<::NitroUINetworking::FormDataPart>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "bodyFormData"))), JSIConverter<swift::Optional<::NitroUINetworking::Record_swift__String_swift__String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))));
+    return ::NitroUINetworking::RequestOptions::init_cxx(JSIConverter<swift::Optional<::NitroUINetworking::RequestMethod>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))), JSIConverter<swift::Optional<::NitroUINetworking::Variant_ArrayBuffer_String_cxx>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))), JSIConverter<swift::Optional<swift::Array<::NitroUINetworking::FormDataPart>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "bodyFormData"))), JSIConverter<swift::Optional<::NitroUINetworking::Record_swift__String_swift__String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))), JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "handleCookies"))));
   }
 
   jsi::Value JSIConverter<::NitroUINetworking::RequestOptions>::toJSI(jsi::Runtime& runtime, const ::NitroUINetworking::RequestOptions& value) {
@@ -22,6 +22,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "body"), JSIConverter<swift::Optional<::NitroUINetworking::Variant_ArrayBuffer_String_cxx>>::toJSI(runtime, value.getBody_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "bodyFormData"), JSIConverter<swift::Optional<swift::Array<::NitroUINetworking::FormDataPart>>>::toJSI(runtime, value.getBodyFormData_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "headers"), JSIConverter<swift::Optional<::NitroUINetworking::Record_swift__String_swift__String>>::toJSI(runtime, value.getHeaders_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "handleCookies"), JSIConverter<swift::Optional<bool>>::toJSI(runtime, value.getHandleCookies_cxx()));
     return object;
   }
 
@@ -29,7 +30,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::Optional<::NitroUINetworking::RequestMethod>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))) && JSIConverter<swift::Optional<::NitroUINetworking::Variant_ArrayBuffer_String_cxx>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))) && JSIConverter<swift::Optional<swift::Array<::NitroUINetworking::FormDataPart>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "bodyFormData"))) && JSIConverter<swift::Optional<::NitroUINetworking::Record_swift__String_swift__String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers")));
+    return JSIConverter<swift::Optional<::NitroUINetworking::RequestMethod>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))) && JSIConverter<swift::Optional<::NitroUINetworking::Variant_ArrayBuffer_String_cxx>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))) && JSIConverter<swift::Optional<swift::Array<::NitroUINetworking::FormDataPart>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "bodyFormData"))) && JSIConverter<swift::Optional<::NitroUINetworking::Record_swift__String_swift__String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))) && JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "handleCookies")));
   }
 
 } // namespace margelo::nitro
