@@ -5,6 +5,7 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.view.Choreographer
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,8 @@ import androidx.annotation.Keep
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.GlobalErrorHandler
 import kotlin.math.roundToInt
 
 class ViewState(
@@ -36,6 +39,13 @@ class ViewState(
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
+
+  /**
+   * Whether the renderer laid this view out before. Until then its layout request comes from being new.
+   * `View.isLaidOut` starts over each time the view is attached to a window.
+   */
+  internal var wasLaidOut = false
+  private var hasPostedLayoutPass = false
   private var gestures: GestureDispatcher? = null
 
   fun bind(owner: HybridViewSpec) {
@@ -43,6 +53,34 @@ class ViewState(
     this.owner = owner
     view.tag = this
     showBackground(background)
+  }
+
+  /**
+   * Discards the measured size and lays the view's tree out again in the next frame, ahead of its measure and draw,
+   * so the new frames are drawn with the content that caused them.
+   *
+   * Call it on the main thread when the content's size changes outside a React update, such as when the user types.
+   * A request made inside a frame callback is laid out one frame later.
+   * Call it only when the content's size changed, not every time the view receives a frame in `setFrame`. A view
+   * that does so lays its tree out in every frame.
+   * In a prop setter [LayoutNode.markDirty] is enough, because the renderer runs layout at the end of the update.
+   */
+  fun invalidateLayout() {
+    layoutNode.markDirty()
+    if (hasPostedLayoutPass) return
+    hasPostedLayoutPass = true
+    // Frame callbacks run before the frame's measure and draw. A React update that runs first leaves the tree clean
+    // and the callback does nothing.
+    val choreographer = Choreographer.getInstance()
+    choreographer.postFrameCallback {
+      hasPostedLayoutPass = false
+      try {
+        layoutNode.layoutIfNeeded()
+      } catch (error: Throwable) {
+        // A measure function or a view can throw. No JavaScript call is on the stack here to take the error.
+        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+      }
+    }
   }
 
   // A TextureView throws on any background drawable, so it shows no background color, gradient or border.
@@ -285,33 +323,66 @@ class ViewState(
   }
 
   override fun setFrame(frame: Frame) {
-    HybridAnimator.record(this)
-    this.layoutFrame = frame
+    if (layoutFrame != frame) {
+      HybridAnimator.record(this)
+      layoutFrame = frame
+    }
     val left = (frame.x * density).roundToInt()
     val top = (frame.y * density).roundToInt()
     val pixelWidth = (frame.width * density).roundToInt()
     val pixelHeight = (frame.height * density).roundToInt()
     val width = pixelWidth.coerceAtLeast(0)
     val height = pixelHeight.coerceAtLeast(0)
+    applyTextInsets()
+    val boundsChanged = view.left != left || view.top != top || view.width != width || view.height != height
+    val measuredSizeChanged = view.measuredWidth != width || view.measuredHeight != height
+    val layoutRequested = view.isLayoutRequested
+    if (!boundsChanged && !measuredSizeChanged && !layoutRequested && view.isLaidOut) return
+
     val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
     val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
-    val group = view as? NitroViewGroup
-    group?.measuresChildren = false
+    // Nitro descendants get their own frames after this one. While this is set they skip their children,
+    // also below a native host such as a scroll view.
+    val outerFramedView = NitroViewGroup.framedView
+    val deferredLayouts = NitroViewGroup.deferredLayouts
+    val outerDeferredCount = deferredLayouts.size
+    NitroViewGroup.framedView = view
     try {
       view.measure(widthSpec, heightSpec)
+      view.layout(left, top, left + width, top + height)
+      wasLaidOut = true
     } finally {
-      group?.measuresChildren = true
+      NitroViewGroup.framedView = outerFramedView
+      // The layout above cleared these views' requests. Ask again, so the traversal reaches their children.
+      while (deferredLayouts.size > outerDeferredCount) {
+        deferredLayouts.removeAt(deferredLayouts.lastIndex).requestLayout()
+      }
     }
-    view.layout(left, top, left + width, top + height)
-    if (textInsets != null) {
-      layoutNode.readInsets(textInsets)
-      val insetLeft = (textInsets[3] * density).roundToInt()
-      val insetTop = (textInsets[0] * density).roundToInt()
-      val insetRight = (textInsets[1] * density).roundToInt()
-      val insetBottom = (textInsets[2] * density).roundToInt()
+    // The local measure skipped Nitro descendants. Keep any pending Android traversal for them.
+    val needsDescendantLayout = view is NitroViewGroup && layoutRequested
+    val parent = view.parent
+    // The plain Nitro parent uses the same frames. Native hosts and custom subclasses can size themselves from their children.
+    val parentUsesNativeLayout = parent != null && parent.javaClass != NitroViewGroup::class.java
+    if (needsDescendantLayout || parentUsesNativeLayout && (boundsChanged || measuredSizeChanged)) {
+      view.requestLayout()
+    }
+  }
+
+  private fun applyTextInsets() {
+    val insets = textInsets ?: return
+    layoutNode.readInsets(insets)
+    val insetLeft = (insets[3] * density).roundToInt()
+    val insetTop = (insets[0] * density).roundToInt()
+    val insetRight = (insets[1] * density).roundToInt()
+    val insetBottom = (insets[2] * density).roundToInt()
+    if (
+      view.paddingLeft != insetLeft ||
+        view.paddingTop != insetTop ||
+        view.paddingRight != insetRight ||
+        view.paddingBottom != insetBottom
+    ) {
       view.setPadding(insetLeft, insetTop, insetRight, insetBottom)
     }
-    view.requestLayout()
   }
 
   override fun appendChild(child: HybridViewSpec) {
@@ -360,7 +431,8 @@ class ViewState(
       is VisibleImageView -> view.hasDropShadows
       else -> false
     }
-    view.clipToOutline = clipsToBounds && cornerRadius > 0 && !paintsOutside
+    val clipToOutline = clipsToBounds && cornerRadius > 0 && !paintsOutside
+    if (view.clipToOutline != clipToOutline) view.clipToOutline = clipToOutline
     // Both containers clip at their own edge in dispatchDraw.
     if (view is ViewGroup && view !is NitroViewGroup && view !is NitroScrollView) {
       view.clipChildren = clipsToBounds
@@ -375,7 +447,8 @@ class ViewState(
 
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
-    gestures = gestureRecognizers?.let { GestureDispatcher(this, it) }
+    // A dispatcher consumes every touch, so with no recognizers the touch must reach the parent.
+    gestures = gestureRecognizers?.takeIf { it.isNotEmpty() }?.let { GestureDispatcher(this, it) }
   }
 
   override fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>) =

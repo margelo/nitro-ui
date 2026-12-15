@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -29,9 +29,12 @@ import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
+import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
+import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
+import { ScrollViewScreen } from './ScrollViewScreen';
 import {
   ChatListScreen, ChatPhotoScreen, ChatPlaygroundProvider, ChatPreview, ChatScreen, getConversation, useChatPreviewMenu, type ChatRoutes,
 } from './ChatPlayground';
@@ -46,11 +49,15 @@ type Routes = {
   TextInput: undefined
   Typography: undefined
   List: undefined
+  ScrollView: undefined
+  ScrollViewSheet: undefined
   LinearGradient: undefined
   Colors: undefined
   Appearance: undefined
   Shadows: undefined
   MaskedView: undefined
+  RestoredSheet: undefined
+  ScrollContentOffset: undefined
   Platform: undefined
   Modal: undefined
   NestedModal: undefined
@@ -151,6 +158,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
 }
 
 function HomeScreen() {
+  const [restoreReady, setRestoreReady] = useState(false);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
   return (
@@ -169,6 +177,11 @@ function HomeScreen() {
             flexGrow: 1,
           }}
         >
+          <Item text={restoreReady ? 'Ready: restart app' : 'Restore sheet on next launch'} onTap={() => {
+            restoreSheetOnNextLaunch();
+            setRestoreReady(true);
+          }} />
+          <Item text="Scroll content offsets" onTap={() => navigation.push('ScrollContentOffset')} />
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
@@ -179,6 +192,8 @@ function HomeScreen() {
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
+          <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
+          <Item text="Scroll view in a sheet" onTap={() => navigation.push('ScrollViewSheet')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
@@ -211,8 +226,25 @@ export function App({ onReady }: { onReady: () => void }) {
 
 function ExampleNavigator() {
   const chatMenu = useChatPreviewMenu();
+  const [initialState] = useState(() => consumeInitialSheet() ? {
+    index: 0,
+    routes: [{
+      name: 'Tabs',
+      state: {
+        index: 0,
+        routes: [{
+          name: 'Examples',
+          state: {
+            index: 1,
+            routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
+          },
+        }],
+      },
+    }],
+  } : undefined);
+
   return (
-    <NavigationContainer>
+    <NavigationContainer initialState={initialState}>
       <RootStack.Navigator>
         <RootStack.Screen name="Tabs" component={ExampleTabs} options={{ headerShown: false, title: 'Playground' }} />
         <RootStack.Screen name="Chats" component={ChatListScreen} />
@@ -278,6 +310,19 @@ function ExamplesTab() {
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
+          <Stack.Screen name="ScrollContentOffset" component={ScrollContentOffsetScreen} options={{ title: 'Scroll content offsets' }} />
+          <Stack.Screen name="ScrollView" component={ScrollViewScreen} options={{ title: 'Scroll view' }} />
+          <Stack.Screen
+            name="ScrollViewSheet"
+            component={ScrollViewScreen}
+            options={{
+              title: 'Scroll view in a sheet',
+              presentation: 'modal',
+              sheetAllowedDetents: [0.5, 1],
+              sheetGrabberVisible: true,
+            }}
+          />
+          <Stack.Screen name="RestoredSheet" component={InitialSheetScreen} options={{ title: 'Restored sheet', presentation: 'modal' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
