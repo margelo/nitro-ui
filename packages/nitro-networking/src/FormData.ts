@@ -27,7 +27,11 @@ function entryValue(value: unknown, filename: string | undefined): FormDataEntry
     const lastModified = value instanceof File ? value.lastModified : undefined
     return new File([value], name, { type: value.type, lastModified: lastModified })
   }
-  if (isFileReference(value)) return value
+  if (isFileReference(value)) {
+    if (filename === undefined) return value
+    // A reference can name its file in either property, so both take the new name.
+    return { ...value, name: filename, fileName: filename }
+  }
   return String(value)
 }
 
