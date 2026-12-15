@@ -1,0 +1,1 @@
+bun test ./packages/nitro-networking/probe/formData.probe.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" 2>&1 | tee "$EVIDENCE_DIR/test.log" | tail -60
