@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun test tests/portInUse.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/portInUse.xml" 2>&1 | tee "$EVIDENCE_DIR/portInUse.log" | tail -60

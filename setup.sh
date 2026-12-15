@@ -1,0 +1,1 @@
+bun --version && bun install 2>&1 | tail -20
