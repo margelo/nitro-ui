@@ -1,0 +1,1 @@
+cd packages/nitro-ui-renderer && set -o pipefail; bun test --isolate test/list-scroll-to-item.test.tsx 2>&1 | tee "$EVIDENCE_DIR/scroll-test.log" | tail -n 40; echo new-test-exit=$?; bun test --isolate > "$EVIDENCE_DIR/full-suite.log" 2>&1; echo full-suite-exit=$?; tail -n 6 "$EVIDENCE_DIR/full-suite.log"
