@@ -1,0 +1,1 @@
+bash bench/multipart/setup.sh
