@@ -116,6 +116,18 @@ describe('FormData - files', () => {
     form.append('photo', reference)
     expect(form.get('photo')).toBe(reference)
   })
+
+  it('renames a React Native file reference with the filename argument', () => {
+    const named = { uri: 'file:///tmp/a.jpg', name: 'a.jpg', type: 'image/jpeg' }
+    const fileNamed = { uri: 'file:///tmp/b.jpg', fileName: 'b.jpg' }
+    const form = new FormData()
+    form.append('photo', named, 'photo.jpg')
+    form.set('scan', fileNamed, 'scan.jpg')
+    expect(form.get('photo')).toEqual({ uri: 'file:///tmp/a.jpg', name: 'photo.jpg', fileName: 'photo.jpg', type: 'image/jpeg' })
+    expect(form.get('scan')).toEqual({ uri: 'file:///tmp/b.jpg', name: 'scan.jpg', fileName: 'scan.jpg' })
+    // The caller's object stays as it was.
+    expect(named.name).toBe('a.jpg')
+  })
 })
 
 describe('FormData - iteration', () => {
