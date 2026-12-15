@@ -17,6 +17,8 @@ class HybridImageLoader
 private constructor(
   private var load: Callback<() -> Promise<ImageSource>>?,
   private val allowCaching: Boolean,
+  override val width: Double?,
+  override val height: Double?,
 ) : HybridImageLoaderSpec(), AutoCloseable {
   private val handler = createMainHandler()
   private val requests = WeakHashMap<HybridImageViewSpec, Any>()
@@ -190,7 +192,14 @@ private constructor(
       options: ImageLoaderOptions?,
     ): HybridImageLoader {
       val allowCaching = options?.allowCaching ?: true
-      return HybridImageLoader(load, allowCaching)
+      val width = options?.width
+      val height = options?.height
+      require(width == null && height == null || isLength(width) && isLength(height)) {
+        "An ImageLoader needs both width and height as positive, finite numbers, or neither."
+      }
+      return HybridImageLoader(load, allowCaching, width, height)
     }
+
+    private fun isLength(value: Double?) = value != null && value.isFinite() && value > 0
   }
 }

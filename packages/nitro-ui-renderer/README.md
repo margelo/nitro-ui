@@ -217,6 +217,11 @@ The generated module exports an `ImageLoader` for the existing `image` prop on
 loader. Only images retained in the bundle are packaged. SVGs keep their vector
 data; bitmap files keep their original encoding.
 
+The loader knows the image's natural size in points as `icon.width` and
+`icon.height`. An `Image` uses it for the dimensions its `layout` leaves open, so
+`<Image image={photo} layout={{ width: 200 }} />` gets its height from the picture.
+Pass `width` and `height` in the options of your own `ImageLoader` for the same result.
+
 Place `icon.png`, `icon@2x.png`, and `icon@3x.png` together to supply density
 variants. Import `icon.png`; the bundler collects the matching variants into one
 native image resource. A file without a suffix is 1x. An explicit `@1x` file is

@@ -127,6 +127,16 @@ public final class HybridImageLoaderSpec_cxx {
 
   // Properties
 
+  public final func getWidth() -> Double? {
+    let value = __implementation.width
+    return value
+  }
+
+  public final func getHeight() -> Double? {
+    let value = __implementation.height
+    return value
+  }
+
   // Methods
 
   public final func loadImage(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {

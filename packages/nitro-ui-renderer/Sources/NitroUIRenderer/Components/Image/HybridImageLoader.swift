@@ -15,6 +15,8 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   private let load: LoadFunc
   private let allowCaching: Bool
   let decodeOnLoad: Bool
+  let width: Double?
+  let height: Double?
   private var sourceTask: Task<ImageLoaderSource, Error>?
   private var cached: (
     target: ImageDecodeTarget?,
@@ -29,7 +31,13 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     self.load = load
     self.allowCaching = options?.allowCaching ?? true
     self.decodeOnLoad = options?.decodeOnLoad ?? true
+    self.width = options?.width
+    self.height = options?.height
     try super.init()
+    if width == nil && height == nil { return }
+    guard let width, let height, width.isFinite, height.isFinite, width > 0, height > 0 else {
+      throw RuntimeError("An ImageLoader needs both width and height as positive, finite numbers, or neither.")
+    }
   }
 
   @MainActor

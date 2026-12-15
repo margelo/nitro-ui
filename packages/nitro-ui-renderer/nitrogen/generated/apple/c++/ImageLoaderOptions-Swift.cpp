@@ -13,13 +13,15 @@ namespace margelo::nitro {
 
   ::NitroUIRenderer::ImageLoaderOptions JSIConverter<::NitroUIRenderer::ImageLoaderOptions>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUIRenderer::ImageLoaderOptions::init_cxx(JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))), JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad"))));
+    return ::NitroUIRenderer::ImageLoaderOptions::init_cxx(JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))), JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height"))));
   }
 
   jsi::Value JSIConverter<::NitroUIRenderer::ImageLoaderOptions>::toJSI(jsi::Runtime& runtime, const ::NitroUIRenderer::ImageLoaderOptions& value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"), JSIConverter<swift::Optional<bool>>::toJSI(runtime, value.getAllowCaching_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad"), JSIConverter<swift::Optional<bool>>::toJSI(runtime, value.getDecodeOnLoad_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "width"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getWidth_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "height"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getHeight_cxx()));
     return object;
   }
 
@@ -27,7 +29,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))) && JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad")));
+    return JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))) && JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height")));
   }
 
 } // namespace margelo::nitro

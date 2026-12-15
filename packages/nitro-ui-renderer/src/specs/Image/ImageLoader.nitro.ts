@@ -29,6 +29,13 @@ export interface ImageLoaderOptions {
    * @see {@link https://developer.apple.com/documentation/uikit/uiimage/preparingfordisplay()|Apple's guidance on pixels and display traits}
    */
   decodeOnLoad?: boolean
+  /**
+   * The image's width in points, if you know it before the image loads, for example from an API response.
+   * An `Image` uses it for the dimensions its `layout` leaves open. Pass it together with {@linkcode height}.
+   */
+  width?: number
+  /** The image's height in points. Pass it together with {@linkcode width}. */
+  height?: number
 }
 
 /**
@@ -47,6 +54,14 @@ export declare class ImageLoader extends HybridObject {
    * pixel size. A callback returning an already-created Image supplies its pixels directly.
    */
   public constructor(load: () => Promise<ImageSource>, options?: ImageLoaderOptions)
+
+  /**
+   * The image's natural width in points, available before the image loads. Imported images have the size of
+   * their file. Other loaders have the size passed in their options, or `undefined` without one.
+   */
+  readonly width?: number
+  /** The image's natural height in points. `undefined` when {@linkcode width} is. */
+  readonly height?: number
 
   /** Load the original resolution, including after displaying the source in a smaller view. */
   loadImage(): Promise<Image>

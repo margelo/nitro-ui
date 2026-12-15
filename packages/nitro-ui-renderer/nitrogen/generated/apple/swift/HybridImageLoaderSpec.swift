@@ -13,7 +13,8 @@ public protocol HybridImageLoaderSpec_protocol: HybridImageLoaderSpec_base, Hybr
   init(load: any Callback<(), any Promise<ImageSource>>, options: ImageLoaderOptions?) throws
 
   // Properties
-
+  var width: Double? { get }
+  var height: Double? { get }
 
   // Methods
   func loadImage() throws -> any Promise<(any HybridImageSpec)>

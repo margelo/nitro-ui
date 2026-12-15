@@ -61,6 +61,11 @@ export declare class ImageView extends View {
    * ({@linkcode ImageLoader.dropImage | dropImage(…)}). This is
    * more efficient and works better for Lists.
    * - `undefined`: Shows no image.
+   *
+   * The image also sizes the view where the layout leaves a dimension open. With one dimension
+   * fixed, the other follows from the image's aspect ratio. With both open, the view takes the
+   * image's {@linkcode ImageLoader.width | width} and {@linkcode ImageLoader.height | height} as points,
+   * scaled down to the available space. An {@linkcode ImageLoader} without a size leaves them at 0.
    * @default undefined
    */
   image?: Image | ImageLoader

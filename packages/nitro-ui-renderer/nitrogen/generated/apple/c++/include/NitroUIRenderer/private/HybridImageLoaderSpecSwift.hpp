@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    swift::Optional<double> getWidth();
+    swift::Optional<double> getHeight();
     // Methods
     Promise<::NitroUIRenderer::HybridImageSpec_cxx> loadImage();
     void requestImage(const ::NitroUIRenderer::HybridImageViewSpec_cxx& forView);

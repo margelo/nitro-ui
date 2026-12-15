@@ -7,6 +7,7 @@ import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
+import { prepareImageNaturalSize } from './imageNaturalSize'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareMount, prepareUpdate } from './render'
@@ -28,6 +29,7 @@ export function registerSuite(nonce: string) {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['image-natural-size', prepareImageNaturalSize],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {

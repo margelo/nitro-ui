@@ -6,6 +6,10 @@
 ///
 
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
@@ -20,8 +24,6 @@
 #include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroUIRenderer/private/JImageResource.hpp>
 #include <NitroUIRenderer/private/JImageLoaderOptions.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -36,6 +38,8 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridImageLoaderSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("width", &JHybridImageLoaderSpec::getWidth);
+      clazz.registerHybridProperty("height", &JHybridImageLoaderSpec::getHeight);
       clazz.registerHybridMethod("loadImage", &JHybridImageLoaderSpec::loadImage);
       clazz.registerHybridMethod("requestImage", &JHybridImageLoaderSpec::requestImage);
       clazz.registerHybridMethod("dropImage", &JHybridImageLoaderSpec::dropImage);
@@ -78,7 +82,16 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
-
+  jni::local_ref<JOptional<jni::JDouble>> JHybridImageLoaderSpec::getWidth() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getWidth");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridImageLoaderSpec::getHeight() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getHeight");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
   jni::local_ref<JTypedPromise<jni::local_ref<JHybridImageSpecJavaPart>>> JHybridImageLoaderSpec::loadImage() {

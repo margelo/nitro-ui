@@ -173,6 +173,13 @@ export function ImagesScreen() {
           <Text layout={{ marginTop: 12, marginBottom: 12 }}>Resize modes</Text>
           {resizeModes.map(item => <ImageExample key={item.mode} title={item.mode} description={item.description} image={landscape} resizeMode={item.mode} />)}
 
+          <View layout={{ marginTop: 12, marginBottom: 24, alignItems: 'flex-start' }}>
+            <Text>Natural size</Text>
+            <Text layout={{ marginTop: 8, marginBottom: 12 }}>The picture fills in the dimensions the layout leaves open.</Text>
+            <Image image={landscape} />
+            <Image image={portraitJpeg} layout={{ width: 120, marginTop: 12 }} />
+          </View>
+
           <View layout={{ marginTop: 12, marginBottom: 24 }}>
             <Text>Shared image</Text>
             <Text layout={{ marginTop: 8 }}>Both previews share one image. Hide and show them to test reuse.</Text>

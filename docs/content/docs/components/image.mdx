@@ -22,9 +22,31 @@ export function NotePhoto() {
 
 Keep density variants together, for example `pin.png`, `pin@2x.png`, and `pin@3x.png`. Import `pin.png` once. The native build groups the variants and the platform selects the appropriate scale. Rebuild the app when the files change. On Android, the build converts SVGs into VectorDrawable resources. An SVG using unsupported features fails at that step.
 
+## Size the image
+
+Give the view a frame with `layout`, or leave dimensions open and let the picture fill them in. With one dimension fixed, the other follows from the picture's aspect ratio.
+
+```tsx
+<Image image={crocus} layout={{ width: 240 }} />
+```
+
+With both open, the view has the picture's natural size, scaled down to the space available. A parent that stretches its children fixes the width, so set `alignSelf: 'flex-start'` to keep the natural width in a column.
+
+The size of an imported image is known before it loads, so the layout doesn't jump. Read it from the loader as `crocus.width` and `crocus.height`, in points.
+
+For any other loader, pass the size if you know it, for example from an API response. Without it, `width` and `height` are `undefined` and the open dimensions stay 0, also after the image loads.
+
+```tsx
+import { ImageLoader } from 'nitro-ui-renderer/hybrids'
+
+const photo = new ImageLoader(loadPhoto, { width: 1200, height: 800 })
+```
+
+An already loaded `Image` uses its own `width` and `height` as points. On Android these are the bitmap's pixels, so prefer the loader for an imported image with density variants.
+
 ## Choose how the image fits
 
-Give the view a frame with `layout`. Its `resizeMode` controls how an image with different dimensions fits inside it.
+The `resizeMode` controls how an image fits inside a frame with different dimensions.
 
 | Mode | Result |
 | --- | --- |
@@ -73,7 +95,7 @@ The prop applies when the view decodes an `ImageLoader`'s image for its own size
 | `decodeSize` | `'view'` or `'original'` | Decode eligible images to the measured frame by default. Choose `original` to retain full resolution. The `center` mode always uses source resolution. |
 | `androidEnableHardwareBitmap` | `boolean` | Android only. Keep the view's decode in graphics memory, which about halves the memory of a displayed photo. Off by default. [Trade-offs](#keep-photos-in-graphics-memory-on-android) |
 | `recyclingKey` | `string` | Changing the key clears the previous image while its replacement loads. |
-| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `layout` | Layout object | Set size, spacing and position. The picture fills in a missing width or height. [Size the image](#size-the-image) · [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Accepts shared styles, `tintColor` and a `filter` array. Each `dropShadow` takes `offsetX`, `offsetY`, `color` and optional `standardDeviation`. Filters require Android API 31+ on Android. [Style properties](/docs/layout#style-properties) |
 | `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
 | `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |

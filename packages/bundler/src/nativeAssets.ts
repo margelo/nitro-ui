@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import type { Plugin } from 'rolldown'
-import type { ImageAsset } from './ImageAsset'
+import type { ImageAsset, ImageSize } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'
 import { isImageAsset, readImageAsset } from './readImageAsset'
 import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
@@ -27,6 +27,8 @@ export function nativeAssets(
   const prefix = '\0nitro-asset:'
   const namePrefix = '\0nitro-image-name:'
   const nameModule = 'nitro:asset-name'
+  const sizePrefix = '\0nitro-image-size:'
+  const sizeModule = 'nitro:image-size'
   const templateUrl = new URL('./runtime/imageAsset.ts', import.meta.url)
   const templatePath = fileURLToPath(templateUrl)
   const devTemplateUrl = new URL('./runtime/devImageAsset.ts', import.meta.url)
@@ -38,11 +40,15 @@ export function nativeAssets(
   return {
     name: 'native-assets',
     resolveId(source, importer) {
-      if (source.startsWith(prefix) || source.startsWith(namePrefix)) return source
+      if (source.startsWith(prefix) || source.startsWith(namePrefix) || source.startsWith(sizePrefix)) return source
       if (importer !== undefined && assets.has(importer)) {
         if (source === nameModule) {
           const name = importer.slice(prefix.length)
           return `${namePrefix}${name}`
+        }
+        if (source === sizeModule) {
+          const name = importer.slice(prefix.length)
+          return `${sizePrefix}${name}`
         }
         // Apps depend on the renderer, but only the bundler depends on nitro-ui-dev.
         const importerPath = source.startsWith('.') || source === 'nitro-ui-dev' ? templatePath : entryPath
@@ -54,6 +60,12 @@ export function nativeAssets(
       if (id.startsWith(namePrefix)) {
         const name = id.slice(namePrefix.length)
         return assetNameModule(name)
+      }
+      if (id.startsWith(sizePrefix)) {
+        const name = id.slice(sizePrefix.length)
+        const asset = assets.get(`${prefix}${name}`)
+        if (asset === undefined || asset.kind === 'font') throw new Error(`No imported image is named ${name}.`)
+        return imageSizeModule(asset.size)
       }
       const importedAsset = assets.get(id)
       if (importedAsset !== undefined) {
@@ -149,6 +161,14 @@ function assetNameModule(name: string) {
   const serializedName = JSON.stringify(name)
   const code = `
 export default ${serializedName};
+`.trim()
+  return { code: code, moduleSideEffects: false }
+}
+
+function imageSizeModule(size: ImageSize | undefined) {
+  const serializedSize = size === undefined ? 'undefined' : JSON.stringify(size)
+  const code = `
+export default ${serializedSize};
 `.trim()
   return { code: code, moduleSideEffects: false }
 }

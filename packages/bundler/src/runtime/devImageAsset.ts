@@ -1,6 +1,7 @@
 import { DevBundles } from 'nitro-ui-dev'
 import { ImageFactory, ImageLoader } from 'nitro-ui-renderer/hybrids'
 import assetName from 'nitro:asset-name'
+import imageSize from 'nitro:image-size'
 
 const load = async () => {
   // Names hash the image's contents, so a copy in the app build is never stale.
@@ -13,6 +14,6 @@ const load = async () => {
   }
   return response.arrayBuffer()
 }
-const image = new ImageLoader(load)
+const image = new ImageLoader(load, imageSize)
 
 export default image

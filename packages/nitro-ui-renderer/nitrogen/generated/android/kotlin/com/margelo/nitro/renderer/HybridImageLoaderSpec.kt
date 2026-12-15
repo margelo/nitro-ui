@@ -30,7 +30,13 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridImageLoaderSpec: HybridObject() {
   // Properties
+  @get:DoNotStrip
+  @get:Keep
+  abstract val width: Double?
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val height: Double?
 
   // Methods
   @DoNotStrip

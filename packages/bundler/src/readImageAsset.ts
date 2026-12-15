@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
-import type { ImageAsset, ImageScale, ImageVariant } from './ImageAsset'
+import type { ImageAsset, ImageScale, ImageSize, ImageVariant } from './ImageAsset'
+import { readBitmapSize, readVectorSize } from './readImageSize'
 
 const bitmapFormats: Record<string, 'png' | 'jpg' | 'webp' | undefined> = {
   '.png': 'png',
@@ -26,7 +27,8 @@ export async function readImageAsset(path: string, watch: (path: string) => void
     hash.update('svg')
     hash.update(data)
     const digest = hash.digest('hex')
-    return { kind: 'vector', name: `nitro_image_${digest}`, data: data }
+    const size = readVectorSize(data)
+    return { kind: 'vector', name: `nitro_image_${digest}`, data: data, size: size }
   }
 
   const bitmapFormat = bitmapFormats[format]
@@ -56,5 +58,15 @@ export async function readImageAsset(path: string, watch: (path: string) => void
   }
   const digest = hash.digest('hex')
   const prefix = bitmapFormat === 'webp' ? 'nitro_webp_' : 'nitro_image_'
-  return { kind: 'bitmap', name: prefix + digest, format: bitmapFormat, variants: variants }
+  // The variants hold the same picture, so the first one speaks for all of them.
+  const firstVariant = variants[0]
+  let size: ImageSize | undefined
+  if (firstVariant !== undefined) {
+    try {
+      size = await readBitmapSize(firstVariant)
+    } catch (error) {
+      throw new Error(`Could not read the size of ${path}. Check that it is a valid ${extension} image.`, { cause: error })
+    }
+  }
+  return { kind: 'bitmap', name: prefix + digest, format: bitmapFormat, variants: variants, size: size }
 }

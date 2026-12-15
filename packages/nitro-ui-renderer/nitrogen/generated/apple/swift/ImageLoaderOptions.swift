@@ -12,15 +12,19 @@ internal import CxxStdlib
 public struct ImageLoaderOptions: Equatable, Hashable, Sendable {
   public let allowCaching: Bool?
   public let decodeOnLoad: Bool?
+  public let width: Double?
+  public let height: Double?
 
-  public init(allowCaching: Bool?, decodeOnLoad: Bool?) {
+  public init(allowCaching: Bool?, decodeOnLoad: Bool?, width: Double?, height: Double?) {
     self.allowCaching = allowCaching
     self.decodeOnLoad = decodeOnLoad
+    self.width = width
+    self.height = height
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ allowCaching: Bool?, _ decodeOnLoad: Bool?) -> Self {
-    return Self(allowCaching: allowCaching, decodeOnLoad: decodeOnLoad)
+  public static func init_cxx(_ allowCaching: Bool?, _ decodeOnLoad: Bool?, _ width: Double?, _ height: Double?) -> Self {
+    return Self(allowCaching: allowCaching, decodeOnLoad: decodeOnLoad, width: width, height: height)
   }
 
   @_spi(NitroCxx)
@@ -31,5 +35,15 @@ public struct ImageLoaderOptions: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getDecodeOnLoad_cxx() -> Bool? {
     return self.decodeOnLoad
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getWidth_cxx() -> Double? {
+    return self.width
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getHeight_cxx() -> Double? {
+    return self.height
   }
 }

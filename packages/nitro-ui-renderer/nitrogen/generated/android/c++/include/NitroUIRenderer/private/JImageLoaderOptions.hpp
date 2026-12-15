@@ -22,10 +22,10 @@ namespace margelo::nitro::renderer {
   struct JImageLoaderOptions final : public jni::JavaClass<JImageLoaderOptions> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/ImageLoaderOptions;";
 
-    static jni::local_ref<JImageLoaderOptions> create(jni::alias_ref<JOptional<jni::JBoolean>> allowCaching, jni::alias_ref<JOptional<jni::JBoolean>> decodeOnLoad) {
+    static jni::local_ref<JImageLoaderOptions> create(jni::alias_ref<JOptional<jni::JBoolean>> allowCaching, jni::alias_ref<JOptional<jni::JBoolean>> decodeOnLoad, jni::alias_ref<JOptional<jni::JDouble>> width, jni::alias_ref<JOptional<jni::JDouble>> height) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JImageLoaderOptions(jni::alias_ref<JOptional<jni::JBoolean>>, jni::alias_ref<JOptional<jni::JBoolean>>)>("fromCpp");
-      return create(clazz, allowCaching, decodeOnLoad);
+      static const auto create = clazz->getStaticMethod<JImageLoaderOptions(jni::alias_ref<JOptional<jni::JBoolean>>, jni::alias_ref<JOptional<jni::JBoolean>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>)>("fromCpp");
+      return create(clazz, allowCaching, decodeOnLoad, width, height);
     }
 
     jni::local_ref<JOptional<jni::JBoolean>> getAllowCaching() const {
@@ -35,6 +35,16 @@ namespace margelo::nitro::renderer {
 
     jni::local_ref<JOptional<jni::JBoolean>> getDecodeOnLoad() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JBoolean>>("decodeOnLoad");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JDouble>> getWidth() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("width");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JDouble>> getHeight() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("height");
       return getFieldValue(field);
     }
   };
