@@ -10,8 +10,10 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 
 interface NativeImage {
+  /** Heap pixels that can be read and drawn on any canvas. A hardware bitmap copies its pixels here on first use. */
   val bitmap: Bitmap
 
+  /** Draws the image as it is stored. The drawable can hold a hardware bitmap, which only a hardware canvas draws. */
   fun makeDrawable(): Drawable
 }
 

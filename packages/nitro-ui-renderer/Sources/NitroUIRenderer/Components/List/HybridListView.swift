@@ -10,6 +10,10 @@ final class HybridListView: HybridListViewSpec {
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   var accessibilityAttributes = AccessibilityAttributes()
 
+  func setOnScroll(callback: (any Callback<ScrollEvent, Void>)?) throws {
+    view.collectionView.onScroll = callback
+  }
+
   private static let defaultEstimatedItemSize = 44.0
   private var estimatedItemSize = defaultEstimatedItemSize
   private var contentPadding = UIEdgeInsets.zero

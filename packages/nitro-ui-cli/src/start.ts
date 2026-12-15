@@ -10,6 +10,8 @@ export async function start(root: string): Promise<void> {
     '--ios-project', resolve(root, config.ios.project),
     '--ios-scheme', config.ios.scheme,
     '--react-compiler', String(config.reactCompiler),
+    '--root', root,
+    '--plugins', JSON.stringify(config.bundler.plugins),
   ], { cwd: root, stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' })
   process.exitCode = await server.exited
 }

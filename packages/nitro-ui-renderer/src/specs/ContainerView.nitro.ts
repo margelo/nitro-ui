@@ -39,6 +39,9 @@ export declare class ContainerView extends View {
    */
   setBackgroundGradient(gradient: LinearGradientOptions): void
 
-  /** Replaces all box shadows. The first is frontmost. Pass an empty array to clear. */
-  setBoxShadows(shadows: BoxShadowOptions[]): void
+  /**
+   * Replaces all box shadows. The first is frontmost. Pass an empty array to clear.
+   * Set `renderEffectOnAndroid` to use the previous Android outset renderer for this view.
+   */
+  setBoxShadows(shadows: BoxShadowOptions[], renderEffectOnAndroid?: boolean): void
 }

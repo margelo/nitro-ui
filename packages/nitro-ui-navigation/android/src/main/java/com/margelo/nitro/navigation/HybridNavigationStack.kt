@@ -11,7 +11,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.transition.ChangeBounds
 import androidx.transition.ChangeImageTransform
 import androidx.transition.ChangeTransform
 import androidx.transition.TransitionSet
@@ -25,13 +24,45 @@ private constructor(
   override val nativeState: ViewState,
 ) : HybridNavigationStackSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
   private var boundFragment: NitroFragment? = null
+  // A fragment that is removed and added again has a new Lifecycle, which is the one to follow.
+  private var boundLifecycle: Lifecycle? = null
   private var parentController: HybridViewController? = null
   private val screens = mutableListOf<HybridNavigationScreen>()
   private val presentedModals = mutableListOf<ModalSheet>()
+  // A sheet sliding away still holds its screen's fragment until it is gone.
+  private val closingModals = mutableListOf<ModalSheet>()
   private var displayedScreen: HybridNavigationScreen? = null
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
   private var backGesture: BackGesture? = null
   private val onToolbarBack = View.OnClickListener { popTopScreen() }
+
+  // Back pops down to this many screens. A split in one column has its sidebar under this stack, so there Back pops them all.
+  internal var minimumScreens = 1
+    set(value) {
+      if (field == value) return
+      field = value
+      updateBack()
+    }
+
+  // A split's screens leave when React removes them, so there Back only reports the pop, and a screen can still refuse it.
+  internal var popsOnBack = true
+
+  // A split's sidebar leaves Back to the screens opened from it.
+  internal var handlesBack = true
+    set(value) {
+      if (field == value) return
+      field = value
+      updateBack()
+    }
+
+  // A split's sidebar can be under the screens opened from it in one column, hidden beside them, or shown beside them while one of them has the focus.
+  // Its screen then waits like one under another screen, so no navigator inside it takes Back.
+  internal var isCovered = false
+    set(value) {
+      if (field == value) return
+      field = value
+      updateScreens()
+    }
 
   private enum class BackGesturePhase { TRACKING, CANCELLING, COMMITTING }
 
@@ -106,8 +137,8 @@ private constructor(
     backEvent: BackEventCompat,
   ): PredictiveBackPreview? {
     if (incoming == null || displayedScreen !== outgoing || !content.isAttachedToWindow) return null
-    // A custom back handler can veto the pop. Shared elements still use the fragment transition.
-    if (outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
+    // A custom back handler can veto the pop, and so can React in a split. Shared elements still use the fragment transition.
+    if (!popsOnBack || outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
     val swipeEdge = when (backEvent.swipeEdge) {
       BackEventCompat.EDGE_LEFT -> AndroidBackSwipeEdge.LEFT
       BackEventCompat.EDGE_RIGHT -> AndroidBackSwipeEdge.RIGHT
@@ -145,7 +176,11 @@ private constructor(
   }
 
   private fun popTopScreen(animated: Boolean = true) {
-    if (screens.size <= 1) return
+    if (screens.size <= minimumScreens) return
+    if (!popsOnBack) {
+      notifyPop(1)
+      return
+    }
     val removed = screens.removeAt(screens.lastIndex)
     removed.onOptionsChanged = null
     removed.nativeState.parentReference = null
@@ -179,6 +214,22 @@ private constructor(
   init {
     AndroidHost.register(this)
     nativeState.bind(this)
+    // A split moves a screen to another of its stacks by removing its fragment and adding it again. A stack inside that screen then starts over with it.
+    content.addOnAttachStateChangeListener(
+      object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(view: View) {
+          val fragment = parentController?.fragment ?: return
+          if (fragment.lifecycle === boundLifecycle) return
+          // The sheets closed with the fragment's old child manager, so they open again.
+          displayedScreen = null
+          presentedModals.clear()
+          closingModals.clear()
+          bindActivity()
+        }
+
+        override fun onViewDetachedFromWindow(view: View) = Unit
+      }
+    )
   }
 
   override fun attachTo(parent: HybridViewControllerSpec) {
@@ -193,11 +244,11 @@ private constructor(
 
   private fun bindActivity() {
     val parent = parentController ?: return
-    val previous = boundFragment
-    previous?.lifecycle?.removeObserver(lifecycle)
+    boundLifecycle?.removeObserver(lifecycle)
     clearBackGesture()
     back.remove()
     boundFragment = parent.fragment
+    boundLifecycle = parent.fragment.lifecycle
     parent.fragment.lifecycle.addObserver(lifecycle)
     updateScreens()
   }
@@ -218,7 +269,8 @@ private constructor(
 
   override fun onActivityDetached() {
     clearBackGesture()
-    boundFragment?.lifecycle?.removeObserver(lifecycle)
+    boundLifecycle?.removeObserver(lifecycle)
+    boundLifecycle = null
     boundFragment = null
     displayedScreen = null
     // The sheets close with the old Activity, so the new one opens them again.
@@ -233,6 +285,9 @@ private constructor(
     check(manager?.isStateSaved != true) { "Detach navigation while the Activity is active." }
     for (screen in screens) releaseScreenSurface(screen)
     if (manager != null) {
+      // A sheet keeps its screen's fragment in a manager of its own, so the sheets close before the screens leave.
+      for (sheet in presentedModals) if (sheet.isAdded) sheet.dismissNow()
+      presentedModals.clear()
       val transaction = manager.beginTransaction()
       for (screen in screens) {
         val fragment = screen.fragment
@@ -240,7 +295,8 @@ private constructor(
       }
       transaction.commitNow()
     }
-    parent.fragment.lifecycle.removeObserver(lifecycle)
+    boundLifecycle?.removeObserver(lifecycle)
+    boundLifecycle = null
     back.remove()
     boundFragment = null
     parentController = null
@@ -300,6 +356,27 @@ private constructor(
     }
   }
 
+  // A split sets all the screens of a stack at once, so the stack never shows a step on the way there.
+  // Without the fade, a screen that leaves is free for another stack as soon as this returns.
+  internal fun setScreens(next: List<HybridNavigationScreen>, animated: Boolean) {
+    for (screen in screens) {
+      if (screen in next) continue
+      screen.nativeState.parentReference = null
+      screen.onOptionsChanged = null
+      releaseScreenSurface(screen)
+    }
+    screens.clear()
+    screens.addAll(next)
+    for (screen in screens) bindScreen(screen)
+    updateScreens(animated)
+  }
+
+  private fun updateBack() {
+    val cards = cards()
+    updateScreenHeaders(cards)
+    updateBackEnabled(cards)
+  }
+
   private fun releaseScreenSurface(screen: HybridNavigationScreen) {
     val fragment = screen.fragment
     (fragment.view as? NavigationStackScreenView)?.clearBackAction()
@@ -316,7 +393,7 @@ private constructor(
 
   private fun updateScreenHeader(index: Int, screen: HybridNavigationScreen, active: Boolean) {
     val surface = screen.fragment.view as? NavigationStackScreenView ?: return
-    val canGoBack = index > 0
+    val canGoBack = index >= minimumScreens
     val action = if (canGoBack && active) onToolbarBack else null
     val visibilityChanged = surface.updateHeader(
       screen.title, screen.headerTintArgb, screen.headerShown, canGoBack, action,
@@ -337,8 +414,8 @@ private constructor(
       gesture?.phase == BackGesturePhase.COMMITTING &&
         cards.size == 2 && gesture.incoming === cards.first() && cards.first().onAndroidBackPress == null
     // Let the next gesture start with another handler or Android itself while the confirmed pop finishes.
-    back.isEnabled = resumed && !finishingRootPopWithoutHandler &&
-      (cards.size > 1 || screen?.onAndroidBackPress != null)
+    back.isEnabled = handlesBack && resumed && !finishingRootPopWithoutHandler &&
+      (cards.size > minimumScreens || screen?.onAndroidBackPress != null)
     if (gesture?.phase == BackGesturePhase.TRACKING && screen?.onAndroidBackPress != null) {
       gesture.preview?.restore()
       gesture.preview = null
@@ -365,6 +442,7 @@ private constructor(
     val expected = cards.map { it.fragment }
     val next = cards.lastOrNull()
     val active = next?.fragment
+    val activeState = if (isCovered) Lifecycle.State.STARTED else Lifecycle.State.RESUMED
     val previous = displayedScreen
     val transaction = manager.beginTransaction()
     transaction.setReorderingAllowed(true)
@@ -386,7 +464,7 @@ private constructor(
       }
       if (fragment === active) {
         transaction.show(fragment)
-        transaction.setMaxLifecycle(fragment, Lifecycle.State.RESUMED)
+        transaction.setMaxLifecycle(fragment, activeState)
       } else {
         transaction.hide(fragment)
         transaction.setMaxLifecycle(fragment, Lifecycle.State.STARTED)
@@ -401,17 +479,23 @@ private constructor(
     } finally {
       active?.sharedElementEnterTransition = null
     }
-    updateModals(manager)
+    updateModals(manager, animated)
   }
 
-  private fun updateModals(manager: FragmentManager) {
+  private fun updateModals(manager: FragmentManager, animated: Boolean) {
     val modals = screens.filter { it !== screens.first() && it.presentation == ScreenPresentation.MODAL }
     // Each sheet is its own window, so closing one leaves the sheets above it open.
     val closing = presentedModals.filter { it.screen !in modals }
-    for (sheet in closing) sheet.dismiss()
+    // A split moves its inspector out of a sheet without waiting for the sheet to slide away.
+    for (sheet in closing) if (animated) sheet.dismiss() else sheet.dismissNow()
     presentedModals.removeAll(closing)
+    closingModals.removeAll { !it.isAdded }
+    if (animated) closingModals.addAll(closing)
     val opening = modals.filter { screen -> presentedModals.none { it.screen === screen } }
     for (screen in opening) {
+      // A split shows its inspector again in a new sheet, which can only take the screen once the last one has let go of it.
+      for (old in closingModals.filter { it.screen === screen }) old.dismissNow()
+      closingModals.removeAll { it.screen === screen }
       releaseScreenSurface(screen)
       val sheet = ModalSheet()
       sheet.screen = screen
@@ -452,7 +536,7 @@ private constructor(
     val destinationName = destination.transitionName ?: return null
     transaction.addSharedElement(source, destinationName)
     val transition = TransitionSet()
-    val bounds = ChangeBounds()
+    val bounds = SharedElementChangeBounds()
     val transform = ChangeTransform()
     transition.addTransition(bounds)
     transition.addTransition(transform)

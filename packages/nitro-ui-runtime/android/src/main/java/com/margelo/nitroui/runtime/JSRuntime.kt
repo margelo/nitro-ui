@@ -1,11 +1,11 @@
 package com.margelo.nitroui.runtime
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.os.Looper
 import com.facebook.jni.HybridData
 import com.facebook.soloader.nativeloader.NativeLoader
 import com.facebook.soloader.nativeloader.SystemDelegate
-import com.margelo.nitro.core.HybridLinking
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.networking.HybridNetworking
 import kotlin.concurrent.thread
@@ -17,7 +17,6 @@ class JSRuntime(context: Context) : AutoCloseable {
   init {
     checkMainThread()
     HybridNetworking.initialize(context)
-    HybridLinking.initialize(context)
     mHybridData = initHybrid()
     RuntimeResources.setActive(true)
   }
@@ -27,6 +26,13 @@ class JSRuntime(context: Context) : AutoCloseable {
     checkMainThread()
     check(mHybridData.isValid) { "The JavaScript runtime is closed." }
     return evaluateFileNative(path, sourceURL)
+  }
+
+  /** Runs the asset [name] from [assets], mapped from the APK when it is stored uncompressed. */
+  fun evaluateAsset(assets: AssetManager, name: String): String {
+    checkMainThread()
+    check(mHybridData.isValid) { "The JavaScript runtime is closed." }
+    return evaluateAssetNative(assets, name)
   }
 
   internal fun setActive(active: Boolean) {
@@ -62,6 +68,8 @@ class JSRuntime(context: Context) : AutoCloseable {
   private external fun initHybrid(): HybridData
 
   private external fun evaluateFileNative(path: String, sourceURL: String): String
+
+  private external fun evaluateAssetNative(assets: AssetManager, name: String): String
 
   companion object {
     init {

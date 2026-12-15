@@ -59,10 +59,16 @@ namespace NitroUIRenderer { class HybridImageLoaderSpec_cxx; }
 namespace NitroUINavigation { class TabBarImage_cxx; }
 // Forward declaration of `HybridNavigationSharedElementSpec_cxx` to properly resolve imports.
 namespace NitroUINavigation { class HybridNavigationSharedElementSpec_cxx; }
-// Forward declaration of `HybridNavigationStackSpec_cxx` to properly resolve imports.
-namespace NitroUINavigation { class HybridNavigationStackSpec_cxx; }
+// Forward declaration of `HybridNavigationSplitSpec_cxx` to properly resolve imports.
+namespace NitroUINavigation { class HybridNavigationSplitSpec_cxx; }
+// Forward declaration of `SplitDisplayMode` to properly resolve imports.
+namespace NitroUINavigation { class SplitDisplayMode; }
+// Forward declaration of `SplitBehavior` to properly resolve imports.
+namespace NitroUINavigation { class SplitBehavior; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace NitroUINavigation { class ListenerSubscription; }
+// Forward declaration of `HybridNavigationStackSpec_cxx` to properly resolve imports.
+namespace NitroUINavigation { class HybridNavigationStackSpec_cxx; }
 // Forward declaration of `HybridNavigationTabsSpec_cxx` to properly resolve imports.
 namespace NitroUINavigation { class HybridNavigationTabsSpec_cxx; }
 #include <NitroModules/HybridObject.hpp>
@@ -84,6 +90,8 @@ namespace margelo::nitro::renderer { class HybridImageSpecSwift; }
 namespace margelo::nitro::renderer { class HybridImageLoaderSpecSwift; }
 // Forward declaration of `HybridNavigationSharedElementSpecSwift` to properly resolve imports.
 namespace margelo::nitro::navigation { class HybridNavigationSharedElementSpecSwift; }
+// Forward declaration of `HybridNavigationSplitSpecSwift` to properly resolve imports.
+namespace margelo::nitro::navigation { class HybridNavigationSplitSpecSwift; }
 // Forward declaration of `HybridNavigationStackSpecSwift` to properly resolve imports.
 namespace margelo::nitro::navigation { class HybridNavigationStackSpecSwift; }
 // Forward declaration of `HybridNavigationTabsSpecSwift` to properly resolve imports.
@@ -167,6 +175,25 @@ namespace margelo::nitro::navigation::swift_bridge {
   std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationSharedElement_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_& value);
+  using std__shared_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationSplitSpecSwift>;
+  using std__weak_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationSplitSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_ weakify_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationSplit_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationSplitSpec_& value);
+  using Callback_void_bool = Callback<void(bool)>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_bool(const Callback_void_bool& callback, bool param0) noexcept;
+  Callback_void_bool create_Callback_void_bool(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(bool param0)> closure);
+  using Callback_void_double = Callback<void(double)>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
+  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(double param0)> closure);
+  using Callback_void___NitroUINavigation__SplitDisplayMode = Callback<void(::NitroUINavigation::SplitDisplayMode)>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void___NitroUINavigation__SplitDisplayMode(const Callback_void___NitroUINavigation__SplitDisplayMode& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroUINavigation__SplitDisplayMode(const Callback_void___NitroUINavigation__SplitDisplayMode& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroUINavigation__SplitDisplayMode(const Callback_void___NitroUINavigation__SplitDisplayMode& callback, const void* NON_NULL param0);
+  Callback_void___NitroUINavigation__SplitDisplayMode create_Callback_void___NitroUINavigation__SplitDisplayMode(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationStackSpecSwift>;
   using std__weak_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationStackSpecSwift>;
   inline std__weak_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ weakify_std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_& value) {
@@ -175,9 +202,6 @@ namespace margelo::nitro::navigation::swift_bridge {
   std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationStack_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_& value);
-  using Callback_void_double = Callback<void(double)>;
-  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
-  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(double param0)> closure);
   using std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationTabsSpecSwift>;
   using std__weak_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationTabsSpecSwift>;
   inline std__weak_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_ weakify_std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationTabsSpec_& value) {

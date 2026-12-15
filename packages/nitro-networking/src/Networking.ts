@@ -8,6 +8,8 @@ export interface RequestOptions {
   method?: RequestMethod | keyof typeof RequestMethod
   body?: RequestBody
   headers?: Record<string, string>
+  /** Set to false to neither send stored cookies nor store cookies from the response. Defaults to true. Android keeps no cookies. */
+  handleCookies?: boolean
 }
 
 export class Networking {
@@ -28,7 +30,11 @@ export class Networking {
     }
     const body = options.body
     if (body == null) {
-      return NativeNetworking.fetch(url, { method: method, headers: options.headers }, cancellation)
+      return NativeNetworking.fetch(url, {
+        method: method,
+        headers: options.headers,
+        handleCookies: options.handleCookies,
+      }, cancellation)
     }
     if (method === RequestMethod.GET || method === RequestMethod.HEAD) {
       throw new TypeError('GET and HEAD requests cannot have a body.')
@@ -53,6 +59,7 @@ export class Networking {
       body: normalized.body,
       bodyFormData: normalized.bodyFormData,
       headers: headers,
+      handleCookies: options.handleCookies,
     }, cancellation)
   }
 }
