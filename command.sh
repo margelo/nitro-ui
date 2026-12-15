@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-navigation && bun test --preload ../nitro-ui-renderer/test/setup.ts ./test/tabPress.test.ts 2>&1 | tee "$EVIDENCE_DIR/tabPress.log" | tail -80
