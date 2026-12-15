@@ -34,6 +34,7 @@
       "types": "./src/hybrids.ts",
       "default": "./src/hybrids.ts"
     },
+    "./internal": "./src/internal.ts",
     "./testing": {
       "types": "./src/testing.ts",
       "default": "./src/testing.ts"

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
-import { SharedElement, useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
+import { Preview, SharedElement, useNavigation, useRoute, type StackNavigationProp } from 'nitro-ui-navigation'
 import { isLiquidGlassSupported, LiquidGlassView } from 'nitro-ui-glass'
 import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useColorScheme, useKeyboardInset, useSafeAreaInsets, type TextInputRef } from 'nitro-ui-renderer'
 import type { Image as LoadedImage } from 'nitro-ui-renderer/hybrids'
@@ -73,6 +73,7 @@ const conversations: readonly Conversation[] = [
 
 interface ConversationState {
   read?: boolean
+  muted?: boolean
   sent?: readonly Message[]
 }
 
@@ -80,6 +81,7 @@ interface ChatState {
   byId: Readonly<Record<string, ConversationState>>
   images: Readonly<Partial<Record<PhotoId, LoadedImage>>>
   markRead(id: string): void
+  toggleMute(id: string): void
   send(id: string, text: string): void
 }
 
@@ -114,6 +116,9 @@ export function ChatPlaygroundProvider({ children }: PropsWithChildren) {
       ? current
       : { ...current, [id]: { ...current[id], read: true } })
   }, [])
+  const toggleMute = useCallback((id: string) => {
+    setById((current) => ({ ...current, [id]: { ...current[id], muted: current[id]?.muted !== true } }))
+  }, [])
   const send = useCallback((id: string, text: string) => {
     const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())
     const message: Message = { id: `sent-${nextMessage.current++}`, from: 'me', text: text, time: time }
@@ -123,8 +128,8 @@ export function ChatPlaygroundProvider({ children }: PropsWithChildren) {
     }))
   }, [])
   const state = useMemo((): ChatState => ({
-    byId: byId, images: images, markRead: markRead, send: send,
-  }), [byId, images, markRead, send])
+    byId: byId, images: images, markRead: markRead, toggleMute: toggleMute, send: send,
+  }), [byId, images, markRead, toggleMute, send])
   return <ChatContext.Provider value={state}>{children}</ChatContext.Provider>
 }
 
@@ -179,7 +184,7 @@ function ChatRow({ conversation, state, open }: { conversation: Conversation; st
   const last = state?.sent?.at(-1) ?? conversation.messages.at(-1)
   const unread = state?.read ? 0 : conversation.unread
   return (
-    <View gestureRecognizers={tap} style={{ background: colors.card }}>
+    <Preview.LongPress screen="Chat" params={{ chatId: conversation.id }} gestureRecognizers={tap} style={{ background: colors.card }}>
       <View layout={{ flexDirection: 'row', alignItems: 'center', columnGap: 12, paddingHorizontal: 13, paddingVertical: 11 }}>
         <View layout={{ width: 48, height: 48, justifyContent: 'center', alignItems: 'center' }} style={{ background: conversation.color, cornerRadius: 24 }}>
           <Text color="white" fontSize={15} fontWeight="bold">{conversation.initials}</Text>
@@ -195,12 +200,42 @@ function ChatRow({ conversation, state, open }: { conversation: Conversation; st
               <Text color="white" fontSize={11} fontWeight="bold">{String(unread)}</Text>
             </View>
           )}
+          {state?.muted && <Text color={colors.muted} fontSize={10}>Muted</Text>}
         </View>
         <View
           layout={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 0.5 }}
           style={{ background: colors.line }}
         />
       </View>
+    </Preview.LongPress>
+  )
+}
+
+export function useChatPreviewMenu() {
+  const { byId, toggleMute } = useChatState()
+  return (chatId: string) => (
+    <Preview.Menu>
+      <Preview.Menu.Action
+        icon={<Text fontSize={16}>{byId[chatId]?.muted ? '🔔' : '🔕'}</Text>}
+        onPress={() => toggleMute(chatId)}
+      >
+        {byId[chatId]?.muted ? 'Unmute' : 'Mute'}
+      </Preview.Menu.Action>
+    </Preview.Menu>
+  )
+}
+
+export function ChatPreview() {
+  const { params } = useRoute<{ key: string; name: 'Chat'; params: ChatRoutes['Chat'] }>()
+  const conversation = getConversation(params.chatId)
+  const colors = useColors()
+  if (conversation === undefined) return null
+  return (
+    <View layout={{ flex: 1 }} style={{ background: colors.background }}>
+      <View layout={{ paddingHorizontal: 16, paddingVertical: 12 }} style={{ background: colors.card }}>
+        <Text fontSize={17} fontWeight="bold">{conversation.name}</Text>
+      </View>
+      <ChatMessages conversation={conversation} />
     </View>
   )
 }

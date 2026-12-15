@@ -1,6 +1,22 @@
 {
   "version": 2,
   "classes": {
+    "AndroidNavigationPreviewInteraction": {
+      "android": {
+        "implementation": {
+          "className": "HybridAndroidNavigationPreviewInteraction"
+        },
+        "language": "kotlin"
+      }
+    },
+    "NavigationPreviewInteraction": {
+      "apple": {
+        "implementation": {
+          "className": "HybridNavigationPreviewInteraction"
+        },
+        "language": "swift"
+      }
+    },
     "NavigationScreen": {
       "android": {
         "implementation": {
