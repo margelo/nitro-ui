@@ -88,6 +88,36 @@ jobs:
       - run: bun run test
         working-directory: packages/nitro-ui-renderer
 
+  bundler-tests:
+    name: Test bundler
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # The dev client tests compile with the Hermes compiler, which this downloads.
+      - run: bun run --filter nitro-hermes build
+      - run: bun run test
+        working-directory: packages/bundler
+
+  ffigen-tests:
+    name: Test ffigen
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run test
+        working-directory: packages/nitro-ffigen
+
   # Compares framework JavaScript between the PR base and head as native code from
   # Static Hermes. Runs on main only to build the Hermes cache that PRs restore.
   js-performance:
