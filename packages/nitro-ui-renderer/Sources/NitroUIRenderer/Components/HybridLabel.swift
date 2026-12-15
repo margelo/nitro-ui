@@ -159,6 +159,7 @@ final class HybridLabel: HybridLabelSpec {
                                  truncatesTail: ellipsizeMode == .tail,
                                  lineHeight: lineHeight.map { CGFloat($0) })
       lineStyle = style
+      view.textColor = textColor
       showLine(style: style)
     }
     needsTextUpdate = false
