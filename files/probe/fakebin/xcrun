@@ -1,0 +1,4 @@
+#!/bin/bash
+if [ "$1" = simctl ] && [ "$2" = list ]; then cat "$FAKE_DIR/simctl.json"; exit 0; fi
+echo "unexpected xcrun $*" >&2
+exit 1

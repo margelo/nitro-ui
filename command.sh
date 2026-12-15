@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; chmod +x probe/fakebin/*; export FAKE_DIR="$PWD/probe/state"; mkdir -p "$FAKE_DIR"; export PATH="$PWD/probe/fakebin:$PATH"; cd packages/nitro-ui-cli && bun test src/simfilter.probe.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" 2>&1 | tee "$EVIDENCE_DIR/test.log" | tail -40
