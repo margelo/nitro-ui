@@ -2,8 +2,8 @@ import { createRef } from 'react'
 import { describe, expect, fn, it, render, waitFor } from 'nitro-ui-harness'
 import { AnimationCurve, View, type AnimationOptions, type ViewRef } from 'nitro-ui-renderer'
 
-// `animate` takes a repeat count and whether every second play runs backwards. iOS repeats the animations of the
-// changes callback with UIView.modifyAnimations, Android repeats its ValueAnimator. Like UIKit, the views end at the
+// `animate` takes a repeat count and whether every second play runs backwards. iOS plays its UIViewPropertyAnimator
+// again at the end of each play, Android repeats its ValueAnimator. Like UIKit, the views end at the
 // values the changes set, also after a play that ran backwards.
 
 async function renderBox() {
@@ -85,10 +85,11 @@ describe('animate options', () => {
     expect(view.translation.x).toBe(100)
   })
 
-  it('rejects a repeat count that is not a whole number of at least 1', async () => {
+  it('rejects a repeat count that is not a whole number from 1 to 2147483647', async () => {
     const view = await renderBox()
-    for (const repeatCount of [0, -1, 1.5, Number.NaN]) {
-      expect(() => slide(view, 0.1, { repeatCount: repeatCount })).toThrow()
+    for (const repeatCount of [0, -1, 1.5, 2 ** 31, Number.NaN, -Infinity]) {
+      expect(() => slide(view, 0.1, { repeatCount: repeatCount })).toThrow('from 1 to 2147483647')
     }
+    expect(() => slide(view, 0.1, { repeatCount: 2 ** 31 - 1 }).stopAnimation(true)).not.toThrow()
   })
 })

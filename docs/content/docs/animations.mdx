@@ -89,7 +89,7 @@ function PulsingDot({ active }: { active: boolean }) {
 }
 ```
 
-`repeatCount` must be a whole number of at least 1. As in UIKit, the view ends at the values set in the changes callback, even when the last play ran backwards. To end where it started, stop the animation with `stopAnimation(true)` and set the start values, as the cleanup above does. Springs don't repeat.
+`repeatCount` must be a whole number from 1 to 2147483647, or `Infinity`. As in UIKit, the view ends at the values set in the changes callback, even when the last play ran backwards. To end where it started, stop the animation with `stopAnimation(true)` and set the start values, as the cleanup above does. Springs don't repeat.
 
 ## Use a spring
 

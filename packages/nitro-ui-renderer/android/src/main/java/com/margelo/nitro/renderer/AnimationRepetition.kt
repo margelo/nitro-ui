@@ -15,9 +15,9 @@ class AnimationRepetition private constructor(private val count: Double, val aut
     fun of(options: AnimationOptions?): AnimationRepetition {
       val count = options?.repeatCount ?: 1.0
       val autoreverses = options?.autoreverses ?: false
-      val whole = count >= 1 && count % 1.0 == 0.0
-      require(count == Double.POSITIVE_INFINITY || whole && count <= Int.MAX_VALUE) {
-        "repeatCount must be a whole number of at least 1, or Infinity, but was $count."
+      val whole = count >= 1 && count <= Int.MAX_VALUE && count % 1.0 == 0.0
+      require(count == Double.POSITIVE_INFINITY || whole) {
+        "repeatCount must be a whole number from 1 to ${Int.MAX_VALUE}, or Infinity, but was $count."
       }
       if (count == 1.0 && !autoreverses) return ONCE
       return AnimationRepetition(count, autoreverses)

@@ -3,6 +3,7 @@ import { it } from 'nitro-ui-harness'
 import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareAnimatorCompletion } from './animatorCompletion'
+import { prepareAnimatorRepeat } from './animatorRepeat'
 import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
@@ -30,6 +31,7 @@ export function registerSuite(nonce: string) {
     })],
     ['memoized-rerender', prepareMemoizedRerender],
     ['animator-completion', prepareAnimatorCompletion],
+    ['animator-repeat', prepareAnimatorRepeat],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {

@@ -80,8 +80,11 @@ struct AnimationRepetition {
 
   init(_ options: AnimationOptions?) throws {
     let count = options?.repeatCount ?? 1
-    guard count == .infinity || (count >= 1 && count.rounded() == count) else {
-      throw RuntimeError("repeatCount must be a whole number of at least 1, or Infinity, but was \(count).")
+    // Android counts plays in an Int32, so both platforms take the same counts.
+    let limit = Int32.max
+    let whole = count >= 1 && count <= Double(limit) && count.rounded() == count
+    guard count == .infinity || whole else {
+      throw RuntimeError("repeatCount must be a whole number from 1 to \(limit), or Infinity, but was \(count).")
     }
     self.init(count: count, autoreverses: options?.autoreverses ?? false)
   }
