@@ -22,7 +22,6 @@ target_sources(NitroUICore PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_double.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAnimationFrameSchedulerSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridLinkingSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridPlatformSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridTimersSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPlatformOS.cpp"

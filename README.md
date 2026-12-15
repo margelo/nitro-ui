@@ -2,7 +2,7 @@
   <a href="https://nitro-ui.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-banner-dark.png">
-      <img alt="nitroUI: the native React we always wanted." src=".github/assets/readme-banner-light.png">
+      <img alt="NitroUI: the native React we always wanted." src=".github/assets/readme-banner-light.png">
     </picture>
   </a>
 </p>

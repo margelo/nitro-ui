@@ -10,6 +10,7 @@ export interface FetchOptions {
   method?: FetchMethod
   headers?: HeadersInit
   body?: RequestBody
+  credentials?: 'omit' | 'same-origin' | 'include'
 }
 
 function requestMethod(value: FetchMethod): RequestMethod {
@@ -25,6 +26,7 @@ function requestOptions(init: FetchOptions): RequestOptions {
   if (init.method !== undefined) options.method = requestMethod(init.method)
   if (init.headers !== undefined) options.headers = requestHeaderFields(init.headers)
   options.body = init.body
+  if (init.credentials === 'omit') options.handleCookies = false
   return options
 }
 

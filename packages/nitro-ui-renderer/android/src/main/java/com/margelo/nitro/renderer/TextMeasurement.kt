@@ -18,16 +18,12 @@ internal fun textMeasure(label: TextView): LayoutNode.Measure =
     val measuredWidth = label.measuredWidth / density
     val measuredHeight = label.measuredHeight / density
     label.setPadding(left, top, right, bottom)
-    val rawWidth = measuredWidth.toRawBits()
-    val widthBits = rawWidth.toLong()
-    val rawHeight = measuredHeight.toRawBits()
-    val heightBits = rawHeight.toLong() and 0xffffffffL
-    (widthBits shl 32) or heightBits
+    LayoutNode.measuredSize(measuredWidth, measuredHeight)
   }
 
 private fun measureSpec(value: Float, mode: Int, density: Float): Int {
   val pixels: Int
-  if (mode == 0) pixels = 0
+  if (mode == LayoutNode.MEASURE_UNDEFINED) pixels = 0
   else {
     val rounded = kotlin.math.ceil(value * density)
     val integer = rounded.toInt()
@@ -35,8 +31,8 @@ private fun measureSpec(value: Float, mode: Int, density: Float): Int {
   }
   val androidMode =
     when (mode) {
-      0 -> View.MeasureSpec.UNSPECIFIED
-      1 -> View.MeasureSpec.EXACTLY
+      LayoutNode.MEASURE_UNDEFINED -> View.MeasureSpec.UNSPECIFIED
+      LayoutNode.MEASURE_EXACTLY -> View.MeasureSpec.EXACTLY
       else -> View.MeasureSpec.AT_MOST
     }
   return View.MeasureSpec.makeMeasureSpec(pixels, androidMode)

@@ -1,7 +1,6 @@
 internal import Foundation
 internal import NitroModules
 internal import UIKit
-internal import NitroLayout
 
 final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInputSpec {
   typealias AllowedChildrenType = Never
@@ -53,7 +52,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     set {
       guard view.placeholder != newValue else { return }
       view.placeholder = newValue
-      invalidateLayout()
+      contentSizeChanged()
     }
   }
 
@@ -74,7 +73,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     compositionStartText = nil
     replaceText(text: text)
     lastChange = Self.getChange(for: view)
-    invalidateLayout()
+    contentSizeChanged()
   }
 
   func setOnBeforeTextChange(callback: (any Callback<TextInputEdit, String>)?) throws {
@@ -180,8 +179,8 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     return ListenerSubscription(remove: remove)
   }
 
-  private func invalidateLayout() {
-    NLMarkDirty(layoutNode.ref)
+  private func contentSizeChanged() {
+    invalidateLayout()
     let currentListeners = Array(layoutListeners.values)
     for listener in currentListeners {
       do {
@@ -223,7 +222,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       emit(change, to: selectionListeners)
     }
     if change.text != previousChange.text {
-      invalidateLayout()
+      contentSizeChanged()
     }
     if view.markedTextRange == nil, let pendingText {
       do {
