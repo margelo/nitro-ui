@@ -1,0 +1,5 @@
+#!/bin/bash
+if [ "$1" = devices ]; then cat "$FAKE_DIR/adb-devices.txt"; exit 0; fi
+if [ "$1" = -s ] && [ "$3" = shell ]; then cat "$FAKE_DIR/model-$2.txt"; exit $?; fi
+echo "unexpected adb $*" >&2
+exit 1

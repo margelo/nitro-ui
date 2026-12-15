@@ -1,0 +1,5 @@
+#!/bin/bash
+if [ "$1" = devicectl ]; then cat "$FAKE_DIR/devicectl.json"; exit 0; fi
+if [ "$1" = simctl ]; then cat "$FAKE_DIR/simctl.json"; exit 0; fi
+echo "unexpected xcrun $*" >&2
+exit 1
