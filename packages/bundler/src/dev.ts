@@ -169,11 +169,23 @@ function requestPlatform(url: URL) {
   return undefined
 }
 
+function listen<Server>(start: () => Server): Server {
+  try {
+    return start()
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'EADDRINUSE') {
+      console.error(`Port ${devServerPort} is already in use. Stop the process that uses it, or set NITRO_DEV_SERVER_URL to use another port, such as http://localhost:${devServerPort + 1}.`)
+      process.exit(1)
+    }
+    throw error
+  }
+}
+
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
 
-const server = serve<Client>({
+const server = listen(() => serve<Client>({
   port: devServerPort,
   async fetch(request, server) {
     const url = new URL(request.url)
@@ -268,7 +280,7 @@ const server = serve<Client>({
       await engine.removeClient(socket.data.id)
     },
   },
-})
+}))
 
 const advertisement = process.platform === 'darwin'
   ? Bun.spawn(['dns-sd', '-R', basename(project), '_nitroui._tcp', 'local.', String(devServerPort)], {
