@@ -7,11 +7,13 @@ import { run } from '../packages/nitro-ui-cli/src/run'
 const root = resolve(import.meta.dir, '..')
 const repository = 'margelo/nitro-ui'
 const url = `https://github.com/${repository}`
-const sections = ['Breaking changes', 'Features', 'Fixes', 'Performance', 'Documentation', 'Other changes'] as const
+const sections = ['Breaking changes', 'Features', 'Fixes', 'Performance', 'Other changes'] as const
 type Section = typeof sections[number]
 const types = new Map<string, Section>([
-  ['feat', 'Features'], ['fix', 'Fixes'], ['perf', 'Performance'], ['docs', 'Documentation'],
+  ['feat', 'Features'], ['fix', 'Fixes'], ['perf', 'Performance'],
 ])
+// Commits with one of these as their type or area don't change the SDK that apps install, so the notes leave them out.
+const omitted = new Set(['chore', 'ci', 'docs', 'release', 'test', 'triage'])
 
 function git(...args: string[]): string {
   const output = execFileSync('git', args, { cwd: root, encoding: 'utf8' })
@@ -42,7 +44,10 @@ export async function releaseNotes(version: string) {
     const header = /^(\w+)(?:\(([^)]+)\))?(!)?: (.+)$/.exec(subject)
     if (header === null) continue
     const [, type, scope, breaking, description] = header
-    if (type === undefined || type === 'chore' || description === undefined) continue
+    if (type === undefined || description === undefined) continue
+    // A scope like `renderer/list` lists the commit under a List subarea of Renderer.
+    const [areaScope, subareaScope] = scope?.split('/', 2) ?? []
+    if (omitted.has(type) || (areaScope !== undefined && omitted.has(areaScope))) continue
     const footer = /^BREAKING[ -]CHANGE: ([\s\S]*?)(?=^(?:[\w-]+|BREAKING CHANGE)(?:: | #)|(?![\s\S]))/m.exec(body)
     const detail = footer?.[1]?.trim()
     const section = breaking !== undefined || footer !== null ? 'Breaking changes' : types.get(type) ?? 'Other changes'
@@ -50,8 +55,6 @@ export async function releaseNotes(version: string) {
     const summary = description.replace(/ \(#\d+\)$/, '')
     const shortSha = sha.slice(0, 7)
     const link = pr === null ? `[${shortSha}](${url}/commit/${sha})` : `[#${pr[1]}](${url}/pull/${pr[1]})`
-    // A scope like `renderer/list` lists the commit under a List subarea of Renderer.
-    const [areaScope, subareaScope] = scope?.split('/', 2) ?? []
     const indent = subareaScope === undefined ? '  ' : '    '
     let line = `${indent}- ${summary} (${link})`
     if (detail) {

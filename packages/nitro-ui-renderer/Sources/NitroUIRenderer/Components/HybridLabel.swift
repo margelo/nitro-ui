@@ -72,7 +72,7 @@ final class HybridLabel: HybridLabelSpec {
       case .label:
         view.text = newValue
         needsTextUpdate = true
-        NLMarkDirty(layoutNode.ref)
+        layoutNode.markDirty()
       case .coreText:
         guard let lineStyle else {
           // The first afterUpdate() creates the style and shows the line.
@@ -151,7 +151,7 @@ final class HybridLabel: HybridLabelSpec {
       view.numberOfLines = lines
       view.lineBreakMode = paragraph.lineBreakMode
       view.attributedText = attributedText
-      NLMarkDirty(layoutNode.ref)
+      layoutNode.markDirty()
     case .coreText:
       let style = TextLine.Style(font: resolvedFont,
                                  color: textColor.cgColor,
@@ -171,6 +171,6 @@ final class HybridLabel: HybridLabelSpec {
     let size = line?.size(displayScale: view.displayScale) ?? .zero
     guard size != lineSize else { return }
     lineSize = size
-    NLMarkDirty(layoutNode.ref)
+    layoutNode.markDirty()
   }
 }

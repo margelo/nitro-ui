@@ -10,7 +10,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import android.widget.ImageView
+import android.widget.ScrollView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
+import kotlin.math.roundToInt
 
 class BenchmarkSnapshot : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -23,6 +25,11 @@ class BenchmarkSnapshot : BroadcastReceiver() {
       }
       val count = intent.getIntExtra("image-cache-count", 0)
       if (visibleImagesMatch(color, count)) resultData = "ready"
+      return
+    }
+    val contentHeight = intent.getIntExtra("scroll-content-height", 0)
+    if (contentHeight > 0) {
+      if (scrollContentMatches(contentHeight)) resultData = "ready"
       return
     }
 
@@ -57,5 +64,28 @@ class BenchmarkSnapshot : BroadcastReceiver() {
       return true
     }
     return matches(root) && count == expectedCount
+  }
+
+  /** Whether the one visible scroll view scrolls over content of this height, in density-independent pixels. */
+  private fun scrollContentMatches(expectedHeight: Int): Boolean {
+    val windows = WindowInspector.getGlobalWindowViews()
+    val root = windows.singleOrNull { it.hasWindowFocus() } ?: return false
+    val scrollViews = ArrayList<ScrollView>()
+    fun collect(view: View) {
+      if (!view.isShown) return
+      if (view is ScrollView) scrollViews.add(view)
+      if (view is ViewGroup) {
+        for (index in 0 until view.childCount) {
+          val child = view.getChildAt(index)
+          collect(child)
+        }
+      }
+    }
+    collect(root)
+    val scroll = scrollViews.singleOrNull() ?: return false
+    // A ScrollView takes its scroll range from the height its only child was laid out with.
+    val content = scroll.getChildAt(0) ?: return false
+    val density = scroll.resources.displayMetrics.density
+    return content.height == (expectedHeight * density).roundToInt()
   }
 }

@@ -1,6 +1,6 @@
 # NitroUI CLI
 
-Prepare, build, and run NitroUI apps. Application components and `registerApp` come from `nitro-ui-renderer`. Install Bun on an Apple Silicon Mac or an x86-64 Linux or Windows host. Linux and Windows support Android builds. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
+Prepare, build, and run NitroUI apps. Application components and `registerApp` come from `nitro-ui-renderer`. Install Bun on a Mac or an x86-64 Linux or Windows host. iOS builds need an Apple Silicon Mac; Intel Macs, Linux and Windows support Android builds. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
 
 ```sh
 bunx create-nitro-ui@latest MyApp
@@ -25,7 +25,7 @@ The package includes the [guides](https://nitro-ui.com/docs) as Markdown in `doc
 - `ios/` is your permanent Xcode project. Check it into Git. Edit delegates, signing, capabilities, bundle identifiers, versions and targets here. Ordinary app-native Swift code can live alongside `AppDelegate.swift`.
 - `android/` is your permanent Gradle project. Its Activity, manifest, application ID, signing, variants and dependencies belong to the app. It applies the SDK-owned `com.margelo.nitroui` Gradle plugin.
 - `Modules/` contains local Nitro modules with TypeScript specs, Swift implementations and Kotlin implementations.
-- `app.json` selects the JavaScript entry, native build target, module locations and optional native layout provider. Set `layoutEngine` to an installed provider’s package name and rebuild to switch engines. [Layout provider contract](../nitro-ui-layout/README.md) The [React Compiler](https://react.dev/learn/react-compiler) runs on the app's own code in every build and in `nitro-ui test`. Set `reactCompiler` to `false` to turn it off.
+- `app.json` selects the JavaScript entry, native build target, module locations and optional native layout provider. Set `layoutEngine` to an installed provider’s package name and rebuild to switch engines. [Layout provider contract](../nitro-ui-layout/README.md) The [React Compiler](https://react.dev/learn/react-compiler) runs on the app's own code in every build and in `nitro-ui test`. Set `reactCompiler` to `false` to turn it off. Every build makes React keep one compiler memo cache per component instead of copying it before each render, which is what React's `enableNoCloningMemoCache` flag does. A render that React discards, for example one that suspended, leaves the values it memoized in that cache.
 - `tsconfig.json` extends this package's application configuration.
 
 The CLI creates the initial native projects once through the starter. Preparation never rewrites `ios/`, `android/` or your module implementations. `.nitro/` contains disposable build settings, Swift package wrapper manifests, registration glue and directory links. Keep it out of version control.
