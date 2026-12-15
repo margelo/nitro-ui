@@ -210,6 +210,7 @@ mock.module('nitro-ui-core', () => ({ Platform: { OS: 'android' } }))
 const { createNitroRenderer } = await import('../src/NitroRendererHostConfig')
 const { RootProviders } = await import('../src/testing')
 const { Text } = await import('../src/components/Text')
+const { View } = await import('../src/components/View')
 const { List } = await import('../src/components/List/List')
 const { ListDataSource } = await import('../src/components/List/ListDataSource')
 
@@ -262,4 +263,4 @@ function listView(): FakeListView {
 beforeEach(() => { created.length = 0 })
 
 
-export { FakeView, FakeListView, List, ListDataSource, Text, created, fakeView, listView, mount, texts }
+export { FakeView, FakeListView, List, ListDataSource, Text, View, created, fakeView, listView, mount, texts }
