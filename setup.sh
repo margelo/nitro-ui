@@ -1,0 +1,1 @@
+bun install --frozen-lockfile --ignore-scripts > "$EVIDENCE_DIR/install.log" 2>&1 || (tail -30 "$EVIDENCE_DIR/install.log"; exit 1)

@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/prEntryChunk.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" 2>&1 | tail -40; bun test test/staticFramework.test.ts 2>&1 | tail -15
