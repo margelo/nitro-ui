@@ -158,7 +158,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "export PATH=\"$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nbun \"$SRCROOT/../../packages/nitro-ui-cli/src/cli.ts\" bundle --root \"$SRCROOT\" --entry src/index.tsx --xcode\n";
+			shellScript = "export PATH=\"$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nbun --no-env-file \"$SRCROOT/../../packages/nitro-ui-cli/src/cli.ts\" bundle --root \"$SRCROOT\" --entry src/index.tsx --xcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

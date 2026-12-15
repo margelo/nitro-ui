@@ -1,6 +1,6 @@
 {
   "ios": {
-    "version": 2,
+    "version": 3,
     "migrations": [
       {
         "version": 1,
@@ -11,6 +11,11 @@
         "version": 2,
         "file": "upgrades/2-nitro-ui.md",
         "summary": "Update the iOS host to use the NitroUI SDK."
+      },
+      {
+        "version": 3,
+        "file": "upgrades/3-env-files.md",
+        "summary": "Stop Bun from loading .env files in the JavaScript build phase."
       }
     ]
   },

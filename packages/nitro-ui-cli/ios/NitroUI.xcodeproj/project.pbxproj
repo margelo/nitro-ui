@@ -159,7 +159,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"$NITRO_BUN_BINARY\" \"$NITRO_CLI_PATH\" bundle --root \"$NITRO_PROJECT_ROOT\" --xcode\n";
+			shellScript = "\"$NITRO_BUN_BINARY\" --no-env-file \"$NITRO_CLI_PATH\" bundle --root \"$NITRO_PROJECT_ROOT\" --xcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

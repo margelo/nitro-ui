@@ -129,8 +129,9 @@ class NitroUIAppPlugin : Plugin<Project> {
           val assets = task.outputDirectory.get().asFile
           val images = task.imageDirectory.get().asFile
           val destination = File(assets, "main.js")
+          // NitroUI reads the .env files of each build mode itself.
           val arguments = mutableListOf(
-            cliFile.absolutePath, "bundle", "--root", applicationRoot.absolutePath,
+            "--no-env-file", cliFile.absolutePath, "bundle", "--root", applicationRoot.absolutePath,
             "--output", destination.absolutePath, "--android-assets-dir", images.absolutePath, "--platform", "android",
           )
           if (production) {

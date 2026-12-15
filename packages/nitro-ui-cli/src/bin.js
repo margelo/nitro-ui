@@ -1,4 +1,5 @@
-#!/usr/bin/env bun
+#!/usr/bin/env -S bun --no-env-file
+// NitroUI reads the .env files of each build mode itself.
 
 if (process.versions.bun) {
   await import('./cli.ts')

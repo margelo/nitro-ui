@@ -5,8 +5,9 @@ import { packageDirectory } from './packageDirectory'
 export async function start(root: string): Promise<void> {
   const config = await readAppConfig(root)
   const bundler = packageDirectory('nitro-ui-bundler', resolve(import.meta.dir, '..'))
+  // NitroUI reads the .env files of each build mode itself.
   const server = Bun.spawn([
-    process.execPath, join(bundler, 'src/dev.ts'), resolve(root, config.entry),
+    process.execPath, '--no-env-file', join(bundler, 'src/dev.ts'), resolve(root, config.entry),
     '--ios-project', resolve(root, config.ios.project),
     '--ios-scheme', config.ios.scheme,
     '--react-compiler', String(config.reactCompiler),
