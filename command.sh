@@ -1,0 +1,1 @@
+bash ft_run.sh
