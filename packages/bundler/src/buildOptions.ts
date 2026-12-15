@@ -6,6 +6,7 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
+import { shareMemoCache } from './shareMemoCache'
 
 // Selects React's development or production build.
 function define(mode: BundleMode) {
@@ -35,7 +36,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, shareMemoCache(), removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       conditionNames: ['nitro-ui'],
