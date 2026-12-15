@@ -26,15 +26,15 @@ export type { KeyboardGeometry, KeyboardLayoutProps, KeyboardStyleProps }
  */
 export function useKeyboardLayout(layout: (keyboard: KeyboardGeometry) => KeyboardLayoutProps): KeyboardLayoutProps {
   const controller = useRootContext()
-  const renderer = useContext(RendererContext)
-  if (renderer === undefined) {
+  const flushLayout = useContext(RendererContext)?.flushLayout
+  if (flushLayout === undefined) {
     throw new Error('useKeyboardLayout must be used inside a NitroUI root created by renderRoot().')
   }
   // Results of this hook share a key, and results of other hooks have their own, so several can go into one prop.
   const [key] = useState(() => Symbol('useKeyboardLayout'))
   // A new function makes new props, so the views get it even where the props around them are memoized.
   return useMemo(() => {
-    const follower = keyboardFollower(controller, renderer.flushLayout)
+    const follower = keyboardFollower(controller, flushLayout)
     return new KeyboardLayoutBinding(follower, layout, key).props()
-  }, [controller, renderer, layout, key])
+  }, [controller, flushLayout, layout, key])
 }

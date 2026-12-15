@@ -19,7 +19,6 @@ const keyboardStyleKeys = [
   'scale',
   'scaleX',
   'scaleY',
-  'scaleZ',
   'rotate',
   'cornerRadius',
   'borderColor',
