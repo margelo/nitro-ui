@@ -26,7 +26,7 @@ internal class FetchRequest(
   private var result: Promise<HybridResponseSpec>?,
   private val contentResolver: ContentResolver,
 ) : UrlRequest.Callback(), AutoCloseable {
-  private var authorizedRequest: RequestData? = null
+  private var credentialedRequest: RequestData? = null
   private var cancellation: HybridFetchCancellation? = null
   private var redirectCount = 0
   private val handler = createMainHandler()
@@ -97,7 +97,7 @@ internal class FetchRequest(
 
   private fun startRequest(engine: CronetEngine, url: String, data: RequestData) {
     if (terminal.get()) return
-    if (data.headers.keys.any { it.equals("Authorization", ignoreCase = true) }) authorizedRequest = data
+    if (data.headers.keys.any { it.lowercase(Locale.ROOT) in credentialHeaders }) credentialedRequest = data
     val builder = engine.newUrlRequestBuilder(url, this, CronetTransport.directExecutor)
     builder.allowDirectExecutor()
     builder.setHttpMethod(data.method.stringValue)
@@ -140,28 +140,28 @@ internal class FetchRequest(
       request.cancel()
       return
     }
-    val current = authorizedRequest
+    val current = credentialedRequest
     if (current != null) {
       val next = current.redirected(info.httpStatusCode)
       val source = originOf(info.url)
       val destination = originOf(newLocationUrl)
       if (source == null || source != destination) {
         // Cronet cannot remove an individual request header in followRedirect().
-        val headers = next.headers.filterKeys { !it.equals("Authorization", ignoreCase = true) }
+        val headers = next.headers.filterKeys { it.lowercase(Locale.ROOT) !in credentialHeaders }
         val redirected = next.copy(headers = headers)
-        authorizedRequest = null
+        credentialedRequest = null
         this.request = null
         request.cancel()
         CronetTransport.start({ engine -> startRequest(engine, newLocationUrl, redirected) }, ::fail)
         return
       }
-      authorizedRequest = next
+      credentialedRequest = next
     }
     request.followRedirect()
   }
 
   override fun onResponseStarted(request: UrlRequest, info: UrlResponseInfo) {
-    authorizedRequest = null
+    credentialedRequest = null
     // Reads the body right away, as URLSession does, so an unread body does not hold its pooled connection.
     try {
       bytes = ResponseBytes.forResponse(info)
@@ -344,6 +344,9 @@ internal class FetchRequest(
 }
 
 private const val STREAM_BUFFER_LIMIT = 1024 * 1024
+
+/** Removed from requests that a redirect sends to another origin. */
+private val credentialHeaders = setOf("authorization", "cookie")
 
 private data class RequestData(
   val method: RequestMethod,

@@ -214,13 +214,23 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.ellipsizeMode = ellipsizeMode
   }
 
+  public final func getIosRenderer() -> IOSTextRenderer {
+    let value = __implementation.iosRenderer
+    return value
+  }
+
+  public final func getLineCount() -> Double {
+    let value = __implementation.lineCount
+    return value
+  }
+
   // Methods
 
   // Constructor
 
-  public class func constructor() -> bridge.Result_void_ {
+  public class func constructor(iosRenderer: IOSTextRenderer?) -> bridge.Result_void_ {
     do {
-      let value = try HybridLabel()
+      let value = try HybridLabel(iosRenderer: iosRenderer)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

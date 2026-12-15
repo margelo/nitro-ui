@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "classes": {
+    "Linking": {
+      "android": {
+        "implementation": {
+          "className": "HybridLinking"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridLinking"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}
