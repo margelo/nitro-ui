@@ -10,6 +10,10 @@
 #include <NitroUIRenderer/private/JBoxShadowOptions.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -66,9 +70,9 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JLinearGradientOptions> /* gradient */)>("setBackgroundGradient");
     __method(_javaPart, CxxPart::getClass(), gradient);
   }
-  void JHybridContainerViewSpec::setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JBoxShadowOptions>> /* shadows */)>("setBoxShadows");
-    __method(_javaPart, CxxPart::getClass(), shadows);
+  void JHybridContainerViewSpec::setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows, const jni::local_ref<JOptional<jni::JBoolean>>& renderEffectOnAndroid) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JBoxShadowOptions>> /* shadows */, jni::alias_ref<JOptional<jni::JBoolean>> /* renderEffectOnAndroid */)>("setBoxShadows");
+    __method(_javaPart, CxxPart::getClass(), shadows, renderEffectOnAndroid);
   }
 
 } // namespace margelo::nitro::renderer

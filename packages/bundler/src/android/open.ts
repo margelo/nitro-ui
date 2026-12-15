@@ -1,21 +1,21 @@
 import { spawn } from 'bun'
-import { dirname, join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import { run } from '../run'
 
 let session: AbortController | undefined
 
-export function buildAndOpenAndroid(entry: string, signal: AbortSignal) {
-  return startAndroid(entry, signal, true)
+export function buildAndOpenAndroid(root: string, signal: AbortSignal) {
+  return startAndroid(root, signal, true)
 }
 
 /** Launches the installed app without building or reinstalling it. */
-export function openAndroid(entry: string, signal: AbortSignal) {
-  return startAndroid(entry, signal, false)
+export function openAndroid(root: string, signal: AbortSignal) {
+  return startAndroid(root, signal, false)
 }
 
-async function startAndroid(entry: string, signal: AbortSignal, build: boolean) {
+async function startAndroid(root: string, signal: AbortSignal, build: boolean) {
   const adb = Bun.which('adb')
   if (adb == null) throw new Error('Add the Android SDK platform-tools directory to PATH so the dev server can run adb.')
   // After its header, `adb devices` prints one "<serial>\t<state>" line per device.
@@ -27,7 +27,6 @@ async function startAndroid(entry: string, signal: AbortSignal, build: boolean) 
   if (serial == null) throw new Error('Connect an Android device or start an emulator first.')
   const model = (await run([adb, '-s', serial, 'shell', 'getprop', 'ro.product.model'], { signal })).trim()
 
-  const root = dirname(dirname(resolve(entry)))
   console.log(build ? `Building for ${model}…` : `Opening on ${model}…`)
   // The CLI's Android build installs and opens the app.
   const command = [join(root, 'node_modules', '.bin', 'nitro-ui'), 'android', '--device', serial]

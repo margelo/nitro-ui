@@ -2,7 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { inlinePlatform, nativeAssets, reactCompiler, SourceMaps, type BundlePlatform, type DevServerAssets } from 'nitro-ui-bundler/internal'
+import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, shareMemoCache, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -79,6 +79,8 @@ export type HarnessServerOptions = {
   files: TestFile[]
   /** Runs the React Compiler on the test files, as the app's own build does. */
   reactCompiler: boolean
+  /** The app's bundler plugins from app.json, resolved from `root`. */
+  plugins: PluginEntry[]
   /** Defaults to a free port. */
   port?: number
 }
@@ -118,12 +120,16 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
   const output = await build({
     input: entryId,
     plugins: [
-      entryPlugin(options.files), inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets }),
-      ...(options.reactCompiler ? [reactCompiler()] : []),
+      entryPlugin(options.files), appPlugins({ root: options.root, entries: options.plugins }, options.platform, 'development'),
+      inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets }),
+      ...(options.reactCompiler ? [reactCompiler({ development: true })] : []), shareMemoCache(),
     ],
     platform: 'neutral',
-    resolve: { mainFields: ['module', 'main'] },
-    transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
+    resolve: { conditionNames: ['nitro-ui'], mainFields: ['module', 'main'] },
+    transform: {
+      define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' },
+      jsx: { runtime: 'automatic', development: true },
+    },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)

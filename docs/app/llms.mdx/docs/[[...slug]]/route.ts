@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { siteUrl } from '@/components/site/site-config'
 import { pageMarkdown } from '@/llms'
 import { source } from '@/source'
 
@@ -15,5 +16,10 @@ export async function GET(_request: Request, { params }: RouteContext<'/llms.mdx
   const { slug } = await params
   const page = source.getPage(slug)
   if (page === undefined) notFound()
-  return new Response(await pageMarkdown(page), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } })
+  return new Response(await pageMarkdown(page), {
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      Link: `<${siteUrl}${page.url}>; rel="canonical"`,
+    },
+  })
 }

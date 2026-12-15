@@ -74,9 +74,11 @@ namespace margelo::nitro::renderer {
     void setNumberOfLines(double numberOfLines);
     ::NitroUIRenderer::EllipsizeMode getEllipsizeMode();
     void setEllipsizeMode(::NitroUIRenderer::EllipsizeMode ellipsizeMode);
+    ::NitroUIRenderer::IOSTextRenderer getIosRenderer();
+    double getLineCount();
     // Methods
     // Constructor
-    static ::NitroUIRenderer::HybridLabelSpec_cxx constructor();
+    static ::NitroUIRenderer::HybridLabelSpec_cxx constructor(const swift::Optional<::NitroUIRenderer::IOSTextRenderer>& iosRenderer);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -50,6 +50,12 @@ abstract class HybridImageViewSpec: HybridViewSpec(), NativeImageView {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var androidEnableHardwareBitmap: Boolean?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var recyclingKey: String?
 
   // Methods

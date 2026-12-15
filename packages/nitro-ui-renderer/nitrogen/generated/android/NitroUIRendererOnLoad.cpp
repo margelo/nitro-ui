@@ -37,6 +37,7 @@
 #include <NitroUIRenderer/private/JHybridKeyboardSpec.hpp>
 #include <NitroUIRenderer/private/JHybridLabelSpec.hpp>
 #include <NitroUIRenderer/private/JHybridListViewSpec.hpp>
+#include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
 #include <NitroUIRenderer/private/JCallback_void_Callback_void___.hpp>
 #include <NitroUIRenderer/private/JHybridMaskedViewSpec.hpp>
@@ -82,6 +83,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridKeyboardSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridListViewSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_void_ScrollEvent::registerNatives();
     margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::registerNatives();
     margelo::nitro::renderer::JCallback_void_Callback_void___::registerNatives();
     margelo::nitro::renderer::JHybridMaskedViewSpec::CxxPart::registerNatives();
