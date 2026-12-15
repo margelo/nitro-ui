@@ -7,6 +7,8 @@ export interface RendererContextValue {
   flushSync(update: () => void): void
   /** Runs native layout immediately for a keyboard keyframe. */
   flushLayout?(): void
+  /** Observes completed renderer layout passes. */
+  addLayoutListener?(listener: () => void): () => void
 }
 
 /**

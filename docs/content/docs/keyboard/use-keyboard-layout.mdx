@@ -3,7 +3,7 @@ title: useKeyboardLayout
 description: Move and restyle a view with the keyboard along a path you define.
 ---
 
-To decide how a view moves and looks while the keyboard opens and closes, use the `useKeyboardLayout` hook. Pass a function from the keyboard's height to the props that depend on it, and spread the result into the view's `layout`, its `style`, or both.
+To decide how a view moves and looks while the keyboard opens and closes, use the `useKeyboardLayout` hook. Pass a function from the keyboard's height to the props that depend on it, and spread the result into the view's `layout`, its `style`, or both. [`KeyboardAvoidingView`](/docs/keyboard/keyboard-avoiding-view) is built on it.
 
 The function receives `height`, how far the docked keyboard reaches above the bottom edge of the screen in points, and `targetHeight`, the height the keyboard is moving to.
 
