@@ -62,7 +62,7 @@ export async function buildAndroidApp(options: {
   const uppercase = firstLetter.toUpperCase()
   const remainder = selectedVariant.slice(1)
   const capitalized = uppercase + remainder
-  const wrapper = join(project, 'gradlew')
+  const wrapper = join(project, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')
   const command = [wrapper, `:${config.android.module}:record${capitalized}NitroUIApk`]
   if (selectedAbi !== undefined) command.push(`-PnitroUIAbis=${selectedAbi}`)
   if (build) await run(command, project)

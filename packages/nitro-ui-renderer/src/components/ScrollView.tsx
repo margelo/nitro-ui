@@ -1,3 +1,6 @@
+import { useImperativeHandle, type RefAttributes } from "react";
+import type { ScrollEvent } from "../specs/ScrollEvent";
+import { useOnScroll } from "../hooks/useOnScroll";
 import type { LayoutStyleProps } from "../types/LayoutStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
@@ -7,7 +10,9 @@ import type { SharedViewProps } from "./View";
 
 export type { ContentInsetAdjustmentBehavior };
 
-export interface ScrollViewProps extends SharedViewProps {
+export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollViewHybrid> {
+  /** Called when the native content offset changes. */
+  onScroll?: (event: ScrollEvent) => void;
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
   showsVerticalScrollIndicator?: boolean;
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
@@ -49,9 +54,16 @@ const defaultLayout: LayoutStyleProps = {
   flex: 1,
   overflow: "scroll",
 };
-export function ScrollView({layout, ...props}: ScrollViewProps) {
+export function ScrollView({ layout, onScroll, ref, ...props }: ScrollViewProps) {
+  const nativeRef = useOnScroll<ScrollViewHybrid>(onScroll);
+  useImperativeHandle(ref, () => {
+    const view = nativeRef.current;
+    if (view === null) throw new Error("ScrollView native view is not mounted.");
+    return view;
+  }, [nativeRef]);
   return (
     <ScrollViewHostComponent
+      ref={nativeRef}
       layout={{
         ...defaultLayout,
         ...layout,

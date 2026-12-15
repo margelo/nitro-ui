@@ -15,6 +15,7 @@
 #include <NitroUIRenderer/private/JFontWeight.hpp>
 #include <NitroUIRenderer/private/JTextAlignment.hpp>
 #include <NitroUIRenderer/private/JEllipsizeMode.hpp>
+#include <NitroUIRenderer/private/JIOSTextRenderer.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -22,9 +23,9 @@ namespace margelo::nitro::renderer {
 
   JHybridLabelSpec::~JHybridLabelSpec() = default;
 
-  std::shared_ptr<JHybridLabelSpec> JHybridLabelSpec::constructor() {
-    static const auto __method = JHybridLabelSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridLabelSpecJavaPart>()>("constructor_cxx");
-    auto __result = __method(JHybridLabelSpec::JavaPart::javaClassStatic());
+  std::shared_ptr<JHybridLabelSpec> JHybridLabelSpec::constructor(const jni::local_ref<JOptional<JIOSTextRenderer>>& iosRenderer) {
+    static const auto __method = JHybridLabelSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridLabelSpecJavaPart>(jni::alias_ref<JOptional<JIOSTextRenderer>> /* iosRenderer */)>("constructor_cxx");
+    auto __result = __method(JHybridLabelSpec::JavaPart::javaClassStatic(), iosRenderer);
     return JNIConverter<std::shared_ptr<JHybridLabelSpec>, jni::local_ref<JHybridLabelSpecJavaPart>>::fromJNI(__result);
   }
 
@@ -39,6 +40,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("textAlign", &JHybridLabelSpec::getTextAlign, &JHybridLabelSpec::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &JHybridLabelSpec::getNumberOfLines, &JHybridLabelSpec::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &JHybridLabelSpec::getEllipsizeMode, &JHybridLabelSpec::setEllipsizeMode);
+      clazz.registerHybridProperty("iosRenderer", &JHybridLabelSpec::getIosRenderer);
+      clazz.registerHybridProperty("lineCount", &JHybridLabelSpec::getLineCount);
       clazz.registerHybridConstructor(&JHybridLabelSpec::constructor);
     });
     return hybridClass;
@@ -158,6 +161,16 @@ namespace margelo::nitro::renderer {
   void JHybridLabelSpec::setEllipsizeMode(const jni::local_ref<JEllipsizeMode>& ellipsizeMode) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JEllipsizeMode> /* ellipsizeMode */)>("setEllipsizeMode");
     __method(_javaPart, CxxPart::getClass(), ellipsizeMode);
+  }
+  jni::local_ref<JIOSTextRenderer> JHybridLabelSpec::getIosRenderer() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JIOSTextRenderer>()>("getIosRenderer");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jdouble JHybridLabelSpec::getLineCount() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getLineCount");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
   }
 
   // Methods

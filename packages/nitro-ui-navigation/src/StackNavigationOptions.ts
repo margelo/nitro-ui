@@ -1,6 +1,7 @@
 import type { ColorValue } from 'nitro-ui-renderer'
 import type { createStackNavigator } from './createStackNavigator'
 import type { SharedElement } from './SharedElement'
+import type { AndroidBackTransition } from './specs/AndroidBackTransition'
 import type { ScreenPresentation } from './specs/NavigationScreen.nitro'
 
 /** Screen options accepted by {@link createStackNavigator}. */
@@ -9,6 +10,8 @@ export interface StackNavigationOptions {
   headerShown?: boolean
   /** Handles Android system Back while this screen is focused, including the first screen in a stack. */
   onAndroidBackPress?: () => void
+  /** Interpolates the predictive back transition for a screen on Android 14+. */
+  androidBackTransition?: AndroidBackTransition
   /** The native navigation bar title. Defaults to the route name. */
   title?: string
   /** The color of the native navigation bar title and back button. Defaults to the system color, which follows light and dark mode. */

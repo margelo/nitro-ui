@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: { default: siteName, template: `%s | ${siteName}` },
   description: siteDescription,
   applicationName: siteName,
+  icons: { icon: { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' } },
 }
 
 /** The browser chrome in the page colour, cream or dark brown. */

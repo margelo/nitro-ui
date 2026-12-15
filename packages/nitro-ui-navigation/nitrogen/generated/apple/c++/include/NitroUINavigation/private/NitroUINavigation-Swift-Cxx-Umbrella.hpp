@@ -6,12 +6,13 @@
 ///
 
 #pragma once
-// TODO: Remove once the minimum supported Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// TODO: Remove once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
 // Works around https://github.com/swiftlang/swift/issues/93289: NitroUINavigation-Swift.h calls hidden
 // Swift metadata accessors, so call the exported functions in NitroUINavigation+ForeignTypeMetadata.swift
 // instead. Must precede every -Swift.h include.
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
+#pragma redefine_extname $sSo7margeloO5nitroO00149Callback__cxxLRef__cxxConstNitroUINavigationAndroidBackTransitionInputNitroUINavigationAndroidBackTransitionFrame_kbBFCcaIHfaEpubGFaGcCbxIjlakABaadAcVMa _nitro_NitroUINavigation_metadata_Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput
 #pragma redefine_extname $sSo7margeloO5nitroO0031CallbackVoid_dCJJcaCjargEexqtbgVMa _nitro_NitroUINavigation_metadata_Callback_void
 #pragma clang diagnostic pop
 // Private C++ implementation includes. Never import this umbrella from Swift.
@@ -50,12 +51,19 @@
 #include <NitroUINavigation/private/HybridNavigationScreenSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/ScreenPresentation-Swift.hpp>
+#include <NitroUINavigation/private/AndroidBackTransitionStyle-Swift.hpp>
+#include <NitroUINavigation/private/AndroidBackTransitionFrame-Swift.hpp>
+#include <NitroUINavigation/private/AndroidBackSwipeEdge-Swift.hpp>
+#include <NitroUINavigation/private/AndroidBackTransitionInput-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/TabBarImage-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>
-#include <NitroUINavigation/private/HybridNavigationStackSpec_cxx-Swift.hpp>
+#include <NitroUINavigation/private/HybridNavigationSplitSpec_cxx-Swift.hpp>
+#include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>
+#include <NitroUINavigation/private/SplitBehavior-Swift.hpp>
 #include <NitroUINavigation/private/ListenerSubscription-Swift.hpp>
+#include <NitroUINavigation/private/HybridNavigationStackSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationTabsSpec_cxx-Swift.hpp>

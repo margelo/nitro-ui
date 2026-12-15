@@ -2,7 +2,7 @@
   <a href="https://nitro-ui.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-banner-dark.png">
-      <img alt="nitroUI: the native React we always wanted." src=".github/assets/readme-banner-light.png">
+      <img alt="NitroUI: the native React we always wanted." src=".github/assets/readme-banner-light.png">
     </picture>
   </a>
 </p>
@@ -22,7 +22,7 @@
 - 📱 Renders real UIKit and Android views, synchronously on the main thread
 - 🔌 Calls Swift and Kotlin through typed bindings that [Nitro](https://nitro.margelo.com/) generates from your TypeScript spec
 - 📐 Lays out with Lynx Starlight by default, or Yoga
-- 🗂️ Checks `ios/` and `android/` into your repo instead of regenerating them
+- 🧱 Pre-compiles core packages to Static Hermes Units/FFI
 
 ## Example
 
@@ -49,7 +49,7 @@ cd MyApp
 bun run start
 ```
 
-Press `i` for iOS or `a` for Android. iOS needs an Apple Silicon Mac with Xcode 27, and Android builds on a Mac or x86-64 Linux. The [installation guide](https://nitro-ui.com/docs/installation) covers the full setup.
+Press `i` for iOS or `a` for Android. iOS needs an Apple Silicon Mac with Xcode 27, and Android builds on a Mac, x86-64 Linux or x86-64 Windows. The [installation guide](https://nitro-ui.com/docs/installation) covers the full setup.
 
 Coming from React Native or Expo? Give your coding agent the [migration skill](packages/nitro-ui-cli/skills/nitro-ui-migrate-react-native/SKILL.md).
 

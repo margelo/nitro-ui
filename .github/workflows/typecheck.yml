@@ -30,11 +30,33 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run typecheck
 
+  benchmarks:
+    name: Typecheck benchmarks (${{ matrix.platform }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Stage Android benchmarks
+        if: matrix.platform == 'android'
+        run: python3 scripts/performance/prepare.py . candidate
+      - name: Stage iOS benchmarks
+        if: matrix.platform == 'ios'
+        run: python3 scripts/performance/ios/harness/stage.py .
+      - run: bun install --ignore-scripts
+      - run: bun run prepare-native
+      - run: bun run typecheck
+        working-directory: apps/example
+
   docs:
     name: Typecheck docs
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -50,6 +72,74 @@ jobs:
         with:
           node-version: 24
       - run: bun install --frozen-lockfile
-        env:
-          NUCLEO_LICENSE_KEY: ${{ secrets.NUCLEO_LICENSE_KEY }}
       - run: bun run typecheck
+
+  renderer-tests:
+    name: Test renderer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run test
+        working-directory: packages/nitro-ui-renderer
+
+  # Compares framework JavaScript between the PR base and head as native code from
+  # Static Hermes. Runs on main only to build the Hermes cache that PRs restore.
+  js-performance:
+    name: JS performance tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CC: clang
+      CXX: clang++
+      HERMES_BUILD: ${{ github.workspace }}/.hermes-host
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      # Static Hermes compiles against the runtime headers, so the sources stay even on a cache hit.
+      - run: git submodule update --init --depth 1 packages/nitro-hermes/hermes
+      - id: hermes
+        name: Read the Hermes revision
+        run: echo "revision=$(git rev-parse HEAD:packages/nitro-hermes/hermes)" >> "$GITHUB_OUTPUT"
+      - id: restore
+        name: Restore the host Hermes build
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.HERMES_BUILD }}
+          key: hermes-host-${{ runner.os }}-${{ runner.arch }}-${{ steps.hermes.outputs.revision }}
+      - name: Build host Hermes
+        if: steps.restore.outputs.cache-hit != 'true'
+        run: |
+          cmake -S packages/nitro-hermes/hermes -B "$HERMES_BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DHERMES_ENABLE_INTL=OFF -DHERMES_ENABLE_TEST_SUITE=OFF -DHERMES_ENABLE_DEBUGGER=OFF
+          cmake --build "$HERMES_BUILD" --target shermes shermes_console hermesvm
+          # Linking needs only the compiler and the libraries.
+          find "$HERMES_BUILD" -name '*.o' -delete
+      - name: Save the host Hermes build
+        if: steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.HERMES_BUILD }}
+          key: ${{ steps.restore.outputs.cache-primary-key }}
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .js-performance-base
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        if: github.event_name == 'pull_request'
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - if: github.event_name == 'pull_request'
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Compare base and head
+        if: github.event_name == 'pull_request'
+        run: bun scripts/performance/js/run.ts --base .js-performance-base --shermes "$HERMES_BUILD/bin/shermes"

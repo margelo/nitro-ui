@@ -6,7 +6,7 @@ internal import UIKit
 final class HybridNavigationStack: HybridNavigationStackSpec {
   typealias AllowedChildrenType = HybridNavigationScreen
 
-  let view = UIView()
+  let view = NavigationStackHostView()
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
@@ -23,6 +23,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 
   override init() throws {
     try super.init()
+    view.onAttach = { [weak self] in self?.updateModals(animated: false) }
     navigationController.delegate = delegate
     delegate.onWillShow = { [weak self] controller, animated in
       guard let self else { return }
@@ -42,6 +43,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     view.addSubview(navigationController.view)
     navigationController.didMove(toParent: parentController)
     delegate.updatePopGestures(in: navigationController)
+    updateModals(animated: false)
   }
 
   func removeFromParent() throws {
@@ -107,16 +109,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 
   private func applyBarTint(for controller: UIViewController) {
     let tint = screens.first { $0.viewController.viewController === controller }?.headerTint
-    navigationController.navigationBar.tintColor = tint
-    // From iOS 26 the back button ignores the bar's tint and uses the tint of the back item of the screen below.
-    guard #available(iOS 26, *) else { return }
-    let controllers = navigationController.viewControllers
-    guard let index = controllers.firstIndex(of: controller), index > 0 else { return }
-    let item = controllers[index - 1].navigationItem
-    if tint == nil && item.backBarButtonItem == nil { return }
-    let back = item.backBarButtonItem ?? UIBarButtonItem()
-    back.tintColor = tint
-    item.backBarButtonItem = back
+    navigationController.applyHeaderTint(tint, for: controller)
   }
 
   private func updateControllers() {
@@ -140,6 +133,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       kept += 1
     }
     guard kept < presentedModals.count else {
+      guard navigationController.viewIfLoaded?.window != nil else { return }
       present(Array(modals.dropFirst(kept)), animated: animated)
       return
     }
@@ -194,6 +188,19 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       } catch {
         UIErrorHandler.report(error)
       }
+    }
+  }
+}
+
+final class NavigationStackHostView: UIView {
+  var onAttach: (() -> Void)?
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    guard window != nil else { return }
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.window != nil else { return }
+      self.onAttach?()
     }
   }
 }

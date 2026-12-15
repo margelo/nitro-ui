@@ -21,6 +21,7 @@
 #include <NitroUIRenderer/private/JFontWeight.hpp>
 #include <NitroUIRenderer/private/JTextAlignment.hpp>
 #include <NitroUIRenderer/private/JEllipsizeMode.hpp>
+#include <NitroUIRenderer/private/JIOSTextRenderer.hpp>
 #include <NitroUIRenderer/private/JHybridLabelSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -90,6 +91,8 @@ namespace margelo::nitro::renderer {
     void setNumberOfLines(jdouble numberOfLines);
     jni::local_ref<JEllipsizeMode> getEllipsizeMode();
     void setEllipsizeMode(const jni::local_ref<JEllipsizeMode>& ellipsizeMode);
+    jni::local_ref<JIOSTextRenderer> getIosRenderer();
+    jdouble getLineCount();
 
   public:
     // Methods
@@ -97,7 +100,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Constructor and static members
-    static std::shared_ptr<JHybridLabelSpec> constructor();
+    static std::shared_ptr<JHybridLabelSpec> constructor(const jni::local_ref<JOptional<JIOSTextRenderer>>& iosRenderer);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

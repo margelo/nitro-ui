@@ -2,6 +2,9 @@ import { resolve } from 'node:path'
 import { build } from 'rolldown'
 import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
+import type { AppPlugins } from './plugins'
+
+export type { AppPlugins, BundlerPluginContext, BundlerPluginFactory, PluginEntry } from './plugins'
 
 export type BundleMode = 'development' | 'production'
 
@@ -17,6 +20,8 @@ export interface BundleOptions {
   platform?: BundlePlatform
   /** Runs the React Compiler on the app's own code. Defaults to true. */
   reactCompiler?: boolean
+  /** The app's own bundler plugins, which run before NitroUI's. */
+  appPlugins?: AppPlugins
 }
 
 // The dev server sends this before the app bundle.
