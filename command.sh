@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun --version && bun test test/bunRunEnv.test.ts 2>&1 | tee "$EVIDENCE_DIR/bun-run-env-test.txt" | grep -E '^\[|\(pass\)|\(fail\)|Expected|Received|pass$|fail$|error' | head -60; echo '--- log ---'; head -c 4000 "$EVIDENCE_DIR/bun-run-env.log"
