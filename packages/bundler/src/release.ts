@@ -1,13 +1,15 @@
 import { existsSync } from 'node:fs'
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { spawn } from 'bun'
+import { SourceMapConsumer, SourceMapGenerator } from 'source-map-js'
 import { bundle, type BundleOptions } from './bundle'
 import type { BundlePlatform } from './inlinePlatform'
 import type { AppPlugins } from './plugins'
 import { splitStaticFramework } from './staticFramework'
 
-const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
+/** Static Hermes and Hermes bytecode flags of a Release build. */
+export const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
 
 /** Build a single optimized Hermes bytecode bundle with the matching compiler. */
 export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, reactCompiler?: boolean, appPlugins?: AppPlugins) {
@@ -15,9 +17,9 @@ export function bundleRelease(entry: string, file: string, assetCatalog?: string
 }
 
 /** Emit application bytecode and its matching native framework for a Release build. */
-export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios', reactCompiler?: boolean, appPlugins?: AppPlugins) {
+export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios', reactCompiler?: boolean, appPlugins?: AppPlugins, sourceMapOutput?: string) {
   const assets = platform === 'ios' ? { assetCatalog: assetsDirectory } : { androidAssetsDirectory: assetsDirectory }
-  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins }, frameworkSource)
+  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins }, frameworkSource, sourceMapOutput)
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {
@@ -30,7 +32,10 @@ async function compile(compiler: string, flags: string[], directory: string) {
   }
 }
 
-async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string) {
+async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string, sourceMapOutput?: string) {
+  if (sourceMapOutput !== undefined && (resolve(sourceMapOutput) === resolve(file) || (frameworkSource !== undefined && resolve(sourceMapOutput) === resolve(frameworkSource)))) {
+    throw new Error('The source map must have a different output path from the bytecode and native framework.')
+  }
   const { hermescPath, shermesPath } = await import('nitro-hermes')
   const parent = dirname(file)
   await mkdir(parent, { recursive: true })
@@ -40,10 +45,12 @@ async function buildRelease(entry: string, file: string, options: BundleOptions,
     const source = join(directory, 'main.js')
     const bytecode = join(directory, 'main.hbc')
     const unit = join(directory, 'framework.c')
+    let appMaps: Awaited<ReturnType<typeof splitStaticFramework>>['appMaps'] = []
     if (frameworkSource === undefined) {
       await bundle(entry, source, options)
     } else {
-      const split = await splitStaticFramework(entry, options)
+      const split = await splitStaticFramework(entry, options, sourceMapOutput !== undefined)
+      appMaps = split.appMaps
       const framework = join(directory, 'framework.js')
       await writeFile(framework, split.framework)
       await writeFile(source, split.app)
@@ -59,7 +66,9 @@ __attribute__((constructor)) static void registerNitroUIFramework(void) {
       }
     }
 
-    await compile(hermescPath, ['-emit-binary', '-out', 'main.hbc', 'main.js'], directory)
+    const mapFlags = sourceMapOutput === undefined ? [] : ['-output-source-map']
+    await compile(hermescPath, ['-emit-binary', ...mapFlags, '-out', 'main.hbc', 'main.js'], directory)
+    if (sourceMapOutput !== undefined) await writeSourceMap(join(directory, 'main.hbc.map'), appMaps, sourceMapOutput, basename(file))
     if (frameworkSource !== undefined) await publishFrameworkSource(unit, frameworkSource)
     await rename(bytecode, file)
   } finally {
@@ -86,4 +95,42 @@ async function publishFrameworkSource(unit: string, destination: string) {
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
+}
+
+/**
+ * Find the chunk that holds a one-based line of the assembled application script.
+ * Chunk start lines are zero-based, so a chunk starting at line `n` owns one-based lines from `n + 1`.
+ */
+export function chunkAt<Chunk extends { line: number }>(chunks: Chunk[], line: number) {
+  return chunks.findLast((chunk) => chunk.line < line)
+}
+
+async function writeSourceMap(hermesPath: string, appMaps: Awaited<ReturnType<typeof splitStaticFramework>>['appMaps'], destination: string, file: string) {
+  const raw = await readFile(hermesPath, 'utf8')
+  const metadata: unknown = JSON.parse(raw)
+  if (typeof metadata !== 'object' || metadata === null) throw new Error('Invalid Hermes source map.')
+  const hermes = new SourceMapConsumer(raw)
+  const chunks = appMaps.map((chunk) => ({ line: chunk.line, map: new SourceMapConsumer(chunk.map.toString()) }))
+  const result = new SourceMapGenerator({ file: file })
+  hermes.eachMapping((mapping) => {
+    const generated = { line: mapping.generatedLine, column: mapping.generatedColumn }
+    if (mapping.originalLine === null || mapping.originalColumn === null) {
+      result.addMapping({ generated: generated })
+      return
+    }
+    const chunk = chunkAt(chunks, mapping.originalLine)
+    const original = chunk?.map.originalPositionFor({ line: mapping.originalLine - chunk.line, column: mapping.originalColumn })
+    if (original === undefined || original.source === null || original.line === null || original.column === null) {
+      result.addMapping({ generated: generated })
+      return
+    }
+    result.addMapping({ generated: generated, source: original.source, original: { line: original.line, column: original.column }, name: original.name })
+  })
+  for (const chunk of chunks) {
+    for (const source of chunk.map.sources) result.setSourceContent(source, chunk.map.sourceContentFor(source, true))
+  }
+  const offsets = 'x_hermes_function_offsets' in metadata ? metadata.x_hermes_function_offsets : undefined
+  const output = { ...result.toJSON(), x_hermes_function_offsets: offsets }
+  await mkdir(dirname(destination), { recursive: true })
+  await writeFile(destination, JSON.stringify(output))
 }

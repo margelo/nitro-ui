@@ -19,8 +19,15 @@ internal sealed interface ImageContent {
     override val width = bitmap.width
     override val height = bitmap.height
     override val memorySize = bitmap.allocationByteCount.toLong()
+    // A hardware bitmap's pixels live in a graphics buffer. Reading them or drawing them on a software canvas
+    // throws, so those callers get a heap copy read back from the GPU the first time they ask.
+    private val readable by lazy {
+      if (bitmap.config != Bitmap.Config.HARDWARE) return@lazy bitmap
+      val copy = bitmap.copy(Bitmap.Config.ARGB_8888, false)
+      checkNotNull(copy) { "Could not read the image's pixels back from its graphics buffer." }
+    }
 
-    override fun pixels() = bitmap
+    override fun pixels() = readable
 
     override fun drawable(): Drawable {
       val drawable = BitmapDrawable(null, bitmap)

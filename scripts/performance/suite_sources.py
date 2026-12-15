@@ -9,7 +9,7 @@ def suite_digest(workload):
     directory = workload.parent
     app = directory.parents[1]
     files = sorted((directory / "scenarios").glob("*.ts*"))
-    files.extend(sorted((directory / "assets").glob("*.svg")))
+    files.extend(sorted(path for path in (directory / "assets").iterdir() if path.is_file()))
     files.extend([
         workload, directory / "entry.tsx",
         app / ANDROID_SOURCES / "BenchmarkInteraction.kt",

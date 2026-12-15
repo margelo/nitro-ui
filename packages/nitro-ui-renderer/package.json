@@ -1,10 +1,11 @@
 {
   "name": "nitro-ui-renderer",
-  "version": "0.3.0",
+  "version": "0.6.1",
   "dependencies": {
     "@types/react-reconciler": "0.34.1",
     "nitro-core": "catalog:",
     "react": "19.3.0",
+    "nitro-ui-core": "workspace:*",
     "nitro-ui-layout": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
     "react-reconciler": "0.34.0"
@@ -32,6 +33,10 @@
     "./hybrids": {
       "types": "./src/hybrids.ts",
       "default": "./src/hybrids.ts"
+    },
+    "./testing": {
+      "types": "./src/testing.ts",
+      "default": "./src/testing.ts"
     },
     "./package.json": "./package.json"
   },

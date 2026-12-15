@@ -75,7 +75,7 @@ def main():
     parser.add_argument("--staged-fixture", type=Path, help="Trusted fixture for prebuilt APKs, with a commit SHA per arm")
     parser.add_argument("--pairs", type=int, default=DEFAULT_MAX_PAIRS, help="Maximum number of measured pairs")
     parser.add_argument("--target-pp", type=float, default=5.0, help="Precision target in percentage points")
-    parser.add_argument("--suite", action="store_true", help="Measure mount, updates, text input and scroll at a fixed pair count")
+    parser.add_argument("--suite", action="store_true", help="Measure mount, updates, text input, scroll and photos at a fixed pair count")
     parser.add_argument("--thread-counters", action="store_true", help="Open PerformanceAnalytics thread windows in each workload")
     parser.add_argument("--fixed", action="store_true", help="Complete every pair for calibration")
     parser.add_argument("--candidate-read-passes", type=int, default=128, help="128 for ordinary PR comparisons")

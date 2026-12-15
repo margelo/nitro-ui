@@ -2,13 +2,31 @@
 
 The workflow builds the example app from the PR base and head. Each APK embeds the same benchmark entry and workload, compiled with that revision's Android Release pipeline. React, its reconciler and the Nitro renderer run through Static Hermes. The benchmark app loads its optimized Hermes bytecode from the APK. It uses the existing Harness test collector, executor, assertions and render root. The regular functional E2E suite has its own entry.
 
+## Choosing a benchmark
+
+The repository has two kinds of benchmark. Use this harness for anything that involves native work, layout or presented frames. For the cost of framework JavaScript alone, such as a data structure or a comparison that runs per update, add a case to the [JS performance tests](js/README.md). They compile the code with Static Hermes and run on the CI runner without a device.
+
 ## Running the comparison
 
-The comparison runs automatically when a same-repository PR opens, reopens, or receives new commits. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. The npm SDK depends on `com.callstack:performance-analytics-android:0.2.1`. Gradle resolves it from Maven Central. ADC uses its own device credential and the CI runner uses its S3 credentials to upload results.
+The comparison runs automatically when a same-repository PR opens, reopens, or receives new commits. Each comparison runs on its own GitHub-hosted runner and leases its own phone, so comparisons of different PRs run in parallel. A newer push cancels the comparison still queued or running for the same PR. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. The npm SDK depends on `com.callstack:performance-analytics-android:0.2.1`. Gradle resolves it from Maven Central. ADC uses its own device credential. The run uploads its readings and SDK sessions as a workflow artifact that GitHub keeps for 30 days.
 
-Each automatic run measures 64 pairs for the renderer suite. For a manual run select `renderer_suite`. It measures cold startup and a color-scheme change, then exercises the standard MMKV workload, a renderer mount, retained updates, native IME text editing and a touch-driven scroll. The interaction driver reads Android frame-deadline counts from PerformanceAnalytics for the tagged gesture. Its ratio of janky frames to total frames measures missed deadlines. The host records dropped reports and checks counter coverage. A green comparison requires complete coverage and no confirmed regressions. For the existing renderer and workload metrics, an unresolved interval above the applicable limit also triggers **needs review**. [Benchmark definitions and contribution guide](../../CONTRIBUTING.md#contributing-performance-coverage)
+Both workflows lease the phone with `architecture: arm64`, because the comparison builds `arm64-v8a` only and ADC also runs x86_64 phones. The lease waits for an ARM64 phone, also while functional tests hold the only one. ADC ends a lease that is still queued after 15 minutes, so that is the longest a comparison waits before it fails.
 
-The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC can assign ARM64 or x86_64 for the same phone and API-level request. [Hardware counter setup](thread-counters/README.md)
+Each automatic run measures 64 pairs for the renderer suite. For a manual run select `renderer_suite`. It measures cold startup and a color-scheme change, then exercises the standard MMKV workload, a renderer mount, retained updates, repeated native view frame writes, warm image rebinds, native IME text editing, a touch-driven scroll and photo mounting with and without hardware bitmaps. The interaction driver reads Android frame-deadline counts from PerformanceAnalytics for the tagged gesture. Its ratio of janky frames to total frames measures missed deadlines. The host records dropped reports and checks counter coverage. A green comparison requires complete coverage and no confirmed regressions. For instruction counts, the text input and scroll durations and scroll jank, an interval that still reaches above the limit also triggers **needs review**. The other durations, the cycle counts and photo process CPU time are too noisy on ADC to rule out a regression at 64 pairs. [Calibration](#which-metrics-must-rule-out-a-regression) · [Benchmark definitions and contribution guide](../../CONTRIBUTING.md#contributing-performance-coverage)
+
+The equivalent list update scenario replaces 1,024 rows with equivalent data once per frame for 24 frames. After measurement it verifies that the visible native label was retained and that a real text and height change still reaches the cell. Cycles and instructions participate in the regression check. Frame-paced elapsed time is reported separately.
+
+The `self-sizing-input` scenario types 29 characters, one per frame, into a `TextInput` that takes its width from its text, above a list of 64 rows. No React state changes on an edit, so the measured work is the edit and the layout pass the input requests for itself. Each edit arrives as a main looper message between two frames, the way an IME delivers it, so that layout pass runs in the frame that draws the edit. The `text-input` scenario still makes its edits inside a frame callback. After measurement it verifies the text and that no frame drew new text at the native editor's old width. Cycles and instructions participate in the regression check. Frame-paced elapsed time and frame counts are reported separately. The iOS Release Harness types into the same screen with its own native driver and reports such frames as a count. [iOS typing scenario](ios/README.md#typing-into-a-self-sizing-input)
+
+The `box-shadow-mount` scenario mounts 48 views across four widths using the default Android outset renderer. It checks the native view geometry after measurement and reports the timings and counters as diagnostics. To compare the default shared, bilinearly filtered masks with the previous renderer in a visual or app benchmark, set `style.androidBoxShadowRenderer` to `'renderEffect'` on the views being measured. Keep the shadow geometry and workload the same across modes. [Android box shadows](../../docs/content/docs/components/view/index.mdx#android-box-shadows)
+
+The `scroll-view-text-mount` scenario mounts a scroll view around four paragraphs of 2,880 characters each. The scroll view gets its frame before the text below it, so the scenario covers the first layout of content that has no frame of its own yet. It checks afterwards that every paragraph has a width and wraps at words. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
+
+The `scroll-view-content-update` scenario adds two rows to a scroll view in each of 24 updates, one per frame. Every update also gives the view around the scroll view a new frame, while the scroll view keeps its own. Afterwards the host asks the app whether the native scroll view scrolls over all 56 rows. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
+
+The `memoized-rerender` scenario renders 256 mounted cells 64 times with a prop that changes nothing they show. The React Compiler memoizes each cell, so every render reads the component's memo cache and returns the elements of the render before, and no native view receives a property. It measures what React spends on a render of memoized components. Afterwards it checks that a revision the cells do show reaches every native view, and that the compiler kept the cells' children from rendering again. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
+
+The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC assigns ARM64 or x86_64 for the same phone and API-level request unless the lease requires an architecture. [Hardware counter setup](thread-counters/README.md)
 
 The optional `workload` dispatch input selects a repository-relative fixture from the workflow revision for both builds. Locally, pass the same `--workload path/to/workloads.tsx` to both invocations of `prepare.py`. The driver checks the fixture digest on every launch. The default fixture shows the Harness registration and the two timing fields used by the stopping rule. Custom fixtures that send loopback requests must consume the response body after each acknowledgement so Cronet can reuse the connection.
 
@@ -24,7 +42,7 @@ for arm in baseline candidate; do
   cp "$(jq -er '.elements[0].outputFile' "$metadata")" "../$arm.apk"
 done
 bun install --frozen-lockfile --ignore-scripts
-adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 1600 --dpi 320 -- \
+adc run --purpose ci --form-factor phone --api-level 35 --architecture arm64 --width 720 --height 1600 --dpi 320 -- \
   python3 scripts/performance/run.py --pairs 256 --target-pp 5 --output ../performance-run \
     --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk
 python3 scripts/performance/analyze.py --session ../performance-run/session.json ../performance-run/raw.jsonl
@@ -33,7 +51,7 @@ python3 scripts/performance/analyze.py --session ../performance-run/session.json
 Use the same APKs for the fixed renderer comparison that CI runs.
 
 ```sh
-adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 1600 --dpi 320 -- \
+adc run --purpose ci --form-factor phone --api-level 35 --architecture arm64 --width 720 --height 1600 --dpi 320 -- \
   python3 scripts/performance/run.py --fixed --pairs 64 --suite --output ../renderer-run \
     --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk
 python3 scripts/performance/scenarios/report.py --markdown --require-non-regression ../renderer-run
@@ -41,7 +59,7 @@ python3 scripts/performance/scenarios/report.py --markdown --require-non-regress
 
 ## Running a fork PR with /check
 
-A maintainer with repository write access can comment `/check <full commit SHA>` on an open fork PR after reviewing that revision. A bare `/check` uses the commenter's latest approved review if it matches the current head. A push between review and authorization requires a new approval or command. The workflow receives comments after it lands on the default branch. The `ADC /check` status on the reviewed SHA links to the run summary. The summary gives the path to the raw readings in private CI storage, where run artifacts expire after one day. The report compares 17 primary metrics. Startup and theme timings fail the check for confirmed regressions or missing readings. The status distinguishes a confirmed regression, incomplete measurements and an inconclusive result that needs review.
+A maintainer with repository write access can comment `/check <full commit SHA>` on an open fork PR after reviewing that revision. A bare `/check` uses the commenter's latest approved review if it matches the current head. A push between review and authorization requires a new approval or command. The workflow receives comments after it lands on the default branch. The `ADC /check` status on the reviewed SHA links to the run summary. The summary gives the path to the raw readings in private CI storage, where run artifacts expire after one day. Startup and theme timings fail the check for confirmed regressions or missing readings. The status distinguishes a confirmed regression, incomplete measurements and an inconclusive result that needs review.
 
 The private `hetzner-cx23` runners authorize the request, supervise the builds and run the comparison. Builds share one queue across PRs so only one disposable VM is needed at a time. Each build gets a fresh Hetzner CX33 (4 shared vCPUs, 8 GB RAM) in Falkenstein in the `HetznerDefault` project. The supervisor registers the VM with GitHub for one job and calls the worker workflow with a unique label. The worker builds the reviewed commit in a container, validates the APK and applies a fresh signing key. The supervisor verifies which runner finished the job, collects the APK over SSH, uploads it to private CI storage and deletes the VM. An hourly cleanup removes abandoned project VMs older than 3½ hours after checking their repository label, name and ownership.
 
@@ -89,6 +107,10 @@ Both package IDs stay installed on one leased VM. The driver checks the installe
 For each launch, the CI host forwards a loopback port with ADB. The app returns a unique launch nonce, the embedded workload digest, the compiled Static Hermes framework ID and the actual read count. A benchmark-only broadcast receiver restricted to Android's DUMP permission reads the SDK's current session through its native API. The host acknowledges SDK CPU snapshots bracketing the workload and saves the final PSS sample. The process CPU delta also includes work between those samples outside the two timed sections. The APK can run with the debuggable flag disabled.
 
 The renderer suite's startup and theme fixture shows a native stack and bottom tabs. `startupFcpMs` comes from PerformanceAnalytics' cold `app.fcp` sample. `startupLcpMs` uses the same SDK launch anchor and marks the first draw with the header insets, tab bar insets, and selected tab indicator in place. The fixture then calls `Appearance.setColorScheme` and measures from the recreated Activity's `onCreate` to the first content draw and the first correctly laid-out draw. The driver requires the new color scheme and the same SDK session before starting the other scenarios. Raw SDK samples are saved in the per-launch JSON.
+
+The image scenario mounts six photos per native tap, six times. Each photo has its own `ImageLoader` over the same encoded 1200×1500 JPEG and decodes at the size of its view. A round ends once every image view holds its bitmap and the render thread has drawn that frame. `imagesElapsedMs` covers the six rounds. `imagesProcessCpuMs` is the process CPU time over them, because photos decode on worker threads and reach the GPU on others. Afterwards the driver checks the size of each displayed bitmap and reads process PSS, native heap and graphics memory while every round's decoded photo is still held by its loader. The report lists these next to `processPssBytes`, which the SDK samples after the first workload.
+
+The hardware image scenario repeats those rounds with `androidEnableHardwareBitmap` on every photo. The host checks that the image views of the last round draw hardware bitmaps, and that the default scenario shows none. Its `hardwareImages` readings are descriptive: the prop trades memory against a CPU cost that depends on the device, so they do not decide the comparison. Next to the `images` readings of the same arm they show the trade on that device. The scenario runs second in the same process, so a small timing difference between the two is not evidence.
 
 To smoke-test just these endpoints on a booted local device with a staged Release benchmark APK installed, use the same driver with the `paint` mode.
 
@@ -145,6 +167,44 @@ A positive control on a fresh lease of the same host added a 35 ms wait for each
 | Scroll elapsed time | +10.55% | [+9.96%, +12.13%] |
 
 The candidate missed 355 of 1,176 scroll frame deadlines. The baseline missed 0 of 1,176. No frame reports were dropped. The check classified both scroll metrics as regressions and exited with status 2. These durations describe one host and the injected delay.
+
+### Which metrics must rule out a regression
+
+Since December 11, 2026, every comparison leases its own ADC device, so comparisons of different pull requests run in parallel. From December 11 to 13, 53 comparisons measured the suite to its fixed endpoint of 64 pairs on ARM64 ADC devices: 48 runs for 38 pull requests and 5 manual runs, each with 32 to 40 primary outcomes. With the lists the report had then, 40 came out green and 9 confirmed a regression in an instruction count. The other 4 ended **needs review** only because the upper bound of `mmkvCycles` or `imagesElapsedMs` was above +5%. None of those four pull requests changed MMKV, and `mmkvInstructions` stayed within 0.01% in all 53 comparisons. Of the two that crossed on `imagesElapsedMs`, one changed only the Android list and the other measured a change of +0.01%.
+
+The table gives the median half-width of the simultaneous interval over these runs, in percentage points, and how often its upper bound was above the limit. A confirmed regression has its whole interval above +5%.
+
+| Primary metric | Median half-width | Upper bound above +5% |
+|---|---:|---:|
+| `imageCacheRebindElapsedMs` | 8.5 | 43 of 53 |
+| `updateElapsedMs` | 7.7 | 39 of 53 |
+| `androidViewLayoutCycles` | 6.1 | 37 of 53, 2 confirmed regressions |
+| `mountElapsedMs` | 5.3 | 32 of 53 |
+| `scrollViewContentUpdateCycles` | 5.1 | 29 of 53 |
+| `selfSizingInputCycles` | 4.5 | 20 of 53 |
+| `textInputCycles` | 4.1 | 24 of 53 |
+| `listEquivalentUpdateCycles` | 3.5 | 18 of 53 |
+| `imageCacheRebindCycles` | 3.1 | 13 of 53 |
+| `updateCycles` | 3.0 | 11 of 53, 1 confirmed regression |
+| `mountCycles` | 2.5 | 7 of 53 |
+| `imagesProcessCpuMs` | 2.5 | 5 of 53 |
+| `scrollViewTextMountCycles` | 2.4 | 2 of 53 |
+| `mmkvCycles` | 2.3 | 3 of 53 |
+| `imagesElapsedMs` | 2.1 | 2 of 53 |
+| `androidViewLayoutInstructions` | 0.5 | 8 of 53, all confirmed regressions |
+| The other nine instruction counts | 0.3 or less | 3 of 53, all confirmed regressions |
+| `textInputElapsedMs`, `scrollElapsedMs` | 0.2 or less | 0 of 53 |
+| `scrollJankPct` | 0.0 | 0 of 53 |
+
+The `memoizedRerender` counts were added on December 13 and ran in only two of these comparisons.
+
+A median half-width hides how wide the interval gets on a noisy device. `mmkvCycles` and `imagesElapsedMs` stayed near 2 points in most comparisons but reached 4.5 and 4.9 points in some, and each of their crossings came from a comparison whose half-width was above 3 points. The width follows the device, not the number of comparisons running at once. Over nine comparisons on one device the median half-width of `mmkvCycles` was 4.0 points, over eleven on another 1.8 points. It was 2.1 points in comparisons that overlapped ten or more others and 2.6 points in those that ran alone. `imagesElapsedMs` falls on a grid of 33 ms steps from 800 ms, about 4.2% each. One extra step in one launch moves its block by about 2.1%, so the interval is about 2.1 points to either side on a device that rarely misses a step and grows by whole steps on one that misses them more often. On December 9 and 10, sixteen comparisons that ran one at a time had a median half-width of 2.0 points for both metrics and no crossing.
+
+The check therefore requires an upper bound within the margin only for metrics whose bound stayed within +5% in this sample except in a confirmed regression: the instruction counts, the text input and scroll durations and scroll jank. Outside a confirmed regression their half-width stayed at 2.7 points or less. The other durations, including photo mount time, the cycle counts and photo process CPU time fail the check only when their whole interval is above +5%, like the startup and theme timings. MMKV work stays bounded by `mmkvInstructions`. Under this rule the 53 comparisons give 44 green results and the 9 confirmed regressions.
+
+The three comparisons of December 4 were green with 13 primary metrics. From 24 outcomes on, the shared error budget moves each bound out by one block, from the 8th and 25th of the 32 ordered blocks to the 7th and 26th. Halving an interval takes about four times the pairs. Bringing `imageCacheRebindElapsedMs` to 2.5 points would take about 750 pairs, almost twelve times the current endpoint.
+
+List a new duration or cycle count in `REGRESSION_ONLY` in the report. Remove it from there once a sample of comparisons on ADC like this one shows its upper bound above +5% only with a confirmed regression. A low median half-width is not enough: `scrollViewTextMountCycles` had 2.4 points and still crossed twice.
 
 ## Physical Android Release calibration
 

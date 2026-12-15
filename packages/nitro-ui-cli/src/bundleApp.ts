@@ -13,10 +13,11 @@ export async function bundleApp(options: {
   assetCatalog: string | undefined
   androidAssetsDirectory: string | undefined
   staticFrameworkOutput?: string
+  sourceMapOutput?: string
   platform: string | undefined
   xcode: boolean
 }): Promise<void> {
-  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, xcode } = options
+  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, sourceMapOutput, xcode } = options
   const platform = platformSchema.optional().parse(options.platform)
   const config = await readAppConfig(root)
   const entryPath = resolve(root, entry ?? config.entry)
@@ -28,6 +29,7 @@ export async function bundleApp(options: {
     const derivedFiles = process.env.DERIVED_FILE_DIR
     if (directory === undefined || resources === undefined || derivedFiles === undefined) throw new Error('The --xcode option requires an Xcode build environment.')
     if (staticFrameworkOutput !== undefined) throw new Error('Xcode sets the native framework output in DERIVED_FILE_DIR.')
+    if (sourceMapOutput !== undefined) throw new Error('Xcode sets the source map output in DERIVED_FILE_DIR.')
     if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
     const frameworkSource = join(derivedFiles, 'NitroUIFramework.c')
     const assetCatalogPath = join(derivedFiles, 'NitroUIImages.xcassets')
@@ -37,11 +39,12 @@ export async function bundleApp(options: {
       await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins, join(derivedFiles, 'main.hbc.map'))
     }
     return
   }
 
+  if (sourceMapOutput !== undefined && (release === false || staticFrameworkOutput === undefined)) throw new Error('--sourcemap-output requires a Release bundle with --static-framework-output.')
   if (output === undefined) throw new Error('Specify --output or --xcode.')
   const destination = resolve(root, output)
   let assetCatalogPath: string | undefined
@@ -53,7 +56,7 @@ export async function bundleApp(options: {
       throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
     }
     const frameworkSource = resolve(root, staticFrameworkOutput)
-    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins)
+    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins, sourceMapOutput === undefined ? undefined : resolve(root, sourceMapOutput))
   } else if (release) {
     await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins)
   } else {

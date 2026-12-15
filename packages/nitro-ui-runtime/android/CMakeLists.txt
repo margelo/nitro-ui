@@ -110,7 +110,7 @@ endif()
 
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
 target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp")
-target_link_libraries(NitroUIRuntime PRIVATE jnigraphics)
+target_link_libraries(NitroUIRuntime PRIVATE jnigraphics android)
 
 include("${NITRO_UI_CONFIG_DIRECTORY}/modules.cmake")
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}/NitroUIAppOnLoad.cpp")

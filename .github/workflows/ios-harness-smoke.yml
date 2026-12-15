@@ -31,7 +31,7 @@ jobs:
           export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/simulator.xcconfig"
           bun run nitro-ui ios --release --build-only > "$RUNNER_TEMP/build.log" 2>&1 || { tail -100 "$RUNNER_TEMP/build.log"; exit 1; }
 
-      - name: Run both Harness tests three times on iOS 27
+      - name: Run the Harness workloads three times on iOS 27
         run: |
           device=$(xcrun simctl create "Nitro UI Harness" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-27-0)
           trap 'xcrun simctl delete "$device"' EXIT
