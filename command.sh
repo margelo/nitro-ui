@@ -1,0 +1,1 @@
+cd packages/nitro-ui-renderer && bun test --isolate test/aria-value.test.tsx --reporter=junit --reporter-outfile="$EVIDENCE_DIR/aria-value.xml" 2>&1 | tail -40; echo exit ${PIPESTATUS[0]}
