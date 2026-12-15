@@ -9,6 +9,7 @@ const covers = {
 }
 
 const thumbnailSize = 88
+const thumbnailCornerRadius = 8
 
 type CoverId = keyof typeof covers
 
@@ -19,15 +20,15 @@ export type SharedElementRoutes = {
 
 function Cover({ id, size }: { id: CoverId; size: number }) {
   const cover = covers[id]
-  const labelScale = size / thumbnailSize
+  // Match the corner and label proportions when UIKit blends the two covers.
+  const scale = size / thumbnailSize
   return (
     <SharedElement id={id}>
       <View
         layout={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}
-        style={{ background: cover.color, cornerRadius: 8 }}
+        style={{ background: cover.color, cornerRadius: thumbnailCornerRadius * scale }}
       >
-        {/* Scale the same glyphs on both covers so they line up during UIKit's crossfade. */}
-        <View style={{ scale: labelScale }}>
+        <View style={{ scale: scale }}>
           <Text color="white">{cover.title}</Text>
         </View>
       </View>
