@@ -114,14 +114,32 @@ private constructor(
   }
 
   override fun requestImage(forView: HybridImageViewSpec) {
+    requestImage(forView, clearOnMiss = false)
+  }
+
+  internal fun requestImage(forView: HybridImageViewSpec, clearOnMiss: Boolean) {
+    val size = if (forView.decodeSize != ImageDecodeSize.ORIGINAL && forView.resizeMode != ResizeMode.CENTER) {
+      val view = forView.nativeState.view
+      if (view.width <= 0 || view.height <= 0) {
+        cancelRequest(forView)
+        if (clearOnMiss) forView.setLoadedImage(null)
+        return
+      }
+      val hardware = forView.androidEnableHardwareBitmap == true
+      ImageDecodeTarget(view.width, view.height, forView.resizeMode == ResizeMode.CONTAIN, hardware)
+    } else null
+    if (RuntimeResources.isActive && allowCaching && cachedTarget == size) {
+      val image = cached
+      if (image != null) {
+        cancelRequest(forView)
+        forView.setLoadedImage(image)
+        return
+      }
+    }
+    if (clearOnMiss) forView.setLoadedImage(null)
     val token = Any()
     requests[forView] = token
     val target = WeakReference(forView)
-    val size = if (forView.decodeSize != ImageDecodeSize.ORIGINAL && forView.resizeMode != ResizeMode.CENTER) {
-      val view = forView.nativeState.view
-      if (view.width <= 0 || view.height <= 0) return
-      ImageDecodeTarget(view.width, view.height, forView.resizeMode == ResizeMode.CONTAIN)
-    } else null
     val result = loadImage(size)
     result.then { image ->
       onMain {
@@ -142,8 +160,12 @@ private constructor(
     }
   }
 
-  override fun dropImage(forView: HybridImageViewSpec) {
+  internal fun cancelRequest(forView: HybridImageViewSpec) {
     requests.remove(forView)
+  }
+
+  override fun dropImage(forView: HybridImageViewSpec) {
+    cancelRequest(forView)
     forView.setLoadedImage(null)
   }
 

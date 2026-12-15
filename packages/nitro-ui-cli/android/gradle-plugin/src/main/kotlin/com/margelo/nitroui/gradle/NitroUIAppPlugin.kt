@@ -38,6 +38,7 @@ class NitroUIAppPlugin : Plugin<Project> {
     android.defaultConfig.ndk.abiFilters.addAll(abis)
     val sharedLibraries = listOf("**/libc++_shared.so", "**/libfbjni.so")
     android.packaging.jniLibs.pickFirsts.addAll(sharedLibraries)
+    android.androidResources.noCompress.add("main.js")
     android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
     android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
     val kotlin = project.extensions.getByType(KotlinAndroidProjectExtension::class.java)
@@ -87,11 +88,13 @@ class NitroUIAppPlugin : Plugin<Project> {
       val imagesDirectory = project.layout.buildDirectory.dir("generated/nitroUI/images/${variant.name}")
       val resourcesDirectory = project.layout.buildDirectory.dir("generated/nitroUI/res/${variant.name}")
       val frameworkSource = project.layout.buildDirectory.file("generated/nitroUI/framework/${variant.name}/NitroUIFramework.c")
+      val sourceMap = project.layout.buildDirectory.file("generated/nitroUI/sourcemaps/${variant.name}/main.hbc.map")
       val bundle = project.tasks.register("bundle${capitalized}JavaScript", NitroUIBundle::class.java) { task ->
         task.outputDirectory.set(assetsDirectory)
         task.imageDirectory.set(imagesDirectory)
         if (production) {
           task.frameworkSource.set(frameworkSource)
+          task.outputs.file(sourceMap)
           task.inputs.files(File(config.hermescPath), File(config.shermesPath))
         }
         task.workingDir(applicationRoot)
@@ -106,7 +109,7 @@ class NitroUIAppPlugin : Plugin<Project> {
         task.inputs.property("bun", config.bun)
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
         val appSources = project.fileTree(applicationRoot) { tree ->
-          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
+          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.css", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
           tree.include(fontSource)
           tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
         }
@@ -131,6 +134,8 @@ class NitroUIAppPlugin : Plugin<Project> {
             arguments.add("--release")
             arguments.add("--static-framework-output")
             arguments.add(framework.absolutePath)
+            arguments.add("--sourcemap-output")
+            arguments.add(sourceMap.get().asFile.absolutePath)
           }
           task.setArgs(arguments)
         }

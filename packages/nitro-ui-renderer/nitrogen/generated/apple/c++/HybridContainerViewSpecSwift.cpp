@@ -27,8 +27,8 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridContainerViewSpecSwift::setBoxShadows(const swift::Array<::NitroUIRenderer::BoxShadowOptions>& shadows) {
-    auto __result = _swiftPart.setBoxShadows(shadows);
+  void HybridContainerViewSpecSwift::setBoxShadows(const swift::Array<::NitroUIRenderer::BoxShadowOptions>& shadows, const swift::Optional<bool>& renderEffectOnAndroid) {
+    auto __result = _swiftPart.setBoxShadows(shadows, renderEffectOnAndroid);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

@@ -43,6 +43,10 @@ abstract class HybridListViewSpec: HybridViewSpec() {
   // Methods
   @DoNotStrip
   @Keep
+  abstract fun setOnScroll(callback: Callback<(event: ScrollEvent) -> Unit>?): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun setHorizontal(horizontal: Boolean): Unit
 
   @DoNotStrip

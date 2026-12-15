@@ -36,7 +36,7 @@ abstract class HybridContainerViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
-  abstract fun setBoxShadows(shadows: Array<BoxShadowOptions>): Unit
+  abstract fun setBoxShadows(shadows: Array<BoxShadowOptions>, renderEffectOnAndroid: Boolean?): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
