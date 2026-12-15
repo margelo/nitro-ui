@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import type { Connected, Update } from '../src/protocol'
+import type { Connected, Manifest, Update } from '../src/protocol'
 
 type ServerMessage = Connected | Update
 
@@ -20,7 +20,7 @@ beforeAll(async () => {
   const entry = join(app, 'src/index.ts')
   dependency = join(app, 'src/dependency.ts')
   await writeFile(entry, [
-    "import { Platform } from 'react-nitro-core'",
+    "import { Platform } from 'nitro-ui-core'",
     "import { value } from './dependency'",
     "globalThis.devServerTest = [value, Platform.select({ ios: 'ios-value', android: 'android-value' })]",
   ].join('\n'))
@@ -36,6 +36,9 @@ beforeAll(async () => {
     process.execPath, devServerPath, entry,
     '--ios-project', join(app, 'ios/App.xcodeproj'),
     '--ios-scheme', 'App',
+    '--react-compiler', 'false',
+    '--root', app,
+    '--plugins', '[]',
   ], {
     cwd: app,
     env: { ...process.env, NITRO_DEV_SERVER_URL: url },
@@ -43,7 +46,7 @@ beforeAll(async () => {
     stdout: 'pipe',
     stderr: 'inherit',
   })
-  await printed(server.stdout, `React Nitro waiting on ${url}`)
+  await printed(server.stdout, `NitroUI waiting on ${url}`)
 }, 30000)
 
 afterAll(async () => {
@@ -100,6 +103,42 @@ test('rejects an app bundle request without a platform', async () => {
   expect(response.status).toBe(400)
 })
 
+async function fetchManifest(platform: string) {
+  const response = await fetch(`${url}/manifest?platform=${platform}`)
+  expect(response.status).toBe(200)
+  const manifest: Manifest = JSON.parse(await response.text())
+  return { manifest: manifest, tag: response.headers.get('etag') }
+}
+
+test('lists the version of each file it would send, and answers 304 for the current bundle', async () => {
+  const bundle = await fetch(`${url}/app.js?platform=ios`)
+  const client = await fetch(`${url}/client.js`)
+  const { manifest, tag } = await fetchManifest('ios')
+  expect(tag).not.toBeNull()
+  expect(tag).toBe(bundle.headers.get('etag'))
+  expect(tag).toBe(`"${manifest.versions['app.js']}"`)
+  expect(client.headers.get('etag')).toBe(`"${manifest.versions['client.js']}"`)
+
+  const current = await fetch(`${url}/manifest?platform=ios`, { headers: { 'If-None-Match': String(tag) } })
+  expect(current.status).toBe(304)
+  const outdated = await fetch(`${url}/manifest?platform=ios`, { headers: { 'If-None-Match': '"outdated"' } })
+  expect(outdated.status).toBe(200)
+}, 15000)
+
+// The server only builds an edit once its file watcher reports it.
+async function bundleWith(text: string) {
+  for (;;) {
+    const response = await fetch(`${url}/app.js?platform=ios`)
+    if (response.ok && (await response.text()).includes(text)) return
+    await Bun.sleep(20)
+  }
+}
+
+test('rejects a manifest request without a platform', async () => {
+  const response = await fetch(`${url}/manifest`)
+  expect(response.status).toBe(400)
+})
+
 test('sends a patch after a file changes, then a syntax error', async () => {
   const socket = new WebSocket(`${url.replace('http:', 'ws:')}/hmr?platform=ios`)
   try {
@@ -119,5 +158,38 @@ test('sends a patch after a file changes, then a syntax error', async () => {
     expect(await response.json()).toMatchObject({ type: 'BuildError', title: 'Syntax Error' })
   } finally {
     socket.close()
+  }
+}, 15000)
+
+// The last good bundle stays in memory after a failed hot update, so nothing may report it as current.
+test('leaves the app bundle out until a failed hot update is fixed', async () => {
+  const socketURL = `${url.replace('http:', 'ws:')}/hmr?platform=ios`
+  await writeFile(dependency, dependencySource('good'))
+  await bundleWith('good')
+  const socket = new WebSocket(socketURL)
+  const sockets = [socket]
+  try {
+    const connected = await nextMessage(socket, 'Connected')
+    const good = await fetchManifest('ios')
+    expect(good.manifest.versions['app.js']).toBeDefined()
+    expect(connected.bundleID).toBe(good.manifest.versions['app.js'])
+    socket.send('ready:app')
+
+    const failure = nextMessage(socket, 'BuildError')
+    await writeFile(dependency, 'export const value = \n')
+    await failure
+    expect((await fetchManifest('ios')).manifest.versions['app.js']).toBeUndefined()
+
+    const reconnected = new WebSocket(socketURL)
+    sockets.push(reconnected)
+    expect((await nextMessage(reconnected, 'Connected')).bundleID).toBeUndefined()
+    const responses = await Promise.all([1, 2, 3].map(() => fetch(`${url}/app.js?platform=ios`)))
+    expect(responses.map((response) => response.status)).toEqual([500, 500, 500])
+
+    await writeFile(dependency, dependencySource('fixed'))
+    await bundleWith('fixed')
+    expect((await fetchManifest('ios')).manifest.versions['app.js']).toBeDefined()
+  } finally {
+    for (const open of sockets) open.close()
   }
 }, 15000)
