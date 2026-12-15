@@ -7,7 +7,7 @@ description: Deprecated. Use useKeyboardLayout to move or restyle a view with th
 
 `useKeyboardInset` returns a new value on every frame while the keyboard moves, so the component renders on every frame of the transition. Those renders run on the main thread, and when the thread is busy the view falls behind the keyboard. `useKeyboardLayout` renders nothing while the keyboard moves. On iOS it hands the system the view's whole path before the keyboard starts to move, so the view keeps following the keyboard while the main thread is busy. On Android it lays the view out on every frame without rendering the component.
 
-In an iPhone 17 simulator on iOS 26.2 with a busy main thread, a button placed with `useKeyboardInset` was up to 228 pt from its place and fully hidden by the opening keyboard for up to 178 ms. Placed with `useKeyboardLayout`, it stayed within 1.3 pt.
+In an iPhone 17 simulator on iOS 26.2 with a busy main thread, a button placed with `useKeyboardInset` was up to 228 pt from its place and fully hidden by the opening keyboard for up to 178 ms. Placed with `useKeyboardLayout`, it stayed within 2.7 pt.
 
 To detect how much of a NitroUI screen's safe area the visible keyboard frame covers, use the `useKeyboardInset` hook. It returns the overlap in points for a docked software keyboard. The value comes from the nearest view controller and updates as the keyboard moves on iOS and Android. It is `0` when the screen's safe area is clear of the docked keyboard.
 
