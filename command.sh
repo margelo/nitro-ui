@@ -1,0 +1,1 @@
+EVIDENCE_DIR=${EVIDENCE_DIR:-$PWD/evidence} ./run_scale.sh

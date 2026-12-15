@@ -1,0 +1,1 @@
+git submodule update --init --depth 1 packages/nitro-ui-layout-yoga/yoga && chmod +x run_scale.sh
