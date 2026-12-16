@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import type { NativeModule } from '../src/nativeModules'
 import { bundleWidgets, findWidgetNativeDependencies, writeLinkedWidgetModules } from '../src/widgets'
@@ -52,6 +52,9 @@ test('widgets link networking only when they import fetch', async () => {
 
 test("widgets can't import a package that doesn't run in an app extension", async () => {
   const app = await createApp(["import { Linking } from 'nitro-links'", 'console.log(Linking)'])
+  // The widgets example doesn't depend on nitro-links, so link it into the test app.
+  await mkdir(join(app.root, 'node_modules'), { recursive: true })
+  await symlink(resolve(import.meta.dir, '../../nitro-links'), join(app.root, 'node_modules/nitro-links'), 'dir')
   const links = { directory: resolve(import.meta.dir, '../../nitro-links'), name: 'NitroLinks', wrapper: 'app-nitrolinks', namespace: 'links', androidLibrary: 'NitroLinks' }
   await expect(nativeDependencies(app, [links])).rejects.toThrow("Widgets import nitro-links, which can't run in an app extension")
 })
