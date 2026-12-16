@@ -1,0 +1,1 @@
+bun install --ignore-scripts > /tmp/bun-install.log 2>&1 || (echo 'bun install failed (continuing)'; tail -5 /tmp/bun-install.log)

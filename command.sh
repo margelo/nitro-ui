@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; (cd packages/nitro-ui-cli && bun test test/androidWidgetsPreview.test.ts > "$EVIDENCE_DIR/bun.log" 2>&1; rc=$?; grep -E 'PROVIDER|PREVIEW|pass|fail|error|Expected|Received' "$EVIDENCE_DIR/bun.log" | head -30; echo "bun test exit=$rc"; exit $rc) && bash tmp-preview-check/aapt.sh
