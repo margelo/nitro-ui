@@ -42,6 +42,17 @@ test('each native module gets a product that links only itself and the core runt
   expect(await readFile(join(modules, 'Cxx/NitroStorageRuntimeModuleCxx.cpp'), 'utf8')).toContain('margelo::nitro::storage::registerHybridClasses();')
 })
 
+test("a native module can't take the property of one of NitroUI's own modules", async () => {
+  const sources = join(import.meta.dir, '../../nitro-ui-runtime/Sources')
+  const properties: string[] = []
+  for await (const path of new Bun.Glob('*/RuntimeModule+*.swift').scan(sources)) {
+    const source = await readFile(join(sources, path), 'utf8')
+    for (const [, property = ''] of source.matchAll(/static var (\w+): RuntimeModule \{/g)) properties.push(property)
+  }
+  expect(properties.sort()).toEqual(['networking', 'ui'])
+  for (const property of properties) expect(runtimeModuleProperty(property)).toBe(`${property}Module`)
+})
+
 test('two native modules with the same property are rejected', async () => {
   const root = await createRoot()
   const networking = { directory: '/a', name: 'Networking', wrapper: 'app-networking', namespace: 'a', androidLibrary: 'A' }
