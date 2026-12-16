@@ -1,3 +1,4 @@
+import { getRandomValues, randomUUID } from './webCrypto'
 import { URL, URLSearchParams } from './webURL'
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'nitro-ui-core'
 import { installNetworkingGlobals } from 'nitro-networking/installNetworkingGlobals'
@@ -44,6 +45,8 @@ globalThis.clearInterval = (intervalId) => {
 
 globalThis.URL = URL
 globalThis.URLSearchParams = URLSearchParams
+
+globalThis.crypto = { getRandomValues: getRandomValues, randomUUID: randomUUID }
 
 installNetworkingGlobals()
 
