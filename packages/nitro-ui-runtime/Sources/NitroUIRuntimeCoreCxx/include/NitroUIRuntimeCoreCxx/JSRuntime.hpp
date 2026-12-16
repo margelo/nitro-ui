@@ -41,7 +41,7 @@ struct RuntimeBindings {
 
 /**
  A Hermes runtime with Nitro and the core HybridObjects installed, exposed to Swift.
- It must not depend on UI or networking code, so app extensions can link it without them.
+ It must not depend on UI or networking code, so binaries without a UI can link it alone.
  */
 class JSRuntime {
 public:

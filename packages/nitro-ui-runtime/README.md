@@ -52,7 +52,7 @@ For separate preparation and execution, use `try runtime.prepareJavaScript(fromF
 
 A runtime always has Hermes, Nitro and the core HybridObjects: timers, logging, `performance` and `URL`. Pass modules for everything else the JavaScript uses. `.app` is networking and the UI.
 
-App extensions and background work usually need less. A notification service extension that only fetches data links the `NitroUIRuntimeCore` and `NitroUIRuntimeNetworking` products, so the renderer and navigation aren't in its binary:
+JavaScript that shows no UI needs less. To fetch data in the background, for example, networking is enough:
 
 ```swift
 import NitroUIRuntimeCore
@@ -61,14 +61,21 @@ import NitroUIRuntimeNetworking
 let runtime = JSRuntime(modules: [.networking])
 ```
 
-Its JavaScript imports the globals that match, instead of `nitro-ui-runtime`:
+The JavaScript imports the globals that match, instead of `nitro-ui-runtime`:
 
 ```ts
 import 'nitro-ui-runtime/core' // console, performance, timers, URL and microtasks
 import 'nitro-networking/globals' // fetch, Headers, AbortController and ReadableStream
 ```
 
-Each import also declares its types, so `fetch` without the second line is a type error. Declarations apply to a whole TypeScript project, so give the extension's code its own `tsconfig.json`. TypeScript can't see the Swift list: in a runtime without `.networking`, the import succeeds and `fetch` then fails with `HybridClass "networking.Networking" is not registered`.
+Each import also declares its types, so `fetch` without the second line is a type error. Declarations apply to a whole TypeScript project, so give this code its own `tsconfig.json`. TypeScript can't see the Swift list: in a runtime without `.networking`, the import succeeds and `fetch` then fails with `HybridClass "networking.Networking" is not registered`.
+
+How much this saves depends on where the code runs:
+
+- **In its own binary**, such as an app extension, an App Clip or an app that doesn't use NitroUI for its screens, link only the products it needs. The example above links `NitroUIRuntimeCore` and `NitroUIRuntimeNetworking`, so the renderer and navigation aren't in the binary.
+- **In a NitroUI app**, such as for a silent push or a background refresh, the UI is already linked. A second runtime without `.ui` still skips the layout bindings and the React framework.
+
+JavaScript always runs on the main thread, so long work in a second runtime blocks the app's UI.
 
 | Product | Modules |
 | --- | --- |
@@ -78,7 +85,7 @@ Each import also declares its types, so `fetch` without the second line is a typ
 
 A Release app's `main.hbc` only contains the app's code, and `.ui` brings the precompiled framework it needs. Without `.ui`, run a standalone bundle, such as one from `bundleRelease` in `nitro-ui-bundler/release`.
 
-In a NitroUI app, the CLI generates `.installed` with the app's native libraries, and `NitroUIAppDelegate` takes the list from `runtimeModules`. It also generates a module for each library, such as `.nitroStorage` in the `NitroStorageRuntimeModule` product. [Native modules](../../docs/content/docs/native-modules.mdx) explains how to link one in an extension. Elsewhere, wrap the function that registers the library's HybridClasses:
+In a NitroUI app, the CLI generates `.installed` with the app's native libraries, and `NitroUIAppDelegate` takes the list from `runtimeModules`. It also generates a module for each library, such as `.nitroStorage` in the `NitroStorageRuntimeModule` product. [Native modules](../../docs/content/docs/native-modules.mdx) explains how to link only the ones you need. Elsewhere, wrap the function that registers the library's HybridClasses:
 
 ```swift
 extension RuntimeModule {
