@@ -117,11 +117,20 @@ private constructor(
     }
   }
 
+  /** Shows the downloaded font and lays the text out again. */
+  internal fun fontRegistered() {
+    applyFont()
+    nativeState.invalidateLayout()
+  }
+
   private fun applyFont() {
     val asset = font
     if (asset != null) {
-      label.typeface = AssetFonts.load(asset)
-      return
+      val typeface = AssetFonts.load(asset, this)
+      if (typeface != null) {
+        label.typeface = typeface
+        return
+      }
     }
     if (fontWeight == FontWeight.REGULAR) {
       label.typeface = Typeface.DEFAULT

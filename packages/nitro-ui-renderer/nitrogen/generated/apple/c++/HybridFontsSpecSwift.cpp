@@ -22,6 +22,21 @@ namespace margelo::nitro::renderer {
 
   // Static methods
 
+  bool HybridFontsSpecSwift::hasResource(const swift::String& name) {
+    auto __result = ::NitroUIRenderer::HybridFontsSpec_cxx::hasResource(name);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridFontsSpecSwift::expectFont(const swift::String& name) {
+    auto __result = ::NitroUIRenderer::HybridFontsSpec_cxx::expectFont(name);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridFontsSpecSwift::registerFont(const swift::String& name, const ArrayBuffer& data) {
     auto __result = ::NitroUIRenderer::HybridFontsSpec_cxx::registerFont(name, data);
     if (__result.hasError()) [[unlikely]] {
@@ -31,6 +46,8 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridFontsSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerStaticHybridMethod("hasResource", &HybridFontsSpecSwift::hasResource);
+      clazz.registerStaticHybridMethod("expectFont", &HybridFontsSpecSwift::expectFont);
       clazz.registerStaticHybridMethod("registerFont", &HybridFontsSpecSwift::registerFont);
     });
     return hybridClass;

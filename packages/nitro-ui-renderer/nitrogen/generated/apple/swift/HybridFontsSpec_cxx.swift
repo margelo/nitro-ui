@@ -131,6 +131,24 @@ public final class HybridFontsSpec_cxx {
 
   // Static methods
 
+  public class func hasResource(name: String) -> bridge.Result_bool {
+    do {
+      let value = try HybridFonts.hasResource(name: name)
+      return bridge.Result_bool.withValue(value)
+    } catch {
+      return bridge.Result_bool.withError(error.toCpp())
+    }
+  }
+
+  public class func expectFont(name: String) -> bridge.Result_void {
+    do {
+      try HybridFonts.expectFont(name: name)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func registerFont(name: String, data: ArrayBuffer) -> bridge.Result_void {
     do {
       try HybridFonts.registerFont(name: name, data: data)

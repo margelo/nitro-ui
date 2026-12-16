@@ -11,6 +11,12 @@ export * from '#nitro/Fonts'
   },
 })
 export declare class Fonts extends HybridObject {
+  /** Returns whether the app packages a font named {@linkcode name}. */
+  static hasResource(name: string): boolean
+  /**
+   * Makes `Text` that uses the font {@linkcode name} show the system font until {@linkcode registerFont} adds it.
+   */
+  static expectFont(name: string): void
   /**
    * Makes a TrueType or OpenType font available to `Text` as {@linkcode name}.
    * @throws If {@linkcode data} is not a valid font file.

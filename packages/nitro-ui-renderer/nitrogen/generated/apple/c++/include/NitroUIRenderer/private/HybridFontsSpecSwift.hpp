@@ -58,6 +58,8 @@ namespace margelo::nitro::renderer {
     // Properties
     // Methods
     // Static methods
+    static bool hasResource(const swift::String& name);
+    static void expectFont(const swift::String& name);
     static void registerFont(const swift::String& name, const ArrayBuffer& data);
 
   protected:

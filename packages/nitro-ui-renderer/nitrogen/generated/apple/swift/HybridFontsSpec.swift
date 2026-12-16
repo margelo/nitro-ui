@@ -22,6 +22,8 @@ public protocol HybridFontsSpec_protocol: HybridFontsSpec_base, HybridObject {
 
 
   // Static Methods
+  static func hasResource(name: String) throws -> Bool
+  static func expectFont(name: String) throws -> Void
   static func registerFont(name: String, data: ArrayBuffer) throws -> Void
 }
 
