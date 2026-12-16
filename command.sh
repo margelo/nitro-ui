@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-cli && set -o pipefail && bun test tests/prWidgetsAppGroup.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" 2>&1 | tee "$EVIDENCE_DIR/test.log" | tail -120
