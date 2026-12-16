@@ -1,5 +1,6 @@
 import type { JsPerformanceArea } from '../case'
 import blob from './blob'
+import formData from './formData'
 import list from './list'
 
 /**
@@ -8,5 +9,6 @@ import list from './list'
  */
 export const areas: Record<string, JsPerformanceArea<never>> = {
   blob: blob,
+  formData: formData,
   list: list,
 }
