@@ -13,8 +13,9 @@ import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update, WidgetsUpdated } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
+import { shareMemoCache } from './shareMemoCache'
 import { watch } from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 import { widgetSources } from './widgetSources'
@@ -40,9 +41,16 @@ const pluginsSetting = values.plugins
 if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
-const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
+let reactTransform: Plugin
+if (reactCompilerSetting === 'true') {
+  // Run the React Compiler and Fast Refresh in one Oxc pass so JSX is only transformed once.
+  reactTransform = reactCompiler({ development: true, refresh: true })
+} else {
+  reactTransform = refreshPlugin
+}
 const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSetting) }
-const project = dirname(dirname(resolve(entry)))
+// The app's root, not the entry's grandparent: app.json can put a custom entry anywhere below it.
+const project = resolve(root)
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
@@ -75,10 +83,9 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
       clientRuntime, appPlugins(plugins, platform, 'development'), widgetSources(),
-      inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
+      inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform, shareMemoCache(),
     ],
     platform: 'neutral',
     resolve: {
@@ -89,7 +96,10 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
     },
-    transform: { define: devServerDefine },
+    transform: {
+      define: devServerDefine,
+      jsx: { runtime: 'automatic', development: true },
+    },
     preserveEntrySignatures: false,
     experimental: {
       devMode: {
@@ -364,7 +374,7 @@ function reload() {
   for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
-startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
+startTerminal(project, { project: iosProject, scheme: iosScheme }, {
   reload,
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
