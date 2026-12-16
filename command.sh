@@ -1,0 +1,1 @@
+cd apps/widgets-example && bun test probe/widgetSources.test.ts 2>&1 | tee "$EVIDENCE_DIR/test.log" | tail -60; exit ${PIPESTATUS[0]}
