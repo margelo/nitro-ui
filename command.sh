@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd harness-probe && bun test ./tomatch.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/tomatch.xml" 2>&1 | tee "$EVIDENCE_DIR/tomatch.log" | grep -E '_RESULTS|PRESET|MSG|\(pass\)|\(fail\)|pass$|fail$|Ran|error' | head -60; exit ${PIPESTATUS[0]}
