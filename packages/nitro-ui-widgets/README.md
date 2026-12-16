@@ -106,7 +106,7 @@ export default defineWidget<{ title: string; start: Date }>({
 
 `timeline()` returns every entry up front, and each entry is rendered before WidgetKit gets the timeline. `DateText` with the `relative` or `timer` format keeps counting on screen without new entries.
 
-`timeline()` has 10 seconds to return, and 2 seconds when `context.isPreview` is true. The widget gallery shows the first entry of the timeline when it returns in time, and the placeholder otherwise. When a timeline throws or runs out of time, debug builds show the error on the widget, and release builds log it and show the placeholder redacted. WidgetKit asks again 15 minutes later.
+`timeline()` has 10 seconds to return, and 2 seconds when `context.isPreview` is true. The widget gallery shows the first entry of the timeline when it returns in time, and the placeholder otherwise. When a timeline throws or runs out of time, debug builds show the error on the widget, and release builds log it and keep showing the last timeline that succeeded, or the redacted placeholder if there is none. WidgetKit asks again 15 minutes later.
 
 ## Opening the app at a URL
 

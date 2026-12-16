@@ -35,6 +35,8 @@ namespace NitroWidgets { class WidgetSize; }
 // Forward declaration of `WidgetContext` to properly resolve imports.
 namespace NitroWidgets { class WidgetContext; }
 #include <NitroModules/Callback.hpp>
+// Forward declaration of `SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_` to properly resolve imports.
+namespace NitroWidgets { class SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_; }
 #include <NitroModules/Result.hpp>
 // Forward declaration of `HybridWidgetsSpec_cxx` to properly resolve imports.
 namespace NitroWidgets { class HybridWidgetsSpec_cxx; }
@@ -93,6 +95,17 @@ namespace margelo::nitro::widgets::swift_bridge {
   Promise<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx> callAsync_Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext(const Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext& callback, const void* NON_NULL param0);
   void callAndForget_Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext(const Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext& callback, const void* NON_NULL param0);
   Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext create_Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext(std::function<Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
+  using Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_ = Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_>;
+  Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_ create_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_();
+  void reject_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, const void* NON_NULL value);
+  void listen_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, std::function<void(const void* NON_NULL)> listener);
+  using Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext = Callback<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const ::NitroWidgets::WidgetContext&)>;
+  Result<void, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(const Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept;
+  Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_> callAsync_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(const Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext& callback, const void* NON_NULL param0);
+  void callAndForget_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(const Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext& callback, const void* NON_NULL param0);
+  Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext create_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(std::function<Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
   using Result_void_ = Result<void*, margelo::nitro::widgets::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_ = std::shared_ptr<margelo::nitro::widgets::HybridWidgetsSpecSwift>;
   using std__weak_ptr_margelo__nitro__widgets__HybridWidgetsSpec_ = std::weak_ptr<margelo::nitro::widgets::HybridWidgetsSpecSwift>;

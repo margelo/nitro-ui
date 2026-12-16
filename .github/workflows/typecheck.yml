@@ -35,6 +35,9 @@ jobs:
       - name: Test the SwiftUI package
         working-directory: packages/nitro-ui-swiftui
         run: bun test
+      - name: Test the widgets package
+        working-directory: packages/nitro-ui-widgets
+        run: bun test
 
   benchmarks:
     name: Typecheck benchmarks (${{ matrix.platform }})

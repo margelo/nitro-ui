@@ -9,10 +9,11 @@
     "nitro-ui-swiftui": "workspace:*"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.2",
     "nitrogen": "catalog:"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project tests/tsconfig.json",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
