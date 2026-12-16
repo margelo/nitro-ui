@@ -10,6 +10,7 @@ internal class NitroSession : ViewModel() {
 
   fun close() {
     runtime?.setActive(false)
+    window?.close()
     AndroidHost.clearSession()
     runtime?.close()
     runtime = null

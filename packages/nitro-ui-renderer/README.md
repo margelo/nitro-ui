@@ -24,8 +24,9 @@ import { Application, renderRoot, ViewController, Window } from "nitro-ui-render
 
 Application.registerRoot((scene) => {
   const viewController = new ViewController();
-  renderRoot(<App />, viewController);
-  return new Window(scene, viewController);
+  const window = new Window(scene, viewController);
+  renderRoot(<App />, viewController, window);
+  return window;
 });
 ```
 
@@ -61,6 +62,32 @@ The platform tracking follows the native Android window-inset animation and
 iOS keyboard-layout-guide techniques in
 [React Native Keyboard Controller 1.22.7](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/1.22.7).
 Its [MIT license](./src/licenses/react-native-keyboard-controller.txt) is included.
+
+## Window size and breakpoints
+
+`useWindowSize()` returns the hosting window's `{ width, height }` in points and re-renders when
+the window resizes. `useBreakpoint(breakpoints)` resolves mobile-first `min-width` thresholds
+against the hosting window's width and only re-renders when crossing a threshold:
+
+```tsx
+const BREAKPOINTS = { sm: 0, md: 600, lg: 1024 } as const
+
+function ResponsiveLayout() {
+  const size = useWindowSize()
+  const breakpoint = useBreakpoint(BREAKPOINTS)
+  return (
+    <View layout={{ flexDirection: breakpoint === 'sm' ? 'column' : 'row' }}>
+      <Text>{`${Math.round(size.width)} × ${Math.round(size.height)} pt (${breakpoint})`}</Text>
+    </View>
+  )
+}
+```
+
+Both hooks read the hosting `Window` rather than the closest `ViewController`, so modal sheets
+and split-view panes do not skew the active breakpoint. Define `breakpoints` as a module-level
+constant with a `0`-width base entry. iOS measures `UIWindow.bounds` and Android measures the
+Activity's edge-to-edge content view. Outside components, read `window.size` or call
+`window.addOnSizeChangedListener(listener)`.
 
 ## Light and dark mode
 
@@ -102,7 +129,7 @@ Application.registerRoot((scene) => {
   const controller = new ViewController()
   const window = new Window(scene, controller)
   window.showSplashScreen('launch_screen')
-  renderRoot(<ReadyApp window={window} />, controller)
+  renderRoot(<ReadyApp window={window} />, controller, window)
   return window
 })
 ```

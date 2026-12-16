@@ -12,6 +12,7 @@
     "layout",
     "layout-engine",
     "safe-areas",
+    "window-size",
     "gestures",
     "animations",
     "---Keyboard---",

@@ -1,5 +1,7 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
+import type { ListenerSubscription } from './ListenerSubscription'
 import type { Screen } from './Screen.nitro'
+import type { Size } from './Size'
 import type { ViewController } from './ViewController.nitro'
 import type { WindowScene } from './WindowScene.nitro'
 
@@ -20,6 +22,14 @@ export declare class Window extends HybridObject {
   public constructor(scene: WindowScene, rootViewController: ViewController)
 
   readonly screen: Screen
+  /** Current window dimensions in points. */
+  readonly size: Size
+  /**
+   * Observes changes to this window's size, in points.
+   * Remove the returned subscription when observation is no longer needed.
+   * @throws On iOS, if this window was not created by NitroUI (for example, a system window from {@linkcode WindowScene.windows}).
+   */
+  addOnSizeChangedListener(listener: (size: Size) => void): ListenerSubscription
   makeKeyAndVisible(): void
 
   /**

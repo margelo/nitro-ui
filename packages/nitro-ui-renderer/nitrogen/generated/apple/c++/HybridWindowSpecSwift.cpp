@@ -22,7 +22,23 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getScreen();
   }
 
+  ::NitroUIRenderer::Size HybridWindowSpecSwift::getSize() {
+    return _swiftPart.getSize();
+  }
+
   // Methods
+
+  ::NitroUIRenderer::ListenerSubscription HybridWindowSpecSwift::addOnSizeChangedListener(const Callback<void(const ::NitroUIRenderer::Size&)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnSizeChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
 
   void HybridWindowSpecSwift::makeKeyAndVisible() {
     auto __result = _swiftPart.makeKeyAndVisible();
@@ -58,6 +74,8 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridWindowSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("screen", &HybridWindowSpecSwift::getScreen);
+      clazz.registerHybridProperty("size", &HybridWindowSpecSwift::getSize);
+      clazz.registerHybridMethod("addOnSizeChangedListener", &HybridWindowSpecSwift::addOnSizeChangedListener);
       clazz.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible);
       clazz.registerHybridMethod("showSplashScreen", &HybridWindowSpecSwift::showSplashScreen);
       clazz.registerHybridMethod("hideSplashScreen", &HybridWindowSpecSwift::hideSplashScreen);

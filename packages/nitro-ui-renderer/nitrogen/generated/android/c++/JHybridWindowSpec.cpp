@@ -9,6 +9,10 @@
 #include <NitroUIRenderer/private/JHybridScreenSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroUIRenderer/private/JSize.hpp>
+#include <NitroUIRenderer/private/JListenerSubscription.hpp>
+#include <NitroUIRenderer/private/JCallback_void_Size.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JHybridWindowSceneSpec.hpp>
@@ -28,6 +32,8 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& JHybridWindowSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("screen", &JHybridWindowSpec::getScreen);
+      clazz.registerHybridProperty("size", &JHybridWindowSpec::getSize);
+      clazz.registerHybridMethod("addOnSizeChangedListener", &JHybridWindowSpec::addOnSizeChangedListener);
       clazz.registerHybridMethod("makeKeyAndVisible", &JHybridWindowSpec::makeKeyAndVisible);
       clazz.registerHybridMethod("showSplashScreen", &JHybridWindowSpec::showSplashScreen);
       clazz.registerHybridMethod("hideSplashScreen", &JHybridWindowSpec::hideSplashScreen);
@@ -75,8 +81,18 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
+  jni::local_ref<JSize> JHybridWindowSpec::getSize() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JSize>()>("getSize");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
+  jni::local_ref<JListenerSubscription> JHybridWindowSpec::addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>> /* listener */)>("addOnSizeChangedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
   void JHybridWindowSpec::makeKeyAndVisible() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("makeKeyAndVisible");
     __method(_javaPart, CxxPart::getClass());

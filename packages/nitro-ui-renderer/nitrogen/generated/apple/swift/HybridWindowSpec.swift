@@ -14,8 +14,10 @@ public protocol HybridWindowSpec_protocol: HybridWindowSpec_base, HybridObject, 
 
   // Properties
   var screen: (any HybridScreenSpec) { get }
+  var size: Size { get }
 
   // Methods
+  func addOnSizeChangedListener(listener: any Callback<(/* size */ Size), Void>) throws -> ListenerSubscription
   func makeKeyAndVisible() throws -> Void
   func showSplashScreen(resourceName: String) throws -> Void
   func hideSplashScreen() throws -> Void
