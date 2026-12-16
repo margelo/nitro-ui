@@ -32,6 +32,9 @@ jobs:
       - name: Test the CLI
         working-directory: packages/nitro-ui-cli
         run: bun test
+      - name: Test the SwiftUI package
+        working-directory: packages/nitro-ui-swiftui
+        run: bun test
 
   benchmarks:
     name: Typecheck benchmarks (${{ matrix.platform }})
