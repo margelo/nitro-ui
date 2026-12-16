@@ -276,8 +276,8 @@ a hardware bitmap cannot be drawn on a software canvas.
 
 ## Text typography
 
-`Text` accepts `color`, `fontSize`, `fontWeight`, `font`,
-`lineHeight`, `numberOfLines`, and `ellipsizeMode`:
+`Text` accepts `color`, `fontSize`, `fontWeight`, `font`, `lineHeight`,
+`letterSpacing`, `fontVariant`, `numberOfLines`, and `ellipsizeMode`:
 
 ```tsx
 <Text fontSize={22} lineHeight={30} color={0x25315aff} numberOfLines={2} ellipsizeMode="tail">
@@ -293,6 +293,12 @@ natural line spacing. Changes invalidate native text measurement and layout.
 
 `fontWeight` accepts `regular`, `medium`, `semibold`, or `bold` for system fonts.
 Non-regular system weights require Android 9 or later.
+
+`letterSpacing` adds space after each character in the same units as `fontSize`.
+`fontVariant` turns on OpenType features of the font: `small-caps`,
+`oldstyle-nums`, `lining-nums`, `tabular-nums`, and `proportional-nums`.
+`fontVariant={['tabular-nums']}` keeps a timer or counter the same width as its
+digits change. Layout measures the text with both applied.
 
 On iOS, `iosRenderer="core-text"` measures and draws a one-line label with Core
 Text instead of a `UILabel`. That takes less main-thread time and about 30 KB

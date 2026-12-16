@@ -11,6 +11,8 @@ struct TextLine {
     var truncatesTail: Bool
     /// A fixed line height that replaces the font's own, like the paragraph style of the `label` renderer.
     var lineHeight: CGFloat?
+    /// Space added after each character. Zero turns off the font's kerning, nil keeps it.
+    var letterSpacing: CGFloat?
   }
 
   /// How far the drawn glyphs reach from the baseline.
@@ -27,14 +29,14 @@ struct TextLine {
   /// Set when part of the line uses a fallback font, which can be taller than the font the text asks for.
   private let fallbackReach: Reach?
 
-  /// Returns nil for text that draws nothing. Reuses what `previous` shaped when its text and font still apply.
+  /// Returns nil for text that draws nothing. Reuses what `previous` shaped when its text, font and letter spacing still apply.
   init?(text: String?, style: Style, reusing previous: TextLine?) {
     guard let text, !text.isEmpty else { return nil }
     self.text = text
     self.style = style
 
-    let sameFont = previous?.style.font == style.font
-    if let previous, sameFont, previous.text == text {
+    let sameShape = previous?.style.font == style.font && previous?.style.letterSpacing == style.letterSpacing
+    if let previous, sameShape, previous.text == text {
       attributes = previous.attributes
       line = previous.line
       width = previous.width
@@ -42,14 +44,17 @@ struct TextLine {
       return
     }
 
-    if let previous, sameFont {
+    if let previous, sameShape {
       attributes = previous.attributes
     } else {
       // The line takes its color from the context, so a color change needs no new line.
-      let values: [CFString: Any] = [
+      var values: [CFString: Any] = [
         kCTFontAttributeName: style.font,
         kCTForegroundColorFromContextAttributeName: true,
       ]
+      if let letterSpacing = style.letterSpacing {
+        values[kCTKernAttributeName] = letterSpacing
+      }
       attributes = values as CFDictionary
     }
     let displayed = TextLine.firstLine(of: text)

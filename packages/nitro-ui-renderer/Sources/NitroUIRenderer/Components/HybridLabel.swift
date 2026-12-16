@@ -89,6 +89,14 @@ final class HybridLabel: HybridLabelSpec {
   var fontWeight: FontWeight = .regular { didSet { needsTextUpdate = true } }
   var font: String? { didSet { needsTextUpdate = true } }
   var lineHeight: Double? { didSet { needsTextUpdate = true } }
+  var letterSpacing: Double? { didSet { needsTextUpdate = true } }
+  var fontVariant: [FontVariant]? {
+    didSet {
+      // Apps pass a new array on every render.
+      guard fontVariant != oldValue else { return }
+      needsTextUpdate = true
+    }
+  }
   var textAlign: TextAlignment? {
     get { view.paragraphAlignment }
     set {
@@ -116,19 +124,26 @@ final class HybridLabel: HybridLabelSpec {
         throw RuntimeError("lineHeight must be a positive, finite number.")
       }
     }
+    if let letterSpacing {
+      guard letterSpacing.isFinite else {
+        throw RuntimeError("letterSpacing must be a finite number.")
+      }
+    }
     if iosRenderer == .coreText {
       guard lines == 1 else {
         throw RuntimeError("iosRenderer \"core-text\" draws a single line. Set numberOfLines to 1 or use the \"label\" renderer.")
       }
     }
 
-    let resolvedFont: UIFont
+    let baseFont: UIFont
     if let font {
-      resolvedFont = try AssetFonts.load(name: font, size: fontSize)
+      baseFont = try AssetFonts.load(name: font, size: fontSize)
     } else {
       let weight = fontWeight.toUIFontWeight()
-      resolvedFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
+      baseFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
     }
+    let resolvedFont = FontVariants.apply(fontVariant ?? [], to: baseFont)
+    let kern = letterSpacing.map { CGFloat($0) }
     let textColor = UIColor(rgba: rgba)
 
     switch iosRenderer {
@@ -140,11 +155,14 @@ final class HybridLabel: HybridLabelSpec {
         paragraph.minimumLineHeight = lineHeight
         paragraph.maximumLineHeight = lineHeight
       }
-      let attributes: [NSAttributedString.Key: Any] = [
+      var attributes: [NSAttributedString.Key: Any] = [
         .font: resolvedFont,
         .foregroundColor: textColor,
         .paragraphStyle: paragraph,
       ]
+      if let kern {
+        attributes[.kern] = kern
+      }
       let attributedText = NSAttributedString(string: content ?? "", attributes: attributes)
       view.font = resolvedFont
       view.textColor = textColor
@@ -157,7 +175,8 @@ final class HybridLabel: HybridLabelSpec {
                                  color: textColor.cgColor,
                                  alignment: view.paragraphAlignment,
                                  truncatesTail: ellipsizeMode == .tail,
-                                 lineHeight: lineHeight.map { CGFloat($0) })
+                                 lineHeight: lineHeight.map { CGFloat($0) },
+                                 letterSpacing: kern)
       lineStyle = style
       showLine(style: style)
     }

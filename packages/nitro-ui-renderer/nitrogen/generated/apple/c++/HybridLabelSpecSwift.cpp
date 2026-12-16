@@ -66,6 +66,22 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setLineHeight(lineHeight);
   }
 
+  swift::Optional<double> HybridLabelSpecSwift::getLetterSpacing() {
+    return _swiftPart.getLetterSpacing();
+  }
+
+  void HybridLabelSpecSwift::setLetterSpacing(const swift::Optional<double>& letterSpacing) {
+    return _swiftPart.setLetterSpacing(letterSpacing);
+  }
+
+  swift::Optional<swift::Array<::NitroUIRenderer::FontVariant>> HybridLabelSpecSwift::getFontVariant() {
+    return _swiftPart.getFontVariant();
+  }
+
+  void HybridLabelSpecSwift::setFontVariant(const swift::Optional<swift::Array<::NitroUIRenderer::FontVariant>>& fontVariant) {
+    return _swiftPart.setFontVariant(fontVariant);
+  }
+
   swift::Optional<::NitroUIRenderer::TextAlignment> HybridLabelSpecSwift::getTextAlign() {
     return _swiftPart.getTextAlign();
   }
@@ -118,6 +134,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("fontWeight", &HybridLabelSpecSwift::getFontWeight, &HybridLabelSpecSwift::setFontWeight);
       clazz.registerHybridProperty("font", &HybridLabelSpecSwift::getFont, &HybridLabelSpecSwift::setFont);
       clazz.registerHybridProperty("lineHeight", &HybridLabelSpecSwift::getLineHeight, &HybridLabelSpecSwift::setLineHeight);
+      clazz.registerHybridProperty("letterSpacing", &HybridLabelSpecSwift::getLetterSpacing, &HybridLabelSpecSwift::setLetterSpacing);
+      clazz.registerHybridProperty("fontVariant", &HybridLabelSpecSwift::getFontVariant, &HybridLabelSpecSwift::setFontVariant);
       clazz.registerHybridProperty("textAlign", &HybridLabelSpecSwift::getTextAlign, &HybridLabelSpecSwift::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);

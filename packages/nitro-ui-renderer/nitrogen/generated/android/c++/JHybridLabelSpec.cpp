@@ -13,6 +13,9 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUIRenderer/private/JFontWeight.hpp>
+#include <NitroUIRenderer/private/JFontVariant.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroUIRenderer/private/JTextAlignment.hpp>
 #include <NitroUIRenderer/private/JEllipsizeMode.hpp>
 #include <NitroUIRenderer/private/JIOSTextRenderer.hpp>
@@ -37,6 +40,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("fontWeight", &JHybridLabelSpec::getFontWeight, &JHybridLabelSpec::setFontWeight);
       clazz.registerHybridProperty("font", &JHybridLabelSpec::getFont, &JHybridLabelSpec::setFont);
       clazz.registerHybridProperty("lineHeight", &JHybridLabelSpec::getLineHeight, &JHybridLabelSpec::setLineHeight);
+      clazz.registerHybridProperty("letterSpacing", &JHybridLabelSpec::getLetterSpacing, &JHybridLabelSpec::setLetterSpacing);
+      clazz.registerHybridProperty("fontVariant", &JHybridLabelSpec::getFontVariant, &JHybridLabelSpec::setFontVariant);
       clazz.registerHybridProperty("textAlign", &JHybridLabelSpec::getTextAlign, &JHybridLabelSpec::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &JHybridLabelSpec::getNumberOfLines, &JHybridLabelSpec::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &JHybridLabelSpec::getEllipsizeMode, &JHybridLabelSpec::setEllipsizeMode);
@@ -134,6 +139,24 @@ namespace margelo::nitro::renderer {
   void JHybridLabelSpec::setLineHeight(const jni::local_ref<JOptional<jni::JDouble>>& lineHeight) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* lineHeight */)>("setLineHeight");
     __method(_javaPart, CxxPart::getClass(), lineHeight);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridLabelSpec::getLetterSpacing() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getLetterSpacing");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setLetterSpacing(const jni::local_ref<JOptional<jni::JDouble>>& letterSpacing) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* letterSpacing */)>("setLetterSpacing");
+    __method(_javaPart, CxxPart::getClass(), letterSpacing);
+  }
+  jni::local_ref<JOptional<jni::JArrayClass<JFontVariant>>> JHybridLabelSpec::getFontVariant() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayClass<JFontVariant>>>()>("getFontVariant");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setFontVariant(const jni::local_ref<JOptional<jni::JArrayClass<JFontVariant>>>& fontVariant) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JArrayClass<JFontVariant>>> /* fontVariant */)>("setFontVariant");
+    __method(_javaPart, CxxPart::getClass(), fontVariant);
   }
   jni::local_ref<JOptional<JTextAlignment>> JHybridLabelSpec::getTextAlign() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JTextAlignment>>()>("getTextAlign");

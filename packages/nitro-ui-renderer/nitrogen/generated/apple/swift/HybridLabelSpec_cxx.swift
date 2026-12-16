@@ -187,6 +187,24 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.lineHeight = lineHeight
   }
 
+  public final func getLetterSpacing() -> Double? {
+    let value = __implementation.letterSpacing
+    return value
+  }
+
+  public final func setLetterSpacing(letterSpacing: Double?) -> Void {
+    __implementation.letterSpacing = letterSpacing
+  }
+
+  public final func getFontVariant() -> [FontVariant]? {
+    let value = __implementation.fontVariant
+    return value
+  }
+
+  public final func setFontVariant(fontVariant: [FontVariant]?) -> Void {
+    __implementation.fontVariant = fontVariant
+  }
+
   public final func getTextAlign() -> TextAlignment? {
     let value = __implementation.textAlign
     return value

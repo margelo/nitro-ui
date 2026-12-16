@@ -19,6 +19,9 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUIRenderer/private/JFontWeight.hpp>
+#include <NitroUIRenderer/private/JFontVariant.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroUIRenderer/private/JTextAlignment.hpp>
 #include <NitroUIRenderer/private/JEllipsizeMode.hpp>
 #include <NitroUIRenderer/private/JIOSTextRenderer.hpp>
@@ -85,6 +88,10 @@ namespace margelo::nitro::renderer {
     void setFont(const jni::local_ref<JOptional<jni::JString>>& font);
     jni::local_ref<JOptional<jni::JDouble>> getLineHeight();
     void setLineHeight(const jni::local_ref<JOptional<jni::JDouble>>& lineHeight);
+    jni::local_ref<JOptional<jni::JDouble>> getLetterSpacing();
+    void setLetterSpacing(const jni::local_ref<JOptional<jni::JDouble>>& letterSpacing);
+    jni::local_ref<JOptional<jni::JArrayClass<JFontVariant>>> getFontVariant();
+    void setFontVariant(const jni::local_ref<JOptional<jni::JArrayClass<JFontVariant>>>& fontVariant);
     jni::local_ref<JOptional<JTextAlignment>> getTextAlign();
     void setTextAlign(const jni::local_ref<JOptional<JTextAlignment>>& textAlign);
     jdouble getNumberOfLines();

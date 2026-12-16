@@ -63,6 +63,18 @@ export function TypographyScreen() {
         <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
           {longText}
         </Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 20, marginBottom: 12 }}>Letter spacing</Text>
+        {[-1, 0, 2, 6].map((spacing) => (
+          <Text key={spacing} fontSize={18} letterSpacing={spacing}>{`letterSpacing ${spacing}`}</Text>
+        ))}
+        <Text fontSize={14} color="gray" layout={{ marginTop: 20, marginBottom: 12 }}>Proportional and tabular digits</Text>
+        {(['proportional-nums', 'tabular-nums'] as const).map((variant) => (
+          <View key={variant} layout={{ alignItems: 'flex-start', marginBottom: 8 }}>
+            <Text fontSize={12} color="gray" layout={{ marginBottom: 2 }}>{variant}</Text>
+            <Text fontSize={22} fontVariant={[variant]} color={0x25315aff} style={{ background: 0xeef2ffff }}>11:11:11</Text>
+            <Text fontSize={22} fontVariant={[variant]} color={0x25315aff} style={{ background: 0xeef2ffff }}>00:00:00</Text>
+          </View>
+        ))}
         <Text fontSize={14} color="gray" layout={{ marginTop: 20, marginBottom: 12 }}>Text alignment</Text>
         {(['start', 'center', 'end', 'justify'] as const).map((align) => (
           <View key={align} layout={{ marginBottom: 8 }}>
