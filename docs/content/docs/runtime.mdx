@@ -15,8 +15,13 @@ NitroUI runs your app’s JavaScript in Hermes on iOS and Android. Importing `ni
 | `requestAnimationFrame`, `cancelAnimationFrame` | Schedule or cancel a callback for an upcoming display refresh. |
 | `queueMicrotask` | Run a callback after the current JavaScript stack finishes. |
 | `URL`, `URLSearchParams` | Resolve URLs and read or change query parameters. |
+| `process.env` | Read `NODE_ENV`. [Environment variables](#environment-variables) |
 
 For networking examples, <a id="fetch-a-response" href="/docs/networking#fetch-a-response">fetch a response</a> or <a id="listen-to-a-websocket" href="/docs/networking#listen-to-a-websocket">listen to a WebSocket</a>.
+
+## Environment variables
+
+`process.env.NODE_ENV` is `'development'` in Debug builds and the dev server, and `'production'` in Release builds. Any other key, such as `process.env.API_URL`, is `undefined`. NitroUI doesn't read `.env` files.
 
 ## TypeScript configuration
 

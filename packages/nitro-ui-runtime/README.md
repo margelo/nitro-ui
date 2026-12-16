@@ -23,6 +23,7 @@ The declarations describe the APIs currently installed by the runtime:
 - `Headers` accepts an existing `Headers`, a polyfill with `get` and `forEach`, a string record or name/value pairs. You can set, append, delete and iterate request headers. Response headers are read-only. Use `response.headers.getSetCookie()` to read individual cookies.
 - `setTimeout` and `setInterval` with a callback and an optional delay in milliseconds (0 when omitted), returning numeric IDs; `clearTimeout` and `clearInterval` accept those IDs and ignore `undefined`.
 - `requestAnimationFrame`, `cancelAnimationFrame`, and `queueMicrotask`.
+- `process.env`, an object with only `NODE_ENV`. The bundler replaces `process.env.NODE_ENV` with the build's mode, and other keys are `undefined`.
 
 Do not add `DOM`, `@types/node`, or `@types/bun` to the application's environment: they advertise APIs that Hermes does not provide. Importing the runtime does not remove declarations loaded by other dependencies. Run `bun run typecheck` from the repository root to check the app and runtime packages.
 

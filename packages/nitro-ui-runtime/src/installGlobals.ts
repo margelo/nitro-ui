@@ -21,7 +21,7 @@ function reportConsole(level: ConsoleLevel, data: unknown[]) {
 }
 
 globalThis.process = {
-  env: "development"
+  env: { NODE_ENV: process.env.NODE_ENV },
 }
 
 const performance = new Performance()
