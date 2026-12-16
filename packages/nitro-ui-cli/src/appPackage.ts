@@ -27,7 +27,7 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
   const dependencies = packages.map((item) => `    .package(path: "../native/${item.wrapper}")`)
   const products = packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`)
   const runtimeModules = createRuntimeModules(modules)
-  // An extension links the runtime modules it needs, and not NitroUIApp with the UI and the other modules.
+  // A target without the UI links only the runtime modules it needs, and not NitroUIApp with everything.
   const appProducts = ['NitroUIApp', ...runtimeModules.map((module) => module.target)]
   const libraries = appProducts.map((name) => `    .library(name: "${name}", targets: ["${name}"])`)
   const manifest = `

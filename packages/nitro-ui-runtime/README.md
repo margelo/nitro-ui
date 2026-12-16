@@ -85,7 +85,7 @@ JavaScript always runs on the main thread, so long work in a second runtime bloc
 
 A Release app's `main.hbc` only contains the app's code, and `.ui` brings the precompiled framework it needs. Without `.ui`, run a standalone bundle, such as one from `bundleRelease` in `nitro-ui-bundler/release`.
 
-In a NitroUI app, the CLI generates a module for each installed native library, such as `.nitroStorage` in the `NitroStorageRuntimeModule` product. [Native modules](../../docs/content/docs/native-modules.mdx) explains how to link one in an extension. Elsewhere, wrap the function that registers the library's HybridClasses:
+In a NitroUI app, the CLI generates a module for each installed native library, such as `.nitroStorage` in the `NitroStorageRuntimeModule` product. [Native modules](../../docs/content/docs/native-modules.mdx) explains how to link only the ones you need. Elsewhere, wrap the function that registers the library's HybridClasses:
 
 ```swift
 extension RuntimeModule {
