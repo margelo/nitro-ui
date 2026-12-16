@@ -1,5 +1,6 @@
 import { ByteLengthQueuingStrategy, CountQueuingStrategy, ReadableStream, TransformStream, WritableStream } from 'web-streams-polyfill'
 import { AbortController, AbortSignal } from './AbortController'
+import { Blob, File } from './Blob'
 import { fetch } from './fetch'
 import { Headers } from './Headers'
 import { TextDecoderStream, TextEncoderStream } from './TextStreams'
@@ -7,8 +8,13 @@ import { TextDecoderStream, TextEncoderStream } from './TextStreams'
 export type {
   AbortController,
   AbortSignal,
+  Blob,
+  BlobPart,
+  BlobPropertyBag,
   FetchAbortSignal,
   FetchResponse,
+  File,
+  FilePropertyBag,
   Headers,
   HeadersInit,
   TextDecoderStream,
@@ -20,6 +26,8 @@ export function installNetworkingGlobals(): void {
   globalThis.AbortSignal = AbortSignal
   globalThis.Headers = Headers
   globalThis.fetch = fetch
+  globalThis.Blob = Blob
+  globalThis.File = File
   globalThis.ReadableStream = ReadableStream
   globalThis.WritableStream = WritableStream
   globalThis.TransformStream = TransformStream
