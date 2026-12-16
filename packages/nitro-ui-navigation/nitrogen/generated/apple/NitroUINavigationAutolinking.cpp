@@ -13,6 +13,7 @@
 #include <NitroUINavigation/private/HybridNavigationSplitSpecSwift.hpp>
 #include <NitroUINavigation/private/HybridNavigationStackSpecSwift.hpp>
 #include <NitroUINavigation/private/HybridNavigationTabsSpecSwift.hpp>
+#include <NitroUINavigation/private/HybridNavigationTabsAccessorySpecSwift.hpp>
 
 namespace margelo::nitro::navigation {
   void registerHybridClasses() {
@@ -24,5 +25,6 @@ namespace margelo::nitro::navigation {
     HybridClassRegistry::registerHybridClass("navigation.NavigationSplit", HybridNavigationSplitSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationStack", HybridNavigationStackSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationTabs", HybridNavigationTabsSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("navigation.NavigationTabsAccessory", HybridNavigationTabsAccessorySpecSwift::Class::get());
   }
 } // namespace margelo::nitro::navigation

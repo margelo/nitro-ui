@@ -26,12 +26,15 @@ target_sources(NitroUINavigation PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNavigationSharedElementSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNavigationSplitSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNavigationStackSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNavigationTabsAccessorySpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNavigationTabsSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JScreenPresentation.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSplitBehavior.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSplitDisplayMode.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTabBarImage.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTabBarMinimizeBehavior.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTabsAccessoryPlacement.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroUINavigationCxxModule.cpp"
 )
 

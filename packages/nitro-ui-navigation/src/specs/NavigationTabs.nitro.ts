@@ -4,7 +4,10 @@ import type { ListenerSubscription } from 'nitro-ui-renderer'
 
 export * from '#nitro/NavigationTabs'
 
-/** Native host for the screens rendered by the bottom tab navigator. */
+/** When the tab bar shrinks to leave more room for the content, as UIKit's `UITabBarController.MinimizeBehavior`. */
+export type TabBarMinimizeBehavior = 'automatic' | 'never' | 'onScrollDown' | 'onScrollUp'
+
+/** Native host for the screens and the bottom accessory rendered by the bottom tab navigator. */
 @Android({
   language: 'kotlin',
   implementation: { className: 'HybridNavigationTabs' },
@@ -21,6 +24,13 @@ export declare class NavigationTabs extends View {
   removeFromParent(): void
   /** The index of the selected tab. */
   selectedIndex: number
+  /** Whether the tabs show a `NavigationTabsAccessory` child: on Android, and on iOS 26 and later. */
+  readonly supportsBottomAccessory: boolean
+  /**
+   * When the tab bar minimizes on iOS 26 and later, following the scroll view the user scrolls in the selected tab.
+   * Ignored elsewhere. Defaults to `automatic`.
+   */
+  tabBarMinimizeBehavior: TabBarMinimizeBehavior
   /** Observes the index of a tab the user selects in the native tab bar. */
   addOnTabSelectedListener(listener: (index: number) => void): ListenerSubscription
 }

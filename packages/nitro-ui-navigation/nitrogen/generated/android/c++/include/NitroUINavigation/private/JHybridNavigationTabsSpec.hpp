@@ -14,6 +14,7 @@
 #include <NitroUINavigation/private/JHybridNavigationTabsSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUINavigation/private/JTabBarMinimizeBehavior.hpp>
 #include <NitroUINavigation/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JHybridViewControllerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -72,6 +73,9 @@ namespace margelo::nitro::navigation {
     // Properties
     jdouble getSelectedIndex();
     void setSelectedIndex(jdouble selectedIndex);
+    jboolean getSupportsBottomAccessory();
+    jni::local_ref<JTabBarMinimizeBehavior> getTabBarMinimizeBehavior();
+    void setTabBarMinimizeBehavior(const jni::local_ref<JTabBarMinimizeBehavior>& tabBarMinimizeBehavior);
 
   public:
     // Methods

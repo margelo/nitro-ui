@@ -1,9 +1,10 @@
 import { registerView, viewPropsSetters, type SharedViewProps } from 'nitro-ui-renderer'
-import type { NavigationTabs } from './specs/NavigationTabs.nitro'
+import type { NavigationTabs, TabBarMinimizeBehavior } from './specs/NavigationTabs.nitro'
 
 interface NativeTabsHostProps extends SharedViewProps {
   tabs: NavigationTabs
   selectedIndex: number
+  tabBarMinimizeBehavior: TabBarMinimizeBehavior
 }
 
 declare module 'nitro-ui-renderer' {
@@ -15,4 +16,5 @@ declare module 'nitro-ui-renderer' {
 export const NativeTabsHost = registerView('NavigationTabs', (props) => props.tabs, {
   ...viewPropsSetters,
   selectedIndex: (tabs, index) => { tabs.selectedIndex = index },
+  tabBarMinimizeBehavior: (tabs, behavior) => { tabs.tabBarMinimizeBehavior = behavior },
 })

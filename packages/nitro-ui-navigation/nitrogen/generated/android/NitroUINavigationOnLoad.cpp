@@ -17,6 +17,7 @@
 #include <NitroUINavigation/private/JCallback_void_SplitDisplayMode.hpp>
 #include <NitroUINavigation/private/JHybridNavigationStackSpec.hpp>
 #include <NitroUINavigation/private/JHybridNavigationTabsSpec.hpp>
+#include <NitroUINavigation/private/JHybridNavigationTabsAccessorySpec.hpp>
 
 namespace margelo::nitro::navigation {
   void registerAllNatives() {
@@ -30,11 +31,13 @@ namespace margelo::nitro::navigation {
     margelo::nitro::navigation::JCallback_void_SplitDisplayMode::registerNatives();
     margelo::nitro::navigation::JHybridNavigationStackSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JHybridNavigationTabsSpec::CxxPart::registerNatives();
+    margelo::nitro::navigation::JHybridNavigationTabsAccessorySpec::CxxPart::registerNatives();
 
     HybridClassRegistry::registerHybridClass("navigation.NavigationScreen", JHybridNavigationScreenSpec::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationSharedElement", JHybridNavigationSharedElementSpec::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationSplit", JHybridNavigationSplitSpec::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationStack", JHybridNavigationStackSpec::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationTabs", JHybridNavigationTabsSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("navigation.NavigationTabsAccessory", JHybridNavigationTabsAccessorySpec::Class::get());
   }
 }

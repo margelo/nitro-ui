@@ -8,6 +8,7 @@
 #include <NitroUINavigation/private/JHybridNavigationTabsSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUINavigation/private/JTabBarMinimizeBehavior.hpp>
 #include <NitroUINavigation/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JHybridViewControllerSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -29,6 +30,8 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& JHybridNavigationTabsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &JHybridNavigationTabsSpec::getSelectedIndex, &JHybridNavigationTabsSpec::setSelectedIndex);
+      clazz.registerHybridProperty("supportsBottomAccessory", &JHybridNavigationTabsSpec::getSupportsBottomAccessory);
+      clazz.registerHybridProperty("tabBarMinimizeBehavior", &JHybridNavigationTabsSpec::getTabBarMinimizeBehavior, &JHybridNavigationTabsSpec::setTabBarMinimizeBehavior);
       clazz.registerHybridMethod("attachTo", &JHybridNavigationTabsSpec::attachTo);
       clazz.registerHybridMethod("removeFromParent", &JHybridNavigationTabsSpec::removeFromParent);
       clazz.registerHybridMethod("addOnTabSelectedListener", &JHybridNavigationTabsSpec::addOnTabSelectedListener);
@@ -79,6 +82,20 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationTabsSpec::setSelectedIndex(jdouble selectedIndex) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* selectedIndex */)>("setSelectedIndex");
     __method(_javaPart, CxxPart::getClass(), selectedIndex);
+  }
+  jboolean JHybridNavigationTabsSpec::getSupportsBottomAccessory() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getSupportsBottomAccessory");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTabBarMinimizeBehavior> JHybridNavigationTabsSpec::getTabBarMinimizeBehavior() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTabBarMinimizeBehavior>()>("getTabBarMinimizeBehavior");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationTabsSpec::setTabBarMinimizeBehavior(const jni::local_ref<JTabBarMinimizeBehavior>& tabBarMinimizeBehavior) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JTabBarMinimizeBehavior> /* tabBarMinimizeBehavior */)>("setTabBarMinimizeBehavior");
+    __method(_javaPart, CxxPart::getClass(), tabBarMinimizeBehavior);
   }
 
   // Methods

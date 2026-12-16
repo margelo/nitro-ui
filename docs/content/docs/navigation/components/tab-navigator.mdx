@@ -43,8 +43,30 @@ Each registered screen gets a tab. Its contents mount when the user first opens 
 | `initialRouteName` | Route name | Select the first route to open. Defaults to the first declared route. |
 | `backBehavior` | `BackBehavior` | Select how Back moves between tabs. Choose `firstRoute` (default), `initialRoute`, `order`, `history`, `fullHistory`, or `none`. |
 | `screenOptions` | `TabNavigationOptions` or callback | Set defaults for all screens. A callback receives the route, navigation and theme. [Tab screen options](/docs/navigation/components/tab-screen#screen-options) |
+| `bottomAccessory` | Render callback | Render a view the tab bar shows with it. The callback receives its `placement`. [Bottom accessory](#bottom-accessory) |
+| `tabBarMinimizeBehavior` | `TabBarMinimizeBehavior` | Select when the tab bar minimizes on iOS 26 and later. Choose `automatic` (default), `never`, `onScrollDown`, or `onScrollUp`. React Navigation calls `automatic` `auto`. `automatic` follows UIKit, which does not minimize the bar on iPhone, so use `onScrollDown` to minimize it. |
 | `screenListeners` | Listeners or callback | Subscribe to screen events, such as `focus`, `blur`, `state`, and `beforeRemove`. |
 | `layout` | Render callback | Wrap the navigator’s children with access to its state, navigation and screen descriptors. |
 | `screenLayout` | Render callback | Wrap the content of each screen. |
 | `UNSTABLE_router` | Router callback | Return overrides for the underlying router. |
 | `UNSTABLE_routeNamesChangeBehavior` | `'firstMatch'` or `'lastUnhandled'` | Choose how to resolve navigation state when the set of available route names changes. Defaults to `firstMatch`. |
+
+## Bottom accessory
+
+`bottomAccessory` renders a view that stays with the tab bar on every tab, such as the controls of a media player.
+
+```tsx
+<Tab.Navigator
+  tabBarMinimizeBehavior="onScrollDown"
+  bottomAccessory={({ placement }) => <NowPlaying compact={placement === 'inline'} />}
+>
+  <Tab.Screen name="Library" component={Library} />
+  <Tab.Screen name="Search" component={Search} />
+</Tab.Navigator>
+```
+
+On iOS 26 and later it is the tab bar's own accessory. UIKit gives it a size, which its content fills, and draws it on Liquid Glass above the bar. When the bar minimizes, the accessory moves beside it and `placement` changes from `regular` to `inline`. On Android the accessory is directly above the tab bar, as tall as its content, and `placement` stays `regular`. The tab screens end above it. Earlier iOS versions have no bottom accessory, and the navigator does not call `bottomAccessory` there.
+
+Leave `bottomAccessory` out to show no accessory. iOS draws an empty accessory for a callback that renders nothing.
+
+With `onScrollDown` or `onScrollUp` the tab bar minimizes with a vertical scroll view in the selected tab. The bar follows a scroll view once the user has touched it: the navigator then makes it the bottom content scroll view of its screen, in place of one the app set natively.
