@@ -60,6 +60,8 @@ namespace margelo::nitro::widgets {
     // Static methods
     static void reloadTimelines(const swift::String& kind);
     static void reloadAllTimelines();
+    static void saveTimeline(const swift::String& kind, ::NitroWidgets::WidgetFamily family, const swift::String& json);
+    static swift::Optional<swift::String> getSavedTimeline(const swift::String& kind, ::NitroWidgets::WidgetFamily family);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

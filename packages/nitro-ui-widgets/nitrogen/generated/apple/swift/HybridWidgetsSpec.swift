@@ -24,6 +24,8 @@ public protocol HybridWidgetsSpec_protocol: HybridWidgetsSpec_base, HybridObject
   // Static Methods
   static func reloadTimelines(kind: String) throws -> Void
   static func reloadAllTimelines() throws -> Void
+  static func saveTimeline(kind: String, family: WidgetFamily, json: String) throws -> Void
+  static func getSavedTimeline(kind: String, family: WidgetFamily) throws -> String?
 }
 
 public extension HybridWidgetsSpec_protocol {

@@ -11,7 +11,7 @@ public import NitroUISwiftUI
 /// See ``HybridWidgetProviderSpec``
 public protocol HybridWidgetProviderSpec_protocol: HybridWidgetProviderSpec_base, HybridObject {
   // Constructor
-  init(kind: String, timeline: any Callback<(/* context */ WidgetContext), any Promise<WidgetTimeline>>, placeholder: any Callback<(/* context */ WidgetContext), (any HybridSwiftUITreeSpec)>) throws
+  init(kind: String, timeline: any Callback<(/* context */ WidgetContext), any Promise<WidgetTimeline>>, placeholder: any Callback<(/* context */ WidgetContext), (any HybridSwiftUITreeSpec)>, savedEntries: any Callback<(/* context */ WidgetContext), [WidgetTimelineEntry]>) throws
 
   // Properties
   var kind: String { get }

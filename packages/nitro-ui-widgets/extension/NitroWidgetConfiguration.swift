@@ -14,7 +14,7 @@ public struct NitroWidgetEntry: TimelineEntry {
   enum Content {
     /// A view JavaScript rendered.
     case tree(any HybridSwiftUITreeSpec)
-    /// Drawn redacted: while JavaScript isn't ready, and in release builds when rendering failed.
+    /// Drawn redacted: while JavaScript isn't ready, and in release builds when rendering failed and no earlier timeline is saved.
     case placeholder((any HybridSwiftUITreeSpec)?)
     /// Debug builds show why rendering failed.
     case error(String)
@@ -101,7 +101,9 @@ struct NitroTimelineProvider: TimelineProvider {
           completion(NitroWidgetEntry(date: .now, content: .tree(tree)))
           return
         }
-        completion(NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: widgetContext)))
+        let entries = failureEntries(error, kind: kind, context: widgetContext)
+        // A snapshot is one entry, so use the one WidgetKit would show from this timeline now.
+        completion(entries.last { $0.date <= .now } ?? entries[0])
       }
     }
   }
@@ -120,9 +122,8 @@ struct NitroTimelineProvider: TimelineProvider {
         // Later placeholder requests from other threads can then be answered without waiting.
         _ = renderPlaceholder(kind: kind, context: widgetContext)
       } catch {
-        // Ask again later rather than leaving a stale widget on screen.
-        let entry = NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: widgetContext))
-        completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(15 * 60))))
+        let entries = failureEntries(error, kind: kind, context: widgetContext)
+        completion(Timeline(entries: entries, policy: .after(.now.addingTimeInterval(15 * 60))))
       }
     }
   }
@@ -158,7 +159,7 @@ private func loadPlaceholder(kind: String, context: WidgetContext) throws -> any
   return tree
 }
 
-/// Like `failure(_:kind:context:)` for a placeholder that failed: Debug builds show the error,
+/// Like `failureEntries(_:kind:context:)` for a placeholder that failed: Debug builds show the error,
 /// Release builds show an empty redacted placeholder.
 @MainActor
 private func placeholderFailure(_ error: any Error, kind: String) -> NitroWidgetEntry.Content {
@@ -170,15 +171,24 @@ private func placeholderFailure(_ error: any Error, kind: String) -> NitroWidget
   #endif
 }
 
-/// Debug builds show the error on the widget. Release builds log it and show the redacted placeholder,
-/// so users never see raw error text on their home screen.
+/// What a widget shows when its timeline failed. Never empty. Debug builds show the error on the widget.
+/// Release builds log it and keep the last timeline that succeeded, so a short network problem doesn't
+/// clear the widget. Without one, they show the redacted placeholder.
 @MainActor
-private func failure(_ error: any Error, kind: String, context: WidgetContext) -> NitroWidgetEntry.Content {
+private func failureEntries(_ error: any Error, kind: String, context: WidgetContext) -> [NitroWidgetEntry] {
   widgetLogger.error("The \(kind, privacy: .public) widget failed to render: \(String(describing: error), privacy: .public)")
   #if DEBUG
-  return .error(String(describing: error))
+  return [NitroWidgetEntry(date: .now, content: .error(String(describing: error)))]
   #else
-  return .placeholder(renderPlaceholder(kind: kind, context: context))
+  do {
+    let saved = try WidgetProviders.savedEntries(kind: kind, context: context)
+    if !saved.isEmpty {
+      return saved.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date)) }
+    }
+  } catch {
+    widgetLogger.error("The saved \(kind, privacy: .public) timeline failed to load: \(String(describing: error), privacy: .public)")
+  }
+  return [NitroWidgetEntry(date: .now, content: .placeholder(renderPlaceholder(kind: kind, context: context)))]
   #endif
 }
 

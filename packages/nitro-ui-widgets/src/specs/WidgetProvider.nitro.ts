@@ -47,8 +47,14 @@ export declare class WidgetProvider extends HybridObject {
    * @param kind Matches the kind declared to WidgetKit at build time.
    * @param timeline Renders every entry of a timeline ahead of time.
    * @param placeholder Renders without I/O, for the redacted placeholder and the gallery.
+   * @param savedEntries The entries of the last timeline that succeeded, for when a refresh fails. Empty without one.
    */
-  public constructor(kind: string, timeline: (context: WidgetContext) => Promise<WidgetTimeline>, placeholder: (context: WidgetContext) => SwiftUITree)
+  public constructor(
+    kind: string,
+    timeline: (context: WidgetContext) => Promise<WidgetTimeline>,
+    placeholder: (context: WidgetContext) => SwiftUITree,
+    savedEntries: (context: WidgetContext) => WidgetTimelineEntry[],
+  )
 
   readonly kind: string
 }
@@ -58,4 +64,8 @@ export declare class WidgetProvider extends HybridObject {
 export declare class Widgets extends HybridObject {
   static reloadTimelines(kind: string): void
   static reloadAllTimelines(): void
+  /** Keeps a timeline's JSON in the extension's caches, replacing the one for the same kind and family. */
+  static saveTimeline(kind: string, family: WidgetFamily, json: string): void
+  /** Reads the JSON `saveTimeline` kept. */
+  static getSavedTimeline(kind: string, family: WidgetFamily): string | undefined
 }

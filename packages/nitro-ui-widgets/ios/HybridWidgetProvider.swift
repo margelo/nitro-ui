@@ -6,15 +6,18 @@ package import NitroUISwiftUI
 final class HybridWidgetProvider: HybridWidgetProviderSpec {
   typealias TimelineFunc = any Callback<(WidgetContext), any Promise<WidgetTimeline>>
   typealias PlaceholderFunc = any Callback<(WidgetContext), any HybridSwiftUITreeSpec>
+  typealias SavedEntriesFunc = any Callback<(WidgetContext), [WidgetTimelineEntry]>
 
   let kind: String
   private let timelineCallback: TimelineFunc
   private let placeholderCallback: PlaceholderFunc
+  private let savedEntriesCallback: SavedEntriesFunc
 
-  init(kind: String, timeline: TimelineFunc, placeholder: PlaceholderFunc) throws {
+  init(kind: String, timeline: TimelineFunc, placeholder: PlaceholderFunc, savedEntries: SavedEntriesFunc) throws {
     self.kind = kind
     self.timelineCallback = timeline
     self.placeholderCallback = placeholder
+    self.savedEntriesCallback = savedEntries
     try super.init()
     // JavaScript runs on the main thread, so its constructor calls arrive there.
     MainActor.assumeIsolated {
@@ -31,6 +34,11 @@ final class HybridWidgetProvider: HybridWidgetProviderSpec {
   @MainActor
   fileprivate func placeholder(for context: WidgetContext) throws -> any HybridSwiftUITreeSpec {
     return try placeholderCallback.callSync(context)
+  }
+
+  @MainActor
+  fileprivate func savedEntries(for context: WidgetContext) throws -> [WidgetTimelineEntry] {
+    return try savedEntriesCallback.callSync(context)
   }
 
   func dispose() {
@@ -72,6 +80,10 @@ package enum WidgetProviders {
 
   package static func placeholder(kind: String, context: WidgetContext) throws -> any HybridSwiftUITreeSpec {
     return try provider(kind).placeholder(for: context)
+  }
+
+  package static func savedEntries(kind: String, context: WidgetContext) throws -> [WidgetTimelineEntry] {
+    return try provider(kind).savedEntries(for: context)
   }
 
   private static func provider(_ kind: String) throws -> HybridWidgetProvider {
