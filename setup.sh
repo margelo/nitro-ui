@@ -1,0 +1,1 @@
+set -o pipefail; bun --version; bun install --frozen-lockfile --ignore-scripts > /tmp/install.log 2>&1; echo install_exit=$?; tail -n 5 /tmp/install.log
