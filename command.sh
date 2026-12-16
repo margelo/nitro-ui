@@ -1,0 +1,1 @@
+set +e; set +o pipefail; mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-cli || exit 2; bun test tests/extensionFlagProbe.test.ts > "$EVIDENCE_DIR/probe.log" 2>&1; code=$?; echo "--- log tail ---"; tail -c 2500 "$EVIDENCE_DIR/probe.log"; echo; echo "probe exit $code"; exit $code
