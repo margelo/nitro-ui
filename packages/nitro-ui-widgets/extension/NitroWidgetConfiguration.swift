@@ -182,6 +182,7 @@ private func failureEntries(_ error: any Error, kind: String, context: WidgetCon
   return [NitroWidgetEntry(date: .now, content: .error(String(describing: error)))]
   #else
   do {
+    try WidgetHost.shared.loadIfNeeded()
     let saved = try WidgetProviders.savedEntries(kind: kind, context: context)
     if !saved.isEmpty {
       return saved.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date)) }
