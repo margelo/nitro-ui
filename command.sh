@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test test/prepareIOS.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; tail -40 "$EVIDENCE_DIR/test.log"; echo test-exit=$code; exit $code
