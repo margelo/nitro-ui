@@ -78,7 +78,7 @@ Each import also declares its types, so `fetch` without the second line is a typ
 
 A Release app's `main.hbc` only contains the app's code, and `.ui` brings the precompiled framework it needs. Without `.ui`, run a standalone bundle, such as one from `bundleRelease` in `nitro-ui-bundler/release`.
 
-To offer a module from your own package, wrap the function that registers its HybridClasses:
+In a NitroUI app, the CLI generates a module for each installed native library, such as `.nitroStorage` in the `NitroStorageRuntimeModule` product. [Native modules](../../docs/content/docs/native-modules.mdx) explains how to link one in an extension. Elsewhere, wrap the function that registers the library's HybridClasses:
 
 ```swift
 extension RuntimeModule {

@@ -1,0 +1,52 @@
+import { afterEach, expect, test } from 'bun:test'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { writeAppPackage } from '../src/appPackage'
+import { runtimeModuleProperty } from '../src/runtimeModule'
+
+const roots: string[] = []
+afterEach(async () => {
+  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true })
+})
+
+async function createRoot() {
+  const root = await mkdtemp(join(tmpdir(), 'nitro-ui-app-package-'))
+  roots.push(root)
+  return root
+}
+
+const storage = { directory: '/storage', name: 'NitroStorage', wrapper: 'app-nitrostorage', namespace: 'storage', androidLibrary: 'NitroStorage' }
+
+test.each([
+  ['NitroStorage', 'nitroStorage'],
+  ['Greeter', 'greeter'],
+  ['MMKV', 'mmkv'],
+  ['MMKVStorage', 'mmkvStorage'],
+  ['Networking', 'networkingModule'],
+  ['Default', 'defaultModule'],
+])('%s is available as .%s', (name, property) => {
+  expect(runtimeModuleProperty(name)).toBe(property)
+})
+
+test('each native module gets a product that links only itself and the core runtime', async () => {
+  const root = await createRoot()
+  await writeAppPackage(root, [storage])
+  const manifest = await readFile(join(root, '.nitro/app/Package.swift'), 'utf8')
+  expect(manifest).toContain('.library(name: "NitroStorageRuntimeModule", targets: ["NitroStorageRuntimeModule"])')
+  const target = manifest.slice(manifest.indexOf('name: "NitroStorageRuntimeModuleCxx"'))
+  const products = Array.from(target.matchAll(/\.product\(name: "(\w+)"/g), (match) => match[1])
+  expect(products).toEqual(['NitroStorage', 'NitroUIRuntimeCore'])
+  const modules = join(root, '.nitro/app/Modules/NitroStorageRuntimeModule')
+  expect(await readFile(join(modules, 'Swift/NitroStorageRuntimeModule.swift'), 'utf8')).toContain('static var nitroStorage: RuntimeModule')
+  expect(await readFile(join(modules, 'Cxx/NitroStorageRuntimeModuleCxx.cpp'), 'utf8')).toContain('margelo::nitro::storage::registerHybridClasses();')
+})
+
+test('removing a native module removes its generated sources', async () => {
+  const root = await createRoot()
+  await writeAppPackage(root, [storage])
+  await writeAppPackage(root, [])
+  const source = join(root, '.nitro/app/Modules/NitroStorageRuntimeModule/Swift/NitroStorageRuntimeModule.swift')
+  expect(await Bun.file(source).exists()).toBe(false)
+  expect(await readFile(join(root, '.nitro/app/Package.swift'), 'utf8')).not.toContain('RuntimeModule')
+})

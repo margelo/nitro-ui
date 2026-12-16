@@ -29,6 +29,8 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run typecheck
+      - name: Test the CLI
+        run: bun test packages/nitro-ui-cli/tests
 
   benchmarks:
     name: Typecheck benchmarks (${{ matrix.platform }})
