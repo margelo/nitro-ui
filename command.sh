@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-cli; bun test tests/extensionFlagProbe.test.ts > "$EVIDENCE_DIR/probe.log" 2>&1; code=$?; grep -E 'PROBE|\(pass\)|\(fail\)|rror| pass| fail' "$EVIDENCE_DIR/probe.log" | head -40; echo "probe exit $code"
