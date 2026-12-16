@@ -1,5 +1,0 @@
-module NitroLayout {
-  header "NitroLayout/Layout.h"
-  header "NitroLayout/NaturalSize.h"
-  export *
-}
