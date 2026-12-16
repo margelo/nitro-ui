@@ -1,0 +1,21 @@
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+// Runs before the settings script, so these repositories come before the ones it declares.
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.repositories.maven { url = mirrorUrl }
+    settings.pluginManagement.repositories.gradlePluginPortal()
+    settings.pluginManagement.repositories.google()
+    settings.dependencyResolutionManagement.repositories.maven {
+        url = 'file:///tmp/robolectric-m2/'
+        metadataSources { artifact() }
+        content { includeModule('org.robolectric', 'android-all-instrumented') }
+    }
+    settings.dependencyResolutionManagement.repositories.maven {
+        url = mirrorUrl
+        content {
+            excludeGroupByRegex('androidx\\..*')
+            excludeGroupByRegex('com\\.android\\..*')
+            excludeGroupByRegex('com\\.google\\.android\\..*')
+        }
+    }
+}
