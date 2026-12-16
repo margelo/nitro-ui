@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { Platform } from 'nitro-ui-core'
 import { SharedElement, useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
-import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'nitro-ui-renderer'
+import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps, type SymbolWeight } from 'nitro-ui-renderer'
 import type { ImageLoader } from 'nitro-ui-renderer/hybrids'
 import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
@@ -56,6 +57,8 @@ export type ImageRoutes = {
   Images: undefined
   ImageDetail: { imageId: BundledImageId }
 }
+
+const symbolWeights = ['ultraLight', 'regular', 'semibold', 'black'] as const satisfies readonly SymbolWeight[]
 
 const resizeModes: { mode: NonNullable<ImageProps['resizeMode']>; description: string }[] = [
   { mode: 'contain', description: 'Fits the whole image' },
@@ -190,6 +193,20 @@ export function ImagesScreen() {
           <View layout={{ flexDirection: 'row', marginBottom: 24 }}>
             <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48, marginRight: 12 }} style={{ tintColor: '#ff3b30' }} />
             <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48 }} style={{ tintColor: '#007aff' }} />
+          </View>
+
+          <Text layout={{ marginBottom: 12 }}>SF Symbols</Text>
+          <View layout={{ flexDirection: 'row', marginBottom: 24 }}>
+            {symbolWeights.map(weight => (
+              <Image
+                key={weight}
+                image={Platform.select({ ios: { sfSymbol: 'star', weight: weight }, android: homeIcon })}
+                resizeMode="contain"
+                layout={{ width: 32, height: 32, marginRight: 12 }}
+                style={{ tintColor: '#ff9500' }}
+              />
+            ))}
+            <Image image={Platform.select({ ios: { sfSymbol: 'heart', weight: 'bold' }, android: homeIcon })} resizeMode="contain" layout={{ width: 32, height: 32 }} />
           </View>
 
           <Text layout={{ marginBottom: 12 }}>Hardware bitmap</Text>
