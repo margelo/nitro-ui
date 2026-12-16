@@ -150,6 +150,7 @@ extension NitroWidgets.WidgetFamily {
 struct NitroWidgetEntryView: View {
   let entry: NitroWidgetEntry
   let background: Color
+  @Environment(\.widgetFamily) private var family
 
   var body: some View {
     Group {
@@ -163,17 +164,33 @@ struct NitroWidgetEntryView: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
     }
-    .widgetBackground(background)
+    .widgetBackground(background, family: family)
+  }
+}
+
+extension WidgetKit.WidgetFamily {
+  var isAccessory: Bool {
+    switch self {
+    case .accessoryCircular, .accessoryRectangular, .accessoryInline: return true
+    default: return false
+    }
   }
 }
 
 extension View {
   @ViewBuilder
-  func widgetBackground(_ color: Color) -> some View {
+  func widgetBackground(_ color: Color, family: WidgetKit.WidgetFamily) -> some View {
     if #available(iOS 17.0, *) {
       self.containerBackground(color, for: .widget)
+    } else if family.isAccessory {
+      // Lock Screen widgets have no background or margins.
+      self
     } else {
-      self.padding().background(color)
+      // iOS 16 adds no margins, and a background only covers the view it is applied to.
+      self
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding()
+        .background(color)
     }
   }
 }
