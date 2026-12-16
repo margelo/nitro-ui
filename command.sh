@@ -1,0 +1,1 @@
+cd packages/nitro-ui-renderer && bun --version && bun test test/symbol-source.test.tsx > "$EVIDENCE_DIR/symbol-test.log" 2>&1; echo symbol-test-exit=$?; tail -n 40 "$EVIDENCE_DIR/symbol-test.log"; bun run test > "$EVIDENCE_DIR/full-suite.log" 2>&1; echo full-suite-exit=$?; tail -n 8 "$EVIDENCE_DIR/full-suite.log"
