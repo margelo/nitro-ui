@@ -42,6 +42,13 @@ test('each native module gets a product that links only itself and the core runt
   expect(await readFile(join(modules, 'Cxx/NitroStorageRuntimeModuleCxx.cpp'), 'utf8')).toContain('margelo::nitro::storage::registerHybridClasses();')
 })
 
+test('two native modules with the same property are rejected', async () => {
+  const root = await createRoot()
+  const networking = { directory: '/a', name: 'Networking', wrapper: 'app-networking', namespace: 'a', androidLibrary: 'A' }
+  const networkingModule = { directory: '/b', name: 'NetworkingModule', wrapper: 'app-networkingmodule', namespace: 'b', androidLibrary: 'B' }
+  await expect(writeAppPackage(root, [networking, networkingModule])).rejects.toThrow('Networking and NetworkingModule would both be .networkingModule')
+})
+
 test('removing a native module removes its generated sources', async () => {
   const root = await createRoot()
   await writeAppPackage(root, [storage])

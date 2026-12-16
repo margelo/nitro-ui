@@ -4,6 +4,17 @@ import { directoryExists, writeChanged } from './files'
 import type { NativeModule } from './nativeModules'
 import { runtimeModule } from './runtimeModule'
 
+function createRuntimeModules(modules: NativeModule[]) {
+  const names = new Map<string, string>()
+  return modules.map((module) => {
+    const generated = runtimeModule(module)
+    const other = names.get(generated.property)
+    if (other !== undefined) throw new Error(`Native modules ${other} and ${module.name} would both be .${generated.property} on iOS. Rename apple.moduleName in one of their nitro.json files.`)
+    names.set(generated.property, module.name)
+    return generated
+  })
+}
+
 export async function writeAppPackage(root: string, modules: NativeModule[]): Promise<void> {
   const packages = [
     { wrapper: 'layout-provider', product: 'NitroLayoutProvider' },
@@ -15,7 +26,7 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
   for (const module of modules) packages.push({ wrapper: module.wrapper, product: module.name })
   const dependencies = packages.map((item) => `    .package(path: "../native/${item.wrapper}")`)
   const products = packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`)
-  const runtimeModules = modules.map((module) => runtimeModule(module))
+  const runtimeModules = createRuntimeModules(modules)
   // An extension links the runtime modules it needs, and not NitroUIApp with the UI and the other modules.
   const appProducts = ['NitroUIApp', ...runtimeModules.map((module) => module.target)]
   const libraries = appProducts.map((name) => `    .library(name: "${name}", targets: ["${name}"])`)
