@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && git rev-parse --short HEAD; bun test test/abiSelection.test.ts > "$EVIDENCE_DIR/abi.log" 2>&1; status=$?; grep -E '^\(pass\)|^\(fail\)|error:|Expected|Received| pass| fail' "$EVIDENCE_DIR/abi.log" | head -60; echo exit=$status; if [ -d test ] && [ -f test/buildAndroid.test.ts ]; then bun test test/buildAndroid.test.ts 2>&1 | tail -8; fi
