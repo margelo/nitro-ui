@@ -26,6 +26,10 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setSelectedIndex(selectedIndex);
   }
 
+  double HybridNavigationTabsSpecSwift::getTabBarHeight() {
+    return _swiftPart.getTabBarHeight();
+  }
+
   // Methods
 
   void HybridNavigationTabsSpecSwift::attachTo(const ::NitroUIRenderer::HybridViewControllerSpec_cxx& parent) {
@@ -54,6 +58,18 @@ namespace margelo::nitro::navigation {
     return std::move(__result.value());
   }
 
+  ::NitroUINavigation::ListenerSubscription HybridNavigationTabsSpecSwift::addOnTabBarHeightChangedListener(const Callback<void(double)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUINavigation::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnTabBarHeightChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   // Constructor
 
   ::NitroUINavigation::HybridNavigationTabsSpec_cxx HybridNavigationTabsSpecSwift::constructor() {
@@ -67,9 +83,11 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& HybridNavigationTabsSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &HybridNavigationTabsSpecSwift::getSelectedIndex, &HybridNavigationTabsSpecSwift::setSelectedIndex);
+      clazz.registerHybridProperty("tabBarHeight", &HybridNavigationTabsSpecSwift::getTabBarHeight);
       clazz.registerHybridMethod("attachTo", &HybridNavigationTabsSpecSwift::attachTo);
       clazz.registerHybridMethod("removeFromParent", &HybridNavigationTabsSpecSwift::removeFromParent);
       clazz.registerHybridMethod("addOnTabSelectedListener", &HybridNavigationTabsSpecSwift::addOnTabSelectedListener);
+      clazz.registerHybridMethod("addOnTabBarHeightChangedListener", &HybridNavigationTabsSpecSwift::addOnTabBarHeightChangedListener);
       clazz.registerHybridConstructor(&HybridNavigationTabsSpecSwift::constructor);
     });
     return hybridClass;

@@ -19,4 +19,5 @@ export type { ScreenPresentation, TabBarImage } from './specs/NavigationScreen.n
 export type { SplitBehavior, SplitDisplayMode } from './specs/NavigationSplit.nitro'
 export type { TabBarIcon, TabBarSymbol, TabNavigationOptions } from './TabNavigationOptions'
 export type { TabNavigationProp } from './TabNavigationProp'
+export { useBottomTabBarHeight } from './useBottomTabBarHeight'
 export { useSplitView, type SplitView } from './useSplitView'

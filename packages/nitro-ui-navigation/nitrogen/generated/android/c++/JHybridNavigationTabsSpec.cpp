@@ -29,9 +29,11 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& JHybridNavigationTabsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &JHybridNavigationTabsSpec::getSelectedIndex, &JHybridNavigationTabsSpec::setSelectedIndex);
+      clazz.registerHybridProperty("tabBarHeight", &JHybridNavigationTabsSpec::getTabBarHeight);
       clazz.registerHybridMethod("attachTo", &JHybridNavigationTabsSpec::attachTo);
       clazz.registerHybridMethod("removeFromParent", &JHybridNavigationTabsSpec::removeFromParent);
       clazz.registerHybridMethod("addOnTabSelectedListener", &JHybridNavigationTabsSpec::addOnTabSelectedListener);
+      clazz.registerHybridMethod("addOnTabBarHeightChangedListener", &JHybridNavigationTabsSpec::addOnTabBarHeightChangedListener);
       clazz.registerHybridConstructor(&JHybridNavigationTabsSpec::constructor);
     });
     return hybridClass;
@@ -80,6 +82,11 @@ namespace margelo::nitro::navigation {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* selectedIndex */)>("setSelectedIndex");
     __method(_javaPart, CxxPart::getClass(), selectedIndex);
   }
+  jdouble JHybridNavigationTabsSpec::getTabBarHeight() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getTabBarHeight");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
   void JHybridNavigationTabsSpec::attachTo(const jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart>& parent) {
@@ -92,6 +99,11 @@ namespace margelo::nitro::navigation {
   }
   jni::local_ref<JListenerSubscription> JHybridNavigationTabsSpec::addOnTabSelectedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_double::JavaPart>>& listener) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::navigation::JCallback_void_double::JavaPart>> /* listener */)>("addOnTabSelectedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
+  jni::local_ref<JListenerSubscription> JHybridNavigationTabsSpec::addOnTabBarHeightChangedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_double::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::navigation::JCallback_void_double::JavaPart>> /* listener */)>("addOnTabBarHeightChangedListener");
     auto __result = __method(_javaPart, CxxPart::getClass(), listener);
     return __result;
   }

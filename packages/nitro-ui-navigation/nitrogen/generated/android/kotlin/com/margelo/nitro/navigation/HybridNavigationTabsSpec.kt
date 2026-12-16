@@ -36,6 +36,10 @@ abstract class HybridNavigationTabsSpec: com.margelo.nitro.renderer.HybridViewSp
   @set:Keep
   abstract var selectedIndex: Double
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val tabBarHeight: Double
+
   // Methods
   @DoNotStrip
   @Keep
@@ -48,6 +52,10 @@ abstract class HybridNavigationTabsSpec: com.margelo.nitro.renderer.HybridViewSp
   @DoNotStrip
   @Keep
   abstract fun addOnTabSelectedListener(listener: Callback<(index: Double) -> Unit>): ListenerSubscription
+
+  @DoNotStrip
+  @Keep
+  abstract fun addOnTabBarHeightChangedListener(listener: Callback<(height: Double) -> Unit>): ListenerSubscription
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

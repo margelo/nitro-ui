@@ -11,10 +11,13 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
-  private let tabBarController = UITabBarController()
+  private let tabBarController = TabBarController()
   private let delegate = TabBarControllerDelegate()
   private var screens: [HybridNavigationScreen] = []
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
+  private var tabBarHeightListeners: [UUID: any Callback<Double, Void>] = [:]
+
+  private(set) var tabBarHeight: Double = 0
 
   var selectedIndex: Double = 0 {
     didSet { updateSelection() }
@@ -24,6 +27,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     try super.init()
     tabBarController.delegate = delegate
     delegate.onDidSelect = { [weak self] controller in self?.didSelect(controller) }
+    tabBarController.onLayout = { [weak self] in self?.updateTabBarHeight() }
   }
 
   func attachTo(parent: any HybridViewControllerSpec) throws {
@@ -78,6 +82,36 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
       self?.listeners.removeValue(forKey: id)
     }
     return ListenerSubscription(remove: remove)
+  }
+
+  func addOnTabBarHeightChangedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    tabBarHeightListeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.tabBarHeightListeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
+  private func updateTabBarHeight() {
+    guard let root = tabBarController.viewIfLoaded else { return }
+    let bar = tabBarController.tabBar
+    // iPadOS 18 shows the tabs at the top in a regular width and hides this bar.
+    var height = 0.0
+    if !bar.isHidden && bar.window != nil {
+      let frame = bar.convert(bar.bounds, to: root)
+      height = max(0, Double(root.bounds.maxY - frame.minY))
+    }
+    if height == tabBarHeight { return }
+    tabBarHeight = height
+    let currentListeners = Array(tabBarHeightListeners.values)
+    for listener in currentListeners {
+      do {
+        try listener.callSync(height)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
   }
 
   private func updateControllers() {

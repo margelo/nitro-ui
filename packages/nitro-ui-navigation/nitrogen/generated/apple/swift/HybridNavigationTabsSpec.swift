@@ -15,11 +15,13 @@ public protocol HybridNavigationTabsSpec_protocol: HybridNavigationTabsSpec_base
 
   // Properties
   var selectedIndex: Double { get set }
+  var tabBarHeight: Double { get }
 
   // Methods
   func attachTo(parent: (any HybridViewControllerSpec)) throws -> Void
   func removeFromParent() throws -> Void
   func addOnTabSelectedListener(listener: any Callback<(/* index */ Double), Void>) throws -> ListenerSubscription
+  func addOnTabBarHeightChangedListener(listener: any Callback<(/* height */ Double), Void>) throws -> ListenerSubscription
 
   // Static Properties
 
