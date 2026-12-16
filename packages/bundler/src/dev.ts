@@ -4,7 +4,9 @@ import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { devServerDefine } from './buildOptions'
 import { bundleDevClient } from './bundle'
+import { clientRuntime } from './clientRuntime'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
+import { missingCrypto } from './missingCrypto'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
@@ -49,7 +51,7 @@ const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSet
 // The app's root, not the entry's grandparent: app.json can put a custom entry anywhere below it.
 const project = resolve(root)
 const sourceMaps = new SourceMaps(project)
-const assets: DevServerAssets = { images: new Map() }
+const assets: DevServerAssets = { images: new Map(), fonts: new Map() }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
 const bundles = new Map<BundlePlatform, PlatformBundle>()
 const fullReload: Update = { type: 'FullReload' }
@@ -66,22 +68,11 @@ function broadcast(bundle: BundleState, update: Update) {
   for (const socket of bundle.clients.values()) sendUpdate(socket, update)
 }
 
-// The dev client installs the runtime before app.js runs, so a second copy would replace its console.
-const clientRuntime: Plugin = {
-  name: 'client-runtime',
-  resolveId(source) {
-    return source === 'nitro-ui-runtime' ? '\0client-runtime' : null
-  },
-  load(id) {
-    return id === '\0client-runtime' ? '' : null
-  },
-}
-
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'),
+      clientRuntime, appPlugins(plugins, platform, 'development'), missingCrypto(project),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform, shareMemoCache(),
     ],
     platform: 'neutral',
@@ -205,6 +196,8 @@ const server = serve<Client>({
     }
     if (url.pathname.startsWith('/assets/')) {
       const name = url.pathname.slice('/assets/'.length)
+      const font = assets.fonts.get(name)
+      if (font !== undefined) return new Response(font.data, { headers: { 'Content-Type': `font/${font.format}` } })
       const image = assets.images.get(name)
       if (image === undefined) return new Response(`No image named ${name}`, { status: 404 })
       // The app loads it at scale 1, so the smallest file shows at the right size.
