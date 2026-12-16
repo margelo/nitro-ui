@@ -1,6 +1,6 @@
 import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
 import type { WidgetColor } from './components'
-import type {} from 'nitro-ui-runtime/headless'
+import type {} from 'nitro-ui-runtime/core'
 import type { JSXElement } from './jsx-runtime'
 import type { WidgetContext, WidgetFamily, WidgetTimeline } from './specs/WidgetProvider.nitro'
 

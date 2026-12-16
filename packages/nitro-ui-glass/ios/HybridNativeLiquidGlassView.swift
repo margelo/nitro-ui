@@ -29,11 +29,16 @@ final class HybridNativeLiquidGlassView: HybridNativeLiquidGlassViewSpec {
     }
   }
 
+  private var needsTintUpdate = false
   var tintColor: Double? {
-    didSet {
-      view.glassTintColor = tintColor.map { UIColor(rgba: UInt32($0)) }
-      view.updateEffect()
-    }
+    didSet { needsTintUpdate = true }
+  }
+
+  func afterUpdate() throws {
+    guard needsTintUpdate else { return }
+    view.glassTintColor = try tintColor.map(UIColor.init(rgba:))
+    needsTintUpdate = false
+    view.updateEffect()
   }
 
   var colorScheme: LiquidGlassColorScheme = .system {

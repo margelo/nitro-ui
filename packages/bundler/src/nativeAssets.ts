@@ -2,11 +2,11 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
-import type { Plugin } from 'rolldown'
+import type { OutputBundle, Plugin } from 'rolldown'
 import type { ImageAsset } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'
 import { isImageAsset, readImageAsset } from './readImageAsset'
-import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
+import { type AndroidResource, writeAndroidAssets, writeAndroidResources, writeAssetCatalog } from './writeAssets'
 
 /** Assets the dev server sends to the app instead of packaging them. */
 export interface DevServerAssets {
@@ -131,6 +131,63 @@ export { default } from ${serializedModuleId};
       await writeAssetCatalog(assetCatalog, includedAssets)
     },
   }
+}
+
+/**
+ * Adds the files app plugins emit under `android/res/` to the Android assets folder after `native-assets` has replaced it,
+ * and removes them from the output, so they aren't written next to the bundle.
+ * Builds that don't write Android native assets ignore them, like the iOS app and `nitro-ui bundle` without `--android-assets-dir`.
+ */
+export function androidResources(androidAssetsDirectory: string | undefined): Plugin {
+  return {
+    name: 'android-resources',
+    generateBundle: {
+      // Runs after every app plugin's hooks, including those ordered `post`, so it sees each emitted file.
+      order: 'post',
+      async handler(_options, bundle) {
+        const resources = takeAndroidResources(bundle, message => this.error(message))
+        if (androidAssetsDirectory !== undefined) await writeAndroidResources(androidAssetsDirectory, resources)
+      },
+    },
+  }
+}
+
+const androidResourcePrefix = 'android/res/'
+// The folders the Android app build copies into `res/`, which can't have subfolders, and a file name aapt accepts.
+const androidResourcePath = /^android\/res\/(drawable-[\w+]+(?:-[\w+]+)*|font)\/([a-z][a-z0-9_]*)((?:\.9)?\.[a-z]+)$/
+const drawableExtensions = new Set(['.xml', '.png', '.9.png', '.jpg', '.jpeg', '.gif', '.webp'])
+const fontExtensions = new Set(['.xml', '.ttf', '.ttc', '.otf'])
+// The Android Gradle plugin rejects resource names that are Java keywords or literals.
+const reservedNames = new Set([
+  'abstract', 'assert', 'boolean', 'break', 'byte', 'case', 'catch', 'char', 'class', 'const', 'continue', 'default', 'do', 'double', 'else', 'enum',
+  'extends', 'false', 'final', 'finally', 'float', 'for', 'goto', 'if', 'implements', 'import', 'instanceof', 'int', 'interface', 'long', 'native',
+  'new', 'null', 'package', 'private', 'protected', 'public', 'return', 'short', 'static', 'strictfp', 'super', 'switch', 'synchronized', 'this',
+  'throw', 'throws', 'transient', 'true', 'try', 'void', 'volatile', 'while',
+])
+
+function takeAndroidResources(bundle: OutputBundle, error: (message: string) => never): AndroidResource[] {
+  const resources: AndroidResource[] = []
+  const names = new Map<string, string>()
+  for (const [fileName, output] of Object.entries(bundle)) {
+    if (output.type !== 'asset' || !fileName.startsWith(androidResourcePrefix)) continue
+    const match = androidResourcePath.exec(fileName)
+    const [, folder, name, extension] = match ?? []
+    const extensions = folder === 'font' ? fontExtensions : drawableExtensions
+    if (folder === undefined || name === undefined || extension === undefined || !extensions.has(extension)) {
+      const hint = fileName.startsWith('android/res/drawable/') ? ' Use drawable-anydpi or drawable-nodpi for a drawable without a density.' : ''
+      error(`Can't add ${fileName} to the Android app. Emit Android resources as android/res/drawable-<qualifiers>/<name>.<xml|png|9.png|jpg|jpeg|gif|webp> or android/res/font/<name>.<xml|ttf|ttc|otf>, where <name> has only lowercase letters, digits and underscores and starts with a letter.${hint}`)
+    }
+    if (reservedNames.has(name)) error(`Can't add ${fileName} to the Android app. ${name} is a Java keyword, which Android doesn't allow as a resource name.`)
+    if (name.startsWith('nitro_')) error(`Can't add ${fileName} to the Android app. NitroUI uses resource names that start with nitro_ for imported images and fonts.`)
+    // Folder names are case-insensitive on macOS and Windows.
+    const key = `${folder.toLowerCase()}/${name}`
+    const existing = names.get(key)
+    if (existing !== undefined) error(`Can't add both ${existing} and ${fileName} to the Android app. They are the same resource.`)
+    names.set(key, fileName)
+    resources.push({ path: fileName.slice(androidResourcePrefix.length), source: output.source })
+    delete bundle[fileName]
+  }
+  return resources
 }
 
 // Registers the font when the module runs, so `Text` can use it right away.

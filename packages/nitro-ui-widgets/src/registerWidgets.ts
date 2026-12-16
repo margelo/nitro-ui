@@ -1,6 +1,6 @@
 // Console, timers and URL. Networking globals are not installed: widgets that fetch import
 // `nitro-ui-widgets/fetch`, so the extension links nitro-networking only when a widget uses it.
-import 'nitro-ui-runtime/headless'
+import 'nitro-ui-runtime/core'
 import type { Widget } from './defineWidget'
 import { WidgetProvider } from './specs/WidgetProvider.nitro'
 
