@@ -372,6 +372,7 @@
         "nitro-ui-swiftui": "workspace:*",
       },
       "devDependencies": {
+        "@types/bun": "^1.4.2",
         "nitrogen": "catalog:",
       },
     },
