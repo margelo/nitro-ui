@@ -12,10 +12,13 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
     { wrapper: 'nitro-networking', product: 'NitroUINetworking' },
     { wrapper: 'nitro-ui-dev', product: 'NitroUIDev' },
   ]
-  for (const module of modules) packages.push({ wrapper: module.wrapper, product: module.name })
-  const dependencies = packages.map((item) => `    .package(path: "../native/${item.wrapper}")`)
-  const products = packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`)
+  const wrappers = [...packages, ...modules].map((item) => item.wrapper)
+  const dependencies = wrappers.map((wrapper) => `    .package(path: "../native/${wrapper}")`)
   const runtimeModules = modules.map((module) => runtimeModule(module))
+  const products = [
+    ...packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`),
+    ...runtimeModules.map((module) => `        "${module.target}",\n        "${module.target}Cxx"`),
+  ]
   // An extension links the runtime modules it needs, and not NitroUIApp with the UI and the other modules.
   const appProducts = ['NitroUIApp', ...runtimeModules.map((module) => module.target)]
   const libraries = appProducts.map((name) => `    .library(name: "${name}", targets: ["${name}"])`)
@@ -39,43 +42,36 @@ ${dependencies.join(',\n')}
 ${products.join(',\n')}
       ],
       path: "Sources",
-      publicHeadersPath: "include"
+      swiftSettings: [.interoperabilityMode(.Cxx)]
     )${runtimeModules.map((module) => `,\n${module.targets}`).join('')}
   ],
   cxxLanguageStandard: .cxx20
 )
 `.trim()
-  const includes = modules.map((module) => `#include <${module.name}/${module.name}Autolinking.hpp>`)
-  const registrations = modules.map((module) => `    margelo::nitro::${module.namespace}::registerHybridClasses();`)
+  const imports = runtimeModules.map((module) => `import ${module.target}\nimport ${module.target}Cxx\n`)
+  const properties = runtimeModules.map((module) => `.${module.property}`)
+  const registrations = runtimeModules.map((module) => `  ${module.register}()\n`)
   const source = `
-#include "NitroUIApp.h"
-#include <mutex>
-${includes.join('\n')}
+import NitroUIRuntime
+${imports.join('')}
+extension Array where Element == RuntimeModule {
+  /// The app's installed native libraries and local modules.
+  public static var installed: [RuntimeModule] {
+    return [${properties.join(', ')}]
+  }
+}
 
-void nitroUIRegisterAppModules(void) {
-  static std::once_flag once;
-  std::call_once(once, [] {
-${registrations.join('\n')}
-  });
-}
-`.trim()
-  const header = `
-#pragma once
-#ifdef __cplusplus
-extern "C" {
-#endif
-void nitroUIRegisterAppModules(void);
-#ifdef __cplusplus
-}
-#endif
+@available(*, deprecated, message: "Override runtimeModules in the AppDelegate with .app + .installed instead.")
+public func nitroUIRegisterAppModules() {
+${registrations.join('')}}
 `.trim()
   const directory = join(root, '.nitro/app')
   const manifestPath = join(directory, 'Package.swift')
-  const sourcePath = join(directory, 'Sources/NitroUIApp.cpp')
-  const headerPath = join(directory, 'Sources/include/NitroUIApp.h')
+  const sourcesDirectory = join(directory, 'Sources')
+  const sourcePath = join(sourcesDirectory, 'NitroUIApp.swift')
   await writeChanged(manifestPath, `${manifest}\n`)
   await writeChanged(sourcePath, `${source}\n`)
-  await writeChanged(headerPath, `${header}\n`)
+  await removeUnexpected(sourcesDirectory, new Set(['NitroUIApp.swift']))
   const modulesDirectory = join(directory, 'Modules')
   for (const module of runtimeModules) {
     for (const file of module.files) {
@@ -83,11 +79,15 @@ void nitroUIRegisterAppModules(void);
       await writeChanged(path, `${file.contents}\n`)
     }
   }
-  if (await directoryExists(modulesDirectory) === false) return
-  const expected = new Set(runtimeModules.map((module) => module.target))
-  for (const entry of await readdir(modulesDirectory)) {
+  await removeUnexpected(modulesDirectory, new Set(runtimeModules.map((module) => module.target)))
+}
+
+// Files from an earlier SDK or a removed library would still be compiled.
+async function removeUnexpected(directory: string, expected: Set<string>): Promise<void> {
+  if (await directoryExists(directory) === false) return
+  for (const entry of await readdir(directory)) {
     if (expected.has(entry)) continue
-    const path = join(modulesDirectory, entry)
+    const path = join(directory, entry)
     await rm(path, { recursive: true, force: true })
   }
 }

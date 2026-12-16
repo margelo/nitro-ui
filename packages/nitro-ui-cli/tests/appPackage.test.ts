@@ -42,6 +42,17 @@ test('each native module gets a product that links only itself and the core runt
   expect(await readFile(join(modules, 'Cxx/NitroStorageRuntimeModuleCxx.cpp'), 'utf8')).toContain('margelo::nitro::storage::registerHybridClasses();')
 })
 
+test('the app gets a list of its native modules', async () => {
+  const root = await createRoot()
+  const greeter = { directory: '/greeter', name: 'Greeter', wrapper: 'app-greeter', namespace: 'app::greeter', androidLibrary: 'Greeter' }
+  // SDK 0.6 and earlier generated C++ here, and Swift packages can't mix languages in a target.
+  const oldSource = join(root, '.nitro/app/Sources/NitroUIApp.cpp')
+  await Bun.write(oldSource, '')
+  await writeAppPackage(root, [greeter, storage])
+  expect(await readFile(join(root, '.nitro/app/Sources/NitroUIApp.swift'), 'utf8')).toContain('return [.greeter, .nitroStorage]')
+  expect(await Bun.file(oldSource).exists()).toBe(false)
+})
+
 test('removing a native module removes its generated sources', async () => {
   const root = await createRoot()
   await writeAppPackage(root, [storage])

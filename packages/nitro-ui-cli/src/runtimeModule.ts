@@ -67,5 +67,5 @@ extension RuntimeModule {
     { path: `${target}/Cxx/${target}Cxx.cpp`, contents: source },
     { path: `${target}/Swift/${target}.swift`, contents: swift },
   ]
-  return { target: target, property: property, targets: targets, files: files }
+  return { target: target, property: property, register: register, targets: targets, files: files }
 }
