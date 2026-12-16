@@ -35,6 +35,7 @@ import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
 import homeIcon from './assets/icons/home.svg';
+import homeOutlineIcon from './assets/icons/home-outline.svg';
 import sidebarIcon from './assets/icons/sidebar.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -218,9 +219,9 @@ export function App({ onReady }: { onReady: () => void }) {
     <BundledImagesProvider>
       <NavigationContainer initialState={initialState}>
         <Tab.Navigator>
-          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
-          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
-          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
+          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeOutlineIcon }), tabBarSelectedIcon: Platform.select({ ios: { sfSymbol: 'house.fill' }, android: homeIcon }), tabBarButtonTestID: 'examples-tab' }} />
+          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool', tabBarButtonTestID: 'typography-tab' }} />
+          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }), tabBarButtonTestID: 'split-tab' }} />
         </Tab.Navigator>
       </NavigationContainer>
     </BundledImagesProvider>

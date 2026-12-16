@@ -94,7 +94,25 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var tabBarSelectedImage: TabBarImage?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarSelectedSFSymbol: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var tabBarBadge: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarButtonTestID: String?
 
   @get:DoNotStrip
   @get:Keep

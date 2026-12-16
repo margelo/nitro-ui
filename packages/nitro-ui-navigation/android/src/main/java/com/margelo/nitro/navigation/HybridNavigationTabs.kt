@@ -6,8 +6,10 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
@@ -192,7 +194,25 @@ private constructor(
       if (item.icon !== screen.tabBarIconDrawable) item.icon = screen.tabBarIconDrawable
       updateBadge(index, screen.tabBarBadge)
     }
+    updateTestIDs()
     updateBarSelection()
+  }
+
+  // Adding or removing an item inflates the item views again, so every update sets their delegates.
+  private fun updateTestIDs() {
+    val menuView = bar.getChildAt(0) as? ViewGroup ?: return
+    for (index in 0 until menuView.childCount) {
+      ViewCompat.setAccessibilityDelegate(menuView.getChildAt(index), TestIDDelegate(index))
+    }
+  }
+
+  // UI tests find an Android view by its resource ID, which an item view only has through its accessibility node.
+  private inner class TestIDDelegate(private val index: Int) : AccessibilityDelegateCompat() {
+    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+      super.onInitializeAccessibilityNodeInfo(host, info)
+      val testID = screens.getOrNull(index)?.tabBarButtonTestID ?: return
+      info.viewIdResourceName = testID
+    }
   }
 
   private fun updateBadge(itemId: Int, badge: String?) {

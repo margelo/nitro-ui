@@ -71,9 +71,24 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   private var needsTabBarIconUpdate = false
 
+  var tabBarSelectedImage: TabBarImage? {
+    didSet { needsTabBarSelectedIconUpdate = true }
+  }
+
+  var tabBarSelectedSFSymbol: String? {
+    didSet { needsTabBarSelectedIconUpdate = true }
+  }
+
+  private var needsTabBarSelectedIconUpdate = false
+
   var tabBarBadge: String? {
     get { return viewController.viewController.tabBarItem.badgeValue }
     set { viewController.viewController.tabBarItem.badgeValue = newValue }
+  }
+
+  var tabBarButtonTestID: String? {
+    get { return viewController.viewController.tabBarItem.accessibilityIdentifier }
+    set { viewController.viewController.tabBarItem.accessibilityIdentifier = newValue }
   }
 
   var sheetAllowedDetents: [Double]? {
@@ -105,7 +120,11 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
     if needsTabBarIconUpdate {
       needsTabBarIconUpdate = false
-      try updateTabBarIcon()
+      try updateTabBarIcon(.unselected)
+    }
+    if needsTabBarSelectedIconUpdate {
+      needsTabBarSelectedIconUpdate = false
+      try updateTabBarIcon(.selected)
     }
   }
 
@@ -178,32 +197,65 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     return UISheetPresentationController.Detent.Identifier("\(index)")
   }
 
-  private func updateTabBarIcon() throws {
-    let item: UITabBarItem = viewController.viewController.tabBarItem
-    if let symbol = tabBarSFSymbol {
-      guard let image = UIImage(systemName: symbol) else {
-        throw RuntimeError("No SF Symbol named \"\(symbol)\" found.")
-      }
-      item.image = image
-      return
-    }
-    switch tabBarImage {
-    case .first(let image):
-      item.image = image.uiImage
-    case .second(let loader):
-      try loadTabBarIcon(from: loader, into: item)
-    case nil:
-      item.image = nil
+  /// The two images of a tab bar item. UIKit shows the unselected one for both until a selected one is set.
+  private enum TabBarIconState {
+    case unselected
+    case selected
+  }
+
+  private func tabBarSFSymbol(for state: TabBarIconState) -> String? {
+    switch state {
+    case .unselected:
+      return tabBarSFSymbol
+    case .selected:
+      return tabBarSelectedSFSymbol
     }
   }
 
-  private func loadTabBarIcon(from loader: any HybridImageLoaderSpec, into item: UITabBarItem) throws {
+  private func tabBarImage(for state: TabBarIconState) -> TabBarImage? {
+    switch state {
+    case .unselected:
+      return tabBarImage
+    case .selected:
+      return tabBarSelectedImage
+    }
+  }
+
+  private func setTabBarIcon(_ image: UIImage?, for state: TabBarIconState) {
+    let item: UITabBarItem = viewController.viewController.tabBarItem
+    switch state {
+    case .unselected:
+      item.image = image
+    case .selected:
+      item.selectedImage = image
+    }
+  }
+
+  private func updateTabBarIcon(_ state: TabBarIconState) throws {
+    if let symbol = tabBarSFSymbol(for: state) {
+      guard let image = UIImage(systemName: symbol) else {
+        throw RuntimeError("No SF Symbol named \"\(symbol)\" found.")
+      }
+      setTabBarIcon(image, for: state)
+      return
+    }
+    switch tabBarImage(for: state) {
+    case .first(let image):
+      setTabBarIcon(image.uiImage, for: state)
+    case .second(let loader):
+      try loadTabBarIcon(from: loader, for: state)
+    case nil:
+      setTabBarIcon(nil, for: state)
+    }
+  }
+
+  private func loadTabBarIcon(from loader: any HybridImageLoaderSpec, for state: TabBarIconState) throws {
     let promise = try loader.loadImage()
     Task { @MainActor [weak self] in
       do {
         let image = try await promise.await()
-        guard let self, self.isTabBarIcon(loader) else { return }
-        item.image = image.uiImage
+        guard let self, self.isTabBarIcon(loader, for: state) else { return }
+        self.setTabBarIcon(image.uiImage, for: state)
       } catch {
         UIErrorHandler.report(error)
       }
@@ -211,9 +263,9 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   // The icon can change while an earlier one is still loading, and that load must not replace it.
-  private func isTabBarIcon(_ loader: any HybridImageLoaderSpec) -> Bool {
-    guard tabBarSFSymbol == nil else { return false }
-    switch tabBarImage {
+  private func isTabBarIcon(_ loader: any HybridImageLoaderSpec, for state: TabBarIconState) -> Bool {
+    guard tabBarSFSymbol(for: state) == nil else { return false }
+    switch tabBarImage(for: state) {
     case .second(let current):
       return current === loader
     case .first, nil:

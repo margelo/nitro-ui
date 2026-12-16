@@ -69,7 +69,10 @@ function StackNavigator(props: NavigatorProps) {
         sheetCornerRadius={sheetCornerRadius}
         tabBarImage={undefined}
         tabBarSFSymbol={undefined}
+        tabBarSelectedImage={undefined}
+        tabBarSelectedSFSymbol={undefined}
         tabBarBadge={undefined}
+        tabBarButtonTestID={undefined}
       >
         {element}
       </StackScreen>

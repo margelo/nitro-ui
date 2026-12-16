@@ -20,8 +20,12 @@ export interface TabNavigationOptions {
   title?: string
   /** The native tab bar icon. */
   tabBarIcon?: TabBarIcon
+  /** The native tab bar icon while the tab is selected. Defaults to {@linkcode tabBarIcon}. */
+  tabBarSelectedIcon?: TabBarIcon
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge?: number | string
+  /** Identifies the tab's button in UI tests: its accessibility identifier on iOS and its resource ID on Android. */
+  tabBarButtonTestID?: string
   /** Whether the screen renders only when its tab is first opened. Defaults to `true`. */
   lazy?: boolean
 }

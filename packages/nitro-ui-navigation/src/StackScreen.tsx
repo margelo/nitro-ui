@@ -20,7 +20,10 @@ export function StackScreen({
   sheetCornerRadius,
   tabBarImage,
   tabBarSFSymbol,
+  tabBarSelectedImage,
+  tabBarSelectedSFSymbol,
   tabBarBadge,
+  tabBarButtonTestID,
 }: {
   children: ReactNode
   title: string
@@ -36,7 +39,10 @@ export function StackScreen({
   sheetCornerRadius: number | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
+  tabBarSelectedImage: TabBarImage | undefined
+  tabBarSelectedSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  tabBarButtonTestID: string | undefined
 }) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
@@ -65,7 +71,10 @@ export function StackScreen({
         sheetCornerRadius={sheetCornerRadius}
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
+        tabBarSelectedImage={tabBarSelectedImage}
+        tabBarSelectedSFSymbol={tabBarSelectedSFSymbol}
         tabBarBadge={tabBarBadge}
+        tabBarButtonTestID={tabBarButtonTestID}
         layout={{ position: 'absolute', top: 0, left: 0, width: size.width, height: size.height }}
       >
         {children}
