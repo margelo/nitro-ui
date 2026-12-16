@@ -28,7 +28,7 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
   const runtimeModules = createRuntimeModules(modules)
   const products = [
     ...packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`),
-    ...runtimeModules.map((module) => `        "${module.target}",\n        "${module.target}Cxx"`),
+    ...runtimeModules.map((module) => `        "${module.target}",\n        "${module.cxxTarget}"`),
   ]
   // A target without the UI links only the runtime modules it needs, and not NitroUIApp with everything.
   const appProducts = ['NitroUIApp', ...runtimeModules.map((module) => module.target)]
@@ -59,7 +59,7 @@ ${products.join(',\n')}
   cxxLanguageStandard: .cxx20
 )
 `.trim()
-  const imports = runtimeModules.map((module) => `import ${module.target}\nimport ${module.target}Cxx\n`)
+  const imports = runtimeModules.map((module) => `import ${module.target}\nimport ${module.cxxTarget}\n`)
   const properties = runtimeModules.map((module) => `.${module.property}`)
   const registrations = runtimeModules.map((module) => `  ${module.register}()\n`)
   const source = `

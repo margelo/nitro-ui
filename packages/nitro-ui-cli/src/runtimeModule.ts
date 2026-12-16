@@ -13,12 +13,13 @@ export function runtimeModuleProperty(name: string): string {
 /** Generates the Swift package targets that make a native module available to a `JSRuntime`. */
 export function runtimeModule(module: NativeModule) {
   const target = `${module.name}RuntimeModule`
+  const cxxTarget = `${target}Cxx`
   const property = runtimeModuleProperty(module.name)
   const register = `nitroUIRegister${module.name}`
   // Swift can't name the generated C++ function reliably, because every Nitro module extends the same namespace.
   const targets = `
     .target(
-      name: "${target}Cxx",
+      name: "${cxxTarget}",
       dependencies: [.product(name: "${module.name}", package: "${module.wrapper}")],
       path: "Modules/${target}/Cxx",
       publicHeadersPath: "include"
@@ -26,7 +27,7 @@ export function runtimeModule(module: NativeModule) {
     .target(
       name: "${target}",
       dependencies: [
-        "${target}Cxx",
+        "${cxxTarget}",
         .product(name: "NitroUIRuntimeCore", package: "nitro-ui-runtime")
       ],
       path: "Modules/${target}/Swift",
@@ -44,7 +45,7 @@ void ${register}(void);
 #endif
 `.trim()
   const source = `
-#include "${target}Cxx.h"
+#include "${cxxTarget}.h"
 #include <${module.name}/${module.name}Autolinking.hpp>
 
 void ${register}(void) {
@@ -53,7 +54,7 @@ void ${register}(void) {
 `.trim()
   const swift = `
 @_exported import NitroUIRuntimeCore
-import ${target}Cxx
+import ${cxxTarget}
 
 extension RuntimeModule {
   /// The HybridObjects of ${module.name}.
@@ -63,9 +64,9 @@ extension RuntimeModule {
 }
 `.trim()
   const files = [
-    { path: `${target}/Cxx/include/${target}Cxx.h`, contents: header },
-    { path: `${target}/Cxx/${target}Cxx.cpp`, contents: source },
+    { path: `${target}/Cxx/include/${cxxTarget}.h`, contents: header },
+    { path: `${target}/Cxx/${cxxTarget}.cpp`, contents: source },
     { path: `${target}/Swift/${target}.swift`, contents: swift },
   ]
-  return { target: target, property: property, register: register, targets: targets, files: files }
+  return { target: target, cxxTarget: cxxTarget, property: property, register: register, targets: targets, files: files }
 }
