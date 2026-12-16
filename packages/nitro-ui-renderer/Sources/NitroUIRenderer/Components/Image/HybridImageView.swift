@@ -114,6 +114,8 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
       if clearOnMiss { view.image = nil }
       if view.window != nil {
         try loader.requestImage(forView: self)
+      } else {
+        imageView.invalidateKeptContent()
       }
     case nil:
       view.image = nil
@@ -138,8 +140,15 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func dispose() {
+    // A deleted view can still be on screen while its screen animates out. It keeps its bitmap
+    // until it leaves the window.
+    let isOnScreen = view.window != nil
     do {
-      try willHide()
+      if isOnScreen, let loader = imageLoader as? HybridImageLoader {
+        loader.cancelRequest(forView: self)
+      } else if !isOnScreen {
+        try willHide()
+      }
     } catch {
       UIErrorHandler.report(error)
     }
@@ -147,6 +156,10 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     image = nil
     needsImageUpdate = false
     resetImageBeforeLoad = false
-    view.image = nil
+    if isOnScreen {
+      imageView.releasesContentWhenHidden = true
+    } else {
+      view.image = nil
+    }
   }
 }
