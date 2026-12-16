@@ -15,5 +15,9 @@ public func runBundle(_ name: String, in runtime: JSRuntime) async throws -> Str
     if result != "pending" { return result }
     try await Task.sleep(for: .milliseconds(10))
   }
-  return "pending"
+  throw TimeoutError(bundle: name)
+}
+
+struct TimeoutError: Error {
+  let bundle: String
 }

@@ -76,6 +76,8 @@ Each import also declares its types, so `fetch` without the second line is a typ
 | `NitroUIRuntimeNetworking` | `.networking` |
 | `NitroUIRuntime` | `.ui`, and `.app` for `[.networking, .ui]`. Re-exports the other two products. |
 
+A Release app's `main.hbc` only contains the app's code, and `.ui` brings the precompiled framework it needs. Without `.ui`, run a standalone bundle, such as one from `bundleRelease` in `nitro-ui-bundler/release`.
+
 To offer a module from your own package, wrap the function that registers its HybridClasses:
 
 ```swift
