@@ -1,0 +1,1 @@
+curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.4" >/dev/null 2>&1 || true; export PATH="$HOME/.bun/bin:$PATH"; bun --version
