@@ -2,8 +2,7 @@ import { createNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
-import { RootContext } from "./contexts/RootContext";
-import { RendererContext } from "./contexts/RendererContext";
+import { RootProviders } from "./RootProviders";
 
 export function renderRoot(
   reactElement: React.ReactElement,
@@ -39,15 +38,10 @@ export function renderRoot(
     null, // transitionCallbacks
   );
 
-  const contextElement = createElement(
-    RootContext.Provider,
-    { value: rootViewController },
-    reactElement,
-  );
-  const rootElement = createElement(
-    RendererContext.Provider,
-    { value: renderer },
-    contextElement,
-  );
+  const rootElement = createElement(RootProviders, {
+    renderer: renderer,
+    viewController: rootViewController,
+    children: reactElement,
+  });
   NitroUIRenderer.updateContainer(rootElement, reactContainer);
 }
