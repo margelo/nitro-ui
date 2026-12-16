@@ -215,6 +215,7 @@ async function buildWidgets(): Promise<string | undefined> {
     return output.output[0]?.code
   } catch (error) {
     console.error('Widgets failed to build:', error)
+    console.error('If you added, renamed or removed a widget file, restart nitro-ui start. The widgets entry lists the files found when it started.')
     return undefined
   }
 }
