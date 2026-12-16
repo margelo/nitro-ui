@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; for f in focus actions perform; do echo "=== $f"; bun test ./tmp-tests/$f.test.ts > "$EVIDENCE_DIR/$f.log" 2>&1; echo "exit=$?"; grep -E '(pass|fail|error|Error|fresh install|stored cycle|button:|toggle:|calls:|Expected|Received)' "$EVIDENCE_DIR/$f.log" | head -30; done
