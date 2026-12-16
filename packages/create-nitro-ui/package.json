@@ -11,6 +11,7 @@
     "@types/react": "19.3.0",
     "nitro-links": "workspace:*",
     "nitro-ui-core": "workspace:*",
+    "nitro-ui-css": "workspace:*",
     "nitro-ui-glass": "workspace:*",
     "nitro-ui-navigation": "workspace:*",
     "nitro-ui-renderer": "workspace:*",

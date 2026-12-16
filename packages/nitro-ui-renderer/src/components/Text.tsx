@@ -2,7 +2,8 @@ import { Label } from "../hybrids";
 import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { FontAsset } from "../types/FontAsset";
-import type { SharedViewProps } from "./View";
+import type { SharedStyleProps, SharedViewProps } from "./View";
+import type { StyleProp } from "../CompiledStyle";
 import { processColor, type ColorValue } from "../ColorValue";
 
 /** Line limit and iOS renderer of a {@linkcode Text} that can wrap. */
@@ -30,7 +31,9 @@ type CoreTextRendererProps = {
 };
 
 /** Content and typography options for {@linkcode Text}. */
-export type TextProps = Omit<SharedViewProps, "children"> &
+export type TextProps = Omit<SharedViewProps, "children" | "style"> & {
+  style?: StyleProp<SharedStyleProps, true>;
+} &
   Partial<Pick<Label,
     "text" | "fontSize" | "fontWeight" |
     "lineHeight" | "textAlign" | "ellipsizeMode"

@@ -27,6 +27,7 @@ import { ColorsScreen } from './ColorsScreen';
 import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
 import { WindowSizeScreen } from './WindowSizeScreen';
+import { StylingScreen } from './StylingScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
@@ -51,6 +52,7 @@ type Routes = {
   Colors: undefined
   Appearance: undefined
   WindowSize: undefined
+  Styling: undefined
   Shadows: undefined
   MaskedView: undefined
   RestoredSheet: undefined
@@ -185,6 +187,7 @@ function HomeScreen() {
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Window size" onTap={() => navigation.push('WindowSize')} />
+          <Item text="Styling (nitro-ui-css)" onTap={() => navigation.push('Styling')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
@@ -248,6 +251,7 @@ function ExamplesTab() {
           <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="WindowSize" component={WindowSizeScreen} options={{ title: 'Window size' }} />
+          <Stack.Screen name="Styling" component={StylingScreen} options={{ title: 'Styling' }} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="ScrollContentOffset" component={ScrollContentOffsetScreen} options={{ title: 'Scroll content offsets' }} />

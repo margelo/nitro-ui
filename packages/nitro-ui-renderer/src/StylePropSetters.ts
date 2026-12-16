@@ -7,6 +7,11 @@ import type { StrictMap } from "./types/StrictMap";
 import { groupPropSetter, type PropSetter } from "./PropSetter";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import { processColor } from "./ColorValue";
+import {
+  resolveVisualStyleProp,
+  type CompiledStyleTarget,
+  type StyleProp,
+} from "./CompiledStyle";
 
 type CommonStyleProps = Omit<SharedStyleProps, "background">;
 const StrictMap: StrictMap<keyof CommonStyleProps, PropSetter<View, CommonStyleProps, PropertyKey>> = Map;
@@ -241,22 +246,52 @@ function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearG
   return arePropArraysEqual(locations, previousLocations);
 }
 
+const builtInStyleSetters = new WeakSet<Function>();
+
+/** Wraps a built-in view's visual style setter so the host config only flattens plain arrays for built-in styles. */
+export function createStylePropSetter<TView extends View, Props extends object>(
+  setters: ReadonlyMap<keyof Props, PropSetter<TView, Partial<Props>>>,
+): (
+  view: TView,
+  style: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
+  previousStyle?: StyleProp<Partial<Props>, boolean, CompiledStyleTarget>,
+) => void {
+  const setter = (
+    view: TView,
+    style: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
+    previousStyle?: StyleProp<Partial<Props>, boolean, CompiledStyleTarget>,
+  ): void => {
+    applyStyleProps(view, style, previousStyle, setters);
+  };
+  builtInStyleSetters.add(setter);
+  return setter;
+}
+
+/** Returns whether {@linkcode setter} is a built-in NitroUI style setter created by {@linkcode createStylePropSetter}. */
+export function isBuiltInStyleSetter(setter: unknown): boolean {
+  return typeof setter === "function" && builtInStyleSetters.has(setter);
+}
+
 export function applyStyleProps<TView extends View, Props extends object>(
   view: TView,
-  props: Props | undefined,
-  previousProps: Props | undefined,
+  props: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
+  previousProps: StyleProp<Partial<Props>, boolean, CompiledStyleTarget> | undefined,
   setters: ReadonlyMap<keyof Props, PropSetter<TView, Partial<Props>>>,
 ): void {
   if (props === previousProps) {
     return;
   }
-  const nextProps: Partial<Props> = props ?? emptyStyleProps;
+  const nextProps: Partial<Props> = resolveVisualStyleProp(props) ?? emptyStyleProps;
+  const prevProps: Partial<Props> | undefined = resolveVisualStyleProp(previousProps);
+  if (nextProps === prevProps) {
+    return;
+  }
   let key: keyof Props;
   // A performance benchmark showed that Hermes favored scanning present keys
   // over Object.keys() allocations or checking every supported prop.
   for (key in nextProps) {
     const value = nextProps[key];
-    const previousValue = previousProps?.[key];
+    const previousValue = prevProps?.[key];
     if (value === previousValue) {
       continue;
     }
@@ -272,15 +307,15 @@ export function applyStyleProps<TView extends View, Props extends object>(
     if (setter === undefined) {
       continue;
     }
-    setter(view, nextProps, key, previousProps);
+    setter(view, nextProps, key, prevProps);
   }
 
   // Apply removed style prop values next:
-  if (previousProps == null) {
+  if (prevProps === undefined) {
     return;
   }
-  for (key in previousProps) {
-    if (key in nextProps || previousProps[key] === undefined) {
+  for (key in prevProps) {
+    if (key in nextProps || prevProps[key] === undefined) {
       continue;
     }
     const setter = setters.get(key);
@@ -289,6 +324,6 @@ export function applyStyleProps<TView extends View, Props extends object>(
     }
     // we always pass the full style object
     // in this case the prop exists on the previousProps but not in nextProps, so the read here will be "undefined"
-    setter(view, nextProps, key, previousProps);
+    setter(view, nextProps, key, prevProps);
   }
 }

@@ -4,7 +4,8 @@ import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from
 import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
 import type { BoxShadowOptions, LinearGradientOptions } from "../specs/ContainerView.nitro";
-import { applyStyleProps, containerStylePropSetters } from "../StylePropSetters";
+import { containerStylePropSetters, createStylePropSetter } from "../StylePropSetters";
+import type { StyleProp } from "../CompiledStyle";
 import type { ColorValue } from "../ColorValue";
 
 export { type ViewSpec }
@@ -61,15 +62,13 @@ export type StyleProps<Background = ColorValue | LinearGradientBackground> = Sha
 };
 
 export type ViewProps<Background = ColorValue | LinearGradientBackground> =
-  Omit<SharedViewProps, "style"> & { style?: StyleProps<Background> };
+  Omit<SharedViewProps, "style"> & { style?: StyleProp<StyleProps<Background>, false, 'shared' | 'container'> };
 
 export const View = registerView(
   "View",
   () => Application.createView(),
   {
     ...viewPropsSetters,
-    style: (view, style, previousStyle) => {
-      applyStyleProps(view, style, previousStyle, containerStylePropSetters);
-    },
+    style: createStylePropSetter(containerStylePropSetters),
   },
 );

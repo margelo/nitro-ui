@@ -32,6 +32,7 @@ try {
     const packageName = name.toLowerCase()
     const dependencies = {
       'nitro-ui-core': manifest.version,
+      'nitro-ui-css': manifest.version,
       'nitro-ui-renderer': manifest.version,
       'nitro-ui-navigation': manifest.version,
       'nitro-ui-glass': manifest.version,

@@ -18,6 +18,7 @@
         "nitro-mmkv": "workspace:*",
         "nitro-networking": "workspace:*",
         "nitro-ui-core": "workspace:*",
+        "nitro-ui-css": "workspace:*",
         "nitro-ui-navigation": "workspace:*",
         "nitro-ui-renderer": "workspace:*",
         "nitro-ui-runtime": "workspace:*",
@@ -76,6 +77,7 @@
         "@types/react": "19.3.0",
         "nitro-links": "workspace:*",
         "nitro-ui-core": "workspace:*",
+        "nitro-ui-css": "workspace:*",
         "nitro-ui-glass": "workspace:*",
         "nitro-ui-navigation": "workspace:*",
         "nitro-ui-renderer": "workspace:*",
@@ -188,6 +190,18 @@
       },
       "devDependencies": {
         "nitrogen": "catalog:",
+      },
+    },
+    "packages/nitro-ui-css": {
+      "name": "nitro-ui-css",
+      "version": "0.6.0",
+      "dependencies": {
+        "nitro-ui-renderer": "workspace:*",
+        "react": "19.3.0",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "nitro-ui-runtime": "workspace:*",
       },
     },
     "packages/nitro-ui-dev": {
@@ -573,6 +587,8 @@
     "nitro-ui-cli": ["nitro-ui-cli@workspace:packages/nitro-ui-cli"],
 
     "nitro-ui-core": ["nitro-ui-core@workspace:packages/nitro-ui-core"],
+
+    "nitro-ui-css": ["nitro-ui-css@workspace:packages/nitro-ui-css"],
 
     "nitro-ui-dev": ["nitro-ui-dev@workspace:packages/nitro-ui-dev"],
 

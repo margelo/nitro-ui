@@ -16,6 +16,14 @@ import { viewRegistry } from "./ViewRegistry";
 import { getViewLayoutNode } from "./getViewLayoutNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import { createTextRendererHint } from "./createTextRendererHint";
+import {
+  containsCompiledStyle,
+  isCompiledOrArrayStyle,
+  mergeLayoutProps,
+  resolveStyleProp,
+  TEXT_STYLE_KEYS,
+} from "./CompiledStyle";
+import { isBuiltInStyleSetter } from "./StylePropSetters";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
 
@@ -384,6 +392,8 @@ function insertBefore(parent: View, child: View, beforeChild: View): void {
   nitroLayout.NLInsertBefore(parentNode, childNode, beforeNode);
 }
 
+const TEXT_STYLE_KEY_SET: ReadonlySet<string> = new Set(TEXT_STYLE_KEYS);
+
 const updatePropsOnView = ((
   view: View,
   type: ReconcilerElementType,
@@ -392,48 +402,159 @@ const updatePropsOnView = ((
 ) => {
   const propSetters = reconcilerViewRegistry.propSetters[type]
   let needsAfterUpdate = prevProps === undefined
+  const nextRawStyle = props.style
+  const prevRawStyle = prevProps?.style
+  const styleSetter = propSetters?.style
+  let hasCompiledStyle: boolean
+  if (isBuiltInStyleSetter(styleSetter)) {
+    hasCompiledStyle =
+      isCompiledOrArrayStyle(nextRawStyle) || isCompiledOrArrayStyle(prevRawStyle)
+  } else {
+    hasCompiledStyle =
+      containsCompiledStyle(nextRawStyle) || containsCompiledStyle(prevRawStyle)
+  }
 
-  // Check if a prop has been removed
-  if (prevProps != null) {
-    for (const key in prevProps) {
-      if (key in props) {
-        continue
+  if (!hasCompiledStyle) {
+    // Check if a prop has been removed
+    if (prevProps != null) {
+      for (const key in prevProps) {
+        if (key in props) {
+          continue
+        }
+        if (prevProps[key] === undefined) {
+          continue
+        }
+        // Prop was reset / removed:
+        const propSetter = propSetters?.[key]
+        if (propSetter != null) {
+          propSetter(view, undefined, prevProps[key])
+          needsAfterUpdate = true
+        }
       }
-      if (prevProps[key] === undefined) {
-        continue
-      }
-      // Prop was reset / removed:
+    }
+
+    // A performance benchmark showed that Hermes favored scanning present keys
+    // over Object.keys() allocations or checking every supported prop.
+    for (const key in props) {
       const propSetter = propSetters?.[key]
-      if (propSetter != null) {
-        propSetter(view, undefined, prevProps[key])
+      if (propSetter == null) {
+        continue
+      }
+      const propValue = props[key]
+      const previousPropValue = prevProps?.[key]
+      if (propValue === previousPropValue) {
+        continue
+      }
+      const isArray = Array.isArray(propValue)
+      const wasArray = Array.isArray(previousPropValue)
+      if (isArray && wasArray) {
+        const sameArray = arePropArraysEqual(propValue, previousPropValue)
+        if (sameArray) {
+          continue
+        }
+      }
+      propSetter(view, propValue, previousPropValue)
+      needsAfterUpdate = true
+    }
+  } else {
+    const sameRawStyle =
+      nextRawStyle === prevRawStyle ||
+      (Array.isArray(nextRawStyle) &&
+        Array.isArray(prevRawStyle) &&
+        arePropArraysEqual(nextRawStyle, prevRawStyle))
+    const nextBuckets = resolveStyleProp(nextRawStyle)
+    let prevBuckets: ReturnType<typeof resolveStyleProp>
+    if (sameRawStyle) {
+      prevBuckets = nextBuckets
+    } else {
+      prevBuckets = resolveStyleProp(prevRawStyle)
+    }
+    const hasTextBuckets = nextBuckets.text !== undefined || prevBuckets.text !== undefined
+
+    if (prevProps != null) {
+      for (const key in prevProps) {
+        if (key === "style" || key === "layout" || (hasTextBuckets && TEXT_STYLE_KEY_SET.has(key))) {
+          continue
+        }
+        if (key in props) {
+          continue
+        }
+        if (prevProps[key] === undefined) {
+          continue
+        }
+        const propSetter = propSetters?.[key]
+        if (propSetter != null) {
+          propSetter(view, undefined, prevProps[key])
+          needsAfterUpdate = true
+        }
+      }
+    }
+
+    for (const key in props) {
+      if (key === "style" || key === "layout" || (hasTextBuckets && TEXT_STYLE_KEY_SET.has(key))) {
+        continue
+      }
+      const propSetter = propSetters?.[key]
+      if (propSetter == null) {
+        continue
+      }
+      const propValue = props[key]
+      const previousPropValue = prevProps?.[key]
+      if (propValue === previousPropValue) {
+        continue
+      }
+      const isArray = Array.isArray(propValue)
+      const wasArray = Array.isArray(previousPropValue)
+      if (isArray && wasArray && arePropArraysEqual(propValue, previousPropValue)) {
+        continue
+      }
+      propSetter(view, propValue, previousPropValue)
+      needsAfterUpdate = true
+    }
+
+    const layoutSetter = propSetters?.layout
+    if (layoutSetter != null && (!sameRawStyle || props.layout !== prevProps?.layout)) {
+      const nextLayout = mergeLayoutProps(nextBuckets.layout, props.layout)
+      const prevLayout = mergeLayoutProps(prevBuckets.layout, prevProps?.layout)
+      if (nextLayout !== prevLayout) {
+        layoutSetter(view, nextLayout, prevLayout)
         needsAfterUpdate = true
       }
     }
-  }
 
-  // A performance benchmark showed that Hermes favored scanning present keys
-  // over Object.keys() allocations or checking every supported prop.
-  for (const key in props) {
-    const propSetter = propSetters?.[key]
-    if (propSetter == null) {
-      continue
+    if (styleSetter != null && !sameRawStyle && nextBuckets.style !== prevBuckets.style) {
+      styleSetter(view, nextBuckets.style, prevBuckets.style)
+      needsAfterUpdate = true
     }
-    const propValue = props[key]
-    const previousPropValue = prevProps?.[key]
-    if (propValue === previousPropValue) {
-      continue
-    }
-    const isArray = Array.isArray(propValue)
-    const wasArray = Array.isArray(previousPropValue)
-    if (isArray && wasArray) {
-      const sameArray = arePropArraysEqual(propValue, previousPropValue)
-      if (sameArray) {
-        continue
+
+    if (hasTextBuckets) {
+      for (const textKey of TEXT_STYLE_KEYS) {
+        const textSetter = propSetters?.[textKey]
+        if (textSetter == null) {
+          continue
+        }
+        const nextPropVal = props[textKey]
+        const prevPropVal = prevProps?.[textKey]
+        let nextVal: unknown
+        if (nextPropVal !== undefined) {
+          nextVal = nextPropVal
+        } else {
+          nextVal = nextBuckets.text?.[textKey]
+        }
+        let prevVal: unknown
+        if (prevPropVal !== undefined) {
+          prevVal = prevPropVal
+        } else {
+          prevVal = prevBuckets.text?.[textKey]
+        }
+        if (nextVal !== prevVal) {
+          textSetter(view, nextVal, prevVal)
+          needsAfterUpdate = true
+        }
       }
     }
-    propSetter(view, propValue, previousPropValue)
-    needsAfterUpdate = true
   }
+
   if (needsAfterUpdate) {
     view.afterUpdate();
   }

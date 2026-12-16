@@ -1,4 +1,5 @@
 import { useCallback, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { extractCompiledLayout } from '../../CompiledStyle'
 import type { TextInput as NativeTextInput } from '../../specs/TextInput/TextInput.nitro'
 import { TextInputHost } from './TextInputHost'
 import type { TextInputProps } from './TextInputProps'
@@ -72,6 +73,7 @@ export function TextInput(props: TextInputProps) {
     return input
   }, [])
 
+  const styleLayout = extractCompiledLayout(viewProps.style)
   return (
     <TextInputHost
       {...viewProps}
@@ -79,7 +81,7 @@ export function TextInput(props: TextInputProps) {
       multiline={multiline}
       initialText={initialText.current}
       placeholder={placeholder}
-      layout={{ height: multiline ? 120 : 44, overflow: 'hidden', ...layout }}
+      layout={{ height: multiline ? 120 : 44, overflow: 'hidden', ...styleLayout, ...layout }}
     />
   )
 }
