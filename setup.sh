@@ -1,0 +1,1 @@
+EV=$(mkdir -p "$EVIDENCE_DIR" && cd "$EVIDENCE_DIR" && pwd); bun install --frozen-lockfile --ignore-scripts > "$EV/install.log" 2>&1; echo install-exit=$?; tail -3 "$EV/install.log"; mkdir -p packages/nitro-ui-cli/native/nitro-core && cp packages/nitro-core/Package.swift packages/nitro-ui-cli/native/nitro-core/Package.swift && echo staged-nitro-core-manifest

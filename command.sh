@@ -1,0 +1,1 @@
+EV=$(mkdir -p "$EVIDENCE_DIR" && cd "$EVIDENCE_DIR" && pwd); echo evidence=$EV; cd packages/nitro-ui-cli || { echo cd-failed; exit 2; }; code=0; bun test test/prepareIOS.test.ts --reporter=junit --reporter-outfile="$EV/junit.xml" > "$EV/test.log" 2>&1 || code=$?; tail -40 "$EV/test.log"; echo test-exit=$code; exit $code
