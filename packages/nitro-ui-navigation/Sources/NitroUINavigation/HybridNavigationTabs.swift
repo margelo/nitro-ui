@@ -68,10 +68,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
 
   private func color(_ value: Double?) throws -> UIColor? {
     guard let value else { return nil }
-    guard let rgba = UInt32(exactly: value) else {
-      throw RuntimeError("Invalid tab bar color \(value): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
-    }
-    return UIColor(rgba: rgba)
+    return try UIColor(rgba: value)
   }
 
   private func appearance(_ original: UITabBarAppearance, active: UIColor?, inactive: UIColor?, background: UIColor?) -> UITabBarAppearance {
