@@ -61,6 +61,7 @@ These fields go inside `options` or `screenOptions`.
 | --- | --- |
 | `detents` | The heights the sheet can rest at, from smallest to largest: `'medium'`, `'large'` or a custom height `{ identifier, resolver }`. A custom height's `resolver` receives `maximumDetentValue` and returns the height in points, or `undefined` to turn the height off. `identifier` is optional. Set it to select the height with `selectedDetentIdentifier`, or to recognize it in the `selectedDetentIdentifierChange` event. Defaults to `['large']`. |
 | `selectedDetentIdentifier` | `'medium'`, `'large'` or a custom height's `identifier`. The sheet opens at this height, and moves to it when the value changes. Defaults to the smallest height. |
+| `largestUndimmedDetentIdentifier` | `'medium'`, `'large'` or a custom height's `identifier`. At this height and below, the screen below isn't dimmed and responds to touches. Defaults to dimming at every height. |
 ### Bottom sheet behavior properties
 
 | Properties | Values and effect |

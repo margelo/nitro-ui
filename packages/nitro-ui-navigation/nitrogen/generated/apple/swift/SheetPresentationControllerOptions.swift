@@ -12,15 +12,17 @@ internal import CxxStdlib
 public struct SheetPresentationControllerOptions: Sendable {
   public let detents: [SheetDetent]?
   public let selectedDetentIdentifier: String?
+  public let largestUndimmedDetentIdentifier: String?
 
-  public init(detents: [SheetDetent]?, selectedDetentIdentifier: String?) {
+  public init(detents: [SheetDetent]?, selectedDetentIdentifier: String?, largestUndimmedDetentIdentifier: String?) {
     self.detents = detents
     self.selectedDetentIdentifier = selectedDetentIdentifier
+    self.largestUndimmedDetentIdentifier = largestUndimmedDetentIdentifier
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ detents: [SheetDetent_cxx]?, _ selectedDetentIdentifier: String?) -> Self {
-    return Self(detents: detents.map { $0.map { $0.value } }, selectedDetentIdentifier: selectedDetentIdentifier)
+  public static func init_cxx(_ detents: [SheetDetent_cxx]?, _ selectedDetentIdentifier: String?, _ largestUndimmedDetentIdentifier: String?) -> Self {
+    return Self(detents: detents.map { $0.map { $0.value } }, selectedDetentIdentifier: selectedDetentIdentifier, largestUndimmedDetentIdentifier: largestUndimmedDetentIdentifier)
   }
 
   @_spi(NitroCxx)
@@ -31,5 +33,10 @@ public struct SheetPresentationControllerOptions: Sendable {
   @_spi(NitroCxx)
   public borrowing func getSelectedDetentIdentifier_cxx() -> String? {
     return self.selectedDetentIdentifier
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getLargestUndimmedDetentIdentifier_cxx() -> String? {
+    return self.largestUndimmedDetentIdentifier
   }
 }

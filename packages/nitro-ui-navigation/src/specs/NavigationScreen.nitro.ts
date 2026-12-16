@@ -64,6 +64,8 @@ export type SheetPresentationControllerOptions = {
   detents?: SheetDetent[]
   /** The height the sheet is at: `medium`, `large` or a custom height's identifier. Defaults to the smallest. */
   selectedDetentIdentifier?: string
+  /** The largest height that doesn't dim the screen below: `medium`, `large` or a custom height's identifier. At or below it, the screen below responds to touches. Defaults to dimming at every height. */
+  largestUndimmedDetentIdentifier?: string
 }
 
 /**

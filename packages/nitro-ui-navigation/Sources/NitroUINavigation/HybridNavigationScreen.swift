@@ -179,10 +179,11 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
   }
 
-  /// Sets the sheet's heights, grabber and corners.
+  /// Sets the sheet's heights, dimming, grabber and corners.
   func applySheetOptions(to sheet: UISheetPresentationController) {
     let options = sheetPresentationController
     sheet.detents = options?.detents?.map(makeDetent) ?? [.large()]
+    sheet.largestUndimmedDetentIdentifier = options?.largestUndimmedDetentIdentifier.map(detentIdentifier)
     sheet.prefersGrabberVisible = sheetGrabberVisible ?? false
     sheet.preferredCornerRadius = sheetCornerRadius.map { CGFloat($0) }
   }

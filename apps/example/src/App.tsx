@@ -300,6 +300,7 @@ function ExamplesTab() {
                       'large',
                     ],
                     selectedDetentIdentifier: 'medium',
+                    largestUndimmedDetentIdentifier: 'small',
                   },
                 },
                 android: {

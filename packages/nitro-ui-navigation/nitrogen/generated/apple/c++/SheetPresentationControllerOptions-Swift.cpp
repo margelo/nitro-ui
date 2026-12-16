@@ -13,13 +13,14 @@ namespace margelo::nitro {
 
   ::NitroUINavigation::SheetPresentationControllerOptions JSIConverter<::NitroUINavigation::SheetPresentationControllerOptions>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUINavigation::SheetPresentationControllerOptions::init_cxx(JSIConverter<swift::Optional<swift::Array<::NitroUINavigation::SheetDetent_cxx>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))), JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"))));
+    return ::NitroUINavigation::SheetPresentationControllerOptions::init_cxx(JSIConverter<swift::Optional<swift::Array<::NitroUINavigation::SheetDetent_cxx>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))), JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"))), JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "largestUndimmedDetentIdentifier"))));
   }
 
   jsi::Value JSIConverter<::NitroUINavigation::SheetPresentationControllerOptions>::toJSI(jsi::Runtime& runtime, const ::NitroUINavigation::SheetPresentationControllerOptions& value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "detents"), JSIConverter<swift::Optional<swift::Array<::NitroUINavigation::SheetDetent_cxx>>>::toJSI(runtime, value.getDetents_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"), JSIConverter<swift::Optional<swift::String>>::toJSI(runtime, value.getSelectedDetentIdentifier_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "largestUndimmedDetentIdentifier"), JSIConverter<swift::Optional<swift::String>>::toJSI(runtime, value.getLargestUndimmedDetentIdentifier_cxx()));
     return object;
   }
 
@@ -27,7 +28,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::Optional<swift::Array<::NitroUINavigation::SheetDetent_cxx>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))) && JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier")));
+    return JSIConverter<swift::Optional<swift::Array<::NitroUINavigation::SheetDetent_cxx>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))) && JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"))) && JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "largestUndimmedDetentIdentifier")));
   }
 
 } // namespace margelo::nitro
