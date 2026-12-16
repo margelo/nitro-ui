@@ -22,18 +22,28 @@ data class ImageLoaderOptions(
   val allowCaching: Boolean?,
   @DoNotStrip
   @Keep
-  val decodeOnLoad: Boolean?
+  val decodeOnLoad: Boolean?,
+  @DoNotStrip
+  @Keep
+  val width: Double?,
+  @DoNotStrip
+  @Keep
+  val height: Double?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is ImageLoaderOptions) return false
     return (this.allowCaching == null && other.allowCaching == null || this.allowCaching != null && other.allowCaching != null && this.allowCaching == other.allowCaching)
       && (this.decodeOnLoad == null && other.decodeOnLoad == null || this.decodeOnLoad != null && other.decodeOnLoad != null && this.decodeOnLoad == other.decodeOnLoad)
+      && (this.width == null && other.width == null || this.width != null && other.width != null && this.width.toBits() == other.width.toBits())
+      && (this.height == null && other.height == null || this.height != null && other.height != null && this.height.toBits() == other.height.toBits())
   }
 
   override fun hashCode(): Int {
     var result = (if (this.allowCaching != null) this.allowCaching.hashCode() else 0)
     result = 31 * result + (if (this.decodeOnLoad != null) this.decodeOnLoad.hashCode() else 0)
+    result = 31 * result + (if (this.width != null) this.width.hashCode() else 0)
+    result = 31 * result + (if (this.height != null) this.height.hashCode() else 0)
     return result
   }
 
@@ -45,8 +55,8 @@ data class ImageLoaderOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(allowCaching: Boolean?, decodeOnLoad: Boolean?): ImageLoaderOptions {
-      return ImageLoaderOptions(allowCaching, decodeOnLoad)
+    private fun fromCpp(allowCaching: Boolean?, decodeOnLoad: Boolean?, width: Double?, height: Double?): ImageLoaderOptions {
+      return ImageLoaderOptions(allowCaching, decodeOnLoad, width, height)
     }
   }
 }

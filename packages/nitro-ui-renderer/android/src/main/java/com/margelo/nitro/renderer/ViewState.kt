@@ -28,7 +28,7 @@ class ViewState(
   var parentReference: HybridViewSpec? = null
   var density = view.resources.displayMetrics.density
     private set
-  val layoutNode = LayoutNode(density, measure, this)
+  val layoutNode = LayoutNode(density, measure, view is VisibleImageView, this)
 
   internal var cornerPixels = squareCorners
     private set

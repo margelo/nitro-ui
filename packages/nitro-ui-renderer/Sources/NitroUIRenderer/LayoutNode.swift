@@ -14,11 +14,24 @@ public struct LayoutNode: ~Copyable {
 
   public let ref: NLNodeRef
   private let measureContext: MeasureContext?
+  private let naturalSize: UnsafeMutablePointer<NLNaturalSize>?
 
   /// Creates a node that takes its size from the `layout` prop and its children.
   public init() {
     ref = NLCreate(1)
     measureContext = nil
+    naturalSize = nil
+  }
+
+  /// Creates a node for a view that shows a picture. The size from ``setNaturalSize(_:)`` fills the dimensions that the
+  /// `layout` prop leaves open.
+  init(naturalSize: NLNaturalSize) {
+    ref = NLCreate(1)
+    measureContext = nil
+    let storage = UnsafeMutablePointer<NLNaturalSize>.allocate(capacity: 1)
+    storage.initialize(to: naturalSize)
+    self.naturalSize = storage
+    NLBindNaturalSize(ref, storage)
   }
 
   /// Creates a node for a view whose content has a size of its own, such as a label or a system control.
@@ -30,6 +43,7 @@ public struct LayoutNode: ~Copyable {
     ref = NLCreate(1)
     let context = MeasureContext(measure: measure)
     measureContext = context
+    naturalSize = nil
     let unmanaged = Unmanaged.passUnretained(context)
     let pointer = unmanaged.toOpaque()
     NLSetMeasureCallback(ref, pointer) { pointer, width, widthMode, height, heightMode in
@@ -46,6 +60,15 @@ public struct LayoutNode: ~Copyable {
   /// For a change outside a React update, such as typing, call ``View/invalidateLayout()`` on the view instead.
   public func markDirty() {
     NLMarkDirty(ref)
+  }
+
+  /// Sets the size in points of the picture the view shows, or `nil` while it is unknown.
+  /// The node becomes dirty only if its layout depends on that size.
+  func setNaturalSize(_ size: CGSize?) {
+    guard let naturalSize else { preconditionFailure("This node does not belong to a picture") }
+    let width = Float(size?.width ?? 0)
+    let height = Float(size?.height ?? 0)
+    NLUpdateNaturalSize(ref, naturalSize, width, height)
   }
 
   /// Lays out the tree that holds this node with the viewport of its last layout pass, if a node in it is dirty.
@@ -89,6 +112,7 @@ public struct LayoutNode: ~Copyable {
     withExtendedLifetime(measureContext) {
       NLDestroy(ref)
     }
+    naturalSize?.deallocate()
   }
 
   private final class MeasureContext {

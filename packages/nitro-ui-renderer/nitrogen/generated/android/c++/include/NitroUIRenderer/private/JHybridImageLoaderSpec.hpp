@@ -12,6 +12,10 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpecJavaPart.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
@@ -26,8 +30,6 @@
 #include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroUIRenderer/private/JImageResource.hpp>
 #include <NitroUIRenderer/private/JImageLoaderOptions.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridImageLoaderSpec` to properly resolve imports.
@@ -77,7 +79,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-
+    jni::local_ref<JOptional<jni::JDouble>> getWidth();
+    jni::local_ref<JOptional<jni::JDouble>> getHeight();
 
   public:
     // Methods

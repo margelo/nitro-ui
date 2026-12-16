@@ -6,17 +6,18 @@
 namespace margelo::nitro::renderer {
 using namespace facebook::jni;
 
-LayoutNode::LayoutNode(float scale, alias_ref<Measure> measure, alias_ref<ViewState> owner)
+LayoutNode::LayoutNode(float scale, alias_ref<Measure> measure, bool showsPicture, alias_ref<ViewState> owner)
     : _measure(make_weak(measure)), _owner(make_weak(owner)), _node(NLCreate(scale)) {
   NLSetFrameCallback(_node, this, applyFrame);
   if (measure != nullptr) NLSetMeasureCallback(_node, this, LayoutNode::measure);
+  if (showsPicture) NLBindNaturalSize(_node, &_naturalSize);
 }
 LayoutNode::~LayoutNode() {
   NLDestroy(_node);
 }
 local_ref<LayoutNode::jhybriddata> LayoutNode::initHybrid(alias_ref<jhybridobject>, float scale, alias_ref<Measure> measure,
-                                                          alias_ref<ViewState> owner) {
-  return makeCxxInstance(scale, measure, owner);
+                                                          bool showsPicture, alias_ref<ViewState> owner) {
+  return makeCxxInstance(scale, measure, showsPicture, owner);
 }
 double LayoutNode::pointerNative() {
   static_assert(sizeof(uintptr_t) == sizeof(double));
@@ -31,6 +32,12 @@ void LayoutNode::layoutIfNeededNative() {
 }
 void LayoutNode::setScaleNative(float scale) {
   NLSetScale(_node, scale);
+}
+double LayoutNode::naturalSizePointerNative() {
+  return std::bit_cast<double>(reinterpret_cast<uintptr_t>(&_naturalSize));
+}
+void LayoutNode::setNaturalSizeNative(alias_ref<jclass>, double node, double size, float width, float height) {
+  NLUpdateNaturalSize(NLNodeFromHandle(node), reinterpret_cast<NLNaturalSize*>(std::bit_cast<uintptr_t>(size)), width, height);
 }
 void LayoutNode::setLayoutConstraintsNative(float width, float height) {
   NLSetWidth(_node, width, NLPoint);
@@ -65,6 +72,8 @@ void LayoutNode::registerNatives() {
                   makeNativeMethod("markDirtyNative", LayoutNode::markDirtyNative),
                   makeNativeMethod("layoutIfNeededNative", LayoutNode::layoutIfNeededNative),
                   makeNativeMethod("setScaleNative", LayoutNode::setScaleNative),
+                  makeNativeMethod("naturalSizePointerNative", LayoutNode::naturalSizePointerNative),
+                  makeNativeMethod("setNaturalSizeNative", LayoutNode::setNaturalSizeNative),
                   makeNativeMethod("setLayoutConstraintsNative", LayoutNode::setLayoutConstraintsNative),
                   makeNativeMethod("readInsetsNative", LayoutNode::readInsetsNative)});
 }

@@ -18,6 +18,14 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  swift::Optional<double> HybridImageLoaderSpecSwift::getWidth() {
+    return _swiftPart.getWidth();
+  }
+
+  swift::Optional<double> HybridImageLoaderSpecSwift::getHeight() {
+    return _swiftPart.getHeight();
+  }
+
   // Methods
 
   Promise<::NitroUIRenderer::HybridImageSpec_cxx> HybridImageLoaderSpecSwift::loadImage() {
@@ -58,6 +66,8 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridImageLoaderSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("width", &HybridImageLoaderSpecSwift::getWidth);
+      clazz.registerHybridProperty("height", &HybridImageLoaderSpecSwift::getHeight);
       clazz.registerHybridMethod("loadImage", &HybridImageLoaderSpecSwift::loadImage);
       clazz.registerHybridMethod("requestImage", &HybridImageLoaderSpecSwift::requestImage);
       clazz.registerHybridMethod("dropImage", &HybridImageLoaderSpecSwift::dropImage);

@@ -9,6 +9,7 @@ import { cleanup, HarnessRoot } from '../../../../packages/nitro-ui-harness/src/
 import { BenchmarkInteraction, type InteractionReading } from 'app-benchmarkdriver'
 import { prepareSelfSizingInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'
+import { prepareImageNaturalSize } from './imageNaturalSize'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareMount, prepareUpdate } from './render'
@@ -34,6 +35,7 @@ async function run() {
     ['text-update-label', () => prepareTextUpdate('label')],
     ['text-update-core-text', () => prepareTextUpdate('core-text')],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['image-natural-size', prepareImageNaturalSize],
   ] as const
   for (const [name, prepare] of workloads) {
     it(name, async () => {

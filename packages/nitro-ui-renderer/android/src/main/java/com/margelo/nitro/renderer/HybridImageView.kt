@@ -99,6 +99,7 @@ private constructor(private val imageView: VisibleImageView, override val native
     nativeState.afterUpdate()
     if (needsUpdate == false) return
     needsUpdate = false
+    updateNaturalSize()
     val previous = loader
     loader = null
     if (previous is HybridImageLoader) previous.cancelRequest(this)
@@ -119,6 +120,29 @@ private constructor(private val imageView: VisibleImageView, override val native
       }
       null -> setLoadedImage(null)
     }
+  }
+
+  private fun updateNaturalSize() {
+    val width: Double?
+    val height: Double?
+    when (val source = image) {
+      is Variant_HybridImageSpec_HybridImageLoaderSpec.First -> {
+        width = source.value.width
+        height = source.value.height
+      }
+      is Variant_HybridImageSpec_HybridImageLoaderSpec.Second -> {
+        width = source.value.width
+        height = source.value.height
+      }
+      null -> {
+        width = null
+        height = null
+      }
+    }
+    val isKnown = width != null && height != null
+    val nextWidth = if (isKnown) width.toFloat() else 0f
+    val nextHeight = if (isKnown) height.toFloat() else 0f
+    nativeState.layoutNode.setNaturalSize(nextWidth, nextHeight)
   }
 
   override fun dispose() {

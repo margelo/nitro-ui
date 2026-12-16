@@ -5,13 +5,14 @@
 //  Created by Hanno Gödecke on 18.10.2026.
 //
 
+internal import NitroLayout
 internal import NitroModules
 internal import UIKit
 
 final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   typealias AllowedChildrenType = Never
 
-  let layoutNode = LayoutNode()
+  let layoutNode = LayoutNode(naturalSize: NLNaturalSize())
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   private let imageView = CustomImageView()
@@ -88,7 +89,22 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   func afterUpdate() throws {
     guard needsImageUpdate else { return }
     needsImageUpdate = false
+    updateNaturalSize()
     try updateImage()
+  }
+
+  private func updateNaturalSize() {
+    let size: CGSize?
+    switch image {
+    case .first(let image):
+      size = CGSize(width: image.width, height: image.height)
+    case .second(let loader):
+      if let width = loader.width, let height = loader.height { size = CGSize(width: width, height: height) }
+      else { size = nil }
+    case nil:
+      size = nil
+    }
+    layoutNode.setNaturalSize(size)
   }
 
   private func updateImage() throws {

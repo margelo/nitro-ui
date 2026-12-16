@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(NitroUILayout LANGUAGES C CXX)
 
-add_library(NitroLayout STATIC Sources/NitroLayout/Handle.cpp)
+add_library(NitroLayout STATIC Sources/NitroLayout/Handle.cpp Sources/NitroLayout/NaturalSize.cpp)
 target_compile_features(NitroLayout PRIVATE cxx_std_20)
 target_include_directories(NitroLayout PUBLIC include)
 
