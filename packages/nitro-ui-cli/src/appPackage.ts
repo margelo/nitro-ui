@@ -4,6 +4,17 @@ import { directoryExists, writeChanged } from './files'
 import type { NativeModule } from './nativeModules'
 import { runtimeModule } from './runtimeModule'
 
+function createRuntimeModules(modules: NativeModule[]) {
+  const names = new Map<string, string>()
+  return modules.map((module) => {
+    const generated = runtimeModule(module)
+    const other = names.get(generated.property)
+    if (other !== undefined) throw new Error(`Native modules ${other} and ${module.name} would both be .${generated.property} on iOS. Rename apple.moduleName in one of their nitro.json files.`)
+    names.set(generated.property, module.name)
+    return generated
+  })
+}
+
 export async function writeAppPackage(root: string, modules: NativeModule[]): Promise<void> {
   const packages = [
     { wrapper: 'layout-provider', product: 'NitroLayoutProvider' },
@@ -14,7 +25,7 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
   ]
   const wrappers = [...packages, ...modules].map((item) => item.wrapper)
   const dependencies = wrappers.map((wrapper) => `    .package(path: "../native/${wrapper}")`)
-  const runtimeModules = modules.map((module) => runtimeModule(module))
+  const runtimeModules = createRuntimeModules(modules)
   const products = [
     ...packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`),
     ...runtimeModules.map((module) => `        "${module.target}",\n        "${module.target}Cxx"`),

@@ -60,7 +60,7 @@ import GreeterRuntimeModule
 let runtime = JSRuntime(modules: [.greeter])
 ```
 
-The product is named after `apple.moduleName` in the module's `nitro.json`, and the property is the same name starting in lowercase. `nitro-mmkv` is `NitroStorageRuntimeModule` and `.nitroStorage`. For `fetch`, also add `.nitro/native/nitro-ui-runtime` as a local package and link `NitroUIRuntimeNetworking`, which has `.networking`. See [the runtime README](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-runtime/README.md#modules) for the matching JavaScript imports.
+The product is named after `apple.moduleName` in the module's `nitro.json`, and the property is the same name starting in lowercase. `nitro-mmkv` is `NitroStorageRuntimeModule` and `.nitroStorage`. If that property is a reserved word or one of NitroUI’s own, `.networking` and `.ui`, it ends in `Module`: a module named `Networking` is `.networkingModule`. For `fetch`, also add `.nitro/native/nitro-ui-runtime` as a local package and link `NitroUIRuntimeNetworking`, which has `.networking`. See [the runtime README](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-runtime/README.md#modules) for the matching JavaScript imports.
 
 The CLI builds the app's JavaScript only. Bundle the extension's script yourself and add it to the extension's resources.
 

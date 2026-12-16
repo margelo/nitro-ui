@@ -53,6 +53,13 @@ test('the app gets a list of its native modules', async () => {
   expect(await Bun.file(oldSource).exists()).toBe(false)
 })
 
+test('two native modules with the same property are rejected', async () => {
+  const root = await createRoot()
+  const networking = { directory: '/a', name: 'Networking', wrapper: 'app-networking', namespace: 'a', androidLibrary: 'A' }
+  const networkingModule = { directory: '/b', name: 'NetworkingModule', wrapper: 'app-networkingmodule', namespace: 'b', androidLibrary: 'B' }
+  await expect(writeAppPackage(root, [networking, networkingModule])).rejects.toThrow('Networking and NetworkingModule would both be .networkingModule')
+})
+
 test('removing a native module removes its generated sources', async () => {
   const root = await createRoot()
   await writeAppPackage(root, [storage])
