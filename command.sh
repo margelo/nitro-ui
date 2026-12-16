@@ -1,0 +1,1 @@
+EV=${EVIDENCE_DIR:-/tmp/evidence}; mkdir -p "$EV"; cd packages/nitro-ui-widgets && bun test --reporter=junit --reporter-outfile="$EV/widgets-junit.xml" > "$EV/bun-test.log" 2>&1; T=$?; bun test 2>&1 | tail -n 40; echo "bun test exit: $T"; bun run typecheck > "$EV/typecheck.log" 2>&1; C=$?; tail -n 20 "$EV/typecheck.log"; echo "typecheck exit: $C"; exit $(( T || C ))
