@@ -2,6 +2,7 @@ import type { NLAlignment, NLEdge, NLFlexDirection, NLFlexWrap, NLJustification,
 import type { View } from './specs/View.nitro'
 import type { LayoutLength, LayoutStyleProps } from './types/LayoutStyleProps'
 import { getViewLayoutNode } from './getViewLayoutNode'
+import { KeyboardBoundProp, keyboardLayoutBindingsOf, keyboardLayoutKey, keyboardResult, type KeyboardLayoutBinding } from './KeyboardLayoutBinding'
 
 const directions = new Map<LayoutStyleProps['flexDirection'], NLFlexDirection>([
   ['row', nitroLayout.NLRow],
@@ -157,10 +158,91 @@ function gapLength(axisGap: LayoutLength | undefined, gap: LayoutLength | undefi
   return gap ?? 0
 }
 
+/** The `layout` of a view that carries keyboard layout bindings. */
+class BoundLayout extends KeyboardBoundProp {
+  readonly prop = 'layout'
+
+  constructor(
+    private readonly view: View,
+    bindings: readonly KeyboardLayoutBinding[],
+    /** The layout from the last render, which carries the bindings. */
+    public layout: LayoutStyleProps,
+    /** The layout props the view was last given. */
+    public applied: LayoutStyleProps,
+  ) {
+    super(bindings)
+  }
+
+  update(): boolean {
+    // On top of the rendered props, so shorthands resolve as if React had rendered the results. Style keys in a
+    // result change no layout field.
+    const next = { ...this.layout, ...keyboardResult(this.bindings) }
+    const changed = applyLayout(this.view, next, this.applied)
+    this.applied = next
+    return changed
+  }
+}
+
+/**
+ * Views whose layout props carry keyboard layout bindings. The map holds a view weakly: React does not report a view
+ * of a render that it discards, so nothing would take such a view out again.
+ */
+const boundLayouts = new WeakMap<View, BoundLayout>()
+
 export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousProps?: LayoutStyleProps): void {
   if (props === previousProps) return
   const next = props ?? emptyLayout
   const previous = previousProps ?? emptyLayout
+  // Props from useKeyboardLayout follow the keyboard, now or until this update.
+  if (keyboardLayoutKey in next || keyboardLayoutKey in previous) {
+    applyKeyboardLayoutProps(view, next, previous)
+    return
+  }
+  applyLayout(view, next, previous)
+}
+
+function applyKeyboardLayoutProps(view: View, next: LayoutStyleProps, previous: LayoutStyleProps): void {
+  const bindings = keyboardLayoutBindingsOf(next)
+  const bound = boundLayouts.get(view)
+  if (bindings.length === 0) {
+    detachKeyboardLayout(view)
+    // The keyboard may have moved the view since the last render.
+    applyLayout(view, next, bound?.applied ?? previous)
+    return
+  }
+  // The view is laid out for where the keyboard is. It follows the keyboard from `followKeyboardLayout` on.
+  if (bound === undefined) {
+    const added = new BoundLayout(view, bindings, next, previous)
+    boundLayouts.set(view, added)
+    added.update()
+    return
+  }
+  bound.bindings = bindings
+  bound.layout = next
+  bound.update()
+}
+
+/**
+ * Lays out `view` for the keyboard from now on, if its `layout` carries keyboard layout bindings. The renderer calls
+ * it when React commits the view or an update of it. Returns whether the view's layout props changed.
+ */
+export function followKeyboardLayout(view: View): boolean {
+  const bound = boundLayouts.get(view)
+  if (bound === undefined) return false
+  // The keyboard may have moved between the render that created the view and its commit.
+  return bound.follow() && bound.update()
+}
+
+/** Stops laying out `view` for the keyboard. */
+export function detachKeyboardLayout(view: View): void {
+  const bound = boundLayouts.get(view)
+  if (bound === undefined) return
+  boundLayouts.delete(view)
+  bound.unfollow()
+}
+
+/** Applies the props of `next` that differ from `previous`. Returns whether any did. */
+function applyLayout(view: View, next: LayoutStyleProps, previous: LayoutStyleProps): boolean {
   let changed = 0
   let key: keyof LayoutStyleProps
   for (key in next) {
@@ -169,7 +251,7 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
   for (key in previous) {
     if (!(key in next) && previous[key] !== undefined) changed |= fields[key]
   }
-  if (changed === 0) return
+  if (changed === 0) return false
 
   const node = getViewLayoutNode(view)
   if (changed & Field.Overflow) {
@@ -239,6 +321,7 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
     nitroLayout.NLSetBorder(node, nitroLayout.NLBottom, width)
     view.borderWidth = next.borderWidth
   }
+  return true
 }
 
 function applyEdges(node: NLNodeRef, next: LayoutStyleProps, changed: number) {

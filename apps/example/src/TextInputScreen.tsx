@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
-import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
+import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardLayout, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const initialMessage = 'First line\nSecond line'
@@ -8,8 +8,12 @@ const initialMessage = 'First line\nSecond line'
 export function TextInputScreen() {
   const navigation = useNavigation<StackNavigationProp<{ TextInput: undefined }>>()
   const insets = useSafeAreaInsets()
-  const keyboardInset = useKeyboardInset()
-  const bottomPadding = insets.bottom + keyboardInset
+  const keyboard = useKeyboardLayout((keyboard) => ({
+    // The content rests on the safe area until the keyboard reaches it, then stays on top of the keyboard.
+    paddingBottom: Math.max(insets.bottom, keyboard.height),
+    // Done editing is dimmed while there is no keyboard to dismiss, and brightens over the keyboard's first 100 pt.
+    opacity: 0.4 + 0.6 * Math.min(1, keyboard.height / 100),
+  }))
   const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState(initialMessage)
   const [status, setStatus] = useState('Ready')
@@ -38,7 +42,7 @@ export function TextInputScreen() {
     return gesture
   }, [])
 
-  const { dismissGesture, keepFocusGesture, dismissWithoutAnimationGesture } = useMemo(() => {
+  const { dismissGesture, keepFocusGesture, dismissWithoutAnimationGesture, doneGesture } = useMemo(() => {
     async function dismissKeyboard(options?: KeyboardDismissOptions) {
       const wasMessageFocused = messageRef.current?.isFocused === true
       try {
@@ -63,6 +67,7 @@ export function TextInputScreen() {
       dismissGesture: createDismissGesture(),
       keepFocusGesture: createDismissGesture({ keepFocus: true }),
       dismissWithoutAnimationGesture: createDismissGesture({ animated: false }),
+      doneGesture: createDismissGesture(),
     }
   }, [])
 
@@ -87,7 +92,7 @@ export function TextInputScreen() {
   }
 
   return (
-    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: bottomPadding }}>
+    <View layout={{ flex: 1, paddingTop: insets.top, ...keyboard }}>
       <ScrollView>
         <ScrollViewContent layout={{ padding: 16 }}>
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
@@ -137,23 +142,6 @@ export function TextInputScreen() {
               style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
             />
           </View>
-          <Text layout={{ marginTop: 16 }}>Multiline input</Text>
-          <TextInput
-            ref={messageRef}
-            multiline
-            defaultValue={initialMessage}
-            placeholder="Message"
-            onTextChanged={(change) => {
-              setMessage(change.text)
-            }}
-            onSelectionChanged={(change) => {
-              setSelection(change.selectedTextRange)
-            }}
-            layout={{ height: 100, padding: 10, marginTop: 8, marginBottom: 8 }}
-            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
-          />
-          <Text>{`Message: ${message}`}</Text>
-          <Text>{selectionText}</Text>
           <Text layout={{ marginTop: 16 }}>Input that rejects edits</Text>
           <TextInput
             defaultValue="locked"
@@ -163,8 +151,33 @@ export function TextInputScreen() {
             layout={{ padding: 10, marginTop: 8 }}
             style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
           />
+          <Text>{`Message: ${message}`}</Text>
+          <Text>{selectionText}</Text>
         </ScrollViewContent>
       </ScrollView>
+      <View layout={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}>
+        <Text>Multiline input</Text>
+        <TextInput
+          ref={messageRef}
+          multiline
+          defaultValue={initialMessage}
+          placeholder="Message"
+          onTextChanged={(change) => {
+            setMessage(change.text)
+          }}
+          onSelectionChanged={(change) => {
+            setSelection(change.selectedTextRange)
+          }}
+          layout={{ height: 100, padding: 10 }}
+          style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+        />
+        <Text
+          layout={{ padding: 12 }}
+          style={{ background: 0x2454bfff, cornerRadius: 6, ...keyboard }}
+          color="white"
+          gestureRecognizers={[doneGesture]}
+        >Done editing</Text>
+      </View>
     </View>
   )
 }

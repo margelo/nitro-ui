@@ -26,12 +26,28 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getKeyboardInset();
   }
 
+  double HybridViewControllerSpecSwift::getKeyboardHeight() {
+    return _swiftPart.getKeyboardHeight();
+  }
+
   // Methods
 
   ::NitroUIRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyboardInsetChangedListener(const Callback<void(double)>& listener) {
     auto __result = ([&](const void* listener) {
       return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
         return _swiftPart.addOnKeyboardInsetChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::NitroUIRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyboardHeightChangedListener(const Callback<void(double, double)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnKeyboardHeightChangedListener(listener, __onResult);
       });
     })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
@@ -108,7 +124,9 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &HybridViewControllerSpecSwift::getView);
       clazz.registerHybridProperty("keyboardInset", &HybridViewControllerSpecSwift::getKeyboardInset);
+      clazz.registerHybridProperty("keyboardHeight", &HybridViewControllerSpecSwift::getKeyboardHeight);
       clazz.registerHybridMethod("addOnKeyboardInsetChangedListener", &HybridViewControllerSpecSwift::addOnKeyboardInsetChangedListener);
+      clazz.registerHybridMethod("addOnKeyboardHeightChangedListener", &HybridViewControllerSpecSwift::addOnKeyboardHeightChangedListener);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("addOnSizeChangedListener", &HybridViewControllerSpecSwift::addOnSizeChangedListener);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present);

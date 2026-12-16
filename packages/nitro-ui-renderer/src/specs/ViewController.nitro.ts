@@ -27,6 +27,14 @@ export declare class ViewController extends HybridObject {
   readonly keyboardInset: number
   /** Observes the current inset during keyboard movement, including interactive dismissal. */
   addOnKeyboardInsetChangedListener(listener: (inset: number) => void): ListenerSubscription
+  /** How far the docked software keyboard reaches above the bottom edge of the root view, in points. */
+  readonly keyboardHeight: number
+  /**
+   * Observes the keyboard's height along with the height it is moving to.
+   * iOS calls `listener` for every keyframe of a transition before the transition starts, and animates each view
+   * through the frames the calls leave it with. Android calls it on every frame.
+   */
+  addOnKeyboardHeightChangedListener(listener: (height: number, targetHeight: number) => void): ListenerSubscription
   /**
    * Observes changes to this controller's root {@linkcode View.safeAreaInsets}.
    * Remove the returned subscription when observation is no longer needed.

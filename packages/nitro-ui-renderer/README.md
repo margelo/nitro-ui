@@ -51,15 +51,28 @@ safe area reports zero. The controller's
 `remove()` on the returned subscription when it is no longer needed.
 
 
-`useKeyboardInset()` returns the additional bottom padding a safe-area layout needs
-while a docked software keyboard covers the current controller. Values are in
-points. Its native subscription follows the system keyboard animation and
-excludes the bottom safe area already reserved by the app. An external or
-undocked keyboard leaves the bottom content available.
+`useKeyboardLayout(layout)` moves and restyles a view along a path you define:
+`layout` maps the keyboard's height to the view's layout and style props that
+depend on it. Spread the result into the view's `layout`, its `style`, or both.
+Opacity, translation, scale, rotation, corner radius, border color and a solid
+background can follow the keyboard. iOS runs it for every keyframe before a
+transition starts and animates the result, Android runs it on every frame.
+
+`useKeyboardInset()` is deprecated. It renders the component on every frame of a
+keyboard transition, and the view falls behind the keyboard when the main thread
+is busy. Move and restyle views with `useKeyboardLayout` instead, as the
+[migration guide](https://nitro-ui.com/docs/keyboard/use-keyboard-inset#migration)
+shows. The deprecated hook returns the additional bottom padding a safe-area
+layout needs while a docked software keyboard covers the current controller.
+Values are in points. Its native subscription follows the system keyboard
+animation and excludes the bottom safe area already reserved by the app. An
+external or undocked keyboard leaves the bottom content available.
 
 The platform tracking follows the native Android window-inset animation and
 iOS keyboard-layout-guide techniques in
 [React Native Keyboard Controller 1.22.7](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/1.22.7).
+The iOS models of the keyboard's animation, which give its position at any moment
+of a transition, are ported from [version 1.25.0](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/1.25.0/ios/animations).
 Its [MIT license](./src/licenses/react-native-keyboard-controller.txt) is included.
 
 ## Light and dark mode

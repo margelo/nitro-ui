@@ -189,7 +189,9 @@ final class NativeContainerView: UIView, ShadowContentHost {
   }
 
   private func applyCorners(to gradientLayer: CAGradientLayer) {
-    gradientLayer.cornerRadius = styledContent.layer.cornerRadius
+    let radius = styledContent.layer.cornerRadius
+    // The gradient's corners follow the keyboard with the view's.
+    KeyboardTransition.apply(.cornerRadius, of: gradientLayer, in: self) { gradientLayer.cornerRadius = radius }
     gradientLayer.maskedCorners = styledContent.layer.maskedCorners
     gradientLayer.cornerCurve = styledContent.layer.cornerCurve
   }

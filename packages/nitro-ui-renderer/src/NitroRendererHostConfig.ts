@@ -14,6 +14,9 @@ import { Platform } from "nitro-ui-core";
 import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
 import { getViewLayoutNode } from "./getViewLayoutNode";
+import { carriesKeyboardBindings } from "./KeyboardLayoutBinding";
+import { detachKeyboardLayout, followKeyboardLayout } from "./LayoutPropSetters";
+import { detachKeyboardStyle, followKeyboardStyle } from "./StylePropSetters";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import { createTextRendererHint } from "./createTextRendererHint";
 import type { ReactNode } from "react";
@@ -149,6 +152,8 @@ export function createNitroRenderer(rootView: View) {
       if (disposesImageViews && disposedViews.has(instance)) return;
       // Break native gesture callback cycles, including callbacks that capture this view.
       instance.setGestureRecognizers(undefined);
+      detachKeyboardLayout(instance);
+      detachKeyboardStyle(instance);
       const layoutNode = getViewLayoutNode(instance);
       mountedViews.delete(layoutNode);
       // TODO: eagerly "gc", figure out if this is a good idea performance wise
@@ -178,10 +183,14 @@ export function createNitroRenderer(rootView: View) {
       }
     },
 
-    finalizeInitialChildren() {
+    finalizeInitialChildren(_instance, _type, props) {
       // Called when the render phase is finishing (next is committing it).
-      // Returning false for now as at this point i don't see that there is any additional work we'd like to do.
-      return false;
+      // Only a view whose props follow the keyboard has work left for `commitMount`.
+      return followsKeyboard(props);
+    },
+
+    commitMount(instance) {
+      followKeyboard(instance);
     },
 
     getRootHostContext() {
@@ -200,14 +209,14 @@ export function createNitroRenderer(rootView: View) {
       return null;
     },
     resetAfterCommit() {
-      performLayout();
-      for (const container of portalRoots) {
-        performPortalLayout(container);
-      }
+      performLayouts();
       textRendererHint?.report();
     },
     commitUpdate(instance, type, prevProps, nextProps, internalHandle) {
       updatePropsOnView(instance, type, nextProps, prevProps);
+      if (followsKeyboard(nextProps)) {
+        followKeyboard(instance);
+      }
       if (textRendererHint !== undefined && type === "Text") {
         textRendererHint.track(instance, nextProps, internalHandle);
       }
@@ -316,12 +325,24 @@ export function createNitroRenderer(rootView: View) {
     isLayoutPending = true;
     queueMicrotask(() => {
       if (isLayoutPending) {
-        performLayout();
-        for (const container of portalRoots) {
-          performPortalLayout(container);
-        }
+        performLayouts();
       }
     });
+  }
+
+  /**
+   * Starts `view` following the keyboard for the bindings that its props carry.
+   *
+   * Call it in the commit phase only. React creates views while it renders, and it does not report the views of a
+   * render that it discards, for example when a component next to them suspends. A view that followed the keyboard
+   * from its creation on would keep doing so after React dropped it.
+   */
+  function followKeyboard(view: View) {
+    const layoutChanged = followKeyboardLayout(view);
+    followKeyboardStyle(view);
+    if (layoutChanged) {
+      requestLayout();
+    }
   }
 
   function performPortalLayout(container: ReactRoot) {
@@ -336,6 +357,13 @@ export function createNitroRenderer(rootView: View) {
     const { width, height } = rootView.getFrame();
     nitroLayout.NLSolve(node, width, height);
     nitroLayout.NLApplyLayout(node);
+  }
+
+  function performLayouts() {
+    performLayout();
+    for (const container of portalRoots) {
+      performPortalLayout(container);
+    }
   }
 
   const reconciler = createReconciler(HostConfig);
@@ -359,7 +387,13 @@ export function createNitroRenderer(rootView: View) {
     requestLayout: requestLayout,
     createPortal: createPortal,
     flushSync: flushSync,
+    flushLayout: performLayouts,
   };
+}
+
+/** Whether a view's props carry a result of `useKeyboardLayout`. */
+function followsKeyboard(props: ReconcilerProps): boolean {
+  return carriesKeyboardBindings(props.layout) || carriesKeyboardBindings(props.style);
 }
 
 function setInstanceHidden(instance: View, hidden: boolean): void {

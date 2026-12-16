@@ -26,9 +26,23 @@ public final class HybridViewController: HybridViewControllerSpec {
   }
 
   public func addOnKeyboardInsetChangedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
-    return controller.keyboard.add { inset in
+    return controller.keyboard.addInsetListener { inset in
       do {
         try listener.callSync(inset)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+  }
+
+  public var keyboardHeight: Double {
+    return controller.keyboard.height
+  }
+
+  public func addOnKeyboardHeightChangedListener(listener: any Callback<(Double, Double), Void>) throws -> ListenerSubscription {
+    return controller.keyboard.addHeightListener { height, targetHeight in
+      do {
+        try listener.callSync(height, targetHeight)
       } catch {
         UIErrorHandler.report(error)
       }

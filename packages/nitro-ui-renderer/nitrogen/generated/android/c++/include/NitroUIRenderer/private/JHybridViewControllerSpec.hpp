@@ -20,6 +20,7 @@
 #include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JCallback_void_double_double.hpp>
 #include <NitroUIRenderer/private/JCallback_void_EdgeInsets.hpp>
 #include <NitroUIRenderer/private/JEdgeInsets.hpp>
 #include <NitroUIRenderer/private/JCallback_void_Size.hpp>
@@ -81,10 +82,12 @@ namespace margelo::nitro::renderer {
     // Properties
     jni::local_ref<JHybridViewSpecJavaPart> getView();
     jdouble getKeyboardInset();
+    jdouble getKeyboardHeight();
 
   public:
     // Methods
     jni::local_ref<JListenerSubscription> addOnKeyboardInsetChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>& listener);
+    jni::local_ref<JListenerSubscription> addOnKeyboardHeightChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_double::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnSafeAreaInsetsChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_EdgeInsets::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener);
     void present(const jni::local_ref<JHybridViewControllerSpecJavaPart>& other, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& completion);

@@ -503,6 +503,9 @@ namespace margelo::nitro::renderer::swift_bridge {
   using Callback_void_double = Callback<void(double)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
   Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0)> closure);
+  using Callback_void_double_double = Callback<void(double, double)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double_double(const Callback_void_double_double& callback, double param0, double param1) noexcept;
+  Callback_void_double_double create_Callback_void_double_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, double param1)> closure);
   using Callback_void___NitroUIRenderer__EdgeInsets = Callback<void(const ::NitroUIRenderer::EdgeInsets&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__EdgeInsets(const Callback_void___NitroUIRenderer__EdgeInsets& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void___NitroUIRenderer__EdgeInsets(const Callback_void___NitroUIRenderer__EdgeInsets& callback, const void* NON_NULL param0);

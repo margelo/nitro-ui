@@ -31,7 +31,7 @@ The event passed to `onTextChanged` contains `text`, `selectedTextRange`, and `m
 
 `onSelectionChanged` also fires when the user moves the caret without editing the text. Ranges count UTF-16 code units, from an inclusive start to an exclusive end. A selection with equal endpoints is a caret. A marked range identifies text the keyboard is still composing.
 
-To keep a bottom-aligned field above the keyboard, adjust the screen's bottom padding with the keyboard inset. [useKeyboardInset](/docs/keyboard/use-keyboard-inset)
+To keep a bottom-aligned field above the keyboard, move the screen's bottom padding with the keyboard. [useKeyboardLayout](/docs/keyboard/use-keyboard-layout)
 
 ## Limit a short code
 

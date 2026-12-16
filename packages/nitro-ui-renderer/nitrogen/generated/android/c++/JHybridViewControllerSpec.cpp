@@ -14,6 +14,7 @@
 #include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JCallback_void_double_double.hpp>
 #include <NitroUIRenderer/private/JCallback_void_EdgeInsets.hpp>
 #include <NitroUIRenderer/private/JEdgeInsets.hpp>
 #include <NitroUIRenderer/private/JCallback_void_Size.hpp>
@@ -40,7 +41,9 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &JHybridViewControllerSpec::getView);
       clazz.registerHybridProperty("keyboardInset", &JHybridViewControllerSpec::getKeyboardInset);
+      clazz.registerHybridProperty("keyboardHeight", &JHybridViewControllerSpec::getKeyboardHeight);
       clazz.registerHybridMethod("addOnKeyboardInsetChangedListener", &JHybridViewControllerSpec::addOnKeyboardInsetChangedListener);
+      clazz.registerHybridMethod("addOnKeyboardHeightChangedListener", &JHybridViewControllerSpec::addOnKeyboardHeightChangedListener);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &JHybridViewControllerSpec::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("addOnSizeChangedListener", &JHybridViewControllerSpec::addOnSizeChangedListener);
       clazz.registerHybridMethod("present", &JHybridViewControllerSpec::present);
@@ -95,10 +98,20 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
+  jdouble JHybridViewControllerSpec::getKeyboardHeight() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getKeyboardHeight");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
   jni::local_ref<JListenerSubscription> JHybridViewControllerSpec::addOnKeyboardInsetChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>& listener) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>> /* listener */)>("addOnKeyboardInsetChangedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
+  jni::local_ref<JListenerSubscription> JHybridViewControllerSpec::addOnKeyboardHeightChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_double::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_double::JavaPart>> /* listener */)>("addOnKeyboardHeightChangedListener");
     auto __result = __method(_javaPart, CxxPart::getClass(), listener);
     return __result;
   }
