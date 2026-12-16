@@ -278,7 +278,7 @@
     },
     "packages/nitro-ui-material-symbols": {
       "name": "nitro-ui-material-symbols",
-      "version": "0.5.0",
+      "version": "0.6.1",
       "dependencies": {
         "@material-symbols/svg-400": "0.50.0",
         "oxc-walker": "^1.1.1",
@@ -363,7 +363,7 @@
     },
     "packages/nitro-ui-widgets": {
       "name": "nitro-ui-widgets",
-      "version": "0.5.0",
+      "version": "0.6.1",
       "dependencies": {
         "nitro-core": "catalog:",
         "nitro-ui-core": "workspace:*",
