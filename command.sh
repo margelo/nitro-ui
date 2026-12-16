@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; cp /tmp/install.log "$EVIDENCE_DIR/" 2>/dev/null; cd packages/nitro-ui-cli && bun test tests/widgets.test.ts tests/widgetsEdge.test.ts > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; grep -E 'EDGE|\(pass\)|\(fail\)|error:|Error|expect|Received|Expected| pass| fail' "$EVIDENCE_DIR/test.log" | head -60; echo exit $code; exit $code
