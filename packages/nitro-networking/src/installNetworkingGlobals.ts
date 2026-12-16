@@ -7,6 +7,7 @@ import { Headers } from './Headers'
 import { Request } from './Request'
 import { Response } from './Response'
 import { TextDecoderStream, TextEncoderStream } from './TextStreams'
+import { XMLHttpRequest, XMLHttpRequestUpload } from './XMLHttpRequest'
 
 export type {
   AbortController,
@@ -25,6 +26,7 @@ export type {
   FormDataFileReference,
   Headers,
   HeadersInit,
+  ProgressEvent,
   Request,
   RequestInfo,
   RequestInit,
@@ -32,6 +34,10 @@ export type {
   ResponseInit,
   TextDecoderStream,
   TextEncoderStream,
+  XMLHttpRequest,
+  XMLHttpRequestBodyInit,
+  XMLHttpRequestResponseType,
+  XMLHttpRequestUpload,
 } from './globals'
 
 export function installNetworkingGlobals(): void {
@@ -51,4 +57,6 @@ export function installNetworkingGlobals(): void {
   globalThis.CountQueuingStrategy = CountQueuingStrategy
   globalThis.TextDecoderStream = TextDecoderStream
   globalThis.TextEncoderStream = TextEncoderStream
+  globalThis.XMLHttpRequest = XMLHttpRequest
+  globalThis.XMLHttpRequestUpload = XMLHttpRequestUpload
 }
