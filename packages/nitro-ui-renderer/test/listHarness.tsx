@@ -95,7 +95,7 @@ class FakeLabel extends FakeView {
   constructor() { super('text') }
 }
 
-class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setRefreshControl'> {
+class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'disconnectDataSource' | 'clearRefreshControl' | 'setRefreshControl'> {
   showsVerticalScrollIndicator = true
   showsHorizontalScrollIndicator = true
   descriptors: ListItemDescriptor[] = []
@@ -139,9 +139,10 @@ class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapsh
   setRefreshControl(onRefresh: () => void) { this.refreshCallback = onRefresh }
   clearRefreshControl() { this.refreshCallback = undefined }
   clearDataSource() {
-    this.renderCell = undefined
+    this.disconnectDataSource()
     this.cells.clear()
   }
+  disconnectDataSource() { this.renderCell = undefined }
 }
 
 function detachNode(pointer: number) {

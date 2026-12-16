@@ -131,11 +131,15 @@ export function createNitroRenderer(rootView: View) {
     },
 
     removeChildFromContainer(container, child) {
+      const childLayoutNode = getViewLayoutNode(child);
+      mountedViews.delete(childLayoutNode);
+      if (container.isDeletedWithOwner === true) {
+        portalRoots.delete(container);
+        return;
+      }
       container.rootView.removeChild(child);
       const parentLayoutNode = getViewLayoutNode(container.rootView);
-      const childLayoutNode = getViewLayoutNode(child);
       nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
-      mountedViews.delete(childLayoutNode);
       const childCount = nitroLayout.NLChildCount(parentLayoutNode);
       if (childCount === 0) {
         if (container.rootView !== rootView) {

@@ -77,6 +77,10 @@ abstract class HybridListViewSpec: HybridViewSpec() {
   @Keep
   abstract fun clearDataSource(): Unit
 
+  @DoNotStrip
+  @Keep
+  abstract fun disconnectDataSource(): Unit
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject ListView]"

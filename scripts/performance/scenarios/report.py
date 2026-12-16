@@ -16,7 +16,7 @@ SCENARIOS = ("mount", "update", "imageCacheRebind", "textInput", "scroll", "imag
 TIMINGS = tuple(scenario + "ElapsedMs" for scenario in SCENARIOS)
 JANK = "scrollJankPct"
 CPU_CASES = ("mmkv", "mount", "update", "textInput", "selfSizingInput", "androidViewLayout", "imageCacheRebind", "listEquivalentUpdate",
-             "scrollViewTextMount", "scrollViewContentUpdate", "memoizedRerender")
+             "listUnmount", "scrollViewTextMount", "scrollViewContentUpdate", "memoizedRerender")
 COUNTERS = tuple(case + suffix for case in CPU_CASES for suffix in ("Cycles", "Instructions"))
 # Photos decode on worker threads and reach the GPU on others, so their CPU work is the whole process's CPU time.
 IMAGE_CPU = "imagesProcessCpuMs"
@@ -36,6 +36,7 @@ FRAME_SUFFIXES = ("TotalFrames", "JankyFrames", "DroppedReports", "TotalFrameTim
 DIAGNOSTICS = [case + "ThreadCpuMs" for case in ("mmkv", *SCENARIOS)]
 DIAGNOSTICS += ["scrollCycles", "scrollInstructions", "androidViewLayoutElapsedMs", "androidViewLayoutThreadCpuMs"]
 DIAGNOSTICS += ["listEquivalentUpdateElapsedMs", "listEquivalentUpdateThreadCpuMs"]
+DIAGNOSTICS += ["listUnmountElapsedMs", "listUnmountThreadCpuMs"]
 DIAGNOSTICS += ["selfSizingInputElapsedMs", "selfSizingInputThreadCpuMs"]
 DIAGNOSTICS += ["boxShadowMount" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["scrollViewTextMountElapsedMs", "scrollViewTextMountThreadCpuMs"]

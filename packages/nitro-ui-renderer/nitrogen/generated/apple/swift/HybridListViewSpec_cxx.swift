@@ -234,6 +234,15 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
+  public final func disconnectDataSource() -> bridge.Result_void {
+    do {
+      try __implementation.disconnectDataSource()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor(queueMicrotask: UnsafeRawPointer) -> bridge.Result_void_ {

@@ -24,6 +24,8 @@ The `scroll-view-text-mount` scenario mounts a scroll view around four paragraph
 
 The `scroll-view-content-update` scenario adds two rows to a scroll view in each of 24 updates, one per frame. Every update also gives the view around the scroll view a new frame, while the scroll view keeps its own. Afterwards the host asks the app whether the native scroll view scrolls over all 56 rows. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
 
+The `list-unmount` scenario mounts four lists of 1,024 rows with their visible rows bound, then removes all four in one render. It measures what React and the lists spend on deleting a list and its rows. Afterwards it checks that every list left the screen. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
+
 The `memoized-rerender` scenario renders 256 mounted cells 64 times with a prop that changes nothing they show. The React Compiler memoizes each cell, so every render reads the component's memo cache and returns the elements of the render before, and no native view receives a property. It measures what React spends on a render of memoized components. Afterwards it checks that a revision the cells do show reaches every native view, and that the compiler kept the cells' children from rendering again. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
 
 The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC assigns ARM64 or x86_64 for the same phone and API-level request unless the lease requires an architecture. [Hardware counter setup](thread-counters/README.md)
@@ -196,7 +198,7 @@ The table gives the median half-width of the simultaneous interval over these ru
 | `textInputElapsedMs`, `scrollElapsedMs` | 0.2 or less | 0 of 53 |
 | `scrollJankPct` | 0.0 | 0 of 53 |
 
-The `memoizedRerender` counts were added on December 13 and ran in only two of these comparisons.
+The `memoizedRerender` counts were added on December 13 and ran in only two of these comparisons. The `listUnmount` counts were added on December 14 and ran in none of them.
 
 A median half-width hides how wide the interval gets on a noisy device. `mmkvCycles` and `imagesElapsedMs` stayed near 2 points in most comparisons but reached 4.5 and 4.9 points in some, and each of their crossings came from a comparison whose half-width was above 3 points. The width follows the device, not the number of comparisons running at once. Over nine comparisons on one device the median half-width of `mmkvCycles` was 4.0 points, over eleven on another 1.8 points. It was 2.1 points in comparisons that overlapped ten or more others and 2.6 points in those that ran alone. `imagesElapsedMs` falls on a grid of 33 ms steps from 800 ms, about 4.2% each. One extra step in one launch moves its block by about 2.1%, so the interval is about 2.1 points to either side on a device that rarely misses a step and grows by whole steps on one that misses them more often. On December 9 and 10, sixteen comparisons that ran one at a time had a median half-width of 2.0 points for both metrics and no crossing.
 

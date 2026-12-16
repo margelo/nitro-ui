@@ -105,6 +105,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridListViewSpecSwift::disconnectDataSource() {
+    auto __result = _swiftPart.disconnectDataSource();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::NitroUIRenderer::HybridListViewSpec_cxx HybridListViewSpecSwift::constructor(const Callback<void(const Callback<void()>&)>& queueMicrotask) {
@@ -130,6 +137,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setContentPadding", &HybridListViewSpecSwift::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &HybridListViewSpecSwift::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &HybridListViewSpecSwift::clearDataSource);
+      clazz.registerHybridMethod("disconnectDataSource", &HybridListViewSpecSwift::disconnectDataSource);
       clazz.registerHybridConstructor(&HybridListViewSpecSwift::constructor);
     });
     return hybridClass;
