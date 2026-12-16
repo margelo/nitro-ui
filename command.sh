@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && git --version && bun test tests/appGroupReview.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" 2>&1 | tee "$EVIDENCE_DIR/test.log" | tail -80; exit ${PIPESTATUS[0]}
