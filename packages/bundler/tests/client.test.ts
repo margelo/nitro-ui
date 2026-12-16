@@ -43,6 +43,7 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
     menuOpen: false,
     menuConnected: false,
     onSwitchServer: undefined as (() => void) | undefined,
+    onOpenWidgetPreview: undefined as (() => void) | undefined,
     onReload: undefined as (() => void) | undefined,
     buildError: undefined as { title: string; message: string } | undefined,
     patchSequences: [] as number[],
@@ -85,6 +86,7 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
     },
     DevMenu: {
       setOnSwitchServer(onSwitchServer?: () => void) { ui.onSwitchServer = onSwitchServer },
+      setOnOpenWidgetPreview(onOpenWidgetPreview?: () => void) { ui.onOpenWidgetPreview = onOpenWidgetPreview },
       setConnected(connected: boolean) { ui.menuConnected = connected },
       toggle() { ui.menuOpen = !ui.menuOpen },
       hide() { ui.menuOpen = false },
@@ -234,6 +236,19 @@ test('opens the server list from the menu and clears actions before restarting',
   expect(app.ui.onSwitchServer).toBeUndefined()
   expect(app.ui.onReload).toBeUndefined()
   expect(app.ui.menuConnected).toBe(false)
+})
+
+test('offers the widget preview once the server has widgets and clears it before restarting', () => {
+  const app = launch()
+  const socket = app.sockets[0]!
+  socket.connect()
+  expect(app.ui.onOpenWidgetPreview).toBeUndefined()
+  socket.receive({ type: 'WidgetsUpdated', version: 1 })
+  expect(app.ui.onOpenWidgetPreview).toBeDefined()
+
+  socket.receive({ type: 'FullReload' })
+  expect(app.ui.reloads).toBe(1)
+  expect(app.ui.onOpenWidgetPreview).toBeUndefined()
 })
 
 test('holds the current server while the user picks another one and catches up on close', () => {
