@@ -1,4 +1,5 @@
-import type {} from './headlessGlobals'
+import type {} from './coreGlobals'
+import type {} from 'nitro-networking/globals'
 import type { AnimationFrameScheduler } from 'nitro-ui-core'
 
 export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'nitro-networking/installNetworkingGlobals'
