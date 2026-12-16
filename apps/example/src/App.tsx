@@ -17,6 +17,7 @@ import {
   useNavigation,
   zoomBackTransition,
   type StackNavigationProp,
+  type TabNavigationProp,
 } from 'nitro-ui-navigation';
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
@@ -34,9 +35,13 @@ import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
+import {
+  ChatListScreen, ChatPhotoScreen, ChatPlaygroundProvider, ChatScreen, getConversation, type ChatRoutes,
+} from './ChatPlayground';
 import homeIcon from './assets/icons/home.svg';
 import sidebarIcon from './assets/icons/sidebar.svg';
 import textIcon from './assets/icons/text.svg';
+import chatIcon from './assets/icons/chat.svg';
 
 type Routes = {
   Home: undefined
@@ -63,7 +68,10 @@ type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: unde
 const NestedModalStack = createStackNavigator<NestedModalRoutes>();
 
 const Stack = createStackNavigator<Routes>();
-const Tab = createBottomTabNavigator<{ Examples: undefined; TypographyTab: undefined; SplitTab: undefined }>();
+type RootRoutes = { Tabs: undefined } & ChatRoutes
+type TabRoutes = { Examples: undefined; TypographyTab: undefined; SplitTab: undefined; Playground: undefined }
+const RootStack = createStackNavigator<RootRoutes>();
+const Tab = createBottomTabNavigator<TabRoutes>();
 const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
 function ModalScreen() {
@@ -206,24 +214,78 @@ function TypographyTab() {
 
 export function App({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
-  const [initialState] = useState(() => consumeInitialSheet() ? {
-    index: 0,
-    routes: [{ name: 'Examples', state: {
-      index: 1,
-      routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
-    } }],
-  } : undefined);
 
   return (
     <BundledImagesProvider>
-      <NavigationContainer initialState={initialState}>
-        <Tab.Navigator>
-          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
-          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
-          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
-        </Tab.Navigator>
-      </NavigationContainer>
+      <ChatPlaygroundProvider>
+        <ExampleNavigator />
+      </ChatPlaygroundProvider>
     </BundledImagesProvider>
+  );
+}
+
+function ExampleNavigator() {
+  const [initialState] = useState(() => consumeInitialSheet() ? {
+    index: 0,
+    routes: [{
+      name: 'Tabs',
+      state: {
+        index: 0,
+        routes: [{
+          name: 'Examples',
+          state: {
+            index: 1,
+            routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
+          },
+        }],
+      },
+    }],
+  } : undefined);
+
+  return (
+    <NavigationContainer initialState={initialState}>
+      <RootStack.Navigator>
+        <RootStack.Screen name="Tabs" component={ExampleTabs} options={{ headerShown: false, title: 'Playground' }} />
+        <RootStack.Screen name="Chats" component={ChatListScreen} />
+        <RootStack.Screen
+          name="Chat"
+          component={ChatScreen}
+          options={({ route }) => ({
+            title: getConversation(route.params.chatId)?.name ?? 'Chat',
+          })}
+        />
+        <RootStack.Screen
+          name="ChatPhoto"
+          component={ChatPhotoScreen}
+          options={({ route }) => ({ title: 'Photo', sharedElementId: route.params.sharedElementId })}
+        />
+      </RootStack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+function ExampleTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
+      <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
+      <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
+      <Tab.Screen name="Playground" component={PlaygroundScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'bubble.left.and.bubble.right' }, android: chatIcon }) }} />
+    </Tab.Navigator>
+  );
+}
+
+function PlaygroundScreen() {
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<TabNavigationProp<TabRoutes, 'Playground'>>();
+  const root = navigation.getParent<StackNavigationProp<RootRoutes> | undefined>();
+  return (
+    <ScrollView contentInsetAdjustmentBehavior="never" showsHorizontalScrollIndicator={false}>
+      <ScrollViewContent layout={{ paddingTop: insets.top + 16, paddingHorizontal: 8, paddingBottom: insets.bottom }}>
+        <Text fontSize={34} fontWeight="bold" layout={{ marginHorizontal: 10, marginBottom: 6 }}>Playground</Text>
+        <Item text="Chat" onTap={() => root?.push('Chats')} />
+      </ScrollViewContent>
+    </ScrollView>
   );
 }
 
