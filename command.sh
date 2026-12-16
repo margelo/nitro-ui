@@ -1,0 +1,1 @@
+set +e; cd packages/nitro-ui-cli; git rev-parse --short HEAD; status=0; bun test test/abiSelection.test.ts > "$EVIDENCE_DIR/abi.log" 2>&1 || status=$?; grep -E '^\(pass\)|^\(fail\)|^error:|Expected|Received|^ *[0-9]+ (pass|fail)' "$EVIDENCE_DIR/abi.log" | head -60 || true; echo abi-exit=$status; exit 0
