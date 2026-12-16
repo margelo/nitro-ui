@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR" build && sed 's/^public import UIKit$/import Foundation/' packages/nitro-ui-renderer/Sources/NitroUIRenderer/Components/AccessibilityAttributes.swift > build/AccessibilityAttributes.swift && grep -c 'import Foundation' build/AccessibilityAttributes.swift; echo setup exit $?
