@@ -51,7 +51,7 @@ const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSet
 // The app's root, not the entry's grandparent: app.json can put a custom entry anywhere below it.
 const project = resolve(root)
 const sourceMaps = new SourceMaps(project)
-const assets: DevServerAssets = { images: new Map() }
+const assets: DevServerAssets = { images: new Map(), fonts: new Map() }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
 const bundles = new Map<BundlePlatform, PlatformBundle>()
 const fullReload: Update = { type: 'FullReload' }
@@ -196,6 +196,8 @@ const server = serve<Client>({
     }
     if (url.pathname.startsWith('/assets/')) {
       const name = url.pathname.slice('/assets/'.length)
+      const font = assets.fonts.get(name)
+      if (font !== undefined) return new Response(font.data, { headers: { 'Content-Type': `font/${font.format}` } })
       const image = assets.images.get(name)
       if (image === undefined) return new Response(`No image named ${name}`, { status: 404 })
       // The app loads it at scale 1, so the smallest file shows at the right size.
