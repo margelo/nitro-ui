@@ -22,8 +22,8 @@ function guard<Args extends unknown[]>(callback: (...args: Args) => void) {
  */
 export function captureUncaughtErrors(): void {
   const { setTimeout, setInterval, requestAnimationFrame, queueMicrotask } = globalThis
-  globalThis.setTimeout = (callback, ms) => setTimeout(guard(callback), ms)
-  globalThis.setInterval = (callback, ms) => setInterval(guard(callback), ms)
+  globalThis.setTimeout = (callback, ms, ...args) => setTimeout(guard(callback), ms, ...args)
+  globalThis.setInterval = (callback, ms, ...args) => setInterval(guard(callback), ms, ...args)
   globalThis.requestAnimationFrame = (callback) => requestAnimationFrame(guard(callback))
   globalThis.queueMicrotask = (callback) => queueMicrotask(guard(callback))
   // Hermes reports rejections that stay unhandled when its own Promise implementation is in use.
