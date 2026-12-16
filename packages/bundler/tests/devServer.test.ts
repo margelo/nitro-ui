@@ -20,7 +20,7 @@ beforeAll(async () => {
   const entry = join(app, 'src/index.ts')
   dependency = join(app, 'src/dependency.ts')
   await writeFile(entry, [
-    "import { Platform } from 'react-nitro-core'",
+    "import { Platform } from 'nitro-ui-core'",
     "import { value } from './dependency'",
     "globalThis.devServerTest = [value, Platform.select({ ios: 'ios-value', android: 'android-value' })]",
   ].join('\n'))
@@ -36,6 +36,9 @@ beforeAll(async () => {
     process.execPath, devServerPath, entry,
     '--ios-project', join(app, 'ios/App.xcodeproj'),
     '--ios-scheme', 'App',
+    '--react-compiler', 'true',
+    '--root', app,
+    '--plugins', '[]',
   ], {
     cwd: app,
     env: { ...process.env, NITRO_DEV_SERVER_URL: url },
@@ -43,7 +46,7 @@ beforeAll(async () => {
     stdout: 'pipe',
     stderr: 'inherit',
   })
-  await printed(server.stdout, `React Nitro waiting on ${url}`)
+  await printed(server.stdout, `NitroUI waiting on ${url}`)
 }, 30000)
 
 afterAll(async () => {
@@ -117,6 +120,58 @@ test('sends a patch after a file changes, then a syntax error', async () => {
     const response = await fetch(`${url}/app.js?platform=ios`)
     expect(response.status).toBe(500)
     expect(await response.json()).toMatchObject({ type: 'BuildError', title: 'Syntax Error' })
+  } finally {
+    socket.close()
+  }
+}, 15000)
+
+test('reports an import that cannot be resolved, until it is removed', async () => {
+  const socket = new WebSocket(`${url.replace('http:', 'ws:')}/hmr?platform=android`)
+  try {
+    await nextMessage(socket, 'Connected')
+    socket.send('ready:app')
+
+    const failure = nextMessage(socket, 'BuildError')
+    await writeFile(dependency, "import { readFile } from 'node:fs'\nexport const value = readFile\n")
+    expect((await failure).message).toContain("Could not resolve 'node:fs' in src/dependency.ts\n    at compile (nitro:///")
+
+    const broken = await fetch(`${url}/app.js?platform=android`)
+    expect(broken.status).toBe(500)
+    expect(await broken.json()).toMatchObject({ type: 'BuildError', title: 'Build Error' })
+
+    const reload = nextMessage(socket, 'FullReload')
+    await writeFile(dependency, dependencySource('resolved'))
+    await reload
+    const fixed = await fetch(`${url}/app.js?platform=android`)
+    expect(fixed.status).toBe(200)
+    expect(await fixed.text()).toContain('resolved')
+  } finally {
+    socket.close()
+  }
+}, 15000)
+
+test('still builds a require of a missing module inside a try block', async () => {
+  await writeFile(dependency, "let fs\ntry { fs = require('node:fs') } catch {}\nexport const value = fs\n")
+  // The previous build may still be current, so wait for the one with this change.
+  let code = ''
+  while (!code.includes('node:fs')) {
+    await Bun.sleep(20)
+    const response = await fetch(`${url}/app.js?platform=android`)
+    expect(response.status).toBe(200)
+    code = await response.text()
+  }
+}, 15000)
+
+test('recommends react-native-quick-crypto for an import of crypto, with its source location', async () => {
+  const socket = new WebSocket(`${url.replace('http:', 'ws:')}/hmr?platform=android`)
+  try {
+    await nextMessage(socket, 'Connected')
+    socket.send('ready:app')
+    const failure = nextMessage(socket, 'BuildError')
+    await writeFile(dependency, "import { createHash } from 'crypto'\nexport const value = createHash\n")
+    const [advice, location] = (await failure).message.split('\n')
+    expect(advice).toContain('src/dependency.ts imports `crypto`, but NitroUI has no built-in crypto module. We recommend react-native-quick-crypto')
+    expect(location).toStartWith('    at compile (nitro:///')
   } finally {
     socket.close()
   }

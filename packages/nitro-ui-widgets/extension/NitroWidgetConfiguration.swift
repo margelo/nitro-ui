@@ -1,5 +1,6 @@
 public import SwiftUI
 public import WidgetKit
+public import NitroUIRuntimeCore
 internal import NitroUISwiftUI
 internal import NitroWidgets
 
@@ -22,9 +23,9 @@ public enum NitroWidgetConfiguration {
     description: String,
     families: [WidgetKit.WidgetFamily],
     background: String? = nil,
-    registerModules: @escaping () -> Void
+    modules: [RuntimeModule]
   ) -> some WidgetConfiguration {
-    WidgetHost.shared.configure(registerModules: registerModules)
+    WidgetHost.shared.configure(modules: modules)
     let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
     return StaticConfiguration(kind: kind, provider: NitroTimelineProvider(kind: kind)) { entry in
       NitroWidgetEntryView(entry: entry, background: color)
