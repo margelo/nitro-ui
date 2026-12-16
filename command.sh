@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test tests/appGroupWidgets.test.ts 2>&1 | tee "$EVIDENCE_DIR/test.log"; exit ${PIPESTATUS[0]}
