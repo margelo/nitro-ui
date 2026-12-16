@@ -7,6 +7,7 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
+import { resolveOptions } from './resolveOptions'
 import { shareMemoCache } from './shareMemoCache'
 
 // Selects React's development or production build.
@@ -40,10 +41,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
     input: entry,
     plugins: [appPlugins(options.appPlugins, options.platform, mode, options.target), missingCrypto(options.appPlugins?.root ?? process.cwd()), ...plugins, ...compiler, shareMemoCache(), removeRuntimeImports()],
     platform: 'neutral',
-    resolve: {
-      conditionNames: ['nitro-ui'],
-      mainFields: ['module', 'main'],
-    },
+    resolve: resolveOptions(options.platform),
     transform: {
       define: define(mode),
       jsx: { runtime: 'automatic', development: development, importSource: options.jsxImportSource },
