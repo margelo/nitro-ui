@@ -1,0 +1,1 @@
+bun --version; bun install --ignore-scripts > /tmp/install.log 2>&1 || (tail -20 /tmp/install.log; true)
