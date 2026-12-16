@@ -12,6 +12,8 @@ import { type AndroidResource, writeAndroidAssets, writeAndroidResources, writeA
 export interface DevServerAssets {
   /** Filled with every imported bitmap family, keyed by name, for the dev server's `/assets/<name>`. */
   images: Map<string, Extract<ImageAsset, { kind: 'bitmap' }>>
+  /** Filled with every imported font, keyed by name, for the dev server's `/assets/<name>`. */
+  fonts: Map<string, Extract<NativeAsset, { kind: 'font' }>>
 }
 
 /** Packages the images and fonts retained in the JavaScript bundle, or sends them from a dev server. */
@@ -31,9 +33,12 @@ export function nativeAssets(
   const templatePath = fileURLToPath(templateUrl)
   const devTemplateUrl = new URL('./runtime/devImageAsset.ts', import.meta.url)
   const devTemplatePath = fileURLToPath(devTemplateUrl)
+  const devFontTemplateUrl = new URL('./runtime/devFontAsset.ts', import.meta.url)
+  const devFontTemplatePath = fileURLToPath(devFontTemplateUrl)
   const entryPath = resolve(entry)
   let template: Promise<string> | undefined
   let devTemplate: Promise<string> | undefined
+  let devFontTemplate: Promise<string> | undefined
 
   return {
     name: 'native-assets',
@@ -59,7 +64,11 @@ export function nativeAssets(
       if (importedAsset !== undefined) {
         if (importedAsset.kind === 'font') {
           if (devServer === undefined) return assetNameModule(importedAsset.name)
-          return devFontModule(importedAsset.name, importedAsset.data)
+          devServer.fonts.set(importedAsset.name, importedAsset)
+          this.addWatchFile(devFontTemplatePath)
+          if (devFontTemplate === undefined) devFontTemplate = readFile(devFontTemplatePath, 'utf8')
+          const code = await devFontTemplate
+          return { code: code, moduleType: 'ts' }
         }
         // Debug apps still load SVGs from the native resources the app build packages.
         if (devServer !== undefined && importedAsset.kind === 'bitmap') {
@@ -188,18 +197,6 @@ function takeAndroidResources(bundle: OutputBundle, error: (message: string) => 
     delete bundle[fileName]
   }
   return resources
-}
-
-// Registers the font when the module runs, so `Text` can use it right away.
-function devFontModule(name: string, data: Buffer) {
-  const serializedName = JSON.stringify(name)
-  const bytes = Array.from(data).join(',')
-  const code = `
-import { Fonts } from 'nitro-ui-renderer/hybrids';
-Fonts.registerFont(${serializedName}, new Uint8Array([${bytes}]).buffer);
-export default ${serializedName};
-`.trim()
-  return { code: code }
 }
 
 function assetNameModule(name: string) {

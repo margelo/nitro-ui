@@ -61,6 +61,10 @@ jobs:
         working-directory: apps/example
         run: bun run nitro-ui ios --build-only
 
+      - name: Build the widgets example
+        working-directory: apps/widgets-example
+        run: bun run nitro-ui ios --build-only
+
       - name: Run iOS functional tests
         working-directory: apps/example
         run: |

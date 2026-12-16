@@ -153,7 +153,7 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
 /** Bundles the test files for one platform and starts serving them. */
 export async function startHarnessServer(options: HarnessServerOptions): Promise<HarnessServer> {
   const sourceMaps = new SourceMaps(options.root)
-  const assets: DevServerAssets = { images: new Map() }
+  const assets: DevServerAssets = { images: new Map(), fonts: new Map() }
   const code = await bundleTests(options, sourceMaps, assets)
   const pending: HarnessConnection[] = []
   let waiter: ((connection: HarnessConnection) => void) | undefined
@@ -181,6 +181,8 @@ export async function startHarnessServer(options: HarnessServerOptions): Promise
       }
       if (url.pathname.startsWith('/assets/')) {
         const name = url.pathname.slice('/assets/'.length)
+        const font = assets.fonts.get(name)
+        if (font !== undefined) return new Response(font.data, { headers: { 'Content-Type': `font/${font.format}` } })
         const variant = assets.images.get(name)?.variants[0]
         if (variant === undefined) return new Response(`No image named ${name}`, { status: 404 })
         const image = assets.images.get(name)
