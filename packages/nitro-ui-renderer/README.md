@@ -184,8 +184,9 @@ Scale and translation are flat style props:
 <View style={{ scale: 1.2, scaleX: 1.5, translateX: 20 }} />
 ```
 
-`scale` defaults to `1` and sets all three axes. `scaleX`, `scaleY`, and `scaleZ`
-override their respective axes. Scaling preserves
+`scale` defaults to `1` and sets X and Y. `scaleX` and `scaleY` override one
+axis, the same way `paddingLeft` overrides `padding`. There is no `scaleZ` style
+prop: Android views have no Z scale. Scaling preserves
 translation and does not change layout dimensions. Native view refs expose
 `setScale(x, y, z)` and a readonly `scale` value with `x`, `y`, and `z` fields.
 
