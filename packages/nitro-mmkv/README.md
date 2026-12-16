@@ -47,3 +47,15 @@ bytes in use.
 
 The default store ID is `mmkv.default`. Calls are synchronous, so keep values
 small. Data is unencrypted and scoped to the app.
+
+Store files are named after a hash of the ID. An app that moves from
+react-native-mmkv can keep its existing data by passing `hashId: false`, which
+opens the file react-native-mmkv uses for the same ID:
+
+```ts
+const settings = new MMKV({ id: 'settings', hashId: false })
+```
+
+Both packages keep stores in MMKV's default directory, so the update reads
+the data in place. This covers unencrypted stores in react-native-mmkv's
+default directory, not encrypted stores or ones in an App Group or custom path.

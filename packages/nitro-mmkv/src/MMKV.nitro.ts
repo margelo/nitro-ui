@@ -6,6 +6,13 @@ export * from '#nitro/MMKV'
 export interface Configuration {
   /** A nonempty ID. Reopening this ID reads the same data. Defaults to `mmkv.default`. */
   id?: string
+  /**
+   * Whether the store's file is named after a hash of the ID. Defaults to `true`. Pass `false` to open the file
+   * react-native-mmkv uses for the same ID, so an app that moves from react-native-mmkv keeps its data. This covers
+   * unencrypted stores in react-native-mmkv's default directory. With `false`, the ID can't start with
+   * `nitro-ui-storage-`, in any case.
+   */
+  hashId?: boolean
 }
 
 /** A synchronous MMKV store in the app's private data directory. */

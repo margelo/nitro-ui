@@ -16,13 +16,15 @@ namespace margelo::nitro {
   margelo::nitro::storage::Configuration JSIConverter<margelo::nitro::storage::Configuration>::fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     jsi::Object obj = arg.asObject(runtime);
     return margelo::nitro::storage::Configuration(
-      JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "id")))
+      JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "id"))),
+      JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hashId")))
     );
   }
 
   jsi::Value JSIConverter<margelo::nitro::storage::Configuration>::toJSI(jsi::Runtime& runtime, const margelo::nitro::storage::Configuration& arg) {
     jsi::Object obj(runtime);
     obj.setProperty(runtime, PropNameIDCache::get(runtime, "id"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.id));
+    obj.setProperty(runtime, PropNameIDCache::get(runtime, "hashId"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.hashId));
     return obj;
   }
 
@@ -35,6 +37,7 @@ namespace margelo::nitro {
       return false;
     }
     if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "id")))) return false;
+    if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hashId")))) return false;
     return true;
   }
 

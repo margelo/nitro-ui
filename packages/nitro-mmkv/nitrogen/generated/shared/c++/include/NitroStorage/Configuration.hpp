@@ -21,9 +21,10 @@ namespace margelo::nitro::storage {
   struct Configuration final {
   public:
     std::optional<std::string> id     SWIFT_PRIVATE;
+    std::optional<bool> hashId     SWIFT_PRIVATE;
 
   public:
-    explicit Configuration(std::optional<std::string> id): id(std::move(id)) {}
+    explicit Configuration(std::optional<std::string> id, std::optional<bool> hashId): id(std::move(id)), hashId(std::move(hashId)) {}
 
   public:
     friend bool operator==(const Configuration& lhs, const Configuration& rhs) = default;
