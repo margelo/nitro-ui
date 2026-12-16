@@ -18,8 +18,8 @@ namespace margelo::nitro::renderer {
 
   JHybridFontsSpec::~JHybridFontsSpec() = default;
 
-  jboolean JHybridFontsSpec::hasResource(const jni::local_ref<jni::JString>& name) {
-    static const auto __method = JHybridFontsSpec::JavaPart::javaClassStatic()->getStaticMethod<jboolean(jni::alias_ref<jni::JString> /* name */)>("hasResource_cxx");
+  jboolean JHybridFontsSpec::hasFont(const jni::local_ref<jni::JString>& name) {
+    static const auto __method = JHybridFontsSpec::JavaPart::javaClassStatic()->getStaticMethod<jboolean(jni::alias_ref<jni::JString> /* name */)>("hasFont_cxx");
     auto __result = __method(JHybridFontsSpec::JavaPart::javaClassStatic(), name);
     return __result;
   }
@@ -29,6 +29,11 @@ namespace margelo::nitro::renderer {
     __method(JHybridFontsSpec::JavaPart::javaClassStatic(), name);
   }
 
+  void JHybridFontsSpec::rejectFont(const jni::local_ref<jni::JString>& name, const jni::local_ref<jni::JString>& reason) {
+    static const auto __method = JHybridFontsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* name */, jni::alias_ref<jni::JString> /* reason */)>("rejectFont_cxx");
+    __method(JHybridFontsSpec::JavaPart::javaClassStatic(), name, reason);
+  }
+
   void JHybridFontsSpec::registerFont(const jni::local_ref<jni::JString>& name, const jni::local_ref<JArrayBuffer::JavaPart>& data) {
     static const auto __method = JHybridFontsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* name */, jni::alias_ref<JArrayBuffer::JavaPart> /* data */)>("registerFont_cxx");
     __method(JHybridFontsSpec::JavaPart::javaClassStatic(), name, data);
@@ -36,8 +41,9 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridFontsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerStaticHybridMethod("hasResource", &JHybridFontsSpec::hasResource);
+      clazz.registerStaticHybridMethod("hasFont", &JHybridFontsSpec::hasFont);
       clazz.registerStaticHybridMethod("expectFont", &JHybridFontsSpec::expectFont);
+      clazz.registerStaticHybridMethod("rejectFont", &JHybridFontsSpec::rejectFont);
       clazz.registerStaticHybridMethod("registerFont", &JHybridFontsSpec::registerFont);
     });
     return hybridClass;

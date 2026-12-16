@@ -1,6 +1,8 @@
 package com.margelo.nitro.renderer
 
 import android.graphics.Typeface
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.GlobalErrorHandler
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.WeakHashMap
@@ -10,10 +12,13 @@ internal object AssetFonts {
   private val registered = mutableMapOf<String, Typeface>()
   // The labels that show the system font until their expected font is registered.
   private val waiting = mutableMapOf<String, WeakHashMap<HybridLabel, Unit>>()
+  // Why an expected font never arrived, reported by every label that uses it.
+  private val rejected = mutableMapOf<String, String>()
 
-  fun hasResource(name: String): Boolean = resourceId(name) != 0
+  fun hasFont(name: String): Boolean = registered.containsKey(name) || resourceId(name) != 0
 
   fun expectFont(name: String) {
+    rejected.remove(name)
     waiting.getOrPut(name) { WeakHashMap() }
   }
 
@@ -24,13 +29,19 @@ internal object AssetFonts {
     val file = File(directory, name)
     file.outputStream().channel.use { channel -> channel.write(data.duplicate()) }
     registered[name] = Typeface.createFromFile(file)
-    val labels = waiting.remove(name) ?: return
-    for (label in labels.keys) label.fontRegistered()
+    rejected.remove(name)
+    updateWaitingLabels(name)
+  }
+
+  fun rejectFont(name: String, reason: String) {
+    rejected[name] = reason
+    updateWaitingLabels(name)
   }
 
   /** Returns null while the font is still downloading, and updates [label] once it arrives. */
   fun load(name: String, label: HybridLabel): Typeface? {
     registered[name]?.let { return it }
+    rejected[name]?.let { reason -> throw IllegalStateException(reason) }
     val labels = waiting[name]
     if (labels != null) {
       labels[label] = Unit
@@ -39,6 +50,18 @@ internal object AssetFonts {
     val id = resourceId(name)
     require(id != 0) { "Font asset $name is missing from the app's resources. Import the font file and rebuild the app." }
     return AndroidHost.context.resources.getFont(id)
+  }
+
+  private fun updateWaitingLabels(name: String) {
+    val labels = waiting.remove(name) ?: return
+    // One label's error must not keep the others on the system font.
+    for (label in labels.keys.toList()) {
+      try {
+        label.fontSettled()
+      } catch (error: Throwable) {
+        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+      }
+    }
   }
 
   private fun resourceId(name: String): Int {

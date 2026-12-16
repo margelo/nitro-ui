@@ -62,9 +62,11 @@ abstract class HybridFontsSpec: HybridObject() {
 
 
     // Static Methods
-    fun hasResource(name: String): Boolean
+    fun hasFont(name: String): Boolean
 
     fun expectFont(name: String): Unit
+
+    fun rejectFont(name: String, reason: String): Unit
 
     fun registerFont(name: String, data: ArrayBuffer): Unit
   }
@@ -79,8 +81,8 @@ abstract class HybridFontsSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun hasResource_cxx(name: String): Boolean {
-      return HybridFonts.hasResource(name)
+    private fun hasFont_cxx(name: String): Boolean {
+      return HybridFonts.hasFont(name)
     }
 
     @JvmStatic
@@ -88,6 +90,13 @@ abstract class HybridFontsSpec: HybridObject() {
     @Keep
     private fun expectFont_cxx(name: String): Unit {
       HybridFonts.expectFont(name)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun rejectFont_cxx(name: String, reason: String): Unit {
+      HybridFonts.rejectFont(name, reason)
     }
 
     @JvmStatic

@@ -161,8 +161,8 @@ final class HybridLabel: HybridLabelSpec {
     needsTextUpdate = false
   }
 
-  /// Shows the downloaded font and lays the text out again.
-  func fontRegistered() {
+  /// Shows the downloaded font and lays the text out again, or reports why the font never arrived.
+  func fontSettled() {
     needsTextUpdate = true
     do {
       try afterUpdate()

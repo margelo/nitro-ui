@@ -73,8 +73,9 @@ namespace margelo::nitro::renderer {
 
   public:
     // Constructor and static members
-    static jboolean hasResource(const jni::local_ref<jni::JString>& name);
+    static jboolean hasFont(const jni::local_ref<jni::JString>& name);
     static void expectFont(const jni::local_ref<jni::JString>& name);
+    static void rejectFont(const jni::local_ref<jni::JString>& name, const jni::local_ref<jni::JString>& reason);
     static void registerFont(const jni::local_ref<jni::JString>& name, const jni::local_ref<JArrayBuffer::JavaPart>& data);
 
   protected:

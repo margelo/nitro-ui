@@ -7,12 +7,15 @@ enum AssetFonts {
   private static var descriptors: [String: CTFontDescriptor] = [:]
   // The labels that show the system font until their expected font is registered.
   private static var waiting: [String: NSHashTable<HybridLabel>] = [:]
+  // Why an expected font never arrived, reported by every label that uses it.
+  private static var rejected: [String: String] = [:]
 
-  static func hasResource(name: String) -> Bool {
-    return NSDataAsset(name: name) != nil
+  static func hasFont(name: String) -> Bool {
+    return descriptors[name] != nil || NSDataAsset(name: name) != nil
   }
 
   static func expectFont(name: String) {
+    rejected[name] = nil
     if waiting[name] == nil { waiting[name] = NSHashTable<HybridLabel>.weakObjects() }
   }
 
@@ -21,10 +24,13 @@ enum AssetFonts {
       throw RuntimeError("Font \(name) could not be decoded.")
     }
     descriptors[name] = descriptor
-    guard let labels = waiting.removeValue(forKey: name) else { return }
-    for label in labels.allObjects {
-      label.fontRegistered()
-    }
+    rejected[name] = nil
+    updateWaitingLabels(name: name)
+  }
+
+  static func rejectFont(name: String, reason: String) {
+    rejected[name] = reason
+    updateWaitingLabels(name: name)
   }
 
   /// Returns nil while the font is still downloading, and updates `label` once it arrives.
@@ -32,6 +38,8 @@ enum AssetFonts {
     let descriptor: CTFontDescriptor
     if let cached = descriptors[name] {
       descriptor = cached
+    } else if let reason = rejected[name] {
+      throw RuntimeError(reason)
     } else if let labels = waiting[name] {
       labels.add(label)
       return nil
@@ -48,5 +56,12 @@ enum AssetFonts {
     }
     let font = CTFontCreateWithFontDescriptor(descriptor, size, nil)
     return font as UIFont
+  }
+
+  private static func updateWaitingLabels(name: String) {
+    guard let labels = waiting.removeValue(forKey: name) else { return }
+    for label in labels.allObjects {
+      label.fontSettled()
+    }
   }
 }
