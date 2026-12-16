@@ -2,6 +2,7 @@ import { describe, expect, it } from 'nitro-ui-harness'
 import { BASE, rejectionOf } from './testServer'
 
 // The runtime installs the WHATWG stream classes and the text streams, so libraries that build on them load.
+// Bodies made from a stream are read to their end before native networking sends them.
 
 async function readAll<T>(stream: ReadableStream<T>): Promise<T[]> {
   const chunks: T[] = []
@@ -101,5 +102,76 @@ describe('TextEncoderStream', () => {
   it('encodes a lone surrogate at the end as U+FFFD', async () => {
     const chunks = await readAll(streamOf(['\ud83d']).pipeThrough(new TextEncoderStream()))
     expect(chunks.flatMap((chunk) => Array.from(chunk))).toEqual([0xef, 0xbf, 0xbd])
+  })
+})
+
+describe('Stream bodies', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text)
+
+  it('reads a Response made from a stream', async () => {
+    expect(await new Response(streamOf([bytes('ab'), bytes('c')])).text()).toBe('abc')
+  })
+
+  it('returns the stream it was made from as body', () => {
+    const stream = streamOf([bytes('x')])
+    expect(new Response(stream).body).toBe(stream)
+  })
+
+  it('reports bodyUsed once the stream is locked', () => {
+    const response = new Response(streamOf([bytes('x')]))
+    response.body?.getReader()
+    expect(response.bodyUsed).toBe(true)
+  })
+
+  it('rejects text() while the stream is being read', async () => {
+    const response = new Response(streamOf([bytes('x')]))
+    response.body?.getReader()
+    expect(await rejectionOf(response.text())).toBeInstanceOf(TypeError)
+  })
+
+  it('clones a stream body so both copies read all of it', async () => {
+    const response = new Response(streamOf([bytes('ab'), bytes('c')]))
+    const copy = response.clone()
+    expect(await response.text()).toBe('abc')
+    expect(await copy.text()).toBe('abc')
+  })
+
+  it('rejects a chunk that is not a Uint8Array', async () => {
+    // @ts-expect-error A body stream must yield bytes.
+    const response = new Response(streamOf(['text']))
+    expect(await rejectionOf(response.text())).toBeInstanceOf(TypeError)
+  })
+
+  it('reads a non-stream body through body as one chunk', async () => {
+    const chunks = await readAll(new Response('hello').body ?? streamOf([]))
+    expect(chunks.map((chunk) => new TextDecoder().decode(chunk))).toEqual(['hello'])
+  })
+
+  it('marks a body used when its stream is cancelled', async () => {
+    const response = new Response('hello')
+    await response.body?.cancel()
+    expect(response.bodyUsed).toBe(true)
+  })
+
+  it('sends a stream body with fetch', async () => {
+    const response = await fetch(`${BASE}/post`, { method: 'POST', body: streamOf([bytes('hello '), bytes('stream')]) })
+    expect(await response.json()).toMatchObject({ data: 'hello stream' })
+  })
+
+  it('sends a stream from another implementation with fetch', async () => {
+    // Libraries can bring their own stream polyfill. Only getReader() is used.
+    const chunks = [bytes('own '), bytes('stream')]
+    const foreign = {
+      getReader() {
+        return {
+          read: () => Promise.resolve(chunks.length === 0 ? { done: true as const, value: undefined } : { done: false as const, value: chunks.shift() }),
+          releaseLock() {},
+          cancel: () => Promise.resolve(),
+          closed: Promise.resolve(undefined),
+        }
+      },
+    }
+    const response = await fetch(`${BASE}/post`, { method: 'POST', body: foreign })
+    expect(await response.json()).toMatchObject({ data: 'own stream' })
   })
 })

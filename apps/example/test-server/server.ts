@@ -174,6 +174,17 @@ const server = Bun.serve<SocketData>({
       return new Response(null, { status: 302, headers: { Location: remaining > 1 ? `/redirect/${remaining - 1}` : '/get' } })
     }
     if (path === '/image/png') return new Response(png, { headers: { 'Content-Type': 'image/png' } })
+    if (path === '/form') {
+      return new Response('access_token=tok_abc123&scope=read+write&note=a%26b%3Dc', {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      })
+    }
+    // The request body as it was sent, so a test can read back what native networking encoded.
+    if (path === '/echo') {
+      return new Response(await request.arrayBuffer(), {
+        headers: { 'Content-Type': request.headers.get('content-type') ?? 'application/octet-stream' },
+      })
+    }
     if (first === 'bytes') {
       const size = Math.max(0, Number.parseInt(second ?? '0', 10) || 0)
       const bytes = new Uint8Array(size)
