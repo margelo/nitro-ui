@@ -17,7 +17,7 @@ public final class JSRuntime {
   /// also available here, so don't use the list to keep JavaScript away from native code.
   ///
   /// - Parameters:
-  ///   - modules: `.app` for a NitroUI app, or only the modules an app extension or background task needs.
+  ///   - modules: `.app` for a NitroUI app, or only what the JavaScript needs if it shows no UI.
   ///   - bundle: The bundle that `prepareJavaScript(fromFile:)` resolves paths against.
   public init(modules: [RuntimeModule], bundle: Bundle = .main) {
     for module in modules { module.registerHybridClasses() }
