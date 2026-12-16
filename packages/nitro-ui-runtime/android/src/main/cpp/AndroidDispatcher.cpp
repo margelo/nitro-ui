@@ -34,31 +34,49 @@ jsi::Runtime& AndroidDispatcher::getRuntime() {
 
 void AndroidDispatcher::runSync(std::function<void()>&& function) {
   if (isOnDispatcher()) {
+    if (_runtime == nullptr) {
+      // Its JSI values belong to a runtime that is gone. Destroying them would touch freed memory.
+      new std::function<void()>(std::move(function));
+      throw std::runtime_error("Cannot enter a destroyed JS runtime.");
+    }
     if (!_active)
       throw std::runtime_error("The Android host is detached from its runtime.");
-    withJSEntry(getRuntime(), std::move(function));
+    withJSEntry(*_runtime, std::move(function));
     return;
   }
   auto dispatcher = shared_from_this();
   _uiDispatcher->runSync([dispatcher, task = std::move(function)]() mutable {
+    // Java keeps this runnable after it runs, so take the task out and destroy it here, on the runtime's thread.
+    auto local = std::move(task);
+    if (dispatcher->_runtime == nullptr) {
+      // Its JSI values belong to a runtime that is gone. Destroying them would touch freed memory.
+      new std::function<void()>(std::move(local));
+      throw std::runtime_error("Cannot enter a destroyed JS runtime.");
+    }
     if (!dispatcher->_active)
       throw std::runtime_error("The Android host is detached from its runtime.");
-    dispatcher->withJSEntry(dispatcher->getRuntime(), std::move(task));
+    dispatcher->withJSEntry(*dispatcher->_runtime, local);
   });
 }
 
 void AndroidDispatcher::runAsync(std::function<void()>&& function) {
   auto weak = weak_from_this();
   _uiDispatcher->runAsync([weak, task = std::move(function)]() mutable {
+    // Java keeps this runnable after it runs, so take the task out and destroy it here, on the runtime's thread.
+    auto local = std::move(task);
     auto dispatcher = weak.lock();
-    if (dispatcher == nullptr || dispatcher->_runtime == nullptr)
+    if (dispatcher == nullptr || dispatcher->_runtime == nullptr) {
+      // The task can own JSI values of the runtime it was queued for, which is gone now. Destroying them would
+      // touch freed memory, so leak the task. This only happens after a runtime is torn down.
+      new std::function<void()>(std::move(local));
       return;
+    }
     if (!dispatcher->_active) {
-      dispatcher->_pending.push_back(std::move(task));
+      dispatcher->_pending.push_back(std::move(local));
       return;
     }
     try {
-      dispatcher->withJSEntry(*dispatcher->_runtime, std::move(task));
+      dispatcher->withJSEntry(*dispatcher->_runtime, local);
     } catch (...) {
       GlobalErrorHandler::reportError(ErrorSource::JSCallback, std::current_exception());
     }
