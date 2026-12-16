@@ -4,6 +4,7 @@ import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { devServerDefine } from './buildOptions'
 import { bundleDevClient } from './bundle'
+import { clientRuntime } from './clientRuntime'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
@@ -64,17 +65,6 @@ function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
 
 function broadcast(bundle: BundleState, update: Update) {
   for (const socket of bundle.clients.values()) sendUpdate(socket, update)
-}
-
-// The dev client installs the runtime before app.js runs, so a second copy would replace its console.
-const clientRuntime: Plugin = {
-  name: 'client-runtime',
-  resolveId(source) {
-    return source === 'nitro-ui-runtime' ? '\0client-runtime' : null
-  },
-  load(id) {
-    return id === '\0client-runtime' ? '' : null
-  },
 }
 
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {

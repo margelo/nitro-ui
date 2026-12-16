@@ -9,7 +9,7 @@ if (device === undefined) throw new Error('Pass the UDID of an iOS simulator.')
 const tests = resolve(import.meta.dir, '../packages/nitro-ui-runtime/tests')
 for (const name of ['core', 'networking']) {
   const entry = resolve(tests, name, 'index.ts')
-  const output = resolve(tests, 'native/Tests/JSRuntimeTests/Bundles', `${name}.js`)
+  const output = resolve(tests, 'native/Sources/RuntimeTestSupport/Bundles', `${name}.js`)
   await bundle(entry, output, { platform: 'ios', reactCompiler: false })
 }
 
