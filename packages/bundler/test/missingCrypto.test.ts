@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { dirname, join, relative } from 'node:path'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { build } from 'rolldown'
 import { dev } from 'rolldown/experimental'
 import { bundle } from '../src/bundle'
@@ -28,19 +28,19 @@ async function warnings(files: Record<string, string>) {
   const messages: string[] = []
   await build({
     input: join(root, 'index.ts'),
-    plugins: [missingCrypto()],
+    plugins: [missingCrypto(root)],
     platform: 'neutral',
     write: false,
-    onLog(_level, log) { messages.push(log.message.replaceAll(`${relative(process.cwd(), root)}/`, '')) },
+    onLog(_level, log) { messages.push(log.message) },
   })
   return messages
 }
 
 // Builds the app and connects a client, so the next edit is a hot update.
-async function startDevEngine(input: string, onWarning: (message: string) => void, onUpdate: (result: unknown) => void) {
+async function startDevEngine(root: string, onWarning: (message: string) => void, onUpdate: (result: unknown) => void) {
   const engine = await dev({
-    input: input,
-    plugins: [missingCrypto()],
+    input: join(root, 'index.ts'),
+    plugins: [missingCrypto(root)],
     platform: 'neutral',
     onLog(_level, log) { onWarning(log.message) },
     transform: { define: { 'import.meta.hot': 'import.meta.hot' } },
@@ -121,7 +121,7 @@ test('adds the recommendation to the unresolved import of a hot update', async (
     'dependency.ts': "export const value = 'before'\nimport.meta.hot?.accept()",
   })
   const log = Promise.withResolvers<string>()
-  const engine = await startDevEngine(join(root, 'index.ts'), log.resolve, () => {})
+  const engine = await startDevEngine(root, log.resolve, () => {})
   try {
     await writeFile(join(root, 'dependency.ts'), "import { createHash } from 'crypto'\nexport const value = createHash\nimport.meta.hot?.accept()")
     const [advice, problem] = (await log.promise).split('\n')
@@ -140,14 +140,14 @@ test('the dev server warns about a read that a hot update adds, once', async () 
   const dependency = join(root, 'dependency.ts')
   const messages: string[] = []
   let updated = Promise.withResolvers<void>()
-  const engine = await startDevEngine(join(root, 'index.ts'), (message) => messages.push(message), () => updated.resolve())
+  const engine = await startDevEngine(root, (message) => messages.push(message), () => updated.resolve())
   try {
     expect(messages).toEqual([])
 
     await writeFile(dependency, 'export const value = crypto.randomUUID()\nimport.meta.hot?.accept()')
     await updated.promise
     expect(messages).toHaveLength(1)
-    expect(messages[0]).toContain('dependency.ts:1:22')
+    expect(messages[0]).toContain('  dependency.ts:1:22\n')
 
     updated = Promise.withResolvers<void>()
     await writeFile(dependency, 'export const value = [crypto.randomUUID()]\nimport.meta.hot?.accept()')
@@ -165,6 +165,27 @@ test('NitroUI bundles warn without failing the build', async () => {
     const result = await bundle(join(root, 'index.ts'), undefined, { mode: 'production' })
     expect(result.output[0].code).toContain('crypto.randomUUID()')
     expect(warn.mock.calls.flat().join('\n')).toContain('We recommend react-native-quick-crypto')
+  } finally {
+    warn.mockRestore()
+  }
+})
+
+// Xcode runs the Release bundle from the app's ios folder.
+test.each([
+  ['another folder', (root: string) => Promise.resolve(root)],
+  ['a symlink to the app', async (root: string) => {
+    const link = `${root}-link`
+    await symlink(root, link)
+    return link
+  }],
+])('lists paths from the app folder when bundling from %s', async (_name, appFolder) => {
+  const root = await appFolder(await writeApp({ 'src/index.ts': "console.log(crypto.randomUUID())\ntry { require('crypto') } catch {}" }))
+  const warn = spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    await bundle(join(root, 'src/index.ts'), undefined, { appPlugins: { root: root, entries: [] } })
+    const output = warn.mock.calls.flat().join('\n')
+    expect(output).toContain('  src/index.ts:1:13\n')
+    expect(output).toContain(' src/index.ts imports `crypto`')
   } finally {
     warn.mockRestore()
   }

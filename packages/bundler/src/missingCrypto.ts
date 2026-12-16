@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs'
 import { relative } from 'node:path'
 import { isReferenceIdentifier, ScopeTracker, walk } from 'oxc-walker'
 import type { Plugin } from 'rolldown'
@@ -14,7 +15,9 @@ const languages = ['js', 'jsx', 'ts', 'tsx'] as const
  * Reading the global warns unless a bundled module sets it, with react-native-quick-crypto or anything else.
  * Importing Node's module fails the build unless the app resolves it, so this adds the recommendation to that error.
  */
-export function missingCrypto(): Plugin {
+export function missingCrypto(root: string): Plugin {
+  // Rolldown reports real paths, also when the app folder is a symlink.
+  const appDirectory = realpathSync(root)
   // The dev server only transforms changed modules again, so these outlive a build.
   const reads = new Map<string, string>()
   const providers = new Set<string>()
@@ -26,7 +29,7 @@ export function missingCrypto(): Plugin {
     if (providers.size > 0) return undefined
     const sources: string[] = []
     // Rolldown transforms modules in parallel, so sort them. The app's own files come first.
-    const candidates = [...reads].map(([id, location]) => ({ ...describeSource(id), location: location }))
+    const candidates = [...reads].map(([id, location]) => ({ ...describeSource(id, appDirectory), location: location }))
     candidates.sort((a, b) => Number(a.packaged) - Number(b.packaged) || a.path.localeCompare(b.path))
     for (const { name, path, location } of candidates) {
       if (reported.has(name)) continue
@@ -53,7 +56,7 @@ export function missingCrypto(): Plugin {
     onLog(_level, log) {
       if (log.code !== 'UNRESOLVED_IMPORT' || log.exporter === undefined || !cryptoModule.test(log.exporter)) return
       // The app's error sheet shows the first line above the import's source.
-      log.message = `${moduleAdvice(log.exporter, log.id)}\n${log.message}`
+      log.message = `${moduleAdvice(log.exporter, log.id, appDirectory)}\n${log.message}`
     },
     resolveId: {
       filter: { id: cryptoModule },
@@ -61,7 +64,7 @@ export function missingCrypto(): Plugin {
         // Packages that can run without it wrap `require('crypto')` in a try block, which Rolldown doesn't report.
         if (kind !== 'require-call') return null
         const resolved = await this.resolve(source, importer, { kind: kind, skipSelf: true })
-        if (resolved === null) this.warn(moduleAdvice(source, importer))
+        if (resolved === null) this.warn(moduleAdvice(source, importer, appDirectory))
         return resolved
       },
     },
@@ -95,8 +98,8 @@ export function missingCrypto(): Plugin {
   }
 }
 
-function moduleAdvice(specifier: string, importer: string | undefined) {
-  const name = importer === undefined ? 'This app' : describeSource(importer).path
+function moduleAdvice(specifier: string, importer: string | undefined, appDirectory: string) {
+  const name = importer === undefined ? 'This app' : describeSource(importer, appDirectory).path
   return `${name} imports \`${specifier}\`, but NitroUI has no built-in crypto module. We recommend react-native-quick-crypto: ${guide}`
 }
 
@@ -152,10 +155,10 @@ function withoutTypes(node: ESTree.Node): ESTree.Node {
 }
 
 /** A file in the app goes by its path from the app folder, and a package's file by its path from `node_modules`. */
-function describeSource(id: string) {
+function describeSource(id: string, appDirectory: string) {
   const path = id.split(/[\\/]node_modules[\\/]/).slice(1).pop()
   if (path === undefined) {
-    const appPath = relative(process.cwd(), id)
+    const appPath = relative(appDirectory, id)
     return { name: appPath, path: appPath, packaged: false }
   }
   const packageName = /^(?:@[^\\/]+[\\/])?[^\\/]+/.exec(path)?.[0] ?? path

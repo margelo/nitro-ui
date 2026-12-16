@@ -82,7 +82,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'), missingCrypto(),
+      clientRuntime, appPlugins(plugins, platform, 'development'), missingCrypto(project),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform, shareMemoCache(),
     ],
     platform: 'neutral',
