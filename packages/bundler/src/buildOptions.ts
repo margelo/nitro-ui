@@ -1,6 +1,7 @@
 import type { InputOptions } from 'rolldown'
 import type { BundleMode, BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
+import { missingCrypto } from './missingCrypto'
 import { androidResources, nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
@@ -37,7 +38,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, shareMemoCache(), removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, options.platform, mode), missingCrypto(), ...plugins, ...compiler, shareMemoCache(), removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       conditionNames: ['nitro-ui'],

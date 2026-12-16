@@ -161,3 +161,18 @@ test('still builds a require of a missing module inside a try block', async () =
     code = await response.text()
   }
 }, 15000)
+
+test('recommends react-native-quick-crypto for an import of crypto, with its source location', async () => {
+  const socket = new WebSocket(`${url.replace('http:', 'ws:')}/hmr?platform=android`)
+  try {
+    await nextMessage(socket, 'Connected')
+    socket.send('ready:app')
+    const failure = nextMessage(socket, 'BuildError')
+    await writeFile(dependency, "import { createHash } from 'crypto'\nexport const value = createHash\n")
+    const [advice, location] = (await failure).message.split('\n')
+    expect(advice).toContain('src/dependency.ts imports `crypto`, but NitroUI has no built-in crypto module. We recommend react-native-quick-crypto')
+    expect(location).toStartWith('    at compile (nitro:///')
+  } finally {
+    socket.close()
+  }
+}, 15000)
