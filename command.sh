@@ -1,0 +1,1 @@
+cd "$(git rev-parse --show-toplevel)/packages/nitro-ui-harness" && mkdir -p "${EVIDENCE_DIR:-/tmp}" && bun test ./test/spies.test.ts ./test/executeSpies.test.ts --reporter=junit --reporter-outfile="${EVIDENCE_DIR:-/tmp}/junit.xml" 2>&1 | tail -n 80; echo "exit=${PIPESTATUS[0]}"

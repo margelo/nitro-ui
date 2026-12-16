@@ -1,0 +1,1 @@
+cd "$(git rev-parse --show-toplevel)" && (bun install --ignore-scripts > "${EVIDENCE_DIR:-/tmp}/install.log" 2>&1 || echo 'bun install failed, continuing'); bun --version
