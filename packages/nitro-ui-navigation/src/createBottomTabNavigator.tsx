@@ -69,7 +69,7 @@ function BottomTabNavigator(props: NavigatorProps) {
     else tabBarImage = icon
     const badge = descriptor.options.tabBarBadge?.toString()
     return (
-      <StackScreen key={route.key} title={title} headerShown={true} headerTintColor={undefined} presentation="card" sharedElementId={undefined} modalPresentationStyle={undefined} sheetPresentationController={undefined} bottomSheetBehavior={undefined} sheetGrabberVisible={undefined} sheetCornerRadius={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol} tabBarBadge={badge}>
+      <StackScreen key={route.key} title={title} headerShown={true} headerTintColor={undefined} presentation="card" sharedElementId={undefined} modalPresentationStyle={undefined} sheetPresentationController={undefined} bottomSheetBehavior={undefined} sheetGrabberVisible={undefined} sheetCornerRadius={undefined} sheetExpandsWhenScrolledToEdge={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol} tabBarBadge={badge}>
         {element}
       </StackScreen>
     )

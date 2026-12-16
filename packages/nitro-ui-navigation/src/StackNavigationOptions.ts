@@ -42,4 +42,6 @@ export interface StackNavigationOptions {
   sheetGrabberVisible?: boolean
   /** The corner radius of a `modal` sheet's top corners. Defaults to the platform's own. */
   sheetCornerRadius?: number
+  /** Whether scrolling up in a `modal` sheet makes the sheet taller before its content scrolls. Defaults to true. On Android, it only applies to a `ScrollView` with `isNestedScrollingEnabled`. */
+  sheetExpandsWhenScrolledToEdge?: boolean
 }

@@ -102,6 +102,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     didSet { needsSheetUpdate = true }
   }
 
+  var sheetExpandsWhenScrolledToEdge: Bool? {
+    didSet { needsSheetUpdate = true }
+  }
+
   private var selectedDetentListeners: [UUID: any Callback<String?, Void>] = [:]
 
   func addOnSelectedDetentIdentifierChangedListener(listener: any Callback<String?, Void>) throws -> ListenerSubscription {
@@ -179,13 +183,14 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
   }
 
-  /// Sets the sheet's heights, dimming, grabber and corners.
+  /// Sets the sheet's heights, dimming, grabber, corners and scrolling.
   func applySheetOptions(to sheet: UISheetPresentationController) {
     let options = sheetPresentationController
     sheet.detents = options?.detents?.map(makeDetent) ?? [.large()]
     sheet.largestUndimmedDetentIdentifier = options?.largestUndimmedDetentIdentifier.map(detentIdentifier)
     sheet.prefersGrabberVisible = sheetGrabberVisible ?? false
     sheet.preferredCornerRadius = sheetCornerRadius.map { CGFloat($0) }
+    sheet.prefersScrollingExpandsWhenScrolledToEdge = sheetExpandsWhenScrolledToEdge ?? true
   }
 
   /// Moves the sheet to its selected height, or the smallest when none is selected.

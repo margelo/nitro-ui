@@ -87,6 +87,8 @@ namespace margelo::nitro::navigation {
     void setSheetGrabberVisible(const swift::Optional<bool>& sheetGrabberVisible);
     swift::Optional<double> getSheetCornerRadius();
     void setSheetCornerRadius(const swift::Optional<double>& sheetCornerRadius);
+    swift::Optional<bool> getSheetExpandsWhenScrolledToEdge();
+    void setSheetExpandsWhenScrolledToEdge(const swift::Optional<bool>& sheetExpandsWhenScrolledToEdge);
     // Methods
     ::NitroUINavigation::ListenerSubscription addOnSelectedDetentIdentifierChangedListener(const Callback<void(const swift::Optional<swift::String>&)>& listener);
     ::NitroUINavigation::ListenerSubscription addOnBottomSheetStateChangedListener(const Callback<void(::NitroUINavigation::BottomSheetState)>& listener);

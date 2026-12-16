@@ -54,6 +54,7 @@ These fields go inside `options` or `screenOptions`.
 | `bottomSheetBehavior` | Bottom sheet behavior object | Set the heights and state of a `modal` bottom sheet, matching [`BottomSheetBehavior`](https://developer.android.com/reference/com/google/android/material/bottomsheet/BottomSheetBehavior). Android only. [Bottom sheet behavior properties](#bottom-sheet-behavior-properties) |
 | `sheetGrabberVisible` | `boolean` | Show a grabber at the top edge of a `modal` sheet. Defaults to hidden on iOS and shown on Android. |
 | `sheetCornerRadius` | `number` | The top corner radius of a `modal` sheet. Defaults to the platform's own. |
+| `sheetExpandsWhenScrolledToEdge` | `boolean` | Scrolling up in a `modal` sheet makes the sheet taller before its content scrolls. Set `false` to scroll the content right away. Defaults to `true`. On Android, it only applies to a `ScrollView` with `isNestedScrollingEnabled`. |
 
 ### Sheet presentation controller properties
 

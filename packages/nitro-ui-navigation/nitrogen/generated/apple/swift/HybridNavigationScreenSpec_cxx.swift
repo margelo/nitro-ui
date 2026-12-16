@@ -275,6 +275,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.sheetCornerRadius = sheetCornerRadius
   }
 
+  public final func getSheetExpandsWhenScrolledToEdge() -> Bool? {
+    let value = __implementation.sheetExpandsWhenScrolledToEdge
+    return value
+  }
+
+  public final func setSheetExpandsWhenScrolledToEdge(sheetExpandsWhenScrolledToEdge: Bool?) -> Void {
+    __implementation.sheetExpandsWhenScrolledToEdge = sheetExpandsWhenScrolledToEdge
+  }
+
   // Methods
 
   public final func addOnSelectedDetentIdentifierChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {

@@ -30,6 +30,7 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var bottomSheetBehavior: BottomSheetBehaviorOptions? { get set }
   var sheetGrabberVisible: Bool? { get set }
   var sheetCornerRadius: Double? { get set }
+  var sheetExpandsWhenScrolledToEdge: Bool? { get set }
 
   // Methods
   func addOnSelectedDetentIdentifierChangedListener(listener: any Callback<(/* selectedDetentIdentifier */ String?), Void>) throws -> ListenerSubscription
