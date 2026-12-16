@@ -4,7 +4,7 @@ Use `nitro-ui-widgets` to write home screen widgets in TypeScript and JSX. A wid
 
 The views are platform neutral. On iOS they render through `nitro-ui-swiftui`, because WidgetKit only draws SwiftUI. Android will render the same views with Glance. Until then, rendering a widget on Android throws.
 
-The widget extension runs your widgets in a headless Hermes runtime without the renderer or layout engine.
+The widget extension runs your widgets in a Hermes runtime without the renderer or layout engine.
 
 ## Setup
 
