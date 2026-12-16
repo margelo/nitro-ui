@@ -23,6 +23,7 @@ public struct RuntimeModule {
   }
 
   /// Creates a module that also installs bindings into each runtime.
+  /// A runtime installs the bindings of one module only, so no module besides `.ui` can have them.
   package init(bindings: margelo.nitro.runtime.RuntimeBindings, registerHybridClasses: @escaping () -> Void) {
     self.registerHybridClasses = registerHybridClasses
     self.bindings = bindings
