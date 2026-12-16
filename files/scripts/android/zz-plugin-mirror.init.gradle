@@ -1,0 +1,8 @@
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+// Runs before the settings script, so this repository comes before gradlePluginPortal and avoids its Central redirects.
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.repositories.maven { url = mirrorUrl }
+    settings.pluginManagement.repositories.gradlePluginPortal()
+    settings.pluginManagement.repositories.google()
+}
