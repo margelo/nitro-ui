@@ -1,0 +1,1 @@
+EV=$(mkdir -p "$EVIDENCE_DIR" && cd "$EVIDENCE_DIR" && pwd); cd packages/nitro-ui-cli || { echo cd-failed; exit 2; }; code=0; bun test test/prepareIOSEdges.test.ts --reporter=junit --reporter-outfile="$EV/junit.xml" > "$EV/test.log" 2>&1 || code=$?; grep -E 'EDGE|\(pass\)|\(fail\)|error:|Expected|Received| pass| fail' "$EV/test.log" | head -60; echo test-exit=$code; exit $code
