@@ -1,0 +1,1 @@
+set +e; cd packages/nitro-ui-renderer; bun test test/symbol-source.test.tsx > "$EVIDENCE_DIR/symbol-test.log" 2>&1; status=$?; echo symbol-test-exit=$status; grep -E '^\(pass\)|^\(fail\)|error:|Expected|Received|Cannot find|not found|SyntaxError|TypeError' "$EVIDENCE_DIR/symbol-test.log" | head -n 40; tail -n 6 "$EVIDENCE_DIR/symbol-test.log"; exit $status
