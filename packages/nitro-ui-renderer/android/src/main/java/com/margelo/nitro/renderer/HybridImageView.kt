@@ -142,13 +142,7 @@ private constructor(private val imageView: VisibleImageView, override val native
     val isKnown = width != null && height != null
     val nextWidth = if (isKnown) width.toFloat() else 0f
     val nextHeight = if (isKnown) height.toFloat() else 0f
-    if (imageView.naturalWidth == nextWidth && imageView.naturalHeight == nextHeight) return
-    imageView.naturalWidth = nextWidth
-    imageView.naturalHeight = nextHeight
-    // A view with a fixed frame was never measured, so a new image leaves the layout as it is.
-    if (imageView.sizesLayout == false) return
-    imageView.sizesLayout = false
-    nativeState.layoutNode.markDirty()
+    nativeState.layoutNode.setNaturalSize(nextWidth, nextHeight)
   }
 
   override fun dispose() {
@@ -164,7 +158,7 @@ private constructor(private val imageView: VisibleImageView, override val native
   companion object : HybridImageViewSpec.Companion {
     override fun constructor(): HybridImageView {
       val view = VisibleImageView(AndroidHost.context)
-      val state = ViewState(view, imageMeasure(view))
+      val state = ViewState(view)
       return HybridImageView(view, state)
     }
   }

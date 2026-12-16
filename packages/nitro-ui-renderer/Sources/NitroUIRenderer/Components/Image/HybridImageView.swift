@@ -12,10 +12,10 @@ internal import UIKit
 final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   typealias AllowedChildrenType = Never
 
-  let layoutNode: LayoutNode
+  let layoutNode = LayoutNode(naturalSize: NLNaturalSize())
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
-  private let imageView: CustomImageView
+  private let imageView = CustomImageView()
   var view: UIImageView { imageView }
 
   private var imageLoader: (any HybridImageLoaderSpec)?
@@ -23,13 +23,6 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   private var resetImageBeforeLoad = false
 
   override init() throws {
-    let imageView = CustomImageView()
-    self.imageView = imageView
-    layoutNode = LayoutNode(measure: { width, widthMode, height, heightMode in
-      imageView.sizesLayout = true
-      return measureImage(
-        imageView.naturalSize, width: width, widthMode: widthMode, height: height, heightMode: heightMode)
-    })
     try super.init()
     imageView.delegate = self
   }
@@ -111,12 +104,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     case nil:
       size = nil
     }
-    guard imageView.naturalSize != size else { return }
-    imageView.naturalSize = size
-    // A view with a fixed frame was never measured, so a new image leaves the layout as it is.
-    guard imageView.sizesLayout else { return }
-    imageView.sizesLayout = false
-    layoutNode.markDirty()
+    layoutNode.setNaturalSize(size)
   }
 
   private func updateImage() throws {

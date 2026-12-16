@@ -2,12 +2,15 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.jni.HybridData
+import dalvik.annotation.optimization.FastNative
 
 /** The layout engine's node for one native view. A [ViewState] creates and owns it. */
 @Keep
-class LayoutNode internal constructor(scale: Float, private val measure: Measure?, owner: ViewState) {
-  private val mHybridData = initHybrid(scale, measure, owner)
+class LayoutNode
+internal constructor(scale: Float, private val measure: Measure?, showsPicture: Boolean, owner: ViewState) {
+  private val mHybridData = initHybrid(scale, measure, showsPicture, owner)
   val pointer: Double = pointerNative()
+  private val naturalSizePointer = if (showsPicture) naturalSizePointerNative() else 0.0
 
   /** Measures a view whose content has a size of its own. Pass one to [ViewState]. */
   @Keep
@@ -23,6 +26,11 @@ class LayoutNode internal constructor(scale: Float, private val measure: Measure
   }
 
   companion object {
+    // Takes the addresses instead of a LayoutNode, because looking up its native object costs more than the update.
+    @JvmStatic
+    @FastNative
+    private external fun setNaturalSizeNative(node: Double, size: Double, width: Float, height: Float)
+
     const val MEASURE_UNDEFINED = 0
     const val MEASURE_EXACTLY = 1
     const val MEASURE_AT_MOST = 2
@@ -50,13 +58,25 @@ class LayoutNode internal constructor(scale: Float, private val measure: Measure
 
   fun setScale(scale: Float) = setScaleNative(scale)
 
+  /**
+   * Sets the size in points of the picture the view shows, or 0 by 0 while it is unknown. It fills the dimensions that
+   * the `layout` prop leaves open. The node becomes dirty only if its layout depends on that size.
+   */
+  internal fun setNaturalSize(width: Float, height: Float) =
+    setNaturalSizeNative(pointer, naturalSizePointer, width, height)
+
   /** Sets root dimensions in points; Float.NaN leaves an axis content-sized. */
   fun setLayoutConstraints(width: Float, height: Float) = setLayoutConstraintsNative(width, height)
 
   /** The combined border and padding on the top, right, bottom and left edges. */
   fun readInsets(values: FloatArray) = readInsetsNative(values)
 
-  private external fun initHybrid(scale: Float, measure: Measure?, owner: ViewState): HybridData
+  private external fun initHybrid(
+    scale: Float,
+    measure: Measure?,
+    showsPicture: Boolean,
+    owner: ViewState,
+  ): HybridData
 
   private external fun pointerNative(): Double
 
@@ -65,6 +85,8 @@ class LayoutNode internal constructor(scale: Float, private val measure: Measure
   private external fun layoutIfNeededNative()
 
   private external fun setScaleNative(scale: Float)
+
+  private external fun naturalSizePointerNative(): Double
 
   private external fun setLayoutConstraintsNative(width: Float, height: Float)
 

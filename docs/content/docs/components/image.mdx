@@ -24,11 +24,14 @@ Keep density variants together, for example `pin.png`, `pin@2x.png`, and `pin@3x
 
 ## Size the image
 
-Give the view a frame with `layout`, or leave dimensions open and let the picture fill them in. With one dimension fixed, the other follows from the picture's aspect ratio.
+Give the view a frame with `layout`, or leave dimensions open and let the picture fill them in. With one dimension set, in points or as a percentage of the parent, the other follows from the picture's aspect ratio.
 
 ```tsx
 <Image image={crocus} layout={{ width: 240 }} />
+<Image image={crocus} layout={{ width: '40%' }} />
 ```
+
+A percentage height needs a parent with a height of its own.
 
 With both open, the view has the picture's natural size, scaled down to the space available. A parent that stretches its children fixes the width, so set `alignSelf: 'flex-start'` to keep the natural width in a column.
 

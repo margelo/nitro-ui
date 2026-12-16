@@ -13,13 +13,6 @@ internal class VisibleImageView(context: Context) :
   ImageView(context),
   ViewTreeObserver.OnScrollChangedListener,
   ViewTreeObserver.OnGlobalLayoutListener {
-  /** The size of the assigned image in points. Zero when there is none or its loader does not know it. */
-  internal var naturalWidth = 0f
-  internal var naturalHeight = 0f
-
-  /** Whether the last layout pass took a dimension of this view from its natural size. */
-  internal var sizesLayout = false
-
   private var shadows: DropShadowRenderer? = null
   internal val hasDropShadows: Boolean get() = shadows != null
   private var contentClip: ContentClip? = null

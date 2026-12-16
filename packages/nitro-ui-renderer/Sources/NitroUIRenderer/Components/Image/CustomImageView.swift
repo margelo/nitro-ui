@@ -4,11 +4,6 @@ final class CustomImageView: UIImageView, ShadowContentHost {
   private var shadowChain: ImageShadowChain?
   var styledContent: UIView { shadowChain?.imageView ?? self }
 
-  /// The size of the assigned image in points. `nil` when there is none or its loader does not know it.
-  var naturalSize: CGSize?
-  /// Whether the last layout pass took a dimension of this view from ``naturalSize``.
-  var sizesLayout = false
-
   // The image as loaded. A tint shows it as a template image instead.
   private var source: UIImage?
   var tint: UIColor? {
