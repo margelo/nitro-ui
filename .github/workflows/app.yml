@@ -67,6 +67,7 @@ jobs:
           device=$(xcrun simctl create "Nitro UI Harness" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-27-0)
           trap 'xcrun simctl delete "$device"' EXIT
           bun run test:ios --skip-build --device "$device"
+          bun ../../scripts/testRuntime.ts "$device"
 
   android:
     name: Build Android

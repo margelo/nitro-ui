@@ -1,8 +1,7 @@
-// Globals that need only the core HybridObjects, so headless runtimes such as
-// widget extensions can install them without UIKit or networking.
+// Needs only the core HybridObjects, so a runtime without the networking and UI modules can run it.
 import { URL, URLSearchParams } from './webURL'
 import { Logger, Performance, Timers } from 'nitro-ui-core'
-import type {} from './headlessGlobals'
+import type {} from './coreGlobals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
 type ConsoleLevel = 'warn' | 'error'
