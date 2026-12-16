@@ -1,6 +1,6 @@
 import { createRef, useState } from 'react'
 import { expect, render, waitFor } from 'nitro-ui-harness'
-import { createListDataSource, List, ScrollView, ScrollViewContent, Text, TextInput, View, type ListItem, type ListRenderers, type TextInputRef, type ViewDefinitionMap } from 'nitro-ui-renderer'
+import { List, ListDataSource, ScrollView, ScrollViewContent, Text, TextInput, View, type ListItem, type ListRenderers, type TextInputRef, type ViewDefinitionMap } from 'nitro-ui-renderer'
 import type { DriveInteraction } from './interactionTypes'
 
 function EditingScreen(props: { changed: (text: string) => void }) {
@@ -54,7 +54,7 @@ export async function prepareSelfSizingInput(drive: DriveInteraction) {
       <Text ref={index === 0 ? firstMessage : undefined}>{item.data.title}</Text>
     ),
   }
-  const source = createListDataSource<MessageRows>({
+  const source = new ListDataSource<MessageRows>({
     isContentEqualByType: {
       message: (previous, next) => previous.data.title === next.data.title,
     },
