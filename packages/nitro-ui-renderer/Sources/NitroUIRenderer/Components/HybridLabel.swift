@@ -108,9 +108,7 @@ final class HybridLabel: HybridLabelSpec {
     guard let lines = Int(exactly: numberOfLines), lines >= 0 else {
       throw RuntimeError("numberOfLines must be a nonnegative integer.")
     }
-    guard let rgba = UInt32(exactly: color) else {
-      throw RuntimeError("Text color must be an integer in 0xRRGGBBAA format.")
-    }
+    let textColor = try UIColor(rgba: color)
     if let lineHeight {
       guard lineHeight.isFinite && lineHeight > 0 else {
         throw RuntimeError("lineHeight must be a positive, finite number.")
@@ -129,7 +127,6 @@ final class HybridLabel: HybridLabelSpec {
       let weight = fontWeight.toUIFontWeight()
       resolvedFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
     }
-    let textColor = UIColor(rgba: rgba)
 
     switch iosRenderer {
     case .label:
