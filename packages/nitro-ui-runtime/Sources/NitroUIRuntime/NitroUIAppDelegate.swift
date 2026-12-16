@@ -4,7 +4,7 @@ public import UIKit
 /// Runs the app's JavaScript and reloads it in a new runtime.
 open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor RuntimeReloadableAppDelegate {
   public static var devLoader: (any DevLoader)?
-  private lazy var runtime = JSRuntime()
+  private lazy var runtime = JSRuntime(modules: .app)
 
   open func application(
     _ application: UIApplication,
@@ -41,7 +41,7 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
         devLoader.showLauncher { [weak self] in self?.mountRoots() }
         return
       }
-      self.runtime = JSRuntime()
+      self.runtime = JSRuntime(modules: .app)
       self.runJavaScript()
       self.mountRoots()
     }

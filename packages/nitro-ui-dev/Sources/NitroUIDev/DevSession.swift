@@ -7,7 +7,7 @@ import NitroUIRuntime
 public final class DevSession {
   public static let shared = DevSession()
 
-  private var runtime = JSRuntime()
+  private var runtime = JSRuntime(modules: .app)
   private var loadTask: Task<Void, Never>?
   private var loadGeneration = 0
   private var onAppLoaded: (() -> Void)?
@@ -47,7 +47,7 @@ public final class DevSession {
           return
         }
         guard let base = URL(string: serverURL) else { throw URLError(.badURL) }
-        let next = JSRuntime()
+        let next = JSRuntime(modules: .app)
         let client: URL
         let fromCache: Bool
         switch load {

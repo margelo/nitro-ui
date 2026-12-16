@@ -8,9 +8,7 @@
 #include "MappedFileBuffer.hpp"
 #include "NitroUIDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
-#include <NitroUILayout/InstallHermesBindings.hpp>
-#include <NitroUIRuntimeCxx/JSRuntime.hpp>
-#include <NitroUIRuntimeCxx/StaticFramework.h>
+#include <NitroUIRuntimeCoreCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
 #include <jsi/instrumentation.h>
@@ -18,15 +16,6 @@
 
 // This needs to be automated/code-generated
 #include <NitroUICore/NitroUICoreAutolinking.hpp>
-#include <NitroUINetworking/NitroUINetworkingAutolinking.hpp>
-#include <NitroUIRenderer/NitroUIRendererAutolinking.hpp>
-#include <NitroUINavigation/NitroUINavigationAutolinking.hpp>
-
-static constinit SHUnitCreator registeredStaticFramework = nullptr;
-
-void NitroUIRegisterStaticFramework(SHUnitCreator createUnit) {
-  registeredStaticFramework = createUnit;
-}
 
 namespace margelo::nitro::runtime {
 
@@ -45,12 +34,14 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
   return facebook::hermes::makeHermesRuntime(config);
 }
 
-JSRuntime::JSRuntime()
+JSRuntime::JSRuntime(RuntimeBindings bindings)
     : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<NitroUIDispatcher>(*_runtime)),
-      _pendingStaticFramework(registeredStaticFramework) {
+      _pendingStaticFramework(bindings.staticFramework) {
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      nitro::layout::installHermesBindings(*_runtime);
+      if (bindings.install != nullptr) {
+        bindings.install(*_runtime);
+      }
       nitro::install(*_runtime, _dispatcher);
     });
 
@@ -58,9 +49,6 @@ JSRuntime::JSRuntime()
     static std::once_flag registrationFlag;
     std::call_once(registrationFlag, [] {
       nitro::core::registerHybridClasses();
-      nitro::networking::registerHybridClasses();
-      nitro::renderer::registerHybridClasses();
-      nitro::navigation::registerHybridClasses();
     });
   } catch (...) {
     _dispatcher->invalidate();
