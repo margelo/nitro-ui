@@ -15,7 +15,18 @@ export type { SplitNavigationOptions } from './SplitNavigationOptions'
 export type { SplitNavigationProp } from './SplitNavigationProp'
 export type { StackNavigationOptions } from './StackNavigationOptions'
 export type { StackNavigationProp } from './StackNavigationProp'
-export type { ScreenPresentation, TabBarImage } from './specs/NavigationScreen.nitro'
+export type {
+  BottomSheetBehaviorOptions,
+  BottomSheetState,
+  CustomSheetDetent,
+  ModalPresentationStyle,
+  ScreenPresentation,
+  SheetDetent,
+  SheetDetentResolutionContext,
+  SheetPresentationControllerOptions,
+  SystemSheetDetent,
+  TabBarImage,
+} from './specs/NavigationScreen.nitro'
 export type { SplitBehavior, SplitDisplayMode } from './specs/NavigationSplit.nitro'
 export type { TabBarIcon, TabBarSymbol, TabNavigationOptions } from './TabNavigationOptions'
 export type { TabNavigationProp } from './TabNavigationProp'
