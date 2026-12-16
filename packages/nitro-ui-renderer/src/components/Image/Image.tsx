@@ -2,7 +2,7 @@ import { ImageView, type DropShadowOptions } from "../../specs/Image/ImageView.n
 import type { View as NativeView } from "../../specs/View.nitro";
 import type { PropertiesOf } from "../../types/PropertiesOf";
 import { viewPropsSetters } from "../../ViewPropSetters";
-import { registerView } from "../../ViewRegistry";
+import { registerView, type ViewPropSetters } from "../../ViewRegistry";
 import type { SharedStyleProps, SharedViewProps } from "../View";
 import type { ColorValue } from "../../ColorValue";
 import { applyStyleProps, imageStylePropSetters } from "../../StylePropSetters";
@@ -26,7 +26,7 @@ export type ImageStyleProps = SharedStyleProps & ImageFilterStyle & {
 export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
   PropertiesOf<ImageView, NativeView> & { style?: ImageStyleProps };
 
-export const Image = registerView("Image", () => new ImageView(), {
+export const imagePropSetters = {
   ...viewPropsSetters,
   style(view, style, previousStyle) {
     applyStyleProps(view, style, previousStyle, imageStylePropSetters);
@@ -46,4 +46,6 @@ export const Image = registerView("Image", () => new ImageView(), {
   resizeMode(view, propValue) {
     view.resizeMode = propValue;
   },
-});
+} satisfies ViewPropSetters<"Image">;
+
+export const Image = registerView("Image", () => new ImageView(), imagePropSetters);

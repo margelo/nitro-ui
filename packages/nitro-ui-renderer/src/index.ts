@@ -37,8 +37,16 @@ export { useColorScheme } from './hooks/useColorScheme'
 export { Appearance, type ColorSchemeName, type ColorSchemeOverride } from './Appearance'
 export { useRootContext } from './hooks/useRootContext'
 export { RootContext as ViewControllerContext } from './contexts/RootContext'
-export { registerView } from './ViewRegistry'
+export { registerView, type ViewPropSetters } from './ViewRegistry'
 export { viewPropsSetters, type ViewPropsExtension } from './ViewPropSetters'
+export {
+  applyStyleProps,
+  stylePropSetters,
+  containerStylePropSetters,
+  imageStylePropSetters,
+} from './StylePropSetters'
+export type { PropSetter } from './PropSetter'
+export { useOnScroll } from './hooks/useOnScroll'
 export type { ViewDefinitionMap } from './types/ViewPropsUpdater'
 export type { ListenerSubscription } from './specs/ListenerSubscription'
 export type { EdgeInsets } from './specs/EdgeInsets'
