@@ -9,6 +9,7 @@ import { listItemId } from './ListDataSource'
 
 export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
+  scrollEnabled?: boolean
   anchorItem?: { type: string; key: string; alignment?: number }
   refreshControl?: RefreshControl
   estimatedItemSize?: number
@@ -23,6 +24,9 @@ export const ListHost = registerView('ListView', (props) => {
   return list
 }, {
   ...viewPropsSetters,
+  scrollEnabled(list, value) {
+    list.scrollEnabled = value ?? true
+  },
   anchorItem(list, value, previous) {
     const alignment = value?.alignment ?? 0
     const previousAlignment = previous?.alignment ?? 0

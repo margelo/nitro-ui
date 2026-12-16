@@ -133,6 +133,15 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getScrollEnabled() -> Bool {
+    let value = __implementation.scrollEnabled
+    return value
+  }
+
+  public final func setScrollEnabled(scrollEnabled: Bool) -> Void {
+    __implementation.scrollEnabled = scrollEnabled
+  }
+
   public final func getShowsVerticalScrollIndicator() -> Bool {
     let value = __implementation.showsVerticalScrollIndicator
     return value
