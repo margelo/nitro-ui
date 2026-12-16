@@ -24,7 +24,7 @@ export function nativeTargetNames(project: string): string[] {
 /** The Info.plist files the project's build configurations name, relative to the project's directory. */
 export function infoPlistFiles(project: string): string[] {
   const files: string[] = []
-  for (const match of project.matchAll(/INFOPLIST_FILE = ("?)([^";\n]+)\1;/g)) {
+  for (const match of project.matchAll(/\bINFOPLIST_FILE = ("?)([^";\n]+)\1;/g)) {
     const file = match[2]
     if (file !== undefined) files.push(file)
   }
