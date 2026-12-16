@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; bun test ./probe/harness-equals.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" 2>&1 | tee "$EVIDENCE_DIR/bun-test.log" | grep -E '^\(fail\)|^\(pass\)|INFO| pass$| fail$|Ran |error' ; exit ${PIPESTATUS[0]}
