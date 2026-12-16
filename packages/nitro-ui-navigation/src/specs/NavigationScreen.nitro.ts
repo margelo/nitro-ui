@@ -1,4 +1,5 @@
 import { Android, iOS } from 'nitro-core'
+import type { ListenerSubscription } from 'nitro-ui-renderer'
 import type { Image, ImageLoader, View, ViewController } from 'nitro-ui-renderer/hybrids'
 import type { AndroidBackTransition } from './AndroidBackTransition'
 
@@ -147,4 +148,16 @@ export declare class NavigationScreen extends View {
   sheetGrabberVisible: boolean | undefined
   /** The corner radius of a modal sheet's top corners. */
   sheetCornerRadius: number | undefined
+  /**
+   * Calls `listener` with the new selected detent identifier after the user drags the sheet to another height, not when code changes it.
+   *
+   * @platform iOS
+   */
+  addOnSelectedDetentIdentifierChangedListener(listener: (selectedDetentIdentifier: string | undefined) => void): ListenerSubscription
+  /**
+   * Calls `listener` when the bottom sheet comes to rest in a new state, after the user drags it or code sets it.
+   *
+   * @platform Android
+   */
+  addOnBottomSheetStateChangedListener(listener: (state: BottomSheetState) => void): ListenerSubscription
 }

@@ -17,6 +17,9 @@
 #include <NitroUINavigation/private/AndroidBackTransitionInput-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <NitroUINavigation/private/SheetDetentResolutionContext-Swift.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroUINavigation/private/BottomSheetState-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpecSwift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSplitSpecSwift.hpp>
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>
@@ -199,6 +202,62 @@ namespace margelo::nitro::navigation::swift_bridge {
         std::rethrow_exception(__result.error());
       }
       return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_swift__Optional_swift__String_(const Callback_void_swift__Optional_swift__String_& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<swift::Optional<swift::String>>(param0));
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_swift__Optional_swift__String_(const Callback_void_swift__Optional_swift__String_& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::Optional<swift::String>>(param0));
+  }
+
+  void callAndForget_Callback_void_swift__Optional_swift__String_(const Callback_void_swift__Optional_swift__String_& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::Optional<swift::String>>(param0));
+  }
+
+  Callback_void_swift__Optional_swift__String_ create_Callback_void_swift__Optional_swift__String_(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void_swift__Optional_swift__String_::make([closure = std::move(closure)](const swift::Optional<swift::String>& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void___NitroUINavigation__BottomSheetState(const Callback_void___NitroUINavigation__BottomSheetState& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUINavigation::BottomSheetState>(param0));
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___NitroUINavigation__BottomSheetState(const Callback_void___NitroUINavigation__BottomSheetState& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUINavigation::BottomSheetState>(param0));
+  }
+
+  void callAndForget_Callback_void___NitroUINavigation__BottomSheetState(const Callback_void___NitroUINavigation__BottomSheetState& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUINavigation::BottomSheetState>(param0));
+  }
+
+  Callback_void___NitroUINavigation__BottomSheetState create_Callback_void___NitroUINavigation__BottomSheetState(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___NitroUINavigation__BottomSheetState::make([closure = std::move(closure)](::NitroUINavigation::BottomSheetState param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     });
   }
 

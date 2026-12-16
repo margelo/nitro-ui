@@ -68,10 +68,10 @@
 #include <NitroUINavigation/private/SheetPresentationControllerOptions-Swift.hpp>
 #include <NitroUINavigation/private/BottomSheetState-Swift.hpp>
 #include <NitroUINavigation/private/BottomSheetBehaviorOptions-Swift.hpp>
+#include <NitroUINavigation/private/ListenerSubscription-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSplitSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>
 #include <NitroUINavigation/private/SplitBehavior-Swift.hpp>
-#include <NitroUINavigation/private/ListenerSubscription-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationStackSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationTabsSpec_cxx-Swift.hpp>

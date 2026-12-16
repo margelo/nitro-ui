@@ -11,6 +11,7 @@ import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.GlobalErrorHandler
 import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.core.createMainHandler
 import com.margelo.nitro.renderer.*
 
@@ -133,6 +134,28 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       field = value
       needsSheetUpdate = true
     }
+
+  private val bottomSheetStateListeners = mutableSetOf<Callback<(BottomSheetState) -> Unit>>()
+
+  // iOS only. Android never calls this listener.
+  override fun addOnSelectedDetentIdentifierChangedListener(listener: Callback<(selectedDetentIdentifier: String?) -> Unit>): ListenerSubscription {
+    val remove: Callback<() -> Unit> = Callback.native { Unit }
+    return ListenerSubscription(remove)
+  }
+
+  override fun addOnBottomSheetStateChangedListener(listener: Callback<(state: BottomSheetState) -> Unit>): ListenerSubscription {
+    bottomSheetStateListeners.add(listener)
+    val remove: Callback<() -> Unit> =
+      Callback.native {
+        bottomSheetStateListeners.remove(listener)
+        Unit
+      }
+    return ListenerSubscription(remove)
+  }
+
+  internal fun notifyBottomSheetStateChanged(state: BottomSheetState) {
+    for (listener in bottomSheetStateListeners.toList()) listener.callOnUI(state)
+  }
 
   private var needsSheetUpdate = false
 

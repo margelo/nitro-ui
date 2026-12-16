@@ -144,6 +144,30 @@ namespace margelo::nitro::navigation {
 
   // Methods
 
+  ::NitroUINavigation::ListenerSubscription HybridNavigationScreenSpecSwift::addOnSelectedDetentIdentifierChangedListener(const Callback<void(const swift::Optional<swift::String>&)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUINavigation::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnSelectedDetentIdentifierChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::NitroUINavigation::ListenerSubscription HybridNavigationScreenSpecSwift::addOnBottomSheetStateChangedListener(const Callback<void(::NitroUINavigation::BottomSheetState)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUINavigation::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnBottomSheetStateChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   // Constructor
 
   ::NitroUINavigation::HybridNavigationScreenSpec_cxx HybridNavigationScreenSpecSwift::constructor() {
@@ -172,6 +196,8 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("bottomSheetBehavior", &HybridNavigationScreenSpecSwift::getBottomSheetBehavior, &HybridNavigationScreenSpecSwift::setBottomSheetBehavior);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &HybridNavigationScreenSpecSwift::getSheetCornerRadius, &HybridNavigationScreenSpecSwift::setSheetCornerRadius);
+      clazz.registerHybridMethod("addOnSelectedDetentIdentifierChangedListener", &HybridNavigationScreenSpecSwift::addOnSelectedDetentIdentifierChangedListener);
+      clazz.registerHybridMethod("addOnBottomSheetStateChangedListener", &HybridNavigationScreenSpecSwift::addOnBottomSheetStateChangedListener);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);
     });
     return hybridClass;

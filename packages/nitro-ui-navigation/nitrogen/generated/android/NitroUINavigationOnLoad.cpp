@@ -11,6 +11,8 @@
 #include <NitroUINavigation/private/JCallback_void.hpp>
 #include <NitroUINavigation/private/JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput.hpp>
 #include <NitroUINavigation/private/JCallback_std__optional_double__SheetDetentResolutionContext.hpp>
+#include <NitroUINavigation/private/JCallback_void_std__optional_std__string_.hpp>
+#include <NitroUINavigation/private/JCallback_void_BottomSheetState.hpp>
 #include <NitroUINavigation/private/JHybridNavigationSharedElementSpec.hpp>
 #include <NitroUINavigation/private/JHybridNavigationSplitSpec.hpp>
 #include <NitroUINavigation/private/JCallback_void_bool.hpp>
@@ -25,6 +27,8 @@ namespace margelo::nitro::navigation {
     margelo::nitro::navigation::JCallback_void::registerNatives();
     margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::registerNatives();
     margelo::nitro::navigation::JCallback_std__optional_double__SheetDetentResolutionContext::registerNatives();
+    margelo::nitro::navigation::JCallback_void_std__optional_std__string_::registerNatives();
+    margelo::nitro::navigation::JCallback_void_BottomSheetState::registerNatives();
     margelo::nitro::navigation::JHybridNavigationSharedElementSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JHybridNavigationSplitSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JCallback_void_bool::registerNatives();

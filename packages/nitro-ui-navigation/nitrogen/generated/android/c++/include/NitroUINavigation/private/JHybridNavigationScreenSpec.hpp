@@ -33,6 +33,10 @@
 #include <NitroUINavigation/private/JModalPresentationStyle.hpp>
 #include <NitroUINavigation/private/JSheetPresentationControllerOptions.hpp>
 #include <NitroUINavigation/private/JBottomSheetBehaviorOptions.hpp>
+#include <NitroUINavigation/private/JListenerSubscription.hpp>
+#include <NitroUINavigation/private/JCallback_void_std__optional_std__string_.hpp>
+#include <NitroUINavigation/private/JCallback_void_BottomSheetState.hpp>
+#include <NitroUINavigation/private/JBottomSheetState.hpp>
 #include <NitroUINavigation/private/JHybridNavigationScreenSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridNavigationScreenSpec` to properly resolve imports.
@@ -117,7 +121,8 @@ namespace margelo::nitro::navigation {
 
   public:
     // Methods
-
+    jni::local_ref<JListenerSubscription> addOnSelectedDetentIdentifierChangedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_std__optional_std__string_::JavaPart>>& listener);
+    jni::local_ref<JListenerSubscription> addOnBottomSheetStateChangedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_BottomSheetState::JavaPart>>& listener);
 
   public:
     // Constructor and static members

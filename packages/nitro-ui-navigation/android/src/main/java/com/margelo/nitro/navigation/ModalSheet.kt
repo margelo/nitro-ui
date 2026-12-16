@@ -47,6 +47,17 @@ class ModalSheet : BottomSheetDialogFragment() {
     dialog.dismissWithAnimation = true
     // Back goes to the sheet's window while it's open, so the screen's own Back handler is listened for here.
     dialog.onBackPressedDispatcher.addCallback(this, back)
+    dialog.behavior.addBottomSheetCallback(
+      object : BottomSheetBehavior.BottomSheetCallback() {
+        override fun onStateChanged(bottomSheet: View, newState: Int) {
+          // Only the heights the sheet rests at are sent, not dragging, settling or hidden.
+          val state = newState.restingState ?: return
+          screen.notifyBottomSheetStateChanged(state)
+        }
+
+        override fun onSlide(bottomSheet: View, slideOffset: Float) {}
+      },
+    )
     return dialog
   }
 
@@ -163,4 +174,12 @@ private val BottomSheetState.behaviorState: Int
     BottomSheetState.COLLAPSED -> BottomSheetBehavior.STATE_COLLAPSED
     BottomSheetState.HALFEXPANDED -> BottomSheetBehavior.STATE_HALF_EXPANDED
     BottomSheetState.EXPANDED -> BottomSheetBehavior.STATE_EXPANDED
+  }
+
+private val Int.restingState: BottomSheetState?
+  get() = when (this) {
+    BottomSheetBehavior.STATE_COLLAPSED -> BottomSheetState.COLLAPSED
+    BottomSheetBehavior.STATE_HALF_EXPANDED -> BottomSheetState.HALFEXPANDED
+    BottomSheetBehavior.STATE_EXPANDED -> BottomSheetState.EXPANDED
+    else -> null
   }

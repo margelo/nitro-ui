@@ -3,7 +3,7 @@ import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
-import { NavigationScreen, type BottomSheetBehaviorOptions, type ModalPresentationStyle, type ScreenPresentation, type SheetPresentationControllerOptions, type TabBarImage } from './specs/NavigationScreen.nitro'
+import { NavigationScreen, type BottomSheetBehaviorOptions, type BottomSheetState, type ModalPresentationStyle, type ScreenPresentation, type SheetPresentationControllerOptions, type TabBarImage } from './specs/NavigationScreen.nitro'
 
 export function StackScreen({
   children,
@@ -19,6 +19,8 @@ export function StackScreen({
   bottomSheetBehavior,
   sheetGrabberVisible,
   sheetCornerRadius,
+  onSelectedDetentIdentifierChange,
+  onBottomSheetStateChange,
   tabBarImage,
   tabBarSFSymbol,
   tabBarBadge,
@@ -36,6 +38,8 @@ export function StackScreen({
   bottomSheetBehavior: BottomSheetBehaviorOptions | undefined
   sheetGrabberVisible: boolean | undefined
   sheetCornerRadius: number | undefined
+  onSelectedDetentIdentifierChange?: (selectedDetentIdentifier: string | undefined) => void
+  onBottomSheetStateChange?: (state: BottomSheetState) => void
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
@@ -52,6 +56,16 @@ export function StackScreen({
     screen.androidBackTransition = androidBackTransition
     return () => { screen.androidBackTransition = undefined }
   }, [screen, androidBackTransition])
+  useLayoutEffect(() => {
+    if (onSelectedDetentIdentifierChange === undefined) return
+    const subscription = screen.addOnSelectedDetentIdentifierChangedListener(onSelectedDetentIdentifierChange)
+    return () => subscription.remove()
+  }, [screen, onSelectedDetentIdentifierChange])
+  useLayoutEffect(() => {
+    if (onBottomSheetStateChange === undefined) return
+    const subscription = screen.addOnBottomSheetStateChangedListener(onBottomSheetStateChange)
+    return () => subscription.remove()
+  }, [screen, onBottomSheetStateChange])
   return (
     <ViewControllerContext.Provider value={screen.viewController}>
       <NativeScreenHost
