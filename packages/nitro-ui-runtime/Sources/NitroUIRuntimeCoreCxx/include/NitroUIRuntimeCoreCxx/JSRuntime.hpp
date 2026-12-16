@@ -7,9 +7,6 @@
 
 #pragma once
 
-// Each Nitro module declares parts of the margelo::nitro namespace, and Swift treats the namespace as owned
-// by one of them. Re-export the renderer, so Swift files that import this module can name the namespace.
-#include <NitroUIRendererAppleCxx/NitroUIRendererAppleCxx.h>
 #include <NitroModules/Result.hpp>
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
@@ -33,11 +30,22 @@ struct PreparedJavaScript {
 };
 
 /**
- A JS Runtime exposed to Swift
+ What a module sets up in each runtime, in addition to its process-wide HybridClasses.
+ */
+struct RuntimeBindings {
+  /** Runs inside the first JS entry, before Nitro is installed. */
+  void (*install)(facebook::hermes::HermesRuntime&) = nullptr;
+  /** Evaluated before the first script. */
+  SHUnitCreator staticFramework = nullptr;
+};
+
+/**
+ A Hermes runtime with Nitro and the core HybridObjects installed, exposed to Swift.
+ It must not depend on UI or networking code, so binaries without a UI can link it alone.
  */
 class JSRuntime {
 public:
-  JSRuntime();
+  explicit JSRuntime(RuntimeBindings bindings);
   JSRuntime(JSRuntime&&) = default;
   JSRuntime& operator=(JSRuntime&&) = delete;
   ~JSRuntime();
