@@ -138,7 +138,7 @@ public final class HybridControlProviderSpec_cxx {
 
   public class func constructor(kind: String, state: UnsafeRawPointer, perform: UnsafeRawPointer) -> bridge.Result_void_ {
     do {
-      let value = try HybridControlProvider(kind: kind, state: state.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise___NitroWidgets__ControlState_.self), perform: perform.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise_void__swift__Optional_bool_.self))
+      let value = try HybridControlProvider(kind: kind, state: state.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise___NitroWidgets__ControlState____NitroWidgets__Record_swift__String_swift__String.self), perform: perform.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise_void__swift__Optional_bool____NitroWidgets__Record_swift__String_swift__String.self))
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

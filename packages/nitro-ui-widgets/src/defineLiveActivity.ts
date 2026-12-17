@@ -1,8 +1,19 @@
 import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
+import { decodeAction } from './actions'
 import type { WidgetColor } from './components'
+import type { WidgetActionHandler } from './defineWidget'
 import type { JSXElement } from './jsx-runtime'
-import type { LiveActivityTrees } from './specs/LiveActivities.nitro'
+import type { LiveActivityFamily, LiveActivityTrees } from './specs/LiveActivities.nitro'
 import { absoluteURL } from './urls'
+
+/** Context passed when rendering a Live Activity. */
+export interface LiveActivityRenderContext {
+  isStale: boolean
+  /** `'medium'` on the iOS Lock Screen, `'small'` on Apple Watch Smart Stack / CarPlay (iOS 18+). */
+  family: LiveActivityFamily
+  /** True when the device is in Always-On Display dimmed mode. */
+  isLuminanceReduced: boolean
+}
 
 /** The views of a Live Activity. Regions you leave out stay empty. */
 export interface LiveActivityViews {
@@ -20,6 +31,8 @@ export interface LiveActivityViews {
   keylineTint?: WidgetColor
   /** The Lock Screen background. */
   background?: WidgetColor
+  /** Foreground color for system action buttons on the Lock Screen banner. */
+  systemActionForegroundColor?: WidgetColor
 }
 
 export interface LiveActivityDefinition<Attributes, State> {
@@ -31,13 +44,19 @@ export interface LiveActivityDefinition<Attributes, State> {
    */
   parse(json: { attributes: unknown; state: unknown }): { attributes: Attributes; state: State }
   /** Renders every region. Runs synchronously while iOS draws, so it can't wait for I/O. */
-  render(attributes: Attributes, state: State, context: { isStale: boolean }): LiveActivityViews
+  render(attributes: Attributes, state: State, context: LiveActivityRenderContext): LiveActivityViews
+  /**
+   * Handlers for interactive `Button` and `Toggle` controls inside Live Activity regions (iOS 17+).
+   * Actions also emit to the app's `Widgets.addActionListener`.
+   */
+  actions?: Readonly<Record<string, WidgetActionHandler>>
 }
 
 /** A Live Activity with its data types erased, so the extension can hold several. */
 export interface LiveActivity {
   kind: string
-  render(attributes: string, state: string, isStale: boolean): LiveActivityTrees
+  render(attributes: string, state: string, isStale: boolean, family: LiveActivityFamily, isLuminanceReduced: boolean): LiveActivityTrees
+  perform(action: string, value: boolean | undefined): Promise<void>
 }
 
 function tree(element: JSXElement | undefined): SwiftUITree | undefined {
@@ -51,9 +70,19 @@ function tree(element: JSXElement | undefined): SwiftUITree | undefined {
 export function defineLiveActivity<Attributes, State>(definition: LiveActivityDefinition<Attributes, State>): LiveActivity {
   return {
     kind: definition.kind,
-    render(attributesJSON, stateJSON, isStale) {
+    async perform(json, value) {
+      const action = decodeAction(json)
+      const handler = definition.actions?.[action.name]
+      if (handler === undefined) return
+      await handler({ payload: action.payload, value: value })
+    },
+    render(attributesJSON, stateJSON, isStale, family, isLuminanceReduced) {
       const data = definition.parse({ attributes: JSON.parse(attributesJSON), state: JSON.parse(stateJSON) })
-      const views = definition.render(data.attributes, data.state, { isStale: isStale })
+      const views = definition.render(data.attributes, data.state, {
+        isStale: isStale,
+        family: family,
+        isLuminanceReduced: isLuminanceReduced,
+      })
       return {
         lockScreen: createSwiftUITree(views.lockScreen),
         compactLeading: tree(views.compact?.leading),
@@ -66,6 +95,7 @@ export function defineLiveActivity<Attributes, State>(definition: LiveActivityDe
         url: views.url === undefined ? undefined : absoluteURL(views.url, `The ${definition.kind} Live Activity`),
         keylineTint: views.keylineTint,
         background: views.background,
+        systemActionForegroundColor: views.systemActionForegroundColor,
       }
     },
   }

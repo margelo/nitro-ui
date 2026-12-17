@@ -10,7 +10,7 @@ public import NitroModules
 /// See ``HybridLiveActivityProviderSpec``
 public protocol HybridLiveActivityProviderSpec_protocol: HybridLiveActivityProviderSpec_base, HybridObject {
   // Constructor
-  init(kind: String, render: any Callback<(/* attributes */ String, /* state */ String, /* isStale */ Bool), LiveActivityTrees>) throws
+  init(kind: String, render: any Callback<(/* attributes */ String, /* state */ String, /* isStale */ Bool, /* family */ LiveActivityFamily, /* isLuminanceReduced */ Bool), LiveActivityTrees>, action: any Callback<(/* action */ String, /* value */ Bool?), any Promise<Void>>) throws
 
   // Properties
   var kind: String { get }

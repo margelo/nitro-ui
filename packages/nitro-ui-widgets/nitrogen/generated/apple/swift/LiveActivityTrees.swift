@@ -22,8 +22,9 @@ public struct LiveActivityTrees {
   public let url: String?
   public let keylineTint: String?
   public let background: String?
+  public let systemActionForegroundColor: String?
 
-  public init(lockScreen: (any HybridSwiftUITreeSpec), compactLeading: (any HybridSwiftUITreeSpec)?, compactTrailing: (any HybridSwiftUITreeSpec)?, minimal: (any HybridSwiftUITreeSpec)?, expandedLeading: (any HybridSwiftUITreeSpec)?, expandedTrailing: (any HybridSwiftUITreeSpec)?, expandedCenter: (any HybridSwiftUITreeSpec)?, expandedBottom: (any HybridSwiftUITreeSpec)?, url: String?, keylineTint: String?, background: String?) {
+  public init(lockScreen: (any HybridSwiftUITreeSpec), compactLeading: (any HybridSwiftUITreeSpec)?, compactTrailing: (any HybridSwiftUITreeSpec)?, minimal: (any HybridSwiftUITreeSpec)?, expandedLeading: (any HybridSwiftUITreeSpec)?, expandedTrailing: (any HybridSwiftUITreeSpec)?, expandedCenter: (any HybridSwiftUITreeSpec)?, expandedBottom: (any HybridSwiftUITreeSpec)?, url: String?, keylineTint: String?, background: String?, systemActionForegroundColor: String?) {
     self.lockScreen = lockScreen
     self.compactLeading = compactLeading
     self.compactTrailing = compactTrailing
@@ -35,11 +36,12 @@ public struct LiveActivityTrees {
     self.url = url
     self.keylineTint = keylineTint
     self.background = background
+    self.systemActionForegroundColor = systemActionForegroundColor
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ lockScreen: HybridSwiftUITreeSpec_cxx, _ compactLeading: HybridSwiftUITreeSpec_cxx?, _ compactTrailing: HybridSwiftUITreeSpec_cxx?, _ minimal: HybridSwiftUITreeSpec_cxx?, _ expandedLeading: HybridSwiftUITreeSpec_cxx?, _ expandedTrailing: HybridSwiftUITreeSpec_cxx?, _ expandedCenter: HybridSwiftUITreeSpec_cxx?, _ expandedBottom: HybridSwiftUITreeSpec_cxx?, _ url: String?, _ keylineTint: String?, _ background: String?) -> Self {
-    return Self(lockScreen: lockScreen.getHybridSwiftUITreeSpec(), compactLeading: compactLeading.map { $0.getHybridSwiftUITreeSpec() }, compactTrailing: compactTrailing.map { $0.getHybridSwiftUITreeSpec() }, minimal: minimal.map { $0.getHybridSwiftUITreeSpec() }, expandedLeading: expandedLeading.map { $0.getHybridSwiftUITreeSpec() }, expandedTrailing: expandedTrailing.map { $0.getHybridSwiftUITreeSpec() }, expandedCenter: expandedCenter.map { $0.getHybridSwiftUITreeSpec() }, expandedBottom: expandedBottom.map { $0.getHybridSwiftUITreeSpec() }, url: url, keylineTint: keylineTint, background: background)
+  public static func init_cxx(_ lockScreen: HybridSwiftUITreeSpec_cxx, _ compactLeading: HybridSwiftUITreeSpec_cxx?, _ compactTrailing: HybridSwiftUITreeSpec_cxx?, _ minimal: HybridSwiftUITreeSpec_cxx?, _ expandedLeading: HybridSwiftUITreeSpec_cxx?, _ expandedTrailing: HybridSwiftUITreeSpec_cxx?, _ expandedCenter: HybridSwiftUITreeSpec_cxx?, _ expandedBottom: HybridSwiftUITreeSpec_cxx?, _ url: String?, _ keylineTint: String?, _ background: String?, _ systemActionForegroundColor: String?) -> Self {
+    return Self(lockScreen: lockScreen.getHybridSwiftUITreeSpec(), compactLeading: compactLeading.map { $0.getHybridSwiftUITreeSpec() }, compactTrailing: compactTrailing.map { $0.getHybridSwiftUITreeSpec() }, minimal: minimal.map { $0.getHybridSwiftUITreeSpec() }, expandedLeading: expandedLeading.map { $0.getHybridSwiftUITreeSpec() }, expandedTrailing: expandedTrailing.map { $0.getHybridSwiftUITreeSpec() }, expandedCenter: expandedCenter.map { $0.getHybridSwiftUITreeSpec() }, expandedBottom: expandedBottom.map { $0.getHybridSwiftUITreeSpec() }, url: url, keylineTint: keylineTint, background: background, systemActionForegroundColor: systemActionForegroundColor)
   }
 
   @_spi(NitroCxx)
@@ -95,5 +97,10 @@ public struct LiveActivityTrees {
   @_spi(NitroCxx)
   public borrowing func getBackground_cxx() -> String? {
     return self.background
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getSystemActionForegroundColor_cxx() -> String? {
+    return self.systemActionForegroundColor
   }
 }

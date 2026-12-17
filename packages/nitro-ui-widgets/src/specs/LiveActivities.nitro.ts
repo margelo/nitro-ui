@@ -4,6 +4,8 @@ import type { SwiftUITree } from 'nitro-ui-swiftui'
 export * from '#nitro/LiveActivityProvider'
 export * from '#nitro/LiveActivities'
 
+export type LiveActivityFamily = 'medium' | 'small'
+
 /** The views of a Live Activity, for each place iOS shows it. */
 export interface LiveActivityTrees {
   lockScreen: SwiftUITree
@@ -20,6 +22,8 @@ export interface LiveActivityTrees {
   keylineTint?: string
   /** The Lock Screen background. */
   background?: string
+  /** Foreground color for system action buttons on the Lock Screen banner. */
+  systemActionForegroundColor?: string
 }
 
 /**
@@ -31,8 +35,13 @@ export declare class LiveActivityProvider extends HybridObject {
   /**
    * @param kind Matches the kind the app starts activities with.
    * @param render Renders every region from the JSON the app passed as attributes and state.
+   * @param action Performs a `Button` or `Toggle` action inside a Live Activity region.
    */
-  public constructor(kind: string, render: (attributes: string, state: string, isStale: boolean) => LiveActivityTrees)
+  public constructor(
+    kind: string,
+    render: (attributes: string, state: string, isStale: boolean, family: LiveActivityFamily, isLuminanceReduced: boolean) => LiveActivityTrees,
+    action: (action: string, value: boolean | undefined) => Promise<void>,
+  )
 
   readonly kind: string
 }

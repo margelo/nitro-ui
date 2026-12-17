@@ -26,7 +26,11 @@ export declare class ControlProvider extends HybridObject {
    * @param state Reads what the control shows, when Control Center or the Lock Screen draws it.
    * @param perform Runs when the user taps the control, with a toggle's new value.
    */
-  public constructor(kind: string, state: () => Promise<ControlState>, perform: (value: boolean | undefined) => Promise<void>)
+  public constructor(
+    kind: string,
+    state: (configuration: Record<string, string>) => Promise<ControlState>,
+    perform: (value: boolean | undefined, configuration: Record<string, string>) => Promise<void>,
+  )
 
   readonly kind: string
 }

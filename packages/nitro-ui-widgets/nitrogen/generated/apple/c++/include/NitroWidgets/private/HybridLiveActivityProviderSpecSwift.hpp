@@ -59,7 +59,7 @@ namespace margelo::nitro::widgets {
     swift::String getKind();
     // Methods
     // Constructor
-    static ::NitroWidgets::HybridLiveActivityProviderSpec_cxx constructor(const swift::String& kind, const Callback<::NitroWidgets::LiveActivityTrees(const swift::String&, const swift::String&, bool)>& render);
+    static ::NitroWidgets::HybridLiveActivityProviderSpec_cxx constructor(const swift::String& kind, const Callback<::NitroWidgets::LiveActivityTrees(const swift::String&, const swift::String&, bool, ::NitroWidgets::LiveActivityFamily, bool)>& render, const Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>& action);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {
