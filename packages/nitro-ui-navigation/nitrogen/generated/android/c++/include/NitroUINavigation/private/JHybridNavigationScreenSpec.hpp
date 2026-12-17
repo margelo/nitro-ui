@@ -95,6 +95,8 @@ namespace margelo::nitro::navigation {
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
     jni::local_ref<JOptional<jni::JDouble>> getHeaderTintColor();
     void setHeaderTintColor(const jni::local_ref<JOptional<jni::JDouble>>& headerTintColor);
+    jboolean getHeaderLargeTitle();
+    void setHeaderLargeTitle(jboolean headerLargeTitle);
     jni::local_ref<JOptional<jni::JString>> getSharedElementId();
     void setSharedElementId(const jni::local_ref<JOptional<jni::JString>>& sharedElementId);
     jni::local_ref<JOptional<JTabBarImage>> getTabBarImage();

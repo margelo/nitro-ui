@@ -24,6 +24,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   override init() throws {
     try super.init()
     view.onAttach = { [weak self] in self?.updateModals(animated: false) }
+    navigationController.navigationBar.prefersLargeTitles = true
     navigationController.delegate = delegate
     delegate.onWillShow = { [weak self] controller, animated in
       guard let self else { return }
@@ -151,6 +152,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     for screen in added {
       let controller = UINavigationController(rootViewController: screen.viewController.viewController)
       controller.setNavigationBarHidden(!screen.headerShown, animated: false)
+      controller.navigationBar.prefersLargeTitles = true
       controller.presentationController?.delegate = modalDelegate
       let sheet = controller.sheetPresentationController!
       screen.applySheetOptions(to: sheet)

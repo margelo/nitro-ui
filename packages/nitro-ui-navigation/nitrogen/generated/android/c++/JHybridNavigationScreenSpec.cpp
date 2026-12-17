@@ -47,6 +47,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("androidBackTransition", &JHybridNavigationScreenSpec::getAndroidBackTransition, &JHybridNavigationScreenSpec::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
       clazz.registerHybridProperty("headerTintColor", &JHybridNavigationScreenSpec::getHeaderTintColor, &JHybridNavigationScreenSpec::setHeaderTintColor);
+      clazz.registerHybridProperty("headerLargeTitle", &JHybridNavigationScreenSpec::getHeaderLargeTitle, &JHybridNavigationScreenSpec::setHeaderLargeTitle);
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
@@ -152,6 +153,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setHeaderTintColor(const jni::local_ref<JOptional<jni::JDouble>>& headerTintColor) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* headerTintColor */)>("setHeaderTintColor");
     __method(_javaPart, CxxPart::getClass(), headerTintColor);
+  }
+  jboolean JHybridNavigationScreenSpec::getHeaderLargeTitle() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getHeaderLargeTitle");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderLargeTitle(jboolean headerLargeTitle) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* headerLargeTitle */)>("setHeaderLargeTitle");
+    __method(_javaPart, CxxPart::getClass(), headerLargeTitle);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getSharedElementId() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getSharedElementId");

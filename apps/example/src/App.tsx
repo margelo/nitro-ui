@@ -5,8 +5,6 @@ import {
   LongPressGestureRecognizer,
   ScrollView,
   ScrollViewContent,
-  View,
-  useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
 import { useLayoutEffect, useMemo, useState } from "react";
@@ -149,18 +147,8 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
 function HomeScreen() {
   const [restoreReady, setRestoreReady] = useState(false);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
-  const insets = useSafeAreaInsets();
   return (
-    <View
-      layout={{
-        flex: 1,
-        paddingTop: insets.top,
-        paddingRight: insets.right,
-        paddingBottom: insets.bottom,
-        paddingLeft: insets.left,
-      }}
-    >
-      <ScrollView layout={{ flex: 1 }}>
+      <ScrollView>
         <ScrollViewContent
           layout={{
             flexGrow: 1,
@@ -189,7 +177,6 @@ function HomeScreen() {
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
         </ScrollViewContent>
       </ScrollView>
-    </View>
   );
 }
 
@@ -227,7 +214,7 @@ export function App({ onReady }: { onReady: () => void }) {
 function ExamplesTab() {
   return (
         <Stack.Navigator initialRouteName="Home">
-          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Home" component={HomeScreen} options={{ headerLargeTitle: true }} />
           <Stack.Screen name="Animations" component={AnimationsScreen} options={{ androidBackTransition: zoomBackTransition }} />
           <Stack.Screen name="Images" component={ImagesScreen} />
           <Stack.Screen

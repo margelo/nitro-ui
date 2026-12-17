@@ -16,6 +16,8 @@ export interface StackNavigationOptions {
   title?: string
   /** The color of the native navigation bar title and back button. Defaults to the system color, which follows light and dark mode. */
   headerTintColor?: ColorValue
+  /** Shows a large title that collapses into the navigation bar as the screen's content scrolls. iOS only. Defaults to false. */
+  headerLargeTitle?: boolean
   /** `card` pushes the screen onto the stack. `modal` shows it as a sheet over the screens below: a page sheet on iOS and a bottom sheet on Android. Defaults to `card`. */
   presentation?: ScreenPresentation
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */

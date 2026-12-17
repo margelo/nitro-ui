@@ -193,6 +193,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.headerTintColor = headerTintColor
   }
 
+  public final func getHeaderLargeTitle() -> Bool {
+    let value = __implementation.headerLargeTitle
+    return value
+  }
+
+  public final func setHeaderLargeTitle(headerLargeTitle: Bool) -> Void {
+    __implementation.headerLargeTitle = headerLargeTitle
+  }
+
   public final func getSharedElementId() -> String? {
     let value = __implementation.sharedElementId
     return value

@@ -54,6 +54,8 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   internal var headerTintArgb: Int? = null
     private set
 
+  override var headerLargeTitle: Boolean = false
+
   override var headerShown: Boolean = true
     set(value) {
       field = value

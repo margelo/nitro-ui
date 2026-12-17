@@ -35,6 +35,8 @@ export declare class NavigationScreen extends View {
   title: string | undefined
   /** The color of the navigation bar title and back button as an unsigned 32-bit 0xRRGGBBAA sRGB number. Defaults to the system color. */
   headerTintColor: number | undefined
+  /** Whether the navigation bar shows a large title that collapses into the bar as the screen scrolls. Only iOS stacks show it. */
+  headerLargeTitle: boolean
   /** Identifies the view pair used when entering and leaving this screen. */
   sharedElementId: string | undefined
   /** The native tab bar image. */

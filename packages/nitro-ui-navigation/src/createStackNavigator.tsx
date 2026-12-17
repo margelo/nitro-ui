@@ -59,6 +59,7 @@ function StackNavigator(props: NavigatorProps) {
         title={title}
         headerShown={headerShown}
         headerTintColor={descriptor.options.headerTintColor}
+        headerLargeTitle={descriptor.options.headerLargeTitle ?? false}
         presentation={presentation}
         onAndroidBackPress={descriptor.options.onAndroidBackPress}
         androidBackTransition={androidBackTransition}

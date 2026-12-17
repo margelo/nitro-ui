@@ -10,6 +10,7 @@ export function StackScreen({
   title,
   headerShown,
   headerTintColor,
+  headerLargeTitle,
   presentation,
   onAndroidBackPress,
   androidBackTransition,
@@ -26,6 +27,7 @@ export function StackScreen({
   title: string
   headerShown: boolean
   headerTintColor: ColorValue | undefined
+  headerLargeTitle: boolean
   presentation: ScreenPresentation
   onAndroidBackPress?: () => void
   androidBackTransition?: AndroidBackTransition
@@ -57,6 +59,7 @@ export function StackScreen({
         title={title}
         headerShown={headerShown}
         headerTintColor={headerTintColor}
+        headerLargeTitle={headerLargeTitle}
         presentation={presentation}
         sharedElementId={sharedElementId}
         sheetAllowedDetents={sheetAllowedDetents}
