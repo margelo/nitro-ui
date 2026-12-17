@@ -182,7 +182,7 @@ Widgets.register(exampleWidgets, {
 
 Ensure your root `android/build.gradle.kts` declares `id("org.jetbrains.kotlin.plugin.compose") version "2.2.0" apply false` (see [revision 3](../nitro-ui-cli/upgrades/3-android-widgets.md)).
 
-- **Headless WorkManager:** `nitro-ui prepare` bundles Android widgets, controls, and activities into `assets/NitroWidgetBundle/widgets.js` (with Material Symbols transformed). After process death, `NitroWidgetWorker` boots Hermes, initializes `StorageModule` (`nitro-mmkv`), runs queued actions, and redraws widgets and tiles.
+- **Headless WorkManager:** Gradle bundles Android widgets, controls, and activities into `assets/NitroWidgetBundle/widgets.js` (with Material Symbols transformed), for the same build type as the app. After process death, `NitroWidgetWorker` boots Hermes, initializes `StorageModule` (`nitro-mmkv`), runs queued actions, and redraws widgets and tiles.
 - **Pinning & Android 15+ previews:** Check `Widgets.canPinWidgets`, call `await Widgets.requestPin(kind)` (passes live `EXTRA_APPWIDGET_PREVIEW`), and call `await Widgets.updatePreview(kind)` (also runs automatically on Android 15+ timeline updates via `AppWidgetManager.setWidgetPreview`).
 
 ## Previewing, hot reload, and limits

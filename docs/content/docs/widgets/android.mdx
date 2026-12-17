@@ -40,7 +40,7 @@ Run `bun run nitro-ui prepare`. For every Android-compatible widget (`small`, `m
 - `NitroGlanceReceiver` subclasses and `appwidget-provider` XML descriptors with localized names, descriptions, and static `previewLayout` XML cards.
 - `NitroTileService` subclasses for `*.control.ts` files.
 - Parameter schema JSON files (`assets/NitroWidgetSchemas/<kind>.json`) for configurable widgets and controls.
-- A lightweight headless JS bundle (`assets/NitroWidgetBundle/widgets.js`) with Material Symbols resolved.
+- An entry file for the headless JS bundle, which Gradle builds together with the app's own bundle.
 - Manifest entries for widget receivers, `NitroWidgetConfigActivity` (`APPWIDGET_CONFIGURE` and `QS_TILE_PREFERENCES`), `NitroLiveUpdateActionReceiver`, and notification permissions (`POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`).
 
 ## Sizing, timelines, and dark mode
@@ -56,7 +56,7 @@ When a user taps a widget `<Button>`, `<Toggle>`, Quick Settings Tile, or Live U
 3. Drains queued actions and renders updated timelines or tile states.
 4. Tears down the headless runtime cleanly once updates settle.
 
-Because `nitro-ui prepare` runs your configured `bundler.plugins` (including `nitro-ui-material-symbols/bundler`) when building `widgets.js`, Material Symbols and shared `MMKV` stores work identically in cold headless runs and foreground runs.
+Gradle builds `widgets.js` for the same build type and `.env` file as the app: plain JavaScript in Debug, Hermes bytecode in Release. Because it also runs your configured `bundler.plugins` (including `nitro-ui-material-symbols/bundler`), Material Symbols and shared `MMKV` stores work identically in cold headless runs and foreground runs.
 
 ## In-app widget pinning and Android 15+ runtime previews
 
