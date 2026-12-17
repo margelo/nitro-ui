@@ -70,7 +70,7 @@ function usesNetworking(program: ESTree.Program): boolean {
     const object = withoutTypes(node)
     return object.type === 'Identifier' && (object.name === 'globalThis' || object.name === 'global') && !scopes.isDeclared(object.name)
   }
-  const isNetworkingProperty = (key: ESTree.Node) => {
+  const isNetworkingProperty = (key: ESTree.PropertyKey) => {
     const name = propertyName(key)
     return name !== undefined && networkingGlobals.has(name)
   }
