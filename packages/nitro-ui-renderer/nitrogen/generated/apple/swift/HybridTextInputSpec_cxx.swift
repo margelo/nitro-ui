@@ -160,6 +160,15 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
     __implementation.placeholder = placeholder
   }
 
+  public final func getKeyboardType() -> KeyboardType {
+    let value = __implementation.keyboardType
+    return value
+  }
+
+  public final func setKeyboardType(keyboardType: KeyboardType) -> Void {
+    __implementation.keyboardType = keyboardType
+  }
+
   public final func getIsFocused() -> Bool {
     let value = __implementation.isFocused
     return value

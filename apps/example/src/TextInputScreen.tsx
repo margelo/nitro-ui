@@ -129,6 +129,16 @@ export function TextInputScreen() {
             style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
           />
           <Text>{`Name: ${name}`}</Text>
+          <Text layout={{ marginTop: 16 }}>Number pad keyboard, digits only</Text>
+          <TextInput
+            keyboardType="numberPad"
+            placeholder="Year"
+            onBeforeTextChange={(edit) => {
+              return /^\d{0,4}$/.test(edit.proposedText) ? edit.proposedText : edit.text
+            }}
+            layout={{ padding: 10, marginTop: 8, marginBottom: 8 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
           <Text layout={{ marginTop: 16 }}>Input wraps its content</Text>
           <View layout={{ flexDirection: 'row', marginTop: 8, marginBottom: 8 }}>
             <TextInput

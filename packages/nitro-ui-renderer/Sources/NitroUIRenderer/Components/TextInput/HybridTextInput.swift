@@ -55,6 +55,17 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
+  var keyboardType: KeyboardType = .default {
+    didSet {
+      let type = Self.uiKeyboardType(for: keyboardType)
+      guard view.keyboardType != type else { return }
+      view.keyboardType = type
+      if view.isFirstResponder {
+        view.reloadInputViews()
+      }
+    }
+  }
+
   var isFocused: Bool {
     return view.isFirstResponder
   }
@@ -197,6 +208,17 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       self?.selectionListeners.removeValue(forKey: id)
     }
     return ListenerSubscription(remove: remove)
+  }
+
+  private static func uiKeyboardType(for keyboardType: KeyboardType) -> UIKeyboardType {
+    switch keyboardType {
+    case .default: return .default
+    case .numberpad: return .numberPad
+    case .decimalpad: return .decimalPad
+    case .emailaddress: return .emailAddress
+    case .phonepad: return .phonePad
+    case .url: return .URL
+    }
   }
 
   private static func getChange(for view: InputView) -> TextInputChange {

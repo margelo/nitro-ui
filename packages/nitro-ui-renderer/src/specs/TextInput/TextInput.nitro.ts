@@ -8,6 +8,9 @@ import type { TextRange } from '../TextRange'
 
 export * from '#nitro/TextInput'
 
+/** The on-screen keyboard layout shown while a TextInput is focused. */
+export type KeyboardType = 'default' | 'numberPad' | 'decimalPad' | 'emailAddress' | 'phonePad' | 'url'
+
 /** An editable view created by {@linkcode Application.createTextInput}. */
 @Android({ language: 'kotlin', allowMultipleImplementations: true })
 @iOS({ language: 'swift', allowMultipleImplementations: true })
@@ -22,6 +25,8 @@ export declare class TextInput extends View {
   readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
+  /** The keyboard layout shown while focused. Defaults to `'default'`. */
+  keyboardType: KeyboardType
   /** Whether this input is the first responder. */
   readonly isFocused: boolean
 

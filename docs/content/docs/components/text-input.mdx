@@ -56,12 +56,44 @@ export function NoteCode() {
 
 The decision runs synchronously. The keyboard can finish composing a character before the field validates the committed edit. For a programmatic reset, call `setText('')` on a `TextInputRef`. Programmatic changes bypass the edit callbacks, so update any separate React preview in the same action.
 
+## Choose a keyboard
+
+Set `keyboardType` to show a keyboard that fits the expected text. The field still accepts any text, for example from a paste or a hardware keyboard, so pair it with `onBeforeTextChange` when the text must match a format.
+
+```tsx
+import { TextInput } from 'nitro-ui-renderer'
+
+export function BirthYear() {
+  return (
+    <TextInput
+      keyboardType="numberPad"
+      placeholder="Year"
+      onBeforeTextChange={(edit) => {
+        return /^\d{0,4}$/.test(edit.proposedText) ? edit.proposedText : edit.text
+      }}
+    />
+  )
+}
+```
+
+| Value | iOS | Android |
+| --- | --- | --- |
+| `default` | Default keyboard | Text keyboard |
+| `numberPad` | Number pad | Number keyboard |
+| `decimalPad` | Number pad with the locale's decimal separator | Number keyboard with a decimal separator |
+| `emailAddress` | E-mail keyboard | E-mail keyboard |
+| `phonePad` | Phone pad | Phone keyboard |
+| `url` | URL keyboard | URL keyboard |
+
+On Android, `numberPad`, `decimalPad` and `phonePad` keep a multiline field on a single line.
+
 ## Props
 
 | Prop | Type | Use |
 | --- | --- | --- |
 | `defaultValue` | `string` | Set the initial text. Defaults to an empty string. |
 | `placeholder` | `string` | Hint shown while the field is empty. |
+| `keyboardType` | `KeyboardType` | Keyboard layout shown while focused. Defaults to `'default'`. [Choose a keyboard](#choose-a-keyboard) |
 | `multiline` | `boolean` | Allow line breaks and vertical scrolling. Defaults to `false`. Changing modes requires a new React key. |
 | `onBeforeTextChange` | `(edit: TextInputEdit) => string` | Return the accepted text synchronously. Composing keyboards call this when an edit is confirmed. |
 | `onTextChanged` | `(change: TextInputChange) => void` | Receive text changes, including provisional keyboard input. |

@@ -42,6 +42,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setPlaceholder(placeholder);
   }
 
+  ::NitroUIRenderer::KeyboardType HybridTextInputSpecSwift::getKeyboardType() {
+    return _swiftPart.getKeyboardType();
+  }
+
+  void HybridTextInputSpecSwift::setKeyboardType(::NitroUIRenderer::KeyboardType keyboardType) {
+    return _swiftPart.setKeyboardType(keyboardType);
+  }
+
   bool HybridTextInputSpecSwift::getIsFocused() {
     return _swiftPart.getIsFocused();
   }
@@ -121,6 +129,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &HybridTextInputSpecSwift::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &HybridTextInputSpecSwift::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &HybridTextInputSpecSwift::getPlaceholder, &HybridTextInputSpecSwift::setPlaceholder);
+      clazz.registerHybridProperty("keyboardType", &HybridTextInputSpecSwift::getKeyboardType, &HybridTextInputSpecSwift::setKeyboardType);
       clazz.registerHybridProperty("isFocused", &HybridTextInputSpecSwift::getIsFocused);
       clazz.registerHybridMethod("setText", &HybridTextInputSpecSwift::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &HybridTextInputSpecSwift::setOnBeforeTextChange);

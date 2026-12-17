@@ -13,6 +13,7 @@
 #include <NitroUIRenderer/private/JTextRange.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JKeyboardType.hpp>
 #include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JCallback_std__string_TextInputEdit.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -34,6 +35,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &JHybridTextInputSpec::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &JHybridTextInputSpec::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &JHybridTextInputSpec::getPlaceholder, &JHybridTextInputSpec::setPlaceholder);
+      clazz.registerHybridProperty("keyboardType", &JHybridTextInputSpec::getKeyboardType, &JHybridTextInputSpec::setKeyboardType);
       clazz.registerHybridProperty("isFocused", &JHybridTextInputSpec::getIsFocused);
       clazz.registerHybridMethod("setText", &JHybridTextInputSpec::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &JHybridTextInputSpec::setOnBeforeTextChange);
@@ -106,6 +108,15 @@ namespace margelo::nitro::renderer {
   void JHybridTextInputSpec::setPlaceholder(const jni::local_ref<JOptional<jni::JString>>& placeholder) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* placeholder */)>("setPlaceholder");
     __method(_javaPart, placeholder);
+  }
+  jni::local_ref<JKeyboardType> JHybridTextInputSpec::getKeyboardType() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JKeyboardType>()>("getKeyboardType");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setKeyboardType(const jni::local_ref<JKeyboardType>& keyboardType) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JKeyboardType> /* keyboardType */)>("setKeyboardType");
+    __method(_javaPart, keyboardType);
   }
   jboolean JHybridTextInputSpec::getIsFocused() {
     static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("isFocused");
