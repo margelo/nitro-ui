@@ -5,8 +5,10 @@ import {
   Window,
 } from "nitro-ui-renderer";
 import { App } from "./App";
+import { recordRootMount } from "./mountTracker";
 
 Application.registerRoot((scene) => {
+  recordRootMount();
   const viewController = new ViewController();
 
   viewController.view.setBackgroundColor(0xffffffff);
