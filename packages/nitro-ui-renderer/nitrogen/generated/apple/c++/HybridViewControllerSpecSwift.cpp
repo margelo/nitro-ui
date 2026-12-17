@@ -26,6 +26,10 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getKeyboardInset();
   }
 
+  bool HybridViewControllerSpecSwift::getIsViewInWindow() {
+    return _swiftPart.getIsViewInWindow();
+  }
+
   // Methods
 
   ::NitroUIRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyboardInsetChangedListener(const Callback<void(double)>& listener) {
@@ -56,6 +60,18 @@ namespace margelo::nitro::renderer {
     auto __result = ([&](const void* listener) {
       return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
         return _swiftPart.addOnSizeChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::NitroUIRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnViewRemovedFromWindowListener(const Callback<void()>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnViewRemovedFromWindowListener(listener, __onResult);
       });
     })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
@@ -108,9 +124,11 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &HybridViewControllerSpecSwift::getView);
       clazz.registerHybridProperty("keyboardInset", &HybridViewControllerSpecSwift::getKeyboardInset);
+      clazz.registerHybridProperty("isViewInWindow", &HybridViewControllerSpecSwift::getIsViewInWindow);
       clazz.registerHybridMethod("addOnKeyboardInsetChangedListener", &HybridViewControllerSpecSwift::addOnKeyboardInsetChangedListener);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("addOnSizeChangedListener", &HybridViewControllerSpecSwift::addOnSizeChangedListener);
+      clazz.registerHybridMethod("addOnViewRemovedFromWindowListener", &HybridViewControllerSpecSwift::addOnViewRemovedFromWindowListener);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present);
       clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss);
       clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener);
