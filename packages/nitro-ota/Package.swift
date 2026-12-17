@@ -4,8 +4,6 @@ import Foundation
 import PackageDescription
 
 let name = "NitroOTA"
-let openssl = URL(fileURLWithPath: Context.packageDirectory)
-  .deletingLastPathComponent().appendingPathComponent("app-quickcrypto/ios/openssl").path
 let generated = "nitrogen/generated"
 let publicHeaders = "\(generated)/apple/c++/include"
 let cxxSources = [
@@ -42,7 +40,7 @@ let package = Package(
       name: name,
       dependencies: [
         .target(name: "\(name)Bridge"),
-        .product(name: "QuickCrypto", package: "app-quickcrypto"),
+        .product(name: "QuickCryptoHash", package: "app-quickcrypto"),
         .product(name: "NitroModules", package: "nitro-core"),
       ],
       path: ".",
@@ -53,7 +51,6 @@ let package = Package(
         .define("DEBUG", .when(configuration: .debug)),
         .define("NDEBUG", .when(configuration: .release)),
         .disableWarning("nullability-extension"),
-        .unsafeFlags(["-I", "\(openssl)/include", "-include", "\(openssl)/quickcrypto_openssl_prefix.h"]),
         .headerSearchPath("cpp/include"),
         .headerSearchPath("ios/bridge/include"),
         .headerSearchPath("\(generated)/shared/c++/include"),

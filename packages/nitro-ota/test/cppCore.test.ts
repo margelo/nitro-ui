@@ -13,7 +13,9 @@ test('C++ OTA core passes NIST SHA-256, rollback/GC, and TS->C++ patch interop',
   const workDir = await mkdtemp(join(tmpdir(), 'nitro-ota-cxx-test-'))
   try {
     const binaryPath = join(workDir, 'ota_core_tests')
-    // The host test links libcrypto directly. Device builds link Quick Crypto's prefixed copy.
+    const nativeHash = resolve(import.meta.dir, '../node_modules/react-native-quick-crypto/native')
+    const includes = join(nativeHash, 'include')
+    const source = join(nativeHash, 'Sha256.cpp')
     const flags = execFileSync('pkg-config', ['--cflags', '--libs', 'libcrypto'], { encoding: 'utf8' })
     const cryptoFlags = flags.trim().split(/\s+/)
     const compile = spawn([
@@ -23,6 +25,8 @@ test('C++ OTA core passes NIST SHA-256, rollback/GC, and TS->C++ patch interop',
       '-Wextra',
       '-Werror',
       `-I${join(cppDir, 'include')}`,
+      `-I${includes}`,
+      source,
       join(cppDir, 'OTASha256.cpp'),
       join(cppDir, 'OTAHbcValidator.cpp'),
       join(cppDir, 'OTAPatcher.cpp'),

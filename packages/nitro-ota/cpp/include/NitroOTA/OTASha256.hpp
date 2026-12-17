@@ -1,8 +1,7 @@
 #pragma once
 
-#include <openssl/evp.h>
+#include <QuickCrypto/Sha256.hpp>
 #include <array>
-#include <memory>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -12,7 +11,6 @@ namespace margelo::nitro::ota {
 
 class Sha256 {
 public:
-  Sha256();
   void update(const std::uint8_t* data, std::size_t length);
   std::array<std::uint8_t, 32> finalize();
 
@@ -22,7 +20,7 @@ public:
   static std::string toHex(const std::array<std::uint8_t, 32>& bytes);
 
 private:
-  std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> _context;
+  crypto::Sha256 _context;
 };
 
 } // namespace margelo::nitro::ota
