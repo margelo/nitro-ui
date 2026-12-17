@@ -440,7 +440,7 @@ async function checkLinkedWidgetModules(root: string, files: string[], activityF
         labels.push(manifest.name ?? name)
       }
     }
-    throw new Error(`Widgets now import ${labels.join(', ')}, which the widget extension doesn't link yet. Run nitro-ui prepare, then build again.`)
+    throw new Error(`Widgets now use ${labels.join(', ')}, which the widget extension doesn't link yet. Run nitro-ui prepare, then build again.`)
   }
 }
 
