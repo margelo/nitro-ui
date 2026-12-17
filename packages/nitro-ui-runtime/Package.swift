@@ -18,7 +18,8 @@ let package = Package(
     name: "NitroUIRuntime",
     platforms: [.iOS(.v16)],
     products: [
-        // Everything an app uses. It re-exports the other two products.
+        .library(name: "NitroBundleStorage", targets: ["NitroBundleStorage"]),
+        // Everything an app uses. It re-exports the core and networking products.
         .library(name: "NitroUIRuntime", targets: ["NitroUIRuntime"]),
         // Hermes, Nitro and the core HybridObjects, for processes that don't link the UI.
         .library(name: "NitroUIRuntimeCore", targets: ["NitroUIRuntimeCore"]),
@@ -34,6 +35,7 @@ let package = Package(
         .package(path: "../nitro-ui-navigation"),
     ],
     targets: [
+        .target(name: "NitroBundleStorage"),
         .target(
             name: "NitroUIRuntimeCoreCxx",
             dependencies: [
@@ -84,6 +86,7 @@ let package = Package(
                 "NitroUIRuntimeCore",
                 "NitroUIRuntimeCxx",
                 "NitroUIRuntimeNetworking",
+                "NitroBundleStorage",
                 .product(name: "NitroModules", package: "nitro-core"),
                 .product(name: "NitroUIRenderer", package: "nitro-ui-renderer"),
             ],

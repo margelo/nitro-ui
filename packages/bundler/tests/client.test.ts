@@ -30,7 +30,7 @@ if (build.success === false) throw new Error(build.logs.join('\n'))
 const client = await build.outputs[0]!.text()
 const server = 'http://localhost:8081'
 
-function launch({ serverURL = server, saved = false, hasAppBundle = true } = {}) {
+function launch({ serverURL = server, offline = false, hasAppBundle = true, bundleID = 'bundle-1' } = {}) {
   const sockets: ReturnType<typeof createSocket>[] = []
   const timers = new Set<() => void>()
   const ui = {
@@ -38,7 +38,7 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
     launcherShows: 0,
     toastShows: 0,
     toast: undefined as { message: string; onPress: () => void } | undefined,
-    onOpen: undefined as ((url: string, saved: boolean) => void) | undefined,
+    onOpen: undefined as ((url: string) => void) | undefined,
     onClose: undefined as (() => void) | undefined,
     reloads: 0,
     menuOpen: false,
@@ -47,7 +47,7 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
     onReload: undefined as (() => void) | undefined,
     buildError: undefined as { title: string; message: string } | undefined,
     patchSequences: [] as number[],
-    pendingServer: undefined as { url: string; saved: boolean } | undefined,
+    pendingServer: undefined as { url: string } | undefined,
   }
   const toast = {
     show(message: string, _symbol: string, onPress: () => void) {
@@ -58,9 +58,10 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
   }
   const bundles = {
     getServerURL: () => serverURL,
-    isSavedBundle: () => saved,
+    getBundleID: () => hasAppBundle ? bundleID : undefined,
+    isOfflineBundle: () => offline,
     hasAppBundle: () => hasAppBundle,
-    showLauncher(onOpen: (url: string, saved: boolean) => void, onClose?: () => void) {
+    showLauncher(onOpen: (url: string) => void, onClose?: () => void) {
       toast.hide()
       ui.launcherOpen = true
       ui.launcherShows++
@@ -72,7 +73,7 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
       ui.onOpen = undefined
       ui.onClose = undefined
     },
-    openAfterRestart(url: string, saved: boolean) { ui.pendingServer = { url, saved } },
+    openAfterRestart(url: string) { ui.pendingServer = { url } },
   }
   const hybrids = {
     DevToast: toast,
@@ -113,7 +114,7 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
   return {
     ui, sockets,
     log(level: string, message: string) { output!(level, message) },
-    open(url: string, saved: boolean) { ui.onOpen!(url, saved) },
+    open(url: string) { ui.onOpen!(url) },
     closeLauncher() {
       const close = ui.onClose!
       bundles.hideLauncher()
@@ -146,7 +147,7 @@ function createSocket() {
     },
     fail() { [...closed].forEach((listener) => listener()) },
     receive(message: object) { messages.forEach((listener) => listener(JSON.stringify(message))) },
-    connect() { this.receive({ type: 'Connected', clientId: 'test' }) },
+    connect(bundleID = 'bundle-1') { this.receive({ type: 'Connected', clientId: 'test', bundleID }) },
   }
 }
 
@@ -160,7 +161,7 @@ test('shows the disconnected toast over a running bundle', () => {
 })
 
 test('shows the offline toast for a cached bundle', () => {
-  const app = launch({ saved: true })
+  const app = launch({ offline: true })
   app.sockets[0]!.fail()
 
   expect(app.ui.launcherOpen).toBe(false)
@@ -168,7 +169,7 @@ test('shows the offline toast for a cached bundle', () => {
 })
 
 test('keeps retry failures out of the dev menu and restores the toast on close', () => {
-  const app = launch({ saved: true })
+  const app = launch({ offline: true })
   app.sockets[0]!.fail()
   app.ui.toast!.onPress()
   const shows = app.ui.toastShows
@@ -189,29 +190,29 @@ test('keeps retry failures out of the dev menu and restores the toast on close',
 
 test('restores the offline toast after switching to another cached bundle', () => {
   const other = 'http://localhost:8082'
-  const app = launch({ saved: true })
+  const app = launch({ offline: true })
   app.sockets[0]!.fail()
   app.ui.toast!.onPress()
-  app.open(other, true)
+  app.open(other)
   expect(app.ui.reloads).toBe(1)
   expect(app.ui.toast).toBeUndefined()
-  expect(app.ui.pendingServer).toEqual({ url: other, saved: true })
+  expect(app.ui.pendingServer).toEqual({ url: other })
 
-  const next = launch({ serverURL: app.ui.pendingServer!.url, saved: app.ui.pendingServer!.saved })
+  const next = launch({ serverURL: app.ui.pendingServer!.url, offline: true })
   next.sockets[0]!.fail()
   expect(next.ui.launcherOpen).toBe(false)
   expect(next.ui.toast?.message).toBe('Cached bundle · Offline')
 })
 
 test('clears the toast and reloads when the bundler reconnects', () => {
-  const app = launch({ saved: true })
+  const app = launch({ offline: true })
   app.sockets[0]!.fail()
   app.ui.toast!.onPress()
   app.retry()
-  app.sockets[1]!.connect()
+  app.sockets[1]!.connect('bundle-2')
 
   expect(app.ui.reloads).toBe(1)
-  expect(app.ui.pendingServer).toEqual({ url: server, saved: false })
+  expect(app.ui.pendingServer).toEqual({ url: server })
   expect(app.ui.toast).toBeUndefined()
   expect(app.ui.launcherOpen).toBe(false)
 })
@@ -238,7 +239,7 @@ test('opens the server list from the menu and clears actions before restarting',
   expect(app.ui.launcherOpen).toBe(true)
   expect(app.ui.menuOpen).toBe(false)
   expect(app.ui.buildError).toBeUndefined()
-  app.open('http://localhost:8082', false)
+  app.open('http://localhost:8082')
   expect(app.ui.reloads).toBe(1)
   expect(app.ui.onSwitchServer).toBeUndefined()
   expect(app.ui.onReload).toBeUndefined()
@@ -266,11 +267,11 @@ test('drops the held messages when the user picks another server', () => {
   socket.connect()
   app.ui.onSwitchServer!()
   socket.receive({ type: 'BuildError', title: 'Build Error', message: 'Failed to build' })
-  app.open('http://localhost:8082', false)
+  app.open('http://localhost:8082')
 
   expect(app.ui.buildError).toBeUndefined()
   expect(app.ui.reloads).toBe(1)
-  expect(app.ui.pendingServer).toEqual({ url: 'http://localhost:8082', saved: false })
+  expect(app.ui.pendingServer).toEqual({ url: 'http://localhost:8082' })
 })
 
 test('updates the open menu on disconnect and closes it before a reconnect reload', () => {
@@ -283,7 +284,7 @@ test('updates the open menu on disconnect and closes it before a reconnect reloa
   expect(app.ui.menuConnected).toBe(false)
 
   app.retry()
-  app.sockets[1]!.connect()
+  app.sockets[1]!.connect('bundle-2')
   expect(app.ui.reloads).toBe(1)
   expect(app.ui.menuOpen).toBe(false)
   expect(app.ui.onSwitchServer).toBeUndefined()

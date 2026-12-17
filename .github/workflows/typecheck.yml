@@ -38,6 +38,7 @@ jobs:
       - name: Test the widgets package
         working-directory: packages/nitro-ui-widgets
         run: bun test
+      - run: packages/nitro-ui-runtime/tests/storage/run.sh
 
   benchmarks:
     name: Typecheck benchmarks (${{ matrix.platform }})

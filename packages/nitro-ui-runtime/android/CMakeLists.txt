@@ -83,6 +83,10 @@ target_sources(NitroUICore PRIVATE
 )
 target_include_directories(NitroUICore PUBLIC "${NITRO_UI_CORE}/android/src/main/cpp/include")
 
+set(BUNDLE_STORAGE "${NITRO_UI_RUNTIME}/Sources/NitroBundleStorage")
+add_library(NitroBundleStorage STATIC "${BUNDLE_STORAGE}/BundleStorage.cpp")
+target_include_directories(NitroBundleStorage PUBLIC "${BUNDLE_STORAGE}/include")
+
 add_library(NitroUIRuntime SHARED
   src/main/cpp/OnLoad.cpp
   src/main/cpp/AndroidRuntime.cpp
@@ -104,6 +108,9 @@ if(NITRO_UI_FRAMEWORK_SOURCE)
   target_compile_definitions(NitroUIRuntime PRIVATE NITRO_UI_STATIC_FRAMEWORK)
 endif()
 if(NITRO_UI_DEV_TOOLS)
+  target_sources(NitroBundleStorage PRIVATE "${BUNDLE_STORAGE}/DirectoryStore.cpp")
+  target_sources(NitroUIRuntime PRIVATE src/main/cpp/BundleFiles.cpp)
+  target_link_libraries(NitroUIRuntime PRIVATE NitroBundleStorage)
   target_link_libraries(NitroUIRuntime PRIVATE NitroUIDev)
   target_compile_definitions(NitroUIRuntime PRIVATE NITRO_UI_DEV_TOOLS)
 endif()
