@@ -1,5 +1,4 @@
 /** @jsxImportSource nitro-ui-widgets */
-import 'nitro-ui-widgets/fetch'
 import { Platform } from 'nitro-ui-core'
 import { Column, defineWidget, Icon, Row, Spacer, Text, type IconProps } from 'nitro-ui-widgets'
 import { defaultNetworkURL, readNetworkConfig } from './state'

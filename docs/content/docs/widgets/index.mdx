@@ -159,11 +159,16 @@ Call `await Widgets.getPlacedWidgets()` to inspect which widget kinds and famili
 
 ## Networking in widget extensions
 
-Widget bundles always include `console`, timers, `URL`, `TextEncoder`, and `TextDecoder`. To use `fetch`, `Headers`, and `AbortController` inside `timeline()`, import the fetch polyfill in that widget file:
+Widgets can use `console`, timers, `URL`, `TextEncoder`, and `TextDecoder`, as well as `fetch`, `Headers`, `AbortController`, and `ReadableStream`. None of them needs an import:
 
 ```tsx
-import 'nitro-ui-widgets/fetch'
+async timeline() {
+  const response = await fetch('https://example.com/events')
+  // ...
+}
 ```
+
+The iOS extension links networking only when your widgets, or packages they import, use one of the networking globals. That adds about 1.5 MB. Run `nitro-ui prepare` after adding the first `fetch`.
 
 `nitro-ui prepare` inspects widget imports and links only the Nitro native modules your widgets actually reference, keeping the iOS extension small and well below iOS's ~30 MB memory limit. Modules that cannot run inside an extension (such as `nitro-links` or `nitro-ui-renderer`) mark `"nitroUIAppExtension": false` in their `package.json`, and bundling fails if a widget imports one. Run `nitro-ui prepare` after adding a new native import to a widget.
 
