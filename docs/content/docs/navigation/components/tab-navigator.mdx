@@ -35,6 +35,26 @@ export function AppTabs() {
 
 Each registered screen gets a tab. Its contents mount when the user first opens it by default. A tab can itself render a stack so its detail screens have their own back navigation. [Tab.Screen](/docs/navigation/components/tab-screen)
 
+## Tab bar colors
+
+Set colors in `screenOptions` to theme the native bar at runtime. The bar uses the focused screen's colors, so a screen can set its own in `options`. Omit a color, or set it to `undefined`, to restore its platform default. The Android bar keeps these colors when its Activity is recreated.
+
+```tsx
+<Tab.Navigator
+  screenOptions={{
+    tabBarActiveTintColor: '#f97316',
+    tabBarInactiveTintColor: '#d1d5db',
+    tabBarBackgroundColor: '#132238',
+    tabBarActiveIndicatorColor: '#334155',
+  }}
+>
+  <Tab.Screen name="Home" component={Home} />
+  <Tab.Screen name="Settings" component={Settings} />
+</Tab.Navigator>
+```
+
+The active indicator color applies only on Android. On iOS 26 and later, the system keeps its glass background and unselected icon color, and may ignore the unselected label color.
+
 ## Props
 
 | Prop | Type | Use |
