@@ -63,11 +63,22 @@ export function widgetNetworking(): Plugin {
         }
         const source = JSON.stringify(networkingEntry)
         // An import would turn a CommonJS module into an ES module, which has no `module.exports`.
-        output.prepend(module ? `import ${source};` : `require(${source});`)
+        if (module) output.prepend(`import ${source};`)
+        else output.appendLeft(directivesEnd(program), `;require(${source});`)
         return { code: output }
       },
     },
   }
+}
+
+/** Where the module's code starts, because `'use strict'` only counts before it. */
+function directivesEnd(program: ESTree.Program): number {
+  let end = 0
+  for (const statement of program.body) {
+    if (statement.type !== 'ExpressionStatement' || !('directive' in statement) || typeof statement.directive !== 'string') break
+    end = statement.end
+  }
+  return end
 }
 
 function unusedName(code: string, base: string): string {
