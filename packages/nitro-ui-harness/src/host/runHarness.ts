@@ -1,4 +1,4 @@
-import type { BundlePlatform } from 'nitro-ui-bundler/internal'
+import type { BundlePlatform, PluginEntry } from 'nitro-ui-bundler/internal'
 import type { ConsoleMessage, SerializedError, TestResultMessage } from '../protocol'
 import { findTestFiles, type TestFile } from './findTestFiles'
 import { startHarnessServer, type HarnessConnection, type HarnessServer } from './server'
@@ -19,6 +19,10 @@ export type RunHarnessOptions = {
   testTimeout: number
   /** How long to wait for the app to connect after a launch, in milliseconds. */
   launchTimeout: number
+  /** Runs the React Compiler on the test files, as the app's own build does. */
+  reactCompiler: boolean
+  /** The app's bundler plugins from app.json, resolved from `root`. */
+  plugins: PluginEntry[]
   /** Reads the app's public environment from this file instead of the `.env` files in its root. */
   envFile: string | undefined
   /** Starts the app, or restarts it after a crash, so it loads the harness from `serverURL`. */
@@ -199,7 +203,7 @@ export async function runHarness(options: RunHarnessOptions): Promise<RunSummary
   }
   const start = performance.now()
   console.log(dim(`Bundling ${files.length} test file${files.length === 1 ? '' : 's'} for ${options.platform}…`))
-  const server = await startHarnessServer({ root: options.root, entry: options.entry, platform: options.platform, files: files, envFile: options.envFile })
+  const server = await startHarnessServer({ root: options.root, entry: options.entry, platform: options.platform, files: files, reactCompiler: options.reactCompiler, plugins: options.plugins, envFile: options.envFile })
   try {
     console.log(dim(`Launching the app with ${server.url}…\n`))
     await options.launch(server.url, server.port)

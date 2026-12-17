@@ -14,6 +14,7 @@ When a reader taps a notebook cover, the cover can expand into the detail screen
 The following three snippets make up `src/App.tsx` in a project with `nitro-ui-navigation` installed. The covers use ordinary native views, so you can run the example without image assets.
 
 ```tsx
+import { useMemo } from 'react'
 import {
   createStackNavigator, NavigationContainer, SharedElement,
   useNavigation, type StackNavigationProp,
@@ -54,14 +55,14 @@ Give each item an ID that stays with it if the shelf is reordered. When tapped, 
 function Thumbnail({ id }: { id: CoverId }) {
   const navigation = useNavigation<StackNavigationProp<Routes, 'Shelf'>>()
 
-  function attachTap() {
-    const tap = new TapGestureRecognizer()
-    tap.onTap = () => navigation.push('Notebook', { coverId: id })
-    return [tap]
-  }
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => navigation.push('Notebook', { coverId: id })
+    return recognizer
+  }, [navigation, id])
 
   return (
-    <View gestureRecognizers={attachTap} layout={{ margin: 8 }}>
+    <View gestureRecognizers={[tap]} layout={{ margin: 8 }}>
       <Cover id={id} size={72} />
     </View>
   )

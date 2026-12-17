@@ -13,6 +13,7 @@ final class HybridNetworking: HybridNetworkingSpec {
     let method = options?.method ?? .get
     request.httpMethod = method.stringValue
     request.allHTTPHeaderFields = options?.headers
+    request.httpShouldHandleCookies = options?.handleCookies ?? true
     let hasBody = options?.body != nil || options?.bodyFormData != nil
     if hasBody && (method == .get || method == .head) {
       let error = RuntimeError("GET and HEAD requests cannot have a body.")

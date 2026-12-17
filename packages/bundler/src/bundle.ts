@@ -1,12 +1,18 @@
 import { resolve } from 'node:path'
-import { build, type RolldownOptions } from 'rolldown'
+import { build, type InputOptions } from 'rolldown'
 import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
+import type { AppPlugins } from './plugins'
 
+export type { AppPlugins, BundlerPluginContext, BundlerPluginFactory, PluginEntry } from './plugins'
+
+export type BundleTarget = 'app' | 'widget'
 export type BundleMode = 'development' | 'production'
 
 /** Controls a {@linkcode bundle} build and its generated native resources. */
 export interface BundleOptions {
+  /** Whether the bundle runs in the app or a widget extension. Defaults to app. */
+  target?: BundleTarget
   /** Selects React's build. Defaults to development. */
   mode?: BundleMode
   /** Output directory for the generated .xcassets catalog. Replaced on each build. */
@@ -15,6 +21,12 @@ export interface BundleOptions {
   androidAssetsDirectory?: string
   /** Keeps only this platform's values from `Platform.select` calls. */
   platform?: BundlePlatform
+  /** Runs the React Compiler on the app's own code. Defaults to true. */
+  reactCompiler?: boolean
+  /** The app's own bundler plugins, which run before NitroUI's. */
+  appPlugins?: AppPlugins
+  /** Compiles JSX with this package's automatic runtime instead of React's, for example `nitro-ui-widgets`. */
+  jsxImportSource?: string
   /** Reads the public environment from this file instead of the `.env` files in the app root. */
   envFile?: string
 }
@@ -29,7 +41,7 @@ export function bundle(entry: string, file?: string, options: BundleOptions = {}
   return buildBundle(buildOptions(entry, options), file)
 }
 
-function buildBundle(input: RolldownOptions, file: string | undefined) {
+function buildBundle(input: InputOptions, file: string | undefined) {
   return build({
     ...input,
     write: Boolean(file),

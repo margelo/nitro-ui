@@ -1,5 +1,6 @@
 package com.margelo.nitro.renderer
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +11,7 @@ import androidx.fragment.app.Fragment
 
 class NitroFragment : Fragment() {
   var content: View? = null
+  internal var wrapContent: ((Context, View) -> View)? = null
   var onTransitionFinished: (() -> Unit)? = null
 
   override fun onCreateView(
@@ -20,7 +22,7 @@ class NitroFragment : Fragment() {
     val root = checkNotNull(content) { "Create NitroUI fragments through a ViewController." }
     val parent = root.parent as? ViewGroup
     parent?.removeView(root)
-    return root
+    return wrapContent?.invoke(inflater.context, root) ?: root
   }
 
   override fun onCreateAnimation(transit: Int, enter: Boolean, nextAnim: Int): Animation? {

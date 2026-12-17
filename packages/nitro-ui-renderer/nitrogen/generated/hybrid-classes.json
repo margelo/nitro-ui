@@ -167,6 +167,20 @@
         ]
       }
     },
+    "Keyboard": {
+      "android": {
+        "implementation": {
+          "className": "HybridKeyboard"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridKeyboard"
+        },
+        "language": "swift"
+      }
+    },
     "Label": {
       "android": {
         "implementation": {

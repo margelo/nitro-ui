@@ -8,6 +8,7 @@
     ]
   },
   "include": [
-    "src/cli.ts"
+    "src",
+    "tests"
   ]
 }

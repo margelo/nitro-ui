@@ -152,12 +152,21 @@ public final class HybridPanGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
     __implementation.minimumNumberOfTouches = minimumNumberOfTouches
   }
 
-  public final func getOnPan() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx)? {
+  public final func getGestureRecognizerShouldBegin() -> (margelo.nitro.renderer.swift_bridge.Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)? {
+    let value = __implementation.gestureRecognizerShouldBegin
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setGestureRecognizerShouldBegin(gestureRecognizerShouldBegin: (margelo.nitro.renderer.swift_bridge.Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)?) -> Void {
+    __implementation.gestureRecognizerShouldBegin = gestureRecognizerShouldBegin.map { $0 }
+  }
+
+  public final func getOnPan() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)? {
     let value = __implementation.onPan
     return value.map { $0.toCpp() }
   }
 
-  public final func setOnPan(onPan: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx)?) -> Void {
+  public final func setOnPan(onPan: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)?) -> Void {
     __implementation.onPan = onPan.map { $0 }
   }
 

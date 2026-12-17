@@ -7,7 +7,6 @@ import { GitHubIcon } from './icons'
 import { Logo } from './logo'
 import { repositoryUrl } from './site-config'
 import styles from './site.module.css'
-import { ThemeToggle } from './theme-toggle'
 
 /**
  * The sticky header. Its rule meets the column's rules at the top of the page,
@@ -30,7 +29,6 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <div className={styles.headerActions}>
-          <ThemeToggle />
           <a className={`${styles.btn} ${styles.ghost} ${styles.small}`} href={repositoryUrl}>
             <GitHubIcon />
             GitHub

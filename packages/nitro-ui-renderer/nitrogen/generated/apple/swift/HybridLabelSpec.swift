@@ -10,7 +10,7 @@ public import NitroModules
 /// See ``HybridLabelSpec``
 public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, HybridViewSpec_protocol {
   // Constructor
-  init() throws
+  init(iosRenderer: IOSTextRenderer?) throws
 
   // Properties
   var text: String? { get set }
@@ -22,6 +22,8 @@ public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, Hy
   var textAlign: TextAlignment? { get set }
   var numberOfLines: Double { get set }
   var ellipsizeMode: EllipsizeMode { get set }
+  var iosRenderer: IOSTextRenderer { get }
+  var lineCount: Double { get }
 
   // Methods
 

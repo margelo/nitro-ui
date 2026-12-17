@@ -28,6 +28,7 @@ let package = Package(
       sources: ["Sources"] + upstream,
       publicHeadersPath: "include",
       cSettings: [
+        .unsafeFlags(["-O2"], .when(configuration: .debug)),
         .define("NDEBUG", .when(configuration: .release)),
         .headerSearchPath("Generated"),
         .headerSearchPath("lynx"),

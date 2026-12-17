@@ -1,4 +1,6 @@
 #include "AndroidRuntime.hpp"
+#include "AssetBuffer.hpp"
+#include "JSErrorText.hpp"
 #include "MappedFileBuffer.hpp"
 #include <NitroModules/InstallNitro.hpp>
 #include <NitroUILayout/InstallHermesBindings.hpp>
@@ -46,8 +48,23 @@ local_ref<AndroidRuntime::jhybriddata> AndroidRuntime::initHybrid(alias_ref<jhyb
 std::string AndroidRuntime::evaluateFileNative(const std::string& path, const std::string& sourceURL) {
   auto source = std::make_shared<MappedFileBuffer>(path);
   return _dispatcher->withJSEntry(*_runtime, [&] {
-    auto result = _runtime->evaluateJavaScript(source, sourceURL);
-    return result.toString(*_runtime).utf8(*_runtime);
+    try {
+      auto result = _runtime->evaluateJavaScript(source, sourceURL);
+      return result.toString(*_runtime).utf8(*_runtime);
+    } catch (const jsi::JSError& error) {
+      throw withStackAsText(*_runtime, error);
+    }
+  });
+}
+std::string AndroidRuntime::evaluateAssetNative(alias_ref<AssetManager> assets, const std::string& name) {
+  auto source = std::make_shared<AssetBuffer>(assets, name);
+  return _dispatcher->withJSEntry(*_runtime, [&] {
+    try {
+      auto result = _runtime->evaluateJavaScript(source, name);
+      return result.toString(*_runtime).utf8(*_runtime);
+    } catch (const jsi::JSError& error) {
+      throw withStackAsText(*_runtime, error);
+    }
   });
 }
 void AndroidRuntime::setActiveNative(bool active) {
@@ -59,6 +76,7 @@ void AndroidRuntime::handleMemoryPressureNative() {
 void AndroidRuntime::registerNatives() {
   registerHybrid({makeNativeMethod("initHybrid", AndroidRuntime::initHybrid),
                   makeNativeMethod("evaluateFileNative", AndroidRuntime::evaluateFileNative),
+                  makeNativeMethod("evaluateAssetNative", AndroidRuntime::evaluateAssetNative),
                   makeNativeMethod("setActiveNative", AndroidRuntime::setActiveNative),
                   makeNativeMethod("handleMemoryPressureNative", AndroidRuntime::handleMemoryPressureNative)});
 }

@@ -19,13 +19,15 @@ internal data class AnimationSnapshot(
 ) {
   fun apply(state: ViewState, end: AnimationSnapshot, fraction: Float) {
     val view = state.view
-    view.alpha = interpolate(alpha, end.alpha, fraction)
-    view.translationX = interpolate(x, end.x, fraction)
-    view.translationY = interpolate(y, end.y, fraction)
-    view.translationZ = interpolate(z, end.z, fraction)
-    view.scaleX = interpolate(scaleX, end.scaleX, fraction)
-    view.scaleY = interpolate(scaleY, end.scaleY, fraction)
-    view.rotation = interpolate(rotation, end.rotation, fraction)
+    // Write only what this animation changes. Another animation on the same view may be animating the rest, and
+    // writing their start values back here would undo it every frame.
+    if (alpha != end.alpha) view.alpha = interpolate(alpha, end.alpha, fraction)
+    if (x != end.x) view.translationX = interpolate(x, end.x, fraction)
+    if (y != end.y) view.translationY = interpolate(y, end.y, fraction)
+    if (z != end.z) view.translationZ = interpolate(z, end.z, fraction)
+    if (scaleX != end.scaleX) view.scaleX = interpolate(scaleX, end.scaleX, fraction)
+    if (scaleY != end.scaleY) view.scaleY = interpolate(scaleY, end.scaleY, fraction)
+    if (rotation != end.rotation) view.rotation = interpolate(rotation, end.rotation, fraction)
     if (frame != end.frame) {
       val density = state.density
       val x = interpolate(frame.x, end.frame.x, fraction)

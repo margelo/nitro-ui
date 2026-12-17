@@ -10,7 +10,7 @@ export default function BannersPage() {
   return (
     <SiteShell>
       <PlaygroundIntro title="Newsletter banners">
-        Seven 1200×600 banners made from the hero. Each one downloads as a PNG at full size.
+        Seven 1200×600 newsletter banners and two GitHub README banners made from the hero. Each one downloads as a PNG at full size.
       </PlaygroundIntro>
       <Banners />
     </SiteShell>
