@@ -157,10 +157,18 @@ private constructor(
     return true
   }
 
+  // Next and Previous can be separate keyboard controls rather than the field's own key. They move focus.
+  private fun navigates(actionId: Int): Boolean {
+    if (actionId != EditorInfo.IME_ACTION_NEXT && actionId != EditorInfo.IME_ACTION_PREVIOUS) return false
+    if (consumesReturn() == false) return true
+    val hint = enterKeyHint ?: return actionId == EditorInfo.IME_ACTION_PREVIOUS
+    return actionId != imeAction(hint)
+  }
+
   // With no hint or behavior set, Android shows Next when a focusable view follows. Let it move focus.
   private fun handleImeAction(actionId: Int): Boolean {
-    val navigates = actionId == EditorInfo.IME_ACTION_NEXT || actionId == EditorInfo.IME_ACTION_PREVIOUS
-    if (navigates && enterKeyHint == null && submitBehavior == null) {
+    if (navigates(actionId)) return false
+    if (actionId == EditorInfo.IME_ACTION_NEXT && enterKeyHint == null && submitBehavior == null) {
       emitSubmit()
       return false
     }

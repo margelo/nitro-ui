@@ -27,6 +27,7 @@ class TextInputSubmitTest {
   private val controller = Robolectric.buildActivity(FragmentActivity::class.java)
   private val activity = controller.get()
   private val submitted = mutableListOf<String>()
+  private lateinit var root: LinearLayout
   private lateinit var input: HybridTextInput
   private lateinit var editor: EditText
   private lateinit var previous: EditText
@@ -35,19 +36,24 @@ class TextInputSubmitTest {
   @Before fun mountInputs() {
     activity.setTheme(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
     controller.setup()
-    val root = LinearLayout(activity)
+    root = LinearLayout(activity)
     root.orientation = LinearLayout.VERTICAL
     activity.setContentView(root)
     AndroidHost.attach(activity) {}
     RuntimeResources.setActive(true)
 
-    input = HybridTextInput.create(multiline = true)
-    editor = input.nativeState.view as EditText
     previous = EditText(activity)
     next = EditText(activity)
     root.addView(previous)
-    root.addView(editor)
     root.addView(next)
+    mount(multiline = true)
+  }
+
+  private fun mount(multiline: Boolean) {
+    if (::editor.isInitialized) root.removeView(editor)
+    input = HybridTextInput.create(multiline)
+    editor = input.nativeState.view as EditText
+    root.addView(editor, 1)
     val size = MeasureSpec.makeMeasureSpec(900, MeasureSpec.EXACTLY)
     root.measure(size, size)
     root.layout(0, 0, 900, 900)
@@ -70,6 +76,14 @@ class TextInputSubmitTest {
 
   private fun connection(info: EditorInfo = EditorInfo()): InputConnection {
     return editor.onCreateInputConnection(info) ?: error("No input connection")
+  }
+
+  private fun composer(info: EditorInfo = EditorInfo()): InputConnection {
+    input.enterKeyHint = TextInputEnterKeyHint.SEND
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    input.setText("draft")
+    editor.setSelection(input.text.length)
+    return connection(info)
   }
 
   private fun startRejectedEdit(): InputConnection {
@@ -148,5 +162,127 @@ class TextInputSubmitTest {
     val restarted = connection()
     restarted.commitText("next", 1)
     assertEquals(listOf("next"), changes)
+  }
+
+  @Test fun previousMovesFocusWithoutSendingDraft() {
+    val info = EditorInfo()
+    val connection = composer(info)
+    val previousFlag = info.imeOptions and EditorInfo.IME_FLAG_NAVIGATE_PREVIOUS
+    assertEquals(EditorInfo.IME_FLAG_NAVIGATE_PREVIOUS, previousFlag)
+    connection.performEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
+    assertEquals(0, submitted.size)
+    assertTrue(previous.isFocused)
+  }
+
+  @Test fun nextDoesNotSubmitComposer() {
+    val connection = composer()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(0, submitted.size)
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun sendStillSubmitsComposer() {
+    val connection = composer()
+    connection.performEditorAction(EditorInfo.IME_ACTION_SEND)
+    assertEquals(listOf("draft"), submitted)
+    assertTrue(editor.isFocused)
+  }
+
+  @Test fun nextDoesNotSubmitDefaultMultilineField() {
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(0, submitted.size)
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun previousDoesNotSubmitDefaultMultilineField() {
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
+    assertEquals(0, submitted.size)
+    assertTrue(previous.isFocused)
+  }
+
+  @Test fun nextDoesNotSubmitExplicitNewlineField() {
+    input.submitBehavior = TextInputSubmitBehavior.NEWLINE
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(0, submitted.size)
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun nextKeyOfMultilineFieldWithSubmitBehaviorSubmits() {
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    input.setText("draft")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(listOf("draft"), submitted)
+  }
+
+  @Test fun nextSubmitsAndMovesFocusInDefaultSingleLineField() {
+    mount(multiline = false)
+    input.setText("query")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(listOf("query"), submitted)
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun previousDoesNotSubmitDefaultSingleLineField() {
+    mount(multiline = false)
+    input.setText("query")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
+    assertEquals(0, submitted.size)
+    assertTrue(previous.isFocused)
+  }
+
+  @Test fun previousDoesNotSubmitSingleLineFieldWithBehaviorOnly() {
+    mount(multiline = false)
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    input.setText("query")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
+    assertEquals(0, submitted.size)
+    assertTrue(previous.isFocused)
+  }
+
+  @Test fun nextKeyOfSingleLineFieldWithBehaviorOnlySubmits() {
+    mount(multiline = false)
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    input.setText("query")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(listOf("query"), submitted)
+  }
+
+  @Test fun previousKeyOfSingleLineFieldSubmits() {
+    mount(multiline = false)
+    input.enterKeyHint = TextInputEnterKeyHint.PREVIOUS
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    input.setText("query")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
+    assertEquals(listOf("query"), submitted)
+  }
+
+  @Test fun nextControlDoesNotSubmitSingleLineSendField() {
+    mount(multiline = false)
+    input.enterKeyHint = TextInputEnterKeyHint.SEND
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    input.setText("query")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(0, submitted.size)
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun nextKeyOfSingleLineNextFieldSubmits() {
+    mount(multiline = false)
+    input.enterKeyHint = TextInputEnterKeyHint.NEXT
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    input.setText("query")
+    val connection = connection()
+    connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertEquals(listOf("query"), submitted)
   }
 }
