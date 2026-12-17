@@ -9,11 +9,9 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroUICore/private/JHybridAnimationFrameSchedulerSpec.hpp>
 #include <NitroUICore/private/JCallback_void_double.hpp>
-#include <NitroUICore/private/JHybridAppStateSpec.hpp>
-#include <NitroUICore/private/JCallback_void.hpp>
-#include <NitroUICore/private/JCallback_void_AppStateStatus.hpp>
 #include <NitroUICore/private/JHybridPlatformSpec.hpp>
 #include <NitroUICore/private/JHybridTimersSpec.hpp>
+#include <NitroUICore/private/JCallback_void.hpp>
 #include <NitroUICore/HybridLoggerSpec.hpp>
 #include <NitroUICore/HybridNativeURLSpec.hpp>
 #include <NitroUICore/HybridNativeURLSearchParamsSpec.hpp>
@@ -23,14 +21,11 @@ namespace margelo::nitro::core {
   void registerAllNatives() {
     margelo::nitro::core::JHybridAnimationFrameSchedulerSpec::CxxPart::registerNatives();
     margelo::nitro::core::JCallback_void_double::registerNatives();
-    margelo::nitro::core::JHybridAppStateSpec::CxxPart::registerNatives();
-    margelo::nitro::core::JCallback_void::registerNatives();
-    margelo::nitro::core::JCallback_void_AppStateStatus::registerNatives();
     margelo::nitro::core::JHybridPlatformSpec::CxxPart::registerNatives();
     margelo::nitro::core::JHybridTimersSpec::CxxPart::registerNatives();
+    margelo::nitro::core::JCallback_void::registerNatives();
 
     HybridClassRegistry::registerHybridClass("core.AnimationFrameScheduler", JHybridAnimationFrameSchedulerSpec::Class::get());
-    HybridClassRegistry::registerHybridClass("core.AppState", JHybridAppStateSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Logger", HybridLoggerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.NativeURL", HybridNativeURLSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.NativeURLSearchParams", HybridNativeURLSearchParamsSpec::Class::get());

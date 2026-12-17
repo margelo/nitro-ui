@@ -30,9 +30,6 @@
 #include <NitroUICore/private/HybridAnimationFrameSchedulerSpec_cxx-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
-#include <NitroUICore/private/HybridAppStateSpec_cxx-Swift.hpp>
-#include <NitroUICore/private/AppStateStatus-Swift.hpp>
-#include <NitroUICore/private/ListenerSubscription-Swift.hpp>
 #include <NitroUICore/private/HybridLoggerSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>

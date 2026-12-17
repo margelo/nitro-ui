@@ -22,7 +22,6 @@
     "---App development---",
     "native-modules",
     "runtime",
-    "app-state",
     "networking",
     "storage",
     "environment-variables",
