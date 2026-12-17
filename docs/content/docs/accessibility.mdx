@@ -55,6 +55,23 @@ The roles use the web's ARIA names: `alert`, `button`, `checkbox`, `combobox`, `
 
 On iOS each role maps to traits, and a role replaces the view's own traits, such as a label's static text trait. On Android a role reports the matching widget class, such as `Button` or `CheckBox`. `heading` marks the node as a heading, and `link` and `tab` set its role description. An `alert` is also an assertive live region on Android, so TalkBack announces its changes. Other roles without a matching widget, such as `menu` or `toolbar`, don't change the node on Android.
 
+## Report state
+
+The state props tell the screen reader what a view is doing: `aria-disabled`, `aria-selected`, `aria-checked` (`true`, `false` or `'mixed'`), `aria-expanded` and `aria-busy`. Pair them with a role, such as `checkbox` with `aria-checked`.
+
+```tsx
+<View
+  accessible
+  role="checkbox"
+  aria-checked={done}
+  gestureRecognizers={[toggleTap]}
+>
+  <Text>Water the plants</Text>
+</View>
+```
+
+`aria-disabled` only changes what the screen reader says. It doesn't block touches.
+
 ## Props
 
 | Prop | Type | iOS | Android |
@@ -63,3 +80,4 @@ On iOS each role maps to traits, and a role replaces the view's own traits, such
 | `aria-label` | `string` | `accessibilityLabel` | `contentDescription` |
 | `accessibilityHint` | `string` | `accessibilityHint` | Node hint text |
 | `role` | `Role` | `accessibilityTraits` | Node class name, heading, or role description |
+| `aria-disabled`, `aria-selected`, `aria-checked`, `aria-expanded`, `aria-busy` | `boolean`, or `'mixed'` for `aria-checked` | Traits, value, and expanded status on iOS 18 | Node enabled, selected, checked, expand actions, state description |

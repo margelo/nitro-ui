@@ -125,6 +125,36 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var role: AccessibilityRole?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaDisabled: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaSelected: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaChecked: AccessibilityCheckedState?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaExpanded: Boolean?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaBusy: Boolean
+
   // Methods
   @DoNotStrip
   @Keep

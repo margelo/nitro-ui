@@ -48,6 +48,8 @@ namespace NitroUIRenderer { class Point3D; }
 namespace swift { class String; }
 // Forward declaration of `AccessibilityRole` to properly resolve imports.
 namespace NitroUIRenderer { class AccessibilityRole; }
+// Forward declaration of `AccessibilityCheckedState` to properly resolve imports.
+namespace NitroUIRenderer { class AccessibilityCheckedState; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace NitroUIRenderer { class Frame; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.

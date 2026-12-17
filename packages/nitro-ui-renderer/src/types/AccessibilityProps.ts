@@ -19,4 +19,14 @@ export type AccessibilityProps = {
   accessibilityHint?: string
   /** Tells screen readers what kind of element this view is, such as a button or a heading. */
   role?: Role
+  /** Screen readers read the view as disabled. It doesn't block touches. */
+  'aria-disabled'?: boolean
+  /** Screen readers read the view as selected, such as the current tab. */
+  'aria-selected'?: boolean
+  /** Whether a checkbox, switch or toggle button is on. `'mixed'` is partly on. */
+  'aria-checked'?: boolean | 'mixed'
+  /** Whether a disclosure is expanded. Leave it unset for a view that can't expand. */
+  'aria-expanded'?: boolean
+  /** Screen readers read the view as busy, such as while it loads. */
+  'aria-busy'?: boolean
 }

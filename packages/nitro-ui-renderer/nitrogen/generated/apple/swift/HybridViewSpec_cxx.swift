@@ -264,6 +264,51 @@ open class HybridViewSpec_cxx {
     __implementation.role = role
   }
 
+  public final func getAriaDisabled() -> Bool {
+    let value = __implementation.ariaDisabled
+    return value
+  }
+
+  public final func setAriaDisabled(ariaDisabled: Bool) -> Void {
+    __implementation.ariaDisabled = ariaDisabled
+  }
+
+  public final func getAriaSelected() -> Bool {
+    let value = __implementation.ariaSelected
+    return value
+  }
+
+  public final func setAriaSelected(ariaSelected: Bool) -> Void {
+    __implementation.ariaSelected = ariaSelected
+  }
+
+  public final func getAriaChecked() -> AccessibilityCheckedState? {
+    let value = __implementation.ariaChecked
+    return value
+  }
+
+  public final func setAriaChecked(ariaChecked: AccessibilityCheckedState?) -> Void {
+    __implementation.ariaChecked = ariaChecked
+  }
+
+  public final func getAriaExpanded() -> Bool? {
+    let value = __implementation.ariaExpanded
+    return value
+  }
+
+  public final func setAriaExpanded(ariaExpanded: Bool?) -> Void {
+    __implementation.ariaExpanded = ariaExpanded
+  }
+
+  public final func getAriaBusy() -> Bool {
+    let value = __implementation.ariaBusy
+    return value
+  }
+
+  public final func setAriaBusy(ariaBusy: Bool) -> Void {
+    __implementation.ariaBusy = ariaBusy
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

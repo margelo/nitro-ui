@@ -30,7 +30,9 @@ export function TypographyScreen() {
         <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
         <Text
           gestureRecognizers={fontToggle}
-          role="button"
+          role="switch"
+          aria-label="Abel font"
+          aria-checked={customFont}
           color="#2f7cf6"
           layout={{ paddingVertical: 10 }}
         >
@@ -57,6 +59,7 @@ export function TypographyScreen() {
         <Text
           gestureRecognizers={linesToggle}
           role="button"
+          aria-expanded={expanded}
           color="#2f7cf6"
           layout={{ paddingVertical: 10 }}
         >

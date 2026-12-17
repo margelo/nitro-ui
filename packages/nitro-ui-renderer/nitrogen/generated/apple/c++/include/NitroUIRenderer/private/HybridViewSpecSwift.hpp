@@ -86,6 +86,16 @@ namespace margelo::nitro::renderer {
     void setAccessibilityHint(const swift::Optional<swift::String>& accessibilityHint);
     swift::Optional<::NitroUIRenderer::AccessibilityRole> getRole();
     void setRole(const swift::Optional<::NitroUIRenderer::AccessibilityRole>& role);
+    bool getAriaDisabled();
+    void setAriaDisabled(bool ariaDisabled);
+    bool getAriaSelected();
+    void setAriaSelected(bool ariaSelected);
+    swift::Optional<::NitroUIRenderer::AccessibilityCheckedState> getAriaChecked();
+    void setAriaChecked(const swift::Optional<::NitroUIRenderer::AccessibilityCheckedState>& ariaChecked);
+    swift::Optional<bool> getAriaExpanded();
+    void setAriaExpanded(const swift::Optional<bool>& ariaExpanded);
+    bool getAriaBusy();
+    void setAriaBusy(bool ariaBusy);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
     void setHidden(bool hidden);
