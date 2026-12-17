@@ -89,13 +89,15 @@ export class OTAClient {
     this.config = config
   }
 
-  getState(): NativeOTAState {
-    return this.native().getState()
+  getState(): NativeOTAState | undefined {
+    const native = this.native()
+    return native.getState()
   }
 
   confirmReady(): boolean {
     const native = this.native()
     const state = native.getState()
+    if (state === undefined) return false
     const confirmed = native.confirmLaunchReady()
     if (confirmed && state.runningReleaseId.length > 0) {
       this.emit({ type: 'confirmed', releaseId: state.runningReleaseId })
@@ -126,10 +128,11 @@ export class OTAClient {
   async checkForUpdate(): Promise<UpdatePlan> {
     const cfg = this.requireConfig()
     const native = this.native()
-    const state = native.getState()
-    const channel = resolveChannel(cfg, state)
-    this.emit({ type: 'check_start', driver: cfg.driver.name, channel: channel })
     try {
+      const state = native.getState()
+      if (state === undefined) return { kind: 'noop' }
+      const channel = resolveChannel(cfg, state)
+      this.emit({ type: 'check_start', driver: cfg.driver.name, channel: channel })
       const plan = await cfg.driver.checkForUpdate({
         state: state,
         platform: cfg.platform,
@@ -181,15 +184,16 @@ export class OTAClient {
 
   private async downloadAndStageExclusive(plan: UpdatePlan): Promise<OTAInstallResult> {
     const cfg = this.requireConfig()
+    if (plan.kind === 'noop') {
+      return { applied: false, kind: 'noop', usedPatch: false, downloadedBytes: 0, reusedAssets: 0 }
+    }
+
     const native = this.native()
     const fetchFn = cfg.fetchImpl ?? fetch
     const allowInsecureHttp = cfg.allowInsecureHttp === true
     const state = native.getState()
+    if (state === undefined) throw new Error('Cannot stage an update without an OTA binary identity.')
     const channel = resolveChannel(cfg, state)
-
-    if (plan.kind === 'noop') {
-      return { applied: false, kind: 'noop', usedPatch: false, downloadedBytes: 0, reusedAssets: 0 }
-    }
 
     if (plan.kind === 'rollback') {
       if (plan.target === 'embedded') {

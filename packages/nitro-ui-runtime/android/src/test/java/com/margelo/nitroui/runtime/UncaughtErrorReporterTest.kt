@@ -33,6 +33,23 @@ class UncaughtErrorReporterTest {
     assertEquals(listOf(failure, missing), ShadowGlobalErrorHandler.errors)
   }
 
+  @Test fun aThrowingObserverDoesNotInterruptDispatchOrHideTheOriginalFailure() {
+    val failure = IllegalStateException("frame failed")
+    UncaughtErrorReporter.observer = { _, _ -> error("observer failed") }
+    UncaughtErrorReporter.report(ErrorSource.ANIMATION_FRAME, failure)
+    UncaughtErrorReporter.onNativeError("JSCallback", "native report")
+    assertEquals(listOf(failure), ShadowGlobalErrorHandler.errors)
+  }
+
+  @Test fun kotlinReportsUseTheSameSourceNamesAsNativeReports() {
+    val sources = mutableListOf<String>()
+    UncaughtErrorReporter.observer = { source, _ -> sources.add(source) }
+    val failure = IllegalStateException("callback failed")
+    for (source in ErrorSource.entries) UncaughtErrorReporter.report(source, failure)
+    val expected = listOf("JSCallback", "NativeCallback", "Microtask", "Timer", "AnimationFrame", "UICallback")
+    assertEquals(expected, sources)
+  }
+
   @Test fun nativeEntryPointHasAStableStaticNameAndAcceptsWorkerThreadReports() {
     val type = UncaughtErrorReporter::class.java
     val method = type.getMethod("onNativeError", String::class.java, String::class.java)

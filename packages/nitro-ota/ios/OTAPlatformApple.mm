@@ -143,6 +143,10 @@ NitroOTABootResult NitroOTA_ResolveBootRelease(bool countAttempt) {
   }
 }
 
+void NitroOTA_WillBootEmbedded(void) {
+  margelo::nitro::ota::sharedOTAStore().willBootEmbedded();
+}
+
 bool NitroOTA_NotifyForegroundLaunch(const char* releaseId) {
   if (releaseId == nullptr) return false;
   try {

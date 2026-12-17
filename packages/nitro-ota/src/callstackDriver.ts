@@ -181,7 +181,11 @@ export class CallstackOTADriver implements UpdateDriver {
     }
 
     const base = this.config.catalogBaseUrl.replace(/\/+$/, '')
-    const url = `${base}/${encodeURIComponent(this.config.projectId)}/${platform}/${encodeURIComponent(channel)}/${encodeURIComponent(state.fingerprint)}/catalog.json`
+    const project = encodeURIComponent(this.config.projectId)
+    const channelName = encodeURIComponent(channel)
+    const fingerprint = encodeURIComponent(state.fingerprint)
+    const scopeKey = `${project}/${platform}/${channelName}/${fingerprint}`
+    const url = `${base}/${scopeKey}/catalog.json`
     assertAllowedUrl(url, allowInsecureHttp)
     const catalogOrigin = extractOrigin(url)
 
@@ -248,7 +252,6 @@ export class CallstackOTADriver implements UpdateDriver {
       throw new Error(`Signed OTA catalog HBC version (${payload.hbcVersion}) does not match runtime (${state.hbcVersion}).`)
     }
 
-    const scopeKey = `${channel}:${state.fingerprint}`
     const lastSeenForScope = native.getLastSeenCatalogVersion(scopeKey)
     if (payload.catalogVersion < lastSeenForScope) {
       throw new Error(

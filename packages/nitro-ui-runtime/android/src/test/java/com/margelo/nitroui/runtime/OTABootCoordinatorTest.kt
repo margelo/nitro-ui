@@ -100,6 +100,8 @@ class OTABootCoordinatorTest {
     val secondary = OTABundleDescriptor("/ota/r1.hbc", "app:///main.hbc", isOTA = true)
     val failures = mutableListOf<OTABundleDescriptor>()
     var cleanups = 0
+    var embeddedSelections = 0
+    val reported = mutableListOf<String>()
 
     OTABootCoordinator.provider =
       object : OTABundleProvider {
@@ -108,6 +110,14 @@ class OTABootCoordinatorTest {
         override fun handleLaunchFailure(bundle: OTABundleDescriptor, error: Throwable): OTABundleDescriptor? {
           failures.add(bundle)
           return if (bundle == primary) secondary else primary
+        }
+
+        override fun willBootEmbedded() {
+          embeddedSelections++
+        }
+
+        override fun reportUncaughtError(source: String, message: String) {
+          reported.add(message)
         }
       }
 
@@ -119,15 +129,44 @@ class OTABootCoordinatorTest {
         cleanupFailedAttempt = { cleanups += 1 },
       ) { descriptor ->
         attempted.add(descriptor)
-        if (descriptor.isOTA) throw RuntimeException("failed ${descriptor.filePath}")
+        if (descriptor.isOTA) {
+          UncaughtErrorReporter.onNativeError("JSCallback", "failed OTA")
+          throw RuntimeException("failed ${descriptor.filePath}")
+        }
+        assertEquals(1, embeddedSelections)
+        UncaughtErrorReporter.onNativeError("JSCallback", "embedded")
         "embedded-ok"
       }
 
+    val main = Looper.getMainLooper()
+    shadowOf(main).idle()
+    assertEquals(listOf("embedded"), reported)
     assertFalse(bundle.isOTA)
     assertEquals("embedded-ok", result)
     assertEquals(listOf(primary, secondary), failures)
     assertEquals(3, attempted.size)
     assertEquals(2, cleanups)
+  }
+
+  @Test
+  fun discardingTheSameFailedDescriptorClearsTheReleaseBeforeEmbeddedBoot() {
+    val primary = OTABundleDescriptor("/ota/r2.hbc", "app:///main.hbc", isOTA = true)
+    var embeddedSelections = 0
+    OTABootCoordinator.provider = object : OTABundleProvider {
+      override fun resolveBundle(embeddedAssetName: String) = primary
+      override fun handleLaunchFailure(bundle: OTABundleDescriptor, error: Throwable) = primary
+
+      override fun willBootEmbedded() {
+        embeddedSelections++
+      }
+    }
+
+    val (bundle, _) = OTABootCoordinator.bootWithFallback("main.js", isDebug = false, cleanupFailedAttempt = {}) {
+      if (it.isOTA) throw IllegalStateException("corrupt r2")
+      assertEquals(1, embeddedSelections)
+    }
+    assertFalse(bundle.isOTA)
+    assertEquals(1, embeddedSelections)
   }
 
   @Test
@@ -161,6 +200,30 @@ class OTABootCoordinatorTest {
   }
 
   @Test
+  fun reloadWithTheSameProviderDropsErrorsFromThePreviousBootAndItsTeardown() {
+    val reported = mutableListOf<String>()
+    OTABootCoordinator.provider = object : OTABundleProvider {
+      override fun resolveBundle(embeddedAssetName: String): OTABundleDescriptor? = null
+      override fun reportUncaughtError(source: String, message: String) {
+        reported.add(message)
+      }
+    }
+
+    fun boot(message: String) {
+      OTABootCoordinator.bootWithFallback("main.js", isDebug = false, cleanupFailedAttempt = {}) {
+        UncaughtErrorReporter.onNativeError("JSCallback", message)
+      }
+    }
+
+    boot("previous")
+    UncaughtErrorReporter.onNativeError("UICallback", "teardown")
+    boot("current")
+    val main = Looper.getMainLooper()
+    shadowOf(main).idle()
+    assertEquals(listOf("current"), reported)
+  }
+
+  @Test
   fun onlyUncaughtErrorsReachTheProviderOnTheMainLooper() {
     val reported = mutableListOf<Pair<String, String>>()
     OTABootCoordinator.provider =
@@ -181,6 +244,6 @@ class OTABootCoordinatorTest {
     assertTrue(reported.isEmpty())
     shadowOf(Looper.getMainLooper()).idle()
 
-    assertEquals(listOf("ReactRenderer" to "boom", "UI_CALLBACK" to "ui boom"), reported)
+    assertEquals(listOf("ReactRenderer" to "boom", "UICallback" to "ui boom"), reported)
   }
 }

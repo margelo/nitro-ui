@@ -63,6 +63,6 @@ export function registerWorkloads(nonce: string) {
     if (!result.applied || result.usedPatch !== usePatch || result.downloadedBytes !== expectedBytes) {
       throw new Error('The transfer did not use the requested OTA download path')
     }
-    if (state.stagedReleaseId !== nonce || !OTANative.hasObject(target)) throw new Error('Missing staged launch asset')
+    if (state?.stagedReleaseId !== nonce || !OTANative.hasObject(target)) throw new Error('Missing staged launch asset')
   })
 }

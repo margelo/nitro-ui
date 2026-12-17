@@ -1,12 +1,12 @@
 import { expect, mock, test } from 'bun:test'
-import { act } from 'react'
+import { act, useEffect } from 'react'
 import type { EdgeInsets } from '../../nitro-ui-renderer/src/specs/EdgeInsets'
 import type { ListenerSubscription } from '../../nitro-ui-renderer/src/specs/ListenerSubscription'
 import type { Size } from '../../nitro-ui-renderer/src/specs/Size'
 import type { ModifierKey, ViewController } from '../../nitro-ui-renderer/src/specs/ViewController.nitro'
 import { FakeView } from '../../nitro-ui-renderer/test/listHarness'
 import type { NativeOTAState } from '../src/specs/OTANative.nitro'
-import type { OTANativeBridge, UpdateDriver, UpdatePlan } from '../src/types'
+import type { OTANativeBridge, OTATelemetryEvent, UpdateDriver, UpdatePlan } from '../src/types'
 
 if (!('__DEV__' in globalThis)) {
   Object.defineProperty(globalThis, '__DEV__', { value: true, configurable: true })
@@ -153,4 +153,92 @@ test('useOTA({ checkOnMount: true }) checks exactly once on mount and defaults a
     expect(confirmFn?.()).toBe(true)
   })
   expect(stub.confirmCalls()).toBe(1)
+})
+
+test('the documented root effect is safe in builds without an OTA identity', async () => {
+  const stub = makeStubBridge()
+  stub.bridge.getState = () => undefined
+  const client = new OTAClient()
+  const check = mock(async (): Promise<UpdatePlan> => ({ kind: 'noop' }))
+  client.configure({
+    driver: { name: 'stub', checkForUpdate: check },
+    platform: 'android',
+    nativeBridge: stub.bridge,
+  })
+
+  let confirmed: boolean | undefined
+  let latestStatus = ''
+  function Harness() {
+    const { status, confirmReady } = useOTA({ client: client, checkOnMount: true })
+    latestStatus = status
+    useEffect(() => {
+      confirmed = confirmReady()
+    }, [confirmReady])
+    return null
+  }
+
+  const controller = new StubViewController()
+  await act(async () => {
+    renderRoot(<Harness />, controller)
+  })
+  expect(confirmed).toBe(false)
+  expect(latestStatus).toBe('up-to-date')
+  expect(check).not.toHaveBeenCalled()
+  const confirmations = stub.confirmCalls()
+  expect(confirmations).toBe(0)
+  const plan = await client.checkForUpdate()
+  expect(plan).toEqual({ kind: 'noop' })
+  const result = await client.downloadAndStage(plan)
+  expect(result.applied).toBe(false)
+})
+
+test('a noop check keeps a staged update ready until it is cleared', async () => {
+  const stub = makeStubBridge()
+  const state = stub.bridge.getState()
+  if (state === undefined) throw new Error('Missing fixture state')
+  state.stagedReleaseId = 'rel_2'
+  stub.bridge.getState = () => state
+  const client = new OTAClient()
+  client.configure({
+    driver: { name: 'stub', checkForUpdate: async () => ({ kind: 'noop' }) },
+    platform: 'ios',
+    nativeBridge: stub.bridge,
+  })
+  let latestStatus = ''
+  let check: (() => Promise<UpdatePlan | undefined>) | undefined
+  function Harness() {
+    const ota = useOTA({ client: client, checkOnMount: true })
+    latestStatus = ota.status
+    check = ota.checkForUpdate
+    return null
+  }
+
+  const controller = new StubViewController()
+  await act(async () => {
+    renderRoot(<Harness />, controller)
+  })
+  expect(latestStatus).toBe('ready')
+  state.stagedReleaseId = ''
+  await act(async () => {
+    await check?.()
+  })
+  expect(latestStatus).toBe('up-to-date')
+})
+
+test('state lookup failures emit check errors before channel selection', async () => {
+  const stub = makeStubBridge()
+  stub.bridge.getState = () => {
+    throw new Error('Cannot read OTA storage')
+  }
+  const events: OTATelemetryEvent[] = []
+  const client = new OTAClient()
+  client.configure({
+    driver: { name: 'stub', checkForUpdate: async () => ({ kind: 'noop' }) },
+    nativeBridge: stub.bridge,
+    platform: 'ios',
+    onEvent: (event) => events.push(event),
+  })
+  const check = client.checkForUpdate()
+  await expect(check).rejects.toThrow('Cannot read OTA storage')
+  expect(events).toEqual([{ type: 'error', phase: 'check', message: 'Cannot read OTA storage' }])
 })
