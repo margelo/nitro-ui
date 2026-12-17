@@ -6,6 +6,7 @@ let package = Package(
     name: "NitroUIRuntime",
     platforms: [.iOS(.v16)],
     products: [
+        .library(name: "NitroBundleStorage", targets: ["NitroBundleStorage"]),
         .library(name: "NitroUIRuntime", targets: ["NitroUIRuntime"]),
     ],
     dependencies: [
@@ -18,6 +19,7 @@ let package = Package(
         .package(path: "../nitro-ui-navigation"),
     ],
     targets: [
+        .target(name: "NitroBundleStorage"),
         .target(
             name: "NitroUIRuntimeCxx",
             dependencies: [
