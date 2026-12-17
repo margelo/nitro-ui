@@ -1,5 +1,4 @@
 internal import NitroModules
-internal import NitroModulesCxx
 internal import NitroUIErrorReporting
 internal import NitroUIRenderer
 internal import UIKit
@@ -204,7 +203,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
         guard let self, self.isTabBarIcon(loader) else { return }
         item.image = image.uiImage
       } catch {
-        UncaughtErrorReporter.report(.uiCallback, error)
+        UncaughtErrorReporter.reportAssetFailure(error)
       }
     }
   }

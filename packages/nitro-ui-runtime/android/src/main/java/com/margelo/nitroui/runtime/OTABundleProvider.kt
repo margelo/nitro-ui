@@ -3,6 +3,7 @@ package com.margelo.nitroui.runtime
 import android.os.Handler
 import android.os.Looper
 import com.margelo.nitro.core.UncaughtErrorReporter
+import java.util.concurrent.atomic.AtomicLong
 
 /** Describes a local JavaScript or Hermes bytecode bundle selected for startup. */
 data class OTABundleDescriptor(
@@ -25,6 +26,9 @@ interface OTABundleProvider {
    */
   fun handleLaunchFailure(bundle: OTABundleDescriptor, error: Throwable): OTABundleDescriptor? = null
 
+  /** Clear any pending release and its assets before the host recovers to the embedded bundle. */
+  fun willBootEmbedded() {}
+
   /** Called once per runtime boot when the host Activity is in the foreground. */
   fun notifyForegroundLaunch(bundle: OTABundleDescriptor) {}
 
@@ -35,10 +39,12 @@ interface OTABundleProvider {
 /** Coordinates bundle selection, bounded same-launch fallback, and error forwarding on Android. */
 internal object OTABootCoordinator {
   private val mainHandler = Handler(Looper.getMainLooper())
+  private val bootGeneration = AtomicLong()
 
   @Volatile
   var provider: OTABundleProvider? = null
     set(value) {
+      bootGeneration.incrementAndGet()
       field = value
       UncaughtErrorReporter.observer = if (value != null) ::reportUncaughtError else null
     }
@@ -62,32 +68,42 @@ internal object OTABootCoordinator {
     cleanupFailedAttempt: () -> Unit,
     attemptBoot: (OTABundleDescriptor) -> T,
   ): Pair<OTABundleDescriptor, T> {
+    fun boot(bundle: OTABundleDescriptor): Pair<OTABundleDescriptor, T> {
+      // The provider can be the same singleton across reloads and failed boots.
+      bootGeneration.incrementAndGet()
+      val result = attemptBoot(bundle)
+      return bundle to result
+    }
+
     val currentProvider = provider
     val embedded = embeddedDescriptor(embeddedAssetName, isDebug)
     val selected = currentProvider?.resolveBundle(embeddedAssetName) ?: embedded
 
     try {
-      return selected to attemptBoot(selected)
+      return boot(selected)
     } catch (error: Throwable) {
       if (!selected.isOTA) throw error
       cleanupFailedAttempt()
       val candidate = currentProvider?.handleLaunchFailure(selected, error)
       if (candidate != null && candidate.isOTA && candidate != selected) {
         try {
-          return candidate to attemptBoot(candidate)
+          return boot(candidate)
         } catch (fallbackError: Throwable) {
           cleanupFailedAttempt()
           currentProvider?.handleLaunchFailure(candidate, fallbackError)
         }
       }
-      return embedded to attemptBoot(embedded)
+      currentProvider?.willBootEmbedded()
+      return boot(embedded)
     }
   }
 
   private fun reportUncaughtError(source: String, message: String) {
+    val generation = bootGeneration.get()
     val current = provider ?: return
     mainHandler.post {
-      if (provider === current) current.reportUncaughtError(source, message)
+      if (generation != bootGeneration.get() || provider !== current) return@post
+      current.reportUncaughtError(source, message)
     }
   }
 }
