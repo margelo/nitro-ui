@@ -246,6 +246,22 @@ async function syncFonts(path: string, fonts: string[]): Promise<void> {
   if (updated !== plist) await writeFile(path, updated)
 }
 
+/** Lets the app start Live Activities, when it declares any. */
+export async function prepareLiveActivities(root: string, config: AppConfig, hasActivities: boolean): Promise<void> {
+  if (hasActivities === false) return
+  for (const path of await infoPlistPaths(root, config, 'NSSupportsLiveActivities to the app')) await addLiveActivitySupport(path)
+}
+
+async function addLiveActivitySupport(path: string): Promise<void> {
+  const plist = await readOptionalFile(path)
+  if (plist === undefined) return
+  // Only the app declares support. A project that sets the key keeps its value.
+  if (plist.includes('<key>NSExtension</key>') || plist.includes('<key>NSSupportsLiveActivities</key>')) return
+  const end = plist.lastIndexOf('</dict>')
+  if (end === -1) throw new Error(`${path} has no top-level <dict>.`)
+  await writeFile(path, `${plist.slice(0, end)}\t<key>NSSupportsLiveActivities</key>\n\t<true/>\n${plist.slice(end)}`)
+}
+
 /** Lists the fonts from app.json in the widget extension's Info.plist, so `fontFamily` finds them. */
 export async function prepareWidgetFonts(root: string, config: AppConfig): Promise<void> {
   const entry = config.fonts.length === 0 ? undefined : "the fonts to the widget extension's UIAppFonts"

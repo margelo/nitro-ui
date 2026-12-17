@@ -17,9 +17,9 @@ namespace margelo::nitro {
   ::NitroWidgets::WidgetReloadPolicy JSIConverter<::NitroWidgets::WidgetReloadPolicy>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("atEnd"): return ::NitroWidgets::WidgetReloadPolicy::fromRawValue(0);
-      case hashString("never"): return ::NitroWidgets::WidgetReloadPolicy::fromRawValue(1);
-      case hashString("after"): return ::NitroWidgets::WidgetReloadPolicy::fromRawValue(2);
+      case hashString("after"): return ::NitroWidgets::WidgetReloadPolicy::fromRawValue(0);
+      case hashString("atEnd"): return ::NitroWidgets::WidgetReloadPolicy::fromRawValue(1);
+      case hashString("never"): return ::NitroWidgets::WidgetReloadPolicy::fromRawValue(2);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum WidgetReloadPolicy - invalid value!");
     }
@@ -27,9 +27,9 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<::NitroWidgets::WidgetReloadPolicy>::toJSI(jsi::Runtime& runtime, const ::NitroWidgets::WidgetReloadPolicy& value) {
     switch (value.getRawValue()) {
-      case 0: return createJSIString<"atEnd">(runtime);
-      case 1: return createJSIString<"never">(runtime);
-      case 2: return createJSIString<"after">(runtime);
+      case 0: return createJSIString<"after">(runtime);
+      case 1: return createJSIString<"atEnd">(runtime);
+      case 2: return createJSIString<"never">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert WidgetReloadPolicy to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -39,9 +39,9 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
+      case hashString("after"): return true;
       case hashString("atEnd"): return true;
       case hashString("never"): return true;
-      case hashString("after"): return true;
       default: return false;
     }
   }

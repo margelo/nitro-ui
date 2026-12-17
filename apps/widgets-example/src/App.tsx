@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Linking } from 'nitro-links'
 import { TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
-import { Widgets } from 'nitro-ui-widgets'
+import { LiveActivities, Widgets } from 'nitro-ui-widgets'
 import { focuses, nextFocus, storedFocus } from '../widgets/focus'
 
 const defaultFocus = focuses[0] ?? 'Ship widgets'
@@ -21,6 +21,33 @@ export function App() {
     gesture.onTap = () => setFocus(nextFocus())
     return [gesture]
   }, [])
+  // Starts a 25 minute focus session as a Live Activity, or ends the running one.
+  const [session, setSession] = useState<string | undefined>(() => LiveActivities.list().find((activity) => activity.kind === 'focus' && activity.status === 'active')?.id)
+  const sessionRef = useRef(session)
+  sessionRef.current = session
+  const toggleSession = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => {
+      const id = sessionRef.current
+      if (id !== undefined) {
+        void LiveActivities.end(id, { dismissal: 'immediate' })
+        setSession(undefined)
+        return
+      }
+      const now = Date.now()
+      const end = now + 25 * 60_000
+      setSession(LiveActivities.start('focus', { task: storedFocus() ?? focuses[0] }, { start: now, end: end, paused: false }, { staleDate: new Date(end) }))
+    }
+    return [gesture]
+  }, [])
+  // The user can end the session from the Lock Screen.
+  useEffect(
+    () =>
+      LiveActivities.addStatusListener((id, status) => {
+        if (status === 'ended' || status === 'dismissed') setSession((current) => (current === id ? undefined : current))
+      }),
+    [],
+  )
   const reload = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
@@ -50,6 +77,9 @@ export function App() {
       </View>
       <View style={{ cornerRadius: 22, background: 'rgba(120, 120, 128, 0.16)' }} layout={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 20 }} gestureRecognizers={changeFocus}>
         <Text color={foreground}>Focus: {focus}</Text>
+      </View>
+      <View style={{ cornerRadius: 22, background: 'rgba(120, 120, 128, 0.16)' }} layout={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 20 }} gestureRecognizers={toggleSession}>
+        <Text color={foreground}>{session === undefined ? 'Start a focus session' : 'End the focus session'}</Text>
       </View>
       <Text color={0x666666ff} layout={{ marginTop: 12 }}>
         {status}

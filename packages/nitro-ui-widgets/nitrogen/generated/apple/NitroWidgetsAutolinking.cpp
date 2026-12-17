@@ -8,6 +8,8 @@
 #include <NitroWidgets/NitroWidgetsAutolinking.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 
+#include <NitroWidgets/private/HybridLiveActivityProviderSpecSwift.hpp>
+#include <NitroWidgets/private/HybridLiveActivitiesSpecSwift.hpp>
 #include <NitroWidgets/private/HybridWidgetProviderSpecSwift.hpp>
 #include <NitroWidgets/private/HybridWidgetsSpecSwift.hpp>
 
@@ -16,6 +18,8 @@ namespace margelo::nitro::widgets {
     using namespace margelo::nitro;
     using namespace margelo::nitro::widgets;
 
+    HybridClassRegistry::registerHybridClass("widgets.LiveActivityProvider", HybridLiveActivityProviderSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("widgets.LiveActivities", HybridLiveActivitiesSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("widgets.WidgetProvider", HybridWidgetProviderSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("widgets.Widgets", HybridWidgetsSpecSwift::Class::get());
   }

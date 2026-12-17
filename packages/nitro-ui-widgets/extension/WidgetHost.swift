@@ -1,5 +1,5 @@
 import Foundation
-internal import NitroUIRuntimeCore
+public import NitroUIRuntimeCore
 internal import NitroWidgets
 import os
 
@@ -43,6 +43,10 @@ final class WidgetHost {
     if critical && activeCalls == 0 {
       // Providers hold JavaScript callbacks, so they go with the runtime.
       WidgetProviders.removeAll()
+      LiveActivityProviders.removeAll()
+      if #available(iOS 16.2, *) {
+        LiveActivityRenderer.cache.removeAll()
+      }
       self.runtime = nil
       widgetLogger.notice("Unloaded the widget runtime under critical memory pressure.")
       return
@@ -83,6 +87,14 @@ final class WidgetHost {
 }
 
 let widgetLogger = Logger(subsystem: "com.margelo.nitro-ui.widgets", category: "host")
+
+/// Configures the extension's shared widget host from generated bundle startup code.
+public enum NitroWidgetHost {
+  @MainActor
+  public static func configure(modules: [RuntimeModule]) {
+    WidgetHost.shared.configure(modules: modules)
+  }
+}
 
 #if NITRO_DEBUG
 /// The process's physical footprint, which the system compares with the extension's memory limit.

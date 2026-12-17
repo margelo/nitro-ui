@@ -5,13 +5,13 @@ import { readEnvFiles } from 'nitro-ui-bundler/env'
 import { writeEnvTypes } from './env'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
-import { prepareAppGroup, prepareURLScheme, prepareWidgetFonts } from './iosWidgetsProject'
+import { prepareAppGroup, prepareLiveActivities, prepareURLScheme, prepareWidgetFonts } from './iosWidgetsProject'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
-import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
+import { findActivityFiles, findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
 import { writeXcodeSettings } from './xcodeSettings'
 
 /** Prepares the native projects. `envFile` is the file `--env-file` selected, or undefined for the app root's `.env` files. */
@@ -42,20 +42,22 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     await linkSwiftPackage(linkedProvider, provider, true)
     await linkIOSModules(root, iosModules)
     const widgetFiles = await findWidgetFiles(root, config.widgets)
+    const activityFiles = await findActivityFiles(root, config.widgets)
     const declarations = await readWidgetDeclarations(widgetFiles)
     let widgets: AppWidgets | undefined
-    if (declarations.length === 0) {
+    if (declarations.length === 0 && activityFiles.length === 0) {
       widgets = undefined
     } else {
       if (iosModules.some((module) => module.name === 'NitroWidgets') === false) {
-        throw new Error('The app has *.widget.tsx files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
+        throw new Error('The app has *.widget.tsx or *.activity.tsx files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
       }
-      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, modules: iosModules, envFile: envFile })
+      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, activityFiles: activityFiles, modules: iosModules, envFile: envFile })
       widgets = { declarations: declarations, dependencies: dependencies }
       await writeLinkedWidgetModules(root, dependencies)
     }
     await writeAppPackage(root, iosModules, widgets)
-    if (widgets !== undefined) await writeWidgetBundle(root, config, widgets.declarations)
+    if (widgets !== undefined) await writeWidgetBundle(root, config, widgets.declarations, activityFiles.length > 0)
+    await prepareLiveActivities(root, config, activityFiles.length > 0)
     await prepareWidgetFonts(root, config)
     await prepareAppGroup(root, config)
     await prepareURLScheme(root, config)
