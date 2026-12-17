@@ -1,30 +1,9 @@
-import { createRef } from 'react'
-import { expect, render } from 'nitro-ui-harness'
-import { AnimationCurve, View, type ViewRef } from 'nitro-ui-renderer'
-
-const boxCount = 64
-
-function nextFrame(): Promise<void> {
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => { resolve() })
-  })
-}
+import { expect } from 'nitro-ui-harness'
+import { AnimationCurve } from 'nitro-ui-renderer'
+import { mountAnimatedBoxes } from './animatedBoxes'
 
 export async function prepareAnimatorCompletion() {
-  const boxes = Array.from({ length: boxCount }, (_, index) => ({ key: index, view: createRef<ViewRef>() }))
-  await render(
-    <View layout={{ width: 256, flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4 }}>
-      {boxes.map((box) => (
-        <View key={box.key} ref={box.view} layout={{ width: 24, height: 24 }} style={{ background: '#0090ff' }} />
-      ))}
-    </View>
-  )
-  await nextFrame()
-  const views = boxes.map((box) => {
-    const view = box.view.current
-    if (view === null) throw new Error(`Missing native box ${box.key}`)
-    return view
-  })
+  const views = await mountAnimatedBoxes()
   const results: boolean[] = []
   let completions = false
 
@@ -47,7 +26,7 @@ export async function prepareAnimatorCompletion() {
       }
     },
     verify() {
-      if (completions) expect(results).toEqual(Array.from({ length: boxCount }, () => false))
+      if (completions) expect(results).toEqual(views.map(() => false))
       for (const view of views) expect(view.opacity).toBeCloseTo(0.5)
     },
   }

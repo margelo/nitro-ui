@@ -51,6 +51,7 @@ interface ViewOperations {
     duration: Double,
     curve: AnimationCurve,
     animations: Callback<() -> Unit>,
+    options: AnimationOptions?,
   ): HybridAnimatorSpec
 
   fun animateSpring(

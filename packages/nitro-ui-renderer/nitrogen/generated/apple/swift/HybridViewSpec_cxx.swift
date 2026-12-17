@@ -362,9 +362,9 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func animate(duration: Double, curve: AnimationCurve, animations: UnsafeRawPointer) -> bridge.Result_void_ {
+  public final func animate(duration: Double, curve: AnimationCurve, animations: UnsafeRawPointer, options: AnimationOptions?) -> bridge.Result_void_ {
     do {
-      let value = try __implementation.animate(duration: duration, curve: curve, animations: animations.load(as: margelo.nitro.renderer.swift_bridge.Callback_void.self))
+      let value = try __implementation.animate(duration: duration, curve: curve, animations: animations.load(as: margelo.nitro.renderer.swift_bridge.Callback_void.self), options: options)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

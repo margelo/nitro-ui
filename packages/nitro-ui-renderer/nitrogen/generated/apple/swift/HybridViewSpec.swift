@@ -44,7 +44,7 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   func removeChild(child: (any HybridViewSpec)) throws -> Void
   func afterUpdate() throws -> Void
   func setGestureRecognizers(gestureRecognizers: [(any HybridGestureRecognizerSpec)]?) throws -> Void
-  func animate(duration: Double, curve: AnimationCurve, animations: any Callback<(), Void>) throws -> (any HybridAnimatorSpec)
+  func animate(duration: Double, curve: AnimationCurve, animations: any Callback<(), Void>, options: AnimationOptions?) throws -> (any HybridAnimatorSpec)
   func animateSpring(duration: Double, dampingRatio: Double, animations: any Callback<(), Void>) throws -> (any HybridAnimatorSpec)
 
   // Static Properties

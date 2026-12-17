@@ -30,6 +30,7 @@
 #include <NitroUIRenderer/private/JAnimationCurve.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JAnimationOptions.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -110,7 +111,7 @@ namespace margelo::nitro::renderer {
     void removeChild(const jni::local_ref<JHybridViewSpecJavaPart>& child);
     void afterUpdate();
     void setGestureRecognizers(const jni::local_ref<JOptional<jni::JArrayClass<JHybridGestureRecognizerSpecJavaPart>>>& gestureRecognizers);
-    jni::local_ref<JHybridAnimatorSpecJavaPart> animate(jdouble duration, const jni::local_ref<JAnimationCurve>& curve, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& animations);
+    jni::local_ref<JHybridAnimatorSpecJavaPart> animate(jdouble duration, const jni::local_ref<JAnimationCurve>& curve, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& animations, const jni::local_ref<JOptional<JAnimationOptions>>& options);
     jni::local_ref<JHybridAnimatorSpecJavaPart> animateSpring(jdouble duration, jdouble dampingRatio, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& animations);
 
   public:

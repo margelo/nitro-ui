@@ -212,9 +212,9 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  ::NitroUIRenderer::HybridAnimatorSpec_cxx HybridViewSpecSwift::animate(double duration, ::NitroUIRenderer::AnimationCurve curve, const Callback<void()>& animations) {
+  ::NitroUIRenderer::HybridAnimatorSpec_cxx HybridViewSpecSwift::animate(double duration, ::NitroUIRenderer::AnimationCurve curve, const Callback<void()>& animations, const swift::Optional<::NitroUIRenderer::AnimationOptions>& options) {
     auto __result = ([&](const void* animations) {
-      return _swiftPart.animate(duration, curve, animations);
+      return _swiftPart.animate(duration, curve, animations, options);
     })(std::addressof(animations));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

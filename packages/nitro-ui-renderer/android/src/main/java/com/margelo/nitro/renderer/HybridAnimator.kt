@@ -22,6 +22,7 @@ private constructor(
   private val curve: AnimationCurve,
   private val damping: Double?,
   private var changes: Callback<() -> Unit>?,
+  private val repetition: AnimationRepetition,
 ) : HybridAnimatorSpec(), AutoCloseable {
   init {
     RuntimeResources.register(this)
@@ -84,6 +85,7 @@ private constructor(
         AnimationCurve.EASEOUT -> DecelerateInterpolator()
         AnimationCurve.EASEINOUT -> AccelerateDecelerateInterpolator()
       }
+    repetition.applyTo(next)
     next.addUpdateListener {
       val value = it.animatedValue as Float
       apply(value)
@@ -92,7 +94,10 @@ private constructor(
       object : AnimatorListenerAdapter() {
         // Cancelling also ends the animator. Only stopAnimation cancels it, and it completes the animation itself.
         override fun onAnimationEnd(animation: Animator) {
-          if (!stopped) complete(true)
+          if (stopped) return
+          // An autoreversed play ends at the start values. Like UIKit, the views end at the values the changes set.
+          if (repetition.autoreverses) apply(1f)
+          complete(true)
         }
       }
     )
@@ -203,6 +208,7 @@ private constructor(
       curve: AnimationCurve,
       damping: Double?,
       animations: Callback<() -> Unit>,
+      repetition: AnimationRepetition = AnimationRepetition.ONCE,
     ): HybridAnimator {
       val finiteDuration = duration.isFinite()
       require(finiteDuration && duration >= 0) {
@@ -212,7 +218,7 @@ private constructor(
       require(damping == null || finiteDamping == true && damping >= 0) {
         "Spring damping must be finite and nonnegative."
       }
-      return HybridAnimator(duration, curve, damping, animations)
+      return HybridAnimator(duration, curve, damping, animations, repetition)
     }
   }
 }
