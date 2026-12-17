@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test tests/urlScheme.test.ts 2>&1 | tee "$EVIDENCE_DIR/urlScheme.log" | tail -n 60; echo "urlScheme exit ${PIPESTATUS[0]}"
