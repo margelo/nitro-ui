@@ -285,4 +285,27 @@ class TextInputSubmitTest {
     connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
     assertEquals(listOf("query"), submitted)
   }
+
+  @Test fun commitNewlineSubmitsDraft() {
+    val connection = composer()
+    connection.commitText("\n", 1)
+    assertEquals("draft", input.text)
+    assertEquals(listOf("draft"), submitted)
+  }
+
+  @Test fun commitNewlineWithTextAttributeSubmitsDraft() {
+    val connection = composer()
+    connection.commitText("\n", 1, null)
+    assertEquals("draft", input.text)
+    assertEquals(listOf("draft"), submitted)
+  }
+
+  @Test fun commitNewlineWithTextAttributeInsertsLineBreakWhenBehaviorIsNewline() {
+    input.submitBehavior = TextInputSubmitBehavior.NEWLINE
+    input.setText("draft")
+    editor.setSelection(input.text.length)
+    connection().commitText("\n", 1, null)
+    assertEquals("draft\n", input.text)
+    assertEquals(0, submitted.size)
+  }
 }
