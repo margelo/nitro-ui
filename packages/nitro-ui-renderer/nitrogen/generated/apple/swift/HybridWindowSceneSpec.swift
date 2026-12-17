@@ -14,9 +14,10 @@ public protocol HybridWindowSceneSpec_protocol: HybridWindowSceneSpec_base, Hybr
 
   // Properties
   var windows: [(any HybridWindowSpec)] { get }
+  var activationState: SceneActivationState { get }
 
   // Methods
-
+  func addOnActivationStateChangedListener(listener: any Callback<(/* state */ SceneActivationState), Void>) throws -> ListenerSubscription
 
   // Static Properties
 

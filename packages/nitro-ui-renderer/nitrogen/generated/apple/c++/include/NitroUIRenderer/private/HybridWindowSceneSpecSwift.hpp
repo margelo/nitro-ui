@@ -57,7 +57,9 @@ namespace margelo::nitro::renderer {
 
     // Properties
     swift::Array<::NitroUIRenderer::HybridWindowSpec_cxx> getWindows();
+    ::NitroUIRenderer::SceneActivationState getActivationState();
     // Methods
+    ::NitroUIRenderer::ListenerSubscription addOnActivationStateChangedListener(const Callback<void(::NitroUIRenderer::SceneActivationState)>& listener);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

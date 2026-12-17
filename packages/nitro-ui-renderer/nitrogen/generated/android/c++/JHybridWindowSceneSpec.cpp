@@ -11,6 +11,10 @@
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroUIRenderer/private/JSceneActivationState.hpp>
+#include <NitroUIRenderer/private/JListenerSubscription.hpp>
+#include <NitroUIRenderer/private/JCallback_void_SceneActivationState.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -21,6 +25,8 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& JHybridWindowSceneSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("windows", &JHybridWindowSceneSpec::getWindows);
+      clazz.registerHybridProperty("activationState", &JHybridWindowSceneSpec::getActivationState);
+      clazz.registerHybridMethod("addOnActivationStateChangedListener", &JHybridWindowSceneSpec::addOnActivationStateChangedListener);
     });
     return hybridClass;
   }
@@ -64,8 +70,17 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
+  jni::local_ref<JSceneActivationState> JHybridWindowSceneSpec::getActivationState() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JSceneActivationState>()>("getActivationState");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
-
+  jni::local_ref<JListenerSubscription> JHybridWindowSceneSpec::addOnActivationStateChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_SceneActivationState::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_SceneActivationState::JavaPart>> /* listener */)>("addOnActivationStateChangedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
 
 } // namespace margelo::nitro::renderer
