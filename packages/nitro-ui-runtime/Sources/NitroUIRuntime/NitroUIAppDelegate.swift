@@ -1,6 +1,7 @@
 internal import Foundation
 public import NitroUIRenderer
 internal import NitroUIErrors
+internal import NitroUIRuntimeCxx
 public import UIKit
 
 /// Runs the app's JavaScript and reloads it in a new runtime.
@@ -15,6 +16,7 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
 
   public static var otaBundleProvider: (any OTABundleProvider)? {
     didSet {
+      NitroUIAdvanceBootGeneration()
       updateErrorObserver(installed: otaBundleProvider != nil)
     }
   }
@@ -171,12 +173,15 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
   }
 
   private func startBundle(_ requested: OTABundleDescriptor?, mountScenes: Bool) throws {
+    // A reload or a second boot attempt can reuse the same provider.
+    NitroUIAdvanceBootGeneration()
     // Creating the runtime registers app modules, including the OTA provider.
     let nextRuntime = JSRuntime(modules: runtimeModules)
     runtime = nextRuntime
     let bundle: OTABundleDescriptor
     if let requested {
       bundle = requested
+      if !requested.isOTA { Self.otaBundleProvider?.willBootEmbedded() }
     } else {
       let embedded = embeddedBundleDescriptor()
       bundle = Self.otaBundleProvider?.resolveBundle(embeddedFileURL: embedded.fileURL) ?? embedded
@@ -192,9 +197,11 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
   private nonisolated static func updateErrorObserver(installed: Bool) {
     if installed {
       nitroui.UncaughtErrorReporter.setObserver { sourcePtr, messagePtr in
+        let generation = NitroUICurrentBootGeneration()
         let source = sourcePtr.map { String(cString: $0) } ?? "Runtime"
         let message = messagePtr.map { String(cString: $0) } ?? "Unknown error"
         Task { @MainActor in
+          guard generation == NitroUICurrentBootGeneration() else { return }
           NitroUIAppDelegate.otaBundleProvider?.reportUncaughtError(source: source, message: message)
         }
       }

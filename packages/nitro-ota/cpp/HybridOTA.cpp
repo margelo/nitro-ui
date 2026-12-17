@@ -81,25 +81,33 @@ void initializeOTAStore(const std::string& storageRoot, const OTABinaryIdentity&
   gSharedStore->configureBinary(identity);
 }
 
-OTAStore& sharedOTAStore() {
+static OTAStore* availableOTAStore() {
   std::lock_guard<std::mutex> lock(gStoreInitMutex);
   if (gSharedStore == nullptr) {
+    const auto identity = platformReadBinaryIdentity();
+    if (!identity.isValid()) return nullptr;
     const std::string root = platformDefaultStorageDirectory();
     if (root.empty()) {
       throw std::runtime_error("OTA store has not been initialized with a valid storage directory.");
     }
     auto store = std::make_unique<OTAStore>(root);
-    const auto identity = platformReadBinaryIdentity();
     store->configureBinary(identity);
     gSharedStore = std::move(store);
   }
-  return *gSharedStore;
+  return gSharedStore.get();
 }
 
-NativeOTAState HybridOTA::getState() {
-  auto& store = sharedOTAStore();
-  const auto binary = store.getBinaryIdentity();
-  const auto state = store.getState();
+OTAStore& sharedOTAStore() {
+  auto* store = availableOTAStore();
+  if (store == nullptr) throw std::invalid_argument("Incomplete OTA binary identity.");
+  return *store;
+}
+
+std::optional<NativeOTAState> HybridOTA::getState() {
+  auto* store = availableOTAStore();
+  if (store == nullptr) return std::nullopt;
+  const auto binary = store->getBinaryIdentity();
+  const auto state = store->getState();
   return NativeOTAState(
       binary.embeddedBuildId,
       binary.embeddedBaseSha256,
@@ -111,7 +119,7 @@ NativeOTAState HybridOTA::getState() {
       static_cast<double>(binary.hbcVersion),
       state.installId,
       static_cast<double>(state.lastSeenCatalogVersion),
-      store.getRunningReleaseId(),
+      store->getRunningReleaseId(),
       state.activeReleaseId,
       state.stagedReleaseId,
       state.previousHealthyReleaseId,

@@ -5,6 +5,7 @@
 #include <NitroOTA/HybridOTANativeSpec.hpp>
 #include <NitroOTA/NativeOTAReleaseInput.hpp>
 #include <NitroOTA/NativeOTAState.hpp>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -14,7 +15,7 @@ class HybridOTA final : public HybridOTANativeSpec {
 public:
   HybridOTA() = default;
 
-  static NativeOTAState getState();
+  static std::optional<NativeOTAState> getState();
   static bool hasObject(const std::string& sha256);
   static Promise<void> stageRawBytes(const ArrayBuffer& data, const std::string& expectedSha256);
   static Promise<void> stageCompressedLaunchAsset(const ArrayBuffer& gzipData, const std::string& expectedSha256);

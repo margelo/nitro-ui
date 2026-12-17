@@ -112,6 +112,12 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
     )
   }
 
+  override fun willBootEmbedded() {
+    cancelWatchdog()
+    activeReleaseId = null
+    nativeWillBootEmbedded()
+  }
+
   override fun notifyForegroundLaunch(bundle: OTABundleDescriptor) {
     val releaseId = activeReleaseId ?: return
     if (!bundle.isOTA || !ensureNativeInitialized()) return
@@ -233,6 +239,7 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
   ): Boolean
 
   private external fun nativeResolveBootRelease(): Array<String>?
+  private external fun nativeWillBootEmbedded()
   private external fun nativeNotifyForegroundLaunch(releaseId: String): Boolean
   private external fun nativeRecordLaunchFailure(releaseId: String): Array<String>?
   private external fun nativeIsLaunchUnconfirmed(releaseId: String): Boolean

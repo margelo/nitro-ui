@@ -63,6 +63,7 @@ struct OTAStoreState {
   std::uint32_t launchAttempts = 0;
   std::vector<std::string> failedReleaseIds;
 
+  bool operator==(const OTAStoreState&) const = default;
   bool isFailed(const std::string& releaseId) const;
   void markFailed(const std::string& releaseId);
   void removeRelease(const std::string& releaseId);
@@ -104,6 +105,9 @@ public:
   /// boot attempt before returning so native crashes during eval or mount cannot loop forever.
   OTABootSelection resolveBootRelease(bool countAttempt = true);
 
+  /// Drops the in-process OTA selection if the host discards a recovery candidate and starts embedded.
+  void willBootEmbedded();
+
   /// Called once per foreground launch (skipped during iOS prewarming / background-only wakes).
   /// Returns true if the attempt could not be saved or exceeded the crash budget (caller should reload).
   bool notifyForegroundLaunch(const std::string& releaseId);
@@ -123,7 +127,7 @@ public:
   /// Stages a specific cached healthy release for rollback, returning false if unavailable or invalid.
   bool rollbackToRelease(const std::string& releaseId);
 
-  /// Marks revoked release IDs failed and clears any matching staged/active/previousHealthy pointers.
+  /// Blocks revoked local releases and clears any matching staged/active/previousHealthy pointers.
   /// Returns true when the currently running release was revoked so the caller should trigger reload.
   bool applyRevocations(const std::vector<std::string>& revokedReleaseIds);
 
@@ -175,6 +179,7 @@ private:
   [[nodiscard]] bool tryCommitStateLocked(OTAStoreState&& next);
   void commitStateLocked(OTAStoreState&& next);
   bool commitTempToObjectLocked(const std::string& tempPath, const std::string& sha256, std::string& error);
+  void clearRunningReleaseLocked();
   void activateAssetSnapshotLocked(const std::optional<OTAReleaseRecord>& release);
   bool verifyReleaseObjectsLocked(const OTAReleaseRecord& release, std::string& error) const;
   std::optional<OTAReleaseRecord> loadReleaseRecordLocked(const std::string& releaseId) const;

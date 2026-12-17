@@ -138,10 +138,9 @@ export async function buildFullSurfaceFramework(
     throw new Error('No framework packages were resolved for the full-surface static framework build.')
   }
 
-  // One entry re-exports every specifier as a namespace, so the framework is a single chunk.
-  // Rolldown 1.3 splits a multi-entry build into chunks whose re-export getters can read a
-  // variable declared in another chunk (`return import_Application.Application`), which throws
-  // the first time an app reads that export.
+  // Keep the re-export getters and their bindings in one chunk.
+  // TODO: Remove the synthetic entry once our pinned Rolldown includes the fix for
+  // https://github.com/rolldown/rolldown/issues/12399 and the multi-entry getter test passes.
   const surfaceId = '\0nitro-framework-surface'
   const namespaces: Record<string, string> = {}
   const surface = specifiers
