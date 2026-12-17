@@ -1,4 +1,4 @@
-import type { MaterialSymbolSource, SFSymbolSource } from 'nitro-ui-renderer'
+import type { ColorValue, MaterialSymbolSource, SFSymbolSource } from 'nitro-ui-renderer'
 import type { createBottomTabNavigator } from './createBottomTabNavigator'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
 
@@ -24,4 +24,16 @@ export interface TabNavigationOptions {
   tabBarBadge?: number | string
   /** Whether the screen renders only when its tab is first opened. Defaults to `true`. */
   lazy?: boolean
+  /** Selected icon and label color. Defaults to the platform tint. */
+  tabBarActiveTintColor?: ColorValue
+  /** Unselected icon and label color. Defaults to the platform color. On iOS 26 and later, the system keeps its own unselected icon color, and may ignore the label color too. */
+  tabBarInactiveTintColor?: ColorValue
+  /** The native tab bar background color. Ignored on iOS 26 and later, which use the system glass background. */
+  tabBarBackgroundColor?: ColorValue
+  /**
+   * The selected item's indicator color.
+   *
+   * @platform Android
+   */
+  tabBarActiveIndicatorColor?: ColorValue
 }
