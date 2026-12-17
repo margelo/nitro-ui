@@ -1,0 +1,139 @@
+package com.margelo.nitro.widgets
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
+import com.margelo.nitro.renderer.AndroidHost
+import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+class HybridAndroidWidgets : HybridAndroidWidgetsSpec() {
+  companion object : HybridAndroidWidgetsSpec.Companion {
+    @Volatile private var cachedContext: Context? = null
+
+    private val context: Context
+      get() = cachedContext ?: AndroidHost.context.applicationContext.also { cachedContext = it }
+
+    override fun setTimelines(kind: String, json: String) {
+      NitroWidgetStore.setTimelines(context, kind, json)
+      NitroGlanceWidgets.update(context, kind)
+    }
+
+    override fun setOnUpdateRequest(listener: Callback<(kind: String) -> Unit>) {
+      NitroWidgetStore.setOnUpdateRequest(listener)
+    }
+
+    override fun setOnAction(listener: Callback<(json: String) -> Unit>) {
+      // Atomically attach the listener and drain queued actions taken while the app wasn't running.
+      val queued = NitroWidgetStore.setOnActionAndDrain(context, listener)
+      for (event in queued) {
+        runCatching { listener(event) }
+      }
+    }
+
+    override fun setData(kind: String, json: String) {
+      NitroWidgetStore.preferences(context).edit().putString(NitroWidgetStore.dataKey(kind), json).apply()
+    }
+
+    override fun getData(kind: String): String? =
+      NitroWidgetStore.preferences(context).getString(NitroWidgetStore.dataKey(kind), null)
+
+    override fun removeData(kind: String) {
+      NitroWidgetStore.preferences(context).edit().remove(NitroWidgetStore.dataKey(kind)).apply()
+    }
+
+    override fun getImagesDirectory(): String = imagesDirectory(context).absolutePath
+
+    override fun getURLScheme(): String? = NitroWidgetStore.urlScheme(context)
+
+    override fun preloadImage(key: String, url: String, maxBytes: Double): Promise<Unit> = Promise.parallel {
+      if (!maxBytes.isFinite() || maxBytes <= 0.0) {
+        throw IllegalArgumentException("maxBytes must be a positive finite number.")
+      }
+      val limit = maxBytes.coerceAtMost(Long.MAX_VALUE.toDouble()).toLong()
+      val parsed = URL(url)
+      val protocol = parsed.protocol.lowercase()
+      if (protocol != "https" && protocol != "http") {
+        throw IllegalArgumentException("$url must be an http or https URL.")
+      }
+      val destination = imageFile(context, key)
+      val directory = destination.parentFile ?: throw IOException("Couldn't resolve images directory.")
+      directory.mkdirs()
+      val connection = parsed.openConnection() as? HttpURLConnection
+        ?: throw IOException("Opening $url did not produce an HTTP connection.")
+      connection.connectTimeout = 15_000
+      connection.readTimeout = 30_000
+      var temporary: File? = null
+      try {
+        val status = connection.responseCode
+        if (status !in 200..299) throw IOException("Downloading $url failed with status $status.")
+        val length = connection.contentLengthLong
+        if (length > limit) throw IOException("The image at $url is $length bytes, over the limit of $limit.")
+        val temp = File.createTempFile(".download-", ".tmp", directory)
+        temporary = temp
+        connection.inputStream.use { input ->
+          temp.outputStream().use { output ->
+            val buffer = ByteArray(16 * 1024)
+            var total = 0L
+            while (true) {
+              val read = input.read(buffer)
+              if (read < 0) break
+              total += read
+              if (total > limit) throw IOException("The image at $url is over the limit of $limit bytes.")
+              output.write(buffer, 0, read)
+            }
+          }
+        }
+        if (!temp.renameTo(destination)) {
+          destination.delete()
+          if (!temp.renameTo(destination)) throw IOException("Couldn't store the image for $key.")
+        }
+        temporary = null
+      } finally {
+        temporary?.delete()
+        connection.disconnect()
+      }
+    }
+
+    override fun removeImage(key: String) {
+      imageFile(context, key).delete()
+    }
+
+    override fun getPlacedWidgets(): Array<AndroidPlacedWidget> {
+      val manager = AppWidgetManager.getInstance(context)
+      return NitroGlanceWidgets.receivers(context).flatMap { (kind, component) ->
+        manager.getAppWidgetIds(component).map { id ->
+          val options = manager.getAppWidgetOptions(id)
+          val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toDouble()
+          val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toDouble()
+          AndroidPlacedWidget(kind, width, height)
+        }
+      }.toTypedArray()
+    }
+
+    private fun imagesDirectory(context: Context) = File(context.filesDir, "NitroWidgetImages")
+
+    // Matches encodeURIComponent, which the JavaScript side uses for the same file name.
+    private fun imageFile(context: Context, key: String): File {
+      if (key.isEmpty() || key == "." || key == "..") {
+        throw IllegalArgumentException("Image key \"$key\" is not valid.")
+      }
+      val name = URLEncoder.encode(key, "UTF-8").replace("+", "%20").replace("%21", "!").replace("%27", "'")
+        .replace("%28", "(").replace("%29", ")").replace("%7E", "~")
+      if (name.isEmpty() || name == "." || name == "..") {
+        throw IllegalArgumentException("Image key \"$key\" is not valid.")
+      }
+      val directory = imagesDirectory(context)
+      val file = File(directory, name)
+      if (file.canonicalFile.parentFile != directory.canonicalFile) {
+        throw IllegalArgumentException("Image key \"$key\" resolves outside NitroWidgetImages.")
+      }
+      return file
+    }
+  }
+}

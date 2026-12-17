@@ -137,7 +137,7 @@ for (const item of packages) {
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
     case 'nitro-ui-widgets':
-      files.push('Package.swift', 'ios', 'extension', 'nitrogen/generated')
+      files.push('Package.swift', 'ios', 'android', 'extension', 'nitrogen/generated')
       break
     case 'nitro-ui-widget-preview':
       files.push('Package.swift', 'ios', 'nitrogen/generated')
