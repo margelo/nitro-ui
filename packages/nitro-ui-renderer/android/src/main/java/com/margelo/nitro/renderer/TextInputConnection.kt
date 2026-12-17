@@ -40,6 +40,15 @@ internal class TextInputConnection(
     }
   }
 
+  // Android ignores endBatchEdit() from the keyboard after it closes the connection.
+  override fun closeConnection() {
+    super.closeConnection()
+    while (batchDepth > 0) {
+      batchDepth--
+      editor.endMutation()
+    }
+  }
+
   override fun setComposingText(text: CharSequence?, newCursorPosition: Int) =
     mutate(true) { super.setComposingText(text, newCursorPosition) }
 
