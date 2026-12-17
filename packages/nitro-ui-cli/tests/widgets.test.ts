@@ -61,7 +61,7 @@ test("widgets can't import a package that doesn't run in an app extension", asyn
 
 test("bundling fails when widgets import native code that prepare didn't link", async () => {
   const app = await createApp(["import 'nitro-ui-widgets/fetch'"])
-  const bundle = { root: app.root, xcode: false, release: false, output: join(app.root, 'widgets.js') }
+  const bundle = { root: app.root, xcode: false, release: false, output: join(app.root, 'widgets.js'), envFile: undefined }
   await expect(bundleWidgets(bundle)).rejects.toThrow('Run nitro-ui prepare before bundling widgets.')
   await writeLinkedWidgetModules(app.root, { modules: [], frameworkModules: [] })
   await expect(bundleWidgets(bundle)).rejects.toThrow("Widgets now import nitro-networking, nitro-ui-swiftui, which the widget extension doesn't link yet")

@@ -12,16 +12,31 @@ export function addConsoleWarningAndErrorListener(listener: (level: ConsoleLevel
   return () => { consoleListeners.delete(listener) }
 }
 
+type ConsoleOutputLevel = 'log' | 'info' | 'debug' | 'warn' | 'error'
+const outputListeners = new Set<(level: ConsoleOutputLevel, message: string) => void>()
+
+/** Receives every console message, including failed assertions as errors. */
+export function addConsoleOutputListener(listener: (level: ConsoleOutputLevel, message: string) => void) {
+  outputListeners.add(listener)
+  return () => { outputListeners.delete(listener) }
+}
+
+function writeConsole(level: ConsoleOutputLevel, message: string) {
+  Logger[level === 'log' ? 'info' : level](message)
+  for (const listener of outputListeners) listener(level, message)
+}
+
 function reportConsole(level: ConsoleLevel, data: unknown[]) {
   const message = formatConsoleArguments(data)
-  Logger[level](message)
+  writeConsole(level, message)
   if (consoleListeners.size === 0) return
   const stack = new Error().stack?.split('\n').slice(3).join('\n') ?? ''
   for (const listener of consoleListeners) listener(level, message, stack)
 }
 
+// The bundler inlines `process.env.NODE_ENV` and the app's public `.env` values, so this only answers other lookups.
 globalThis.process = {
-  env: "development"
+  env: { NODE_ENV: __DEV__ ? 'development' : 'production' },
 }
 
 const performance = new Performance()
@@ -54,9 +69,9 @@ globalThis.console = {
     else data.push('Assertion failed')
     reportConsole('error', data)
   },
-  log: (...data) => Logger.info(formatConsoleArguments(data)),
-  debug: (...data) => Logger.debug(formatConsoleArguments(data)),
-  info: (...data) => Logger.info(formatConsoleArguments(data)),
+  log: (...data) => writeConsole('log', formatConsoleArguments(data)),
+  debug: (...data) => writeConsole('debug', formatConsoleArguments(data)),
+  info: (...data) => writeConsole('info', formatConsoleArguments(data)),
   warn: (...data) => reportConsole('warn', data),
   error: (...data) => reportConsole('error', data),
 }

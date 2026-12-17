@@ -1,6 +1,6 @@
 ---
 title: Bundler plugins
-description: Add Rolldown plugins to your app's build, write one, and ship a NitroUI build of a library.
+description: Add Rolldown plugins to your app's build, write one, use platform-specific files, and ship a NitroUI build of a library.
 ---
 
 NitroUI bundles your app with [Rolldown](https://rolldown.rs). You can add Rolldown plugins to every build: Debug and Release, the dev server on each platform, and `nitro-ui test`.
@@ -85,6 +85,24 @@ export default spinner
 Debug and Release app builds package these files with the app's images and fonts, and keep them when Release builds remove unused resources. Rebuild the app to pick up a changed resource. Gradle doesn't notice a change to an `.xml` file the plugin reads, so keep the resource in a `.ts` file or build with `--rerun-tasks`. Other builds leave them out, including iOS builds and the dev server.
 
 A Release bundle the app downloads at runtime can't add resources, so code that loads one needs a fallback for when it's missing.
+
+## Use platform-specific files
+
+To use different code on iOS and Android, add a `.ios` or `.android` file next to the shared one and import it without the suffix. iOS builds load `storage.ios.ts`, Android builds load `storage.android.ts`, and a platform without its own file loads `storage.ts`.
+
+```ts title="src/App.tsx"
+import { saveSession } from './storage'
+```
+
+Give the platform file the same extension as the shared file. A shared `storage.tsx` loads instead of `storage.ios.ts`.
+
+- Folders work the same way: `./storage` can load `storage/index.ios.ts`.
+- Packages in `node_modules` can include platform files the same way.
+- An import that names a file extension, such as `./storage.ts`, loads exactly that file.
+- `nitro-ui bundle` without `--platform` loads only the shared files.
+- Restart the dev server after you add a platform file next to a file the app already imports.
+
+When a module has only platform files, TypeScript reads its types from the `.ios` file, so keep the exports of both files the same.
 
 ## Ship a NitroUI build of a library
 

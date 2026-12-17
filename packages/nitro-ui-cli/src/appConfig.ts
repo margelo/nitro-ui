@@ -26,7 +26,7 @@ export const appConfigSchema = z.object({
      * An App Group, such as `group.com.example.app`, that the app shares with its widget extension.
      * `nitro-ui prepare` adds it to each target's entitlements and Info.plist.
      */
-    appGroup: z.string().regex(/^group\.[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/, 'ios.appGroup must look like group.com.example.app.').optional(),
+    appGroup: z.string().regex(/^group(?:\.[A-Za-z0-9-]+)+$/, 'ios.appGroup must look like group.com.example.app.').optional(),
   }).prefault({}),
   android: z.object({
     project: z.string().min(1).default('android'),

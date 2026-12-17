@@ -2,7 +2,8 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, shareMemoCache, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
+import { envDefines } from 'nitro-ui-bundler/env'
+import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, resolveOptions, shareMemoCache, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -83,6 +84,8 @@ export type HarnessServerOptions = {
   plugins: PluginEntry[]
   /** Defaults to a free port. */
   port?: number
+  /** Reads the app's public environment from this file instead of the `.env` files in its root. */
+  envFile?: string
 }
 
 /** Serves the test bundle and accepts app connections. */
@@ -125,9 +128,10 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
       ...(options.reactCompiler ? [reactCompiler({ development: true })] : []), shareMemoCache(),
     ],
     platform: 'neutral',
-    resolve: { conditionNames: ['nitro-ui'], mainFields: ['module', 'main'] },
+    resolve: resolveOptions(options.platform),
     transform: {
-      define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' },
+      // Tests see the same `process.env.NITRO_PUBLIC_*` values as the app's dev server.
+      define: { ...envDefines(options.entry, 'development', options.envFile), __DEV__: 'true', 'process.env.NODE_ENV': '"development"' },
       jsx: { runtime: 'automatic', development: true },
     },
     onLog(level, log, handler) {
