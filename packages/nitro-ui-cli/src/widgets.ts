@@ -1,6 +1,6 @@
 import { cp, mkdir, realpath, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve, sep } from 'node:path'
-import { bundle } from 'nitro-ui-bundler'
+import { bundle, type BundleMode } from 'nitro-ui-bundler'
 import { bundleReleaseWithOptions } from 'nitro-ui-bundler/release'
 import { parseAst } from 'rolldown/parseAst'
 import { z } from 'zod'
@@ -376,13 +376,17 @@ export async function findWidgetNativeDependencies(options: {
   files: string[]
   activityFiles: string[]
   modules: NativeModule[]
+  /** The builds to read. Defaults to both, because the extension links the same packages for Debug and Release. */
+  modes?: BundleMode[]
+  envFile: string | undefined
 }): Promise<WidgetNativeDependencies> {
   const entry = await writeWidgetsEntry(options.root, options.files, options.activityFiles)
   // Debug builds ship the development bundle and Release builds the production one, and `__DEV__` can make them
-  // import different code. Only the module graph is read here, so each mode's default `.env` files are enough.
+  // import different code. So can the public environment.
+  const bundleOptions = await widgetBundleOptions(options.root, options.envFile)
   const paths = new Set<string>()
-  for (const mode of ['development', 'production'] as const) {
-    const output = await bundle(entry, undefined, { ...(await widgetBundleOptions(options.root, undefined)), mode: mode })
+  for (const mode of options.modes ?? ['development', 'production'] as const) {
+    const output = await bundle(entry, undefined, { ...bundleOptions, mode: mode })
     for (const item of output.output) {
       if (item.type !== 'chunk') continue
       for (const id of item.moduleIds) {
@@ -442,8 +446,8 @@ export async function writeLinkedWidgetModules(root: string, dependencies: Widge
   await writeChanged(join(root, linkedModulesPath), `${JSON.stringify(linkedModuleNames(dependencies), undefined, 2)}\n`)
 }
 
-// prepare decides what the extension links, but widget imports can change before the next build.
-async function checkLinkedWidgetModules(root: string, files: string[], activityFiles: string[]): Promise<void> {
+// prepare decides what the extension links, but widget imports can change before the next build. This reads the build that ships.
+async function checkLinkedWidgetModules(root: string, files: string[], activityFiles: string[], mode: BundleMode, envFile: string | undefined): Promise<void> {
   let linked: string[]
   try {
     const contents: unknown = await Bun.file(join(root, linkedModulesPath)).json()
@@ -458,7 +462,7 @@ async function checkLinkedWidgetModules(root: string, files: string[], activityF
     const header = join(module.directory, 'nitrogen/generated/apple/c++/include', module.name, `${module.name}Autolinking.hpp`)
     if (await Bun.file(header).exists()) modules.push(module)
   }
-  const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: files, activityFiles: activityFiles, modules: modules })
+  const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: files, activityFiles: activityFiles, modules: modules, modes: [mode], envFile: envFile })
   const missing = linkedModuleNames(dependencies).filter((name) => linked.includes(name) === false)
   if (missing.length > 0) {
     const labels: string[] = []
@@ -471,7 +475,8 @@ async function checkLinkedWidgetModules(root: string, files: string[], activityF
         labels.push(manifest.name ?? name)
       }
     }
-    throw new Error(`Widgets now use ${labels.join(', ')}, which the widget extension doesn't link yet. Run nitro-ui prepare, then build again.`)
+    const command = envFile === undefined ? 'nitro-ui prepare' : `nitro-ui prepare --env-file ${envFile}`
+    throw new Error(`Widgets now use ${labels.join(', ')}, which the widget extension doesn't link yet. Run ${command}, then build again.`)
   }
 }
 
@@ -482,8 +487,6 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
   const files = await findWidgetFiles(root, config.widgets)
   const activityFiles = await findActivityFiles(root, config.widgets)
   if (files.length === 0 && activityFiles.length === 0) throw new Error(`No *.widget.tsx or *.activity.tsx files in ${join(root, config.widgets)}.`)
-  await checkLinkedWidgetModules(root, files, activityFiles)
-  const entry = await writeWidgetsEntry(root, files, activityFiles)
   let release: boolean
   let destination: string
   let envFile = options.envFile
@@ -500,6 +503,8 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
     release = options.release
     destination = resolve(root, options.output)
   }
+  await checkLinkedWidgetModules(root, files, activityFiles, release ? 'production' : 'development', envFile)
+  const entry = await writeWidgetsEntry(root, files, activityFiles)
   if (release) {
     await bundleReleaseWithOptions(entry, destination, await widgetBundleOptions(root, envFile))
   } else {
