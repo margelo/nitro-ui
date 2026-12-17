@@ -17,5 +17,6 @@ android {
 }
 
 dependencies {
-  implementation 'androidx.glance:glance-appwidget:1.1.1'
+  // The app's widget receivers extend a Glance class, so release lint needs to resolve it from the app.
+  api 'androidx.glance:glance-appwidget:1.1.1'
 }
