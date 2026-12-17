@@ -1,0 +1,1 @@
+cd packages/nitro-ui-widgets && mkdir -p "$EVIDENCE_DIR" && bun test tests/actions.test.tsx > "$EVIDENCE_DIR/actions.log" 2>&1; code=$?; grep -E '(pass|fail|✓|✗|error|Error|BUTTON_NODE|TOGGLE_NODE|Ran )' "$EVIDENCE_DIR/actions.log" | head -60; bun test > "$EVIDENCE_DIR/all.log" 2>&1; echo "all tests exit=$?"; tail -5 "$EVIDENCE_DIR/all.log"; exit $code
