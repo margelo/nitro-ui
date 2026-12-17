@@ -1,5 +1,7 @@
 internal import Dispatch
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate {
@@ -236,7 +238,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     do {
       try completion?.callSync(())
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
     }
   }
 
@@ -274,7 +276,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     do {
       try cellRenderer.callSync(arguments)
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
     }
   }
 }

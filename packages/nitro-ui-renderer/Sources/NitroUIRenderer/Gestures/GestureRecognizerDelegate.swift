@@ -1,4 +1,6 @@
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 /// A gesture whose JavaScript callbacks answer its `UIGestureRecognizerDelegate` methods.
@@ -47,7 +49,7 @@ final class GestureRecognizerDelegate: NSObject, UIGestureRecognizerDelegate {
     do {
       return try shouldBegin()
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
       return false
     }
   }
@@ -79,7 +81,7 @@ final class GestureRecognizerDelegate: NSObject, UIGestureRecognizerDelegate {
     do {
       return try relate(relation, other)
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
       return false
     }
   }
