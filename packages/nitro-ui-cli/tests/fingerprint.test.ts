@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
@@ -84,3 +84,30 @@ test('Gradle receives the OTA opt-in and the configured Android project for its 
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('fingerprint --compare hashes only the archived vectors, including SVGs imported from packages', async () => {
+  const temp = tmpdir()
+  const prefix = join(temp, 'nitro-ota-compare-')
+  const archive = await mkdtemp(prefix)
+  try {
+    const vector = { name: 'nitro_image_from_dependency', sha256: 'external-vector-hash' }
+    const report = await computeFingerprint({ root: exampleRoot, platform: 'android', embeddedSvgHashes: [vector] })
+    const previous = JSON.stringify({ ...report, embeddedBuildId: 'native-build' })
+    const manifest = JSON.stringify({ assets: [{ kind: 'vector', ...vector }, { kind: 'font', name: 'title' }] })
+    const compare = join(archive, 'fingerprint.json')
+    const assets = join(archive, 'embedded-manifest.json')
+    await writeFile(compare, previous)
+    await writeFile(assets, manifest)
+    const cli = join(import.meta.dir, '../src/cli.ts')
+    const command = Bun.spawn([process.execPath, cli, 'fingerprint', '--root', exampleRoot, '--platform', 'android', '--compare', compare], {
+      stdout: 'pipe', stderr: 'inherit',
+    })
+    const output = new Response(command.stdout)
+    const text = await output.text()
+    const status = await command.exited
+    expect(status).toBe(0)
+    expect(text).toContain('No fingerprint differences.')
+  } finally {
+    await rm(archive, { recursive: true, force: true })
+  }
+}, 30_000)

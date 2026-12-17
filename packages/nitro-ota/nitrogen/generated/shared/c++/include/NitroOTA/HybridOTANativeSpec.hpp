@@ -10,6 +10,7 @@
 #include <NitroModules/HybridObject.hpp>
 #include <NitroModules/HybridClass.hpp>
 #include <NitroOTA/NativeOTAState.hpp>
+#include <optional>
 #include <string>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/ArrayBuffer.hpp>

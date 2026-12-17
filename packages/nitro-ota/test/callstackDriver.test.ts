@@ -46,10 +46,10 @@ function makeFakeNativeBridge(embeddedBytes: Uint8Array, initialState: Partial<N
     ...initialState,
   }
   if (state.lastSeenCatalogVersion > 0) {
-    catalogVersions.set(`production:${state.fingerprint}`, state.lastSeenCatalogVersion)
+    catalogVersions.set(`com.example.app/ios/production/${state.fingerprint}`, state.lastSeenCatalogVersion)
   }
 
-  const bridge: OTANativeBridge = {
+  const bridge = {
     getState: () => ({ ...state, failedReleaseIds: [...state.failedReleaseIds] }),
     hasObject: (sha256) => objects.has(sha256),
     stageRawBytes: async (data, expectedSha256) => {
@@ -111,7 +111,7 @@ function makeFakeNativeBridge(embeddedBytes: Uint8Array, initialState: Partial<N
       if (version > state.lastSeenCatalogVersion) state.lastSeenCatalogVersion = version
     },
     collectGarbage: () => 0,
-  }
+  } satisfies OTANativeBridge
 
   return { bridge: bridge, objects: objects, releases: releases, state: state, catalogVersions: catalogVersions }
 }
@@ -283,6 +283,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
 
     // 1. Happy path: skips unavailable sibling patch, applies embedded patch, keeps catalog auth header off third-party asset host.
     const env1 = makeFakeNativeBridge(embeddedHbc)
+    env1.catalogVersions.set('com.previous.app/ios/production/fp-ios-001', 99)
     const events1: OTATelemetryEvent[] = []
     const client1 = new OTAClient()
     client1.configure({
@@ -304,6 +305,9 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
 
     const plan1 = await client1.checkForUpdate()
     expect(plan1.kind).toBe('update')
+    expect(plan1.catalogScopeKey).toBe('com.example.app/ios/production/fp-ios-001')
+    const previousVersion = env1.catalogVersions.get('com.previous.app/ios/production/fp-ios-001')
+    expect(previousVersion).toBe(99)
     const repeated = await client1.checkForUpdate()
     expect(repeated.kind).toBe('update')
     expect(conditionalHits).toBe(1)
@@ -382,7 +386,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     const noopRevokePlan = await clientStagedRevoked.checkForUpdate()
     expect(noopRevokePlan.kind).toBe('noop')
     expect(envStagedRevoked.state.stagedReleaseId).toBe('')
-    expect(envStagedRevoked.bridge.getLastSeenCatalogVersion('production:fp-ios-001')).toBe(3)
+    expect(envStagedRevoked.bridge.getLastSeenCatalogVersion('com.example.app/ios/production/fp-ios-001')).toBe(3)
 
     // 3b. Revoking the currently running release produces a rollback plan.
     const env3 = makeFakeNativeBridge(embeddedHbc, { runningReleaseId: 'rel_001', activeReleaseId: 'rel_001' })

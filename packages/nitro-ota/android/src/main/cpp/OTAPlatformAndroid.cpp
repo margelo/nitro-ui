@@ -158,6 +158,10 @@ JNIEXPORT jobjectArray JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeResolv
   }
 }
 
+JNIEXPORT void JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeWillBootEmbedded(JNIEnv*, jobject) {
+  sharedOTAStore().willBootEmbedded();
+}
+
 JNIEXPORT jboolean JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeNotifyForegroundLaunch(
     JNIEnv*,
     jobject,

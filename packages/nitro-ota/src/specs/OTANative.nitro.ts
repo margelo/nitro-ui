@@ -57,8 +57,8 @@ export interface NativeOTAReleaseInput {
   },
 })
 export declare class OTANative extends HybridObject {
-  /** Reads the current native OTA state and binary identity. */
-  static getState(): NativeOTAState
+  /** Returns undefined when the build has no OTA identity. */
+  static getState(): NativeOTAState | undefined
 
   /** Returns whether a content-addressed object exists in local CAS storage. */
   static hasObject(sha256: string): boolean
@@ -100,7 +100,7 @@ export declare class OTANative extends HybridObject {
    */
   static applyRevocations(revokedReleaseIds: string[]): boolean
 
-  /** Returns the highest verified catalog version for the given scope (e.g. `channel:fingerprint`). */
+  /** Returns the highest verified catalog version for the given scope (e.g. `projectId/platform/channel/fingerprint`). */
   static getLastSeenCatalogVersion(scopeKey: string): number
 
   /** Persists the highest verified catalog version for the given scope to prevent replay attacks. */

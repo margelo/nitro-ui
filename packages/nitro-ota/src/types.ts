@@ -94,7 +94,7 @@ export type OTATelemetryEvent =
 
 /** Minimal bridge interface matching `OTANative` static methods (injectable for tests). */
 export interface OTANativeBridge {
-  getState(): NativeOTAState
+  getState(): NativeOTAState | undefined
   hasObject(sha256: string): boolean
   stageRawBytes(data: ArrayBuffer, expectedSha256: string): Promise<void>
   stageCompressedLaunchAsset(gzipData: ArrayBuffer, expectedSha256: string): Promise<void>

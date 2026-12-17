@@ -8,7 +8,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import com.google.android.material.color.MaterialColors
 import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.UncaughtErrorReporter
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.core.createMainHandler
@@ -175,7 +174,7 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   private fun loadTabBarIcon(loader: HybridImageLoaderSpec) {
     val result = loader.loadImage()
     result.then { image -> onMain { if (isTabBarIcon(loader)) setTabBarIcon(image) } }
-    result.catch { error -> onMain { UncaughtErrorReporter.report(ErrorSource.UI_CALLBACK, error) } }
+    result.catch { error -> onMain { UncaughtErrorReporter.reportAssetFailure(error) } }
   }
 
   // The icon can change while an earlier one is still loading, and that load must not replace it.

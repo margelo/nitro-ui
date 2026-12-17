@@ -7,6 +7,7 @@
 
 #include <NitroOTA/HybridOTANativeSpec.hpp>
 #include <NitroOTA/NativeOTAState.hpp>
+#include <optional>
 #include <string>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
@@ -19,7 +20,7 @@ namespace margelo::nitro::ota {
 
   namespace {
     struct HybridOTANativeSpecBindings final {
-      static NativeOTAState getState() {
+      static std::optional<NativeOTAState> getState() {
         return ::margelo::nitro::ota::HybridOTA::getState();
       }
 

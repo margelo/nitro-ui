@@ -23,6 +23,7 @@ typedef struct {
 void NitroOTA_InstallReloadCallback(void (*callback)(void));
 bool NitroOTA_HasBinaryIdentity(void);
 NitroOTABootResult NitroOTA_ResolveBootRelease(bool countAttempt);
+void NitroOTA_WillBootEmbedded(void);
 bool NitroOTA_NotifyForegroundLaunch(const char* releaseId);
 NitroOTABootResult NitroOTA_RecordLaunchFailure(const char* releaseId);
 bool NitroOTA_IsLaunchUnconfirmed(const char* releaseId);

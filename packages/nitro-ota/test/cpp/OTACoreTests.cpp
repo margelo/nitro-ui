@@ -224,6 +224,12 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   assert(boot1.isOTA && boot1.releaseId == "rel_1");
   assert(!store.notifyForegroundLaunch("rel_1"));
   assert(store.confirmLaunchReady("rel_1"));
+  {
+    BlockStateWrites blocked(tempDir + "/store");
+    const auto healthy = store.resolveBootRelease();
+    assert(healthy.isOTA && healthy.releaseId == "rel_1");
+    assert(store.confirmLaunchReady("rel_1"));
+  }
   assert(store.hasRunningImage("nitro_image_a"));
   auto resolvedImg = store.resolveRunningImage("nitro_image_a", 3);
   assert(resolvedImg.has_value() && resolvedImg->scale == 2);
@@ -245,6 +251,12 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   auto recovered = store.resolveBootRelease(true);
   assert(recovered.isOTA && recovered.releaseId == "rel_1"); // attempt 3 -> auto-rolled back to healthy R1!
   assert(!store.commitStagedRelease(r2, err));               // R2 is now blocklisted
+
+  std::vector<std::string> unrelated;
+  for (int i = 0; i < 64; ++i) unrelated.push_back("unrelated_" + std::to_string(i));
+  assert(!store.applyRevocations(unrelated));
+  assert(store.getState().isFailed("rel_2"));
+  assert(!store.commitStagedRelease(r2, err));
 
   // 4. recordLaunchFailure on a staged release (R3) MUST preserve healthy active R1 (not drop to embedded!).
   const auto hbc3 = makeFakeHbc(100, 3);
@@ -274,6 +286,7 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   assert(store.getState().previousHealthyReleaseId == "rel_1");
 
   store.rollbackToEmbedded();
+  assert(!store.confirmLaunchReady("rel_4"));
   auto afterEmergencyRollback = store.resolveBootRelease(true);
   assert(!afterEmergencyRollback.isOTA);
 
@@ -282,6 +295,7 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   assert(store.getState().stagedReleaseId == "rel_4");
   assert(!store.applyRevocations({"rel_4"})); // not currently running, but staged pointer cleared
   assert(store.getState().stagedReleaseId.empty());
+  assert(!store.rollbackToRelease("rel_4"));
 
   // 7. Cross-fingerprint catalogVersion reset (prevents lockout after native update).
   store.updateLastSeenCatalogVersion("production:fp-ios-1", 40);
@@ -295,6 +309,76 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   std::cout << "[PASS] OTAStore lifecycle, crash-loop, active-fallback, emergency rollback, revocations, cross-fp reset, GC\n";
 }
 
+static void testRecoveryLimit(const std::string& tempDir) {
+  const auto root = tempDir + "/recovery";
+  const OTABinaryIdentity identity{"build", "base", "2026-01-01T00:00:00Z", "fp", "fw", 100, "", {}};
+  OTAStore store(root);
+  store.configureBinary(identity);
+  for (int i = 0; i < 3; ++i) {
+    const auto id = "R" + std::to_string(i);
+    const auto hbc = makeFakeHbc(100, i);
+    const auto sha = Sha256::hex(hbc.data(), hbc.size());
+    const auto tmp = store.makeTempPath("hbc");
+    writeBytes(tmp, hbc);
+    std::string error;
+    assert(store.stageRawObject(tmp, sha, error));
+    OTAReleaseRecord record{id, "fp", "fw", sha, {{"icon", "bitmap", 1, sha}, {"font", "font", 0, sha}}};
+    assert(store.commitStagedRelease(record, error));
+    assert(store.resolveBootRelease().releaseId == id);
+    if (i < 2) assert(store.confirmLaunchReady(id));
+  }
+
+  assert(store.recordLaunchFailure("R2").releaseId == "R1");
+  assert(store.hasRunningImage("icon"));
+  assert(store.resolveRunningFont("font").has_value());
+  assert(store.recordLaunchFailure("R1").releaseId == "R0");
+  // The host exhausted its retry budget and will not launch the second recovery candidate.
+  store.willBootEmbedded();
+  assert(store.getRunningReleaseId().empty());
+  assert(!store.hasRunningImage("icon"));
+  assert(!store.resolveRunningFont("font").has_value());
+  const auto state = store.getState();
+  assert(state.activeReleaseId == "R0");
+  assert(state.isFailed("R1") && state.isFailed("R2"));
+  assert(!state.isFailed("R0"));
+
+  OTAStore reopened(root);
+  reopened.configureBinary(identity);
+  assert(reopened.resolveBootRelease().releaseId == "R0");
+  assert(reopened.getState().activeReleaseId == "R0");
+  assert(reopened.hasRunningImage("icon"));
+
+  // Two release IDs can resolve to the same descriptor, which the host refuses to retry.
+  auto duplicate = reopened.loadReleaseRecord("R0").value();
+  duplicate.releaseId = "duplicate";
+  std::string error;
+  assert(reopened.commitStagedRelease(duplicate, error));
+  const auto selected = reopened.resolveBootRelease();
+  const auto recovery = reopened.recordLaunchFailure("duplicate");
+  assert(selected.isOTA && recovery.isOTA && selected.launchAssetPath == recovery.launchAssetPath);
+  reopened.willBootEmbedded();
+  assert(reopened.getRunningReleaseId().empty());
+  assert(!reopened.hasRunningImage("icon"));
+  assert(!reopened.resolveRunningFont("font").has_value());
+  assert(!reopened.confirmLaunchReady("R0"));
+
+  // A previous healthy release selected after revocation remains confirmable.
+  duplicate.releaseId = "revoked";
+  assert(reopened.commitStagedRelease(duplicate, error));
+  assert(reopened.resolveBootRelease().releaseId == "revoked");
+  assert(reopened.confirmLaunchReady("revoked"));
+  assert(reopened.applyRevocations({"revoked"}));
+  assert(reopened.resolveBootRelease().releaseId == "R0");
+  assert(reopened.confirmLaunchReady("R0"));
+
+  assert(reopened.rollbackToRelease("R0"));
+  assert(reopened.resolveBootRelease().releaseId == "R0");
+  reopened.rollbackToEmbedded();
+  assert(!reopened.confirmLaunchReady("R0"));
+  assert(!reopened.resolveBootRelease().isOTA);
+  std::cout << "[PASS] OTAStore matches the host recovery limit and rejects late confirmations\n";
+}
+
 int main(int argc, char** argv) {
   assert(argc >= 2);
   const std::string tempDir = argv[1];
@@ -302,6 +386,7 @@ int main(int argc, char** argv) {
   testSha256NistVectors();
   testStateWriteFailures(tempDir);
   testStoreLifecycleRollbackAndGc(tempDir);
+  testRecoveryLimit(tempDir);
 
   if (argc >= 6) {
     FileRandomAccessReader baseReader(argv[2]);

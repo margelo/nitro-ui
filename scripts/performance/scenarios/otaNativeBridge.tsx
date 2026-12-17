@@ -7,6 +7,7 @@ const missingSha = '0'.repeat(64)
 export async function prepareOTANativeBridge() {
   // Warm the native OTA store outside the measured window.
   const initial = OTANative.getState()
+  if (initial === undefined) throw new Error('Missing OTA binary identity')
   expect(initial.installId.length).toBeGreaterThan(0)
 
   let lastState: NativeOTAState | undefined

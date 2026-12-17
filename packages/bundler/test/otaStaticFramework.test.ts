@@ -140,3 +140,33 @@ test('observing retained assets does not let a plain release omit its native out
     await rm(scratch, { recursive: true, force: true })
   }
 })
+
+test('two framework entry points re-exporting a CommonJS getter both resolve its binding at runtime', async () => {
+  const prefix = join(fixtureDir, '.ota-getter-')
+  const root = await mkdtemp(prefix)
+  try {
+    const pkg = { name: 'nitro-ui-core', exports: { './a': './a.js', './b': './b.js' } }
+    const files = {
+      'package.json': JSON.stringify(pkg),
+      'value.cjs': 'module.exports = { get value() { return 42 } }',
+      'wrapper.js': "globalThis.loaded = true; export { value } from './value.cjs'",
+      'a.js': "export { value } from './wrapper.js'",
+      'b.js': "export { value } from './a.js'",
+      'app.js': `import { value as a } from 'nitro-ui-core/a'
+        import { value as b } from 'nitro-ui-core/b'
+        export function run() { return [a, b, globalThis.loaded] }`,
+    }
+    const entries = Object.entries(files)
+    for (const [file, contents] of entries) {
+      const path = join(root, file)
+      await writeFile(path, contents)
+    }
+    const entry = join(root, 'app.js')
+    const specifiers = ['nitro-ui-core/a', 'nitro-ui-core/b']
+    const result = await splitStaticFramework(entry, { mode: 'production', platform: 'ios' }, false, true, specifiers)
+    const actual = run(`${result.framework}\n${result.app}\nJSON.stringify(NitroExample.run())`)
+    expect(actual).toEqual([42, 42, true])
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
