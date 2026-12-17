@@ -13,22 +13,48 @@ public struct SwiftUIModifiers: Equatable, Hashable, Sendable {
   public let padding: Double?
   public let frame: SwiftUIFrame?
   public let foregroundStyle: String?
+  public let foregroundGradient: SwiftUIGradient?
   public let background: String?
+  public let backgroundGradient: SwiftUIGradient?
+  public let border: SwiftUIBorder?
   public let cornerRadius: Double?
+  public let shadow: SwiftUIShadow?
   public let opacity: Double?
+  public let rotation: Double?
+  public let offset: SwiftUIOffset?
+  public let contentTransition: SwiftUIContentTransition?
+  public let widgetAccentable: Bool?
+  public let privacySensitive: Bool?
+  public let redacted: SwiftUIRedactionReason?
+  public let unredacted: Bool?
+  public let invalidatableContent: Bool?
+  public let renderingModes: [SwiftUIRenderingMode]?
 
-  public init(padding: Double?, frame: SwiftUIFrame?, foregroundStyle: String?, background: String?, cornerRadius: Double?, opacity: Double?) {
+  public init(padding: Double?, frame: SwiftUIFrame?, foregroundStyle: String?, foregroundGradient: SwiftUIGradient?, background: String?, backgroundGradient: SwiftUIGradient?, border: SwiftUIBorder?, cornerRadius: Double?, shadow: SwiftUIShadow?, opacity: Double?, rotation: Double?, offset: SwiftUIOffset?, contentTransition: SwiftUIContentTransition?, widgetAccentable: Bool?, privacySensitive: Bool?, redacted: SwiftUIRedactionReason?, unredacted: Bool?, invalidatableContent: Bool?, renderingModes: [SwiftUIRenderingMode]?) {
     self.padding = padding
     self.frame = frame
     self.foregroundStyle = foregroundStyle
+    self.foregroundGradient = foregroundGradient
     self.background = background
+    self.backgroundGradient = backgroundGradient
+    self.border = border
     self.cornerRadius = cornerRadius
+    self.shadow = shadow
     self.opacity = opacity
+    self.rotation = rotation
+    self.offset = offset
+    self.contentTransition = contentTransition
+    self.widgetAccentable = widgetAccentable
+    self.privacySensitive = privacySensitive
+    self.redacted = redacted
+    self.unredacted = unredacted
+    self.invalidatableContent = invalidatableContent
+    self.renderingModes = renderingModes
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ padding: Double?, _ frame: SwiftUIFrame?, _ foregroundStyle: String?, _ background: String?, _ cornerRadius: Double?, _ opacity: Double?) -> Self {
-    return Self(padding: padding, frame: frame, foregroundStyle: foregroundStyle, background: background, cornerRadius: cornerRadius, opacity: opacity)
+  public static func init_cxx(_ padding: Double?, _ frame: SwiftUIFrame?, _ foregroundStyle: String?, _ foregroundGradient: SwiftUIGradient?, _ background: String?, _ backgroundGradient: SwiftUIGradient?, _ border: SwiftUIBorder?, _ cornerRadius: Double?, _ shadow: SwiftUIShadow?, _ opacity: Double?, _ rotation: Double?, _ offset: SwiftUIOffset?, _ contentTransition: SwiftUIContentTransition?, _ widgetAccentable: Bool?, _ privacySensitive: Bool?, _ redacted: SwiftUIRedactionReason?, _ unredacted: Bool?, _ invalidatableContent: Bool?, _ renderingModes: [SwiftUIRenderingMode]?) -> Self {
+    return Self(padding: padding, frame: frame, foregroundStyle: foregroundStyle, foregroundGradient: foregroundGradient, background: background, backgroundGradient: backgroundGradient, border: border, cornerRadius: cornerRadius, shadow: shadow, opacity: opacity, rotation: rotation, offset: offset, contentTransition: contentTransition, widgetAccentable: widgetAccentable, privacySensitive: privacySensitive, redacted: redacted, unredacted: unredacted, invalidatableContent: invalidatableContent, renderingModes: renderingModes)
   }
 
   @_spi(NitroCxx)
@@ -47,8 +73,23 @@ public struct SwiftUIModifiers: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
+  public borrowing func getForegroundGradient_cxx() -> SwiftUIGradient? {
+    return self.foregroundGradient
+  }
+
+  @_spi(NitroCxx)
   public borrowing func getBackground_cxx() -> String? {
     return self.background
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getBackgroundGradient_cxx() -> SwiftUIGradient? {
+    return self.backgroundGradient
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getBorder_cxx() -> SwiftUIBorder? {
+    return self.border
   }
 
   @_spi(NitroCxx)
@@ -57,7 +98,57 @@ public struct SwiftUIModifiers: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
+  public borrowing func getShadow_cxx() -> SwiftUIShadow? {
+    return self.shadow
+  }
+
+  @_spi(NitroCxx)
   public borrowing func getOpacity_cxx() -> Double? {
     return self.opacity
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getRotation_cxx() -> Double? {
+    return self.rotation
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getOffset_cxx() -> SwiftUIOffset? {
+    return self.offset
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getContentTransition_cxx() -> SwiftUIContentTransition? {
+    return self.contentTransition
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getWidgetAccentable_cxx() -> Bool? {
+    return self.widgetAccentable
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getPrivacySensitive_cxx() -> Bool? {
+    return self.privacySensitive
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getRedacted_cxx() -> SwiftUIRedactionReason? {
+    return self.redacted
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getUnredacted_cxx() -> Bool? {
+    return self.unredacted
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getInvalidatableContent_cxx() -> Bool? {
+    return self.invalidatableContent
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getRenderingModes_cxx() -> [SwiftUIRenderingMode]? {
+    return self.renderingModes
   }
 }

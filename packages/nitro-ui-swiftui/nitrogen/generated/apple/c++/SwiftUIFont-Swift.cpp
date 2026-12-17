@@ -13,11 +13,12 @@ namespace margelo::nitro {
 
   ::NitroUISwiftUI::SwiftUIFont JSIConverter<::NitroUISwiftUI::SwiftUIFont>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUISwiftUI::SwiftUIFont::init_cxx(JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUITextStyle>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "style"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))), JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontWeight>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "weight"))), JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontDesign>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "design"))));
+    return ::NitroUISwiftUI::SwiftUIFont::init_cxx(JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "family"))), JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUITextStyle>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "style"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))), JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontWeight>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "weight"))), JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontDesign>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "design"))));
   }
 
   jsi::Value JSIConverter<::NitroUISwiftUI::SwiftUIFont>::toJSI(jsi::Runtime& runtime, const ::NitroUISwiftUI::SwiftUIFont& value) {
     jsi::Object object(runtime);
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "family"), JSIConverter<swift::Optional<swift::String>>::toJSI(runtime, value.getFamily_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "style"), JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUITextStyle>>::toJSI(runtime, value.getStyle_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "size"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getSize_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "weight"), JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontWeight>>::toJSI(runtime, value.getWeight_cxx()));
@@ -29,7 +30,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUITextStyle>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "style"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))) && JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontWeight>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "weight"))) && JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontDesign>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "design")));
+    return JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "family"))) && JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUITextStyle>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "style"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))) && JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontWeight>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "weight"))) && JSIConverter<swift::Optional<::NitroUISwiftUI::SwiftUIFontDesign>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "design")));
   }
 
 } // namespace margelo::nitro

@@ -10,12 +10,14 @@ internal import CxxStdlib
 
 @_expose(Cxx)
 public struct SwiftUIFont: Equatable, Hashable, Sendable {
+  public let family: String?
   public let style: SwiftUITextStyle?
   public let size: Double?
   public let weight: SwiftUIFontWeight?
   public let design: SwiftUIFontDesign?
 
-  public init(style: SwiftUITextStyle?, size: Double?, weight: SwiftUIFontWeight?, design: SwiftUIFontDesign?) {
+  public init(family: String?, style: SwiftUITextStyle?, size: Double?, weight: SwiftUIFontWeight?, design: SwiftUIFontDesign?) {
+    self.family = family
     self.style = style
     self.size = size
     self.weight = weight
@@ -23,8 +25,13 @@ public struct SwiftUIFont: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ style: SwiftUITextStyle?, _ size: Double?, _ weight: SwiftUIFontWeight?, _ design: SwiftUIFontDesign?) -> Self {
-    return Self(style: style, size: size, weight: weight, design: design)
+  public static func init_cxx(_ family: String?, _ style: SwiftUITextStyle?, _ size: Double?, _ weight: SwiftUIFontWeight?, _ design: SwiftUIFontDesign?) -> Self {
+    return Self(family: family, style: style, size: size, weight: weight, design: design)
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getFamily_cxx() -> String? {
+    return self.family
   }
 
   @_spi(NitroCxx)

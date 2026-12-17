@@ -9,7 +9,7 @@ internal import NitroModules
 
 /**
  * A Swift enum with associated values representing a Variant/Union type.
- * JS type: `struct | struct | struct | struct | struct | struct`
+ * JS type: `struct | struct | struct | struct | struct | struct | struct | struct | struct | struct`
  */
 @frozen
 public enum SwiftUINode: Equatable, Hashable, Sendable {
@@ -19,6 +19,10 @@ public enum SwiftUINode: Equatable, Hashable, Sendable {
   case fourth(SwiftUIImageNode)
   case fifth(SwiftUISpacerNode)
   case sixth(SwiftUIControlNode)
+  case seventh(SwiftUIShapeNode)
+  case eigth(SwiftUIProgressNode)
+  case ninth(SwiftUIBitmapNode)
+  case tenth(SwiftUIChartNode)
 }
 
 public extension SwiftUINode {
@@ -30,6 +34,10 @@ public extension SwiftUINode {
       case .fourth(let value): return value as? T
       case .fifth(let value): return value as? T
       case .sixth(let value): return value as? T
+      case .seventh(let value): return value as? T
+      case .eigth(let value): return value as? T
+      case .ninth(let value): return value as? T
+      case .tenth(let value): return value as? T
     }
   }
   func isType<T>(_ type: T.Type = T.self) -> Bool {
@@ -54,6 +62,10 @@ public struct SwiftUINode_cxx: Equatable, Hashable, Sendable {
       case .fourth: return 3
       case .fifth: return 4
       case .sixth: return 5
+      case .seventh: return 6
+      case .eigth: return 7
+      case .ninth: return 8
+      case .tenth: return 9
     }
   }
 
@@ -120,6 +132,50 @@ public struct SwiftUINode_cxx: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getSixth() -> SwiftUIControlNode {
     guard case .sixth(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
+
+  @_spi(NitroCxx)
+  public static func initializeSeventh(_ payload: SwiftUIShapeNode, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: SwiftUINode_cxx.self).initialize(to: Self(.seventh(payload)))
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getSeventh() -> SwiftUIShapeNode {
+    guard case .seventh(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
+
+  @_spi(NitroCxx)
+  public static func initializeEigth(_ payload: SwiftUIProgressNode, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: SwiftUINode_cxx.self).initialize(to: Self(.eigth(payload)))
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getEigth() -> SwiftUIProgressNode {
+    guard case .eigth(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
+
+  @_spi(NitroCxx)
+  public static func initializeNinth(_ payload: SwiftUIBitmapNode, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: SwiftUINode_cxx.self).initialize(to: Self(.ninth(payload)))
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getNinth() -> SwiftUIBitmapNode {
+    guard case .ninth(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
+
+  @_spi(NitroCxx)
+  public static func initializeTenth(_ payload: SwiftUIChartNode, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: SwiftUINode_cxx.self).initialize(to: Self(.tenth(payload)))
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getTenth() -> SwiftUIChartNode {
+    guard case .tenth(let payload) = value else { preconditionFailure("Invalid variant case") }
     return payload
   }
 }

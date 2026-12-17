@@ -29,8 +29,13 @@ const tree = createSwiftUITree(
 | `Text` | `Text("…")`, or `Text(date, style:)` with `date` and `dateStyle` |
 | `Image` | `Image(systemName:)` |
 | `Spacer` | `Spacer(minLength:)` |
+| `Link` | `Link(destination:)` around its children |
+| `Shape` | `Rectangle`, `RoundedRectangle`, `Capsule`, `Circle`, `Ellipse` with `fill`, `fillGradient` or `stroke`, or `Divider` |
+| `ProgressView` | `ProgressView` (linear, circular, or `timerInterval:` with `start` and `end`) and `Gauge` styles |
+| `BitmapImage` | `Image(uiImage:)` from a bundle path or an absolute file path |
+| `Chart` | Swift Charts `BarMark`, `LineMark`, `AreaMark` or `PointMark` |
 
-Every view except `Spacer` takes `padding`, `frame`, `foregroundStyle`, `background`, `cornerRadius` and `opacity`, applied in that order. Colors are `#RRGGBB`, `#RRGGBBAA` or a semantic name such as `primary`, `secondary` or `accent`.
+Every view except `Spacer` takes `padding`, `frame`, `foregroundStyle`, `foregroundGradient`, `background`, `backgroundGradient`, `cornerRadius` and `opacity`, applied in that order, followed by `border`, `shadow`, `rotation`, `offset`, `contentTransition`, `widgetAccentable`, `privacySensitive`, `redacted`, `unredacted`, `invalidatableContent` and `renderingModes`. Colors are `#RRGGBB`, `#RRGGBBAA` or a semantic name such as `primary`, `secondary` or `accent`.
 
 ## Passing a tree to native code
 

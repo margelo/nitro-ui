@@ -22,6 +22,24 @@ namespace swift { template <class T> class Array; }
 // Forward declaration of `SwiftUIFrame` to properly resolve imports.
 namespace NitroUISwiftUI { class SwiftUIFrame; }
 namespace swift { class String; }
+// Forward declaration of `SwiftUIGradientKind` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIGradientKind; }
+// Forward declaration of `SwiftUIUnitPoint` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIUnitPoint; }
+// Forward declaration of `SwiftUIGradient` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIGradient; }
+// Forward declaration of `SwiftUIBorder` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIBorder; }
+// Forward declaration of `SwiftUIShadow` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIShadow; }
+// Forward declaration of `SwiftUIOffset` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIOffset; }
+// Forward declaration of `SwiftUIContentTransition` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIContentTransition; }
+// Forward declaration of `SwiftUIRedactionReason` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIRedactionReason; }
+// Forward declaration of `SwiftUIRenderingMode` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIRenderingMode; }
 // Forward declaration of `SwiftUIModifiers` to properly resolve imports.
 namespace NitroUISwiftUI { class SwiftUIModifiers; }
 // Forward declaration of `SwiftUIStackNode` to properly resolve imports.
@@ -50,6 +68,26 @@ namespace NitroUISwiftUI { class SwiftUISpacerNode; }
 namespace NitroUISwiftUI { class SwiftUIControlKind; }
 // Forward declaration of `SwiftUIControlNode` to properly resolve imports.
 namespace NitroUISwiftUI { class SwiftUIControlNode; }
+// Forward declaration of `SwiftUIShapeKind` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIShapeKind; }
+// Forward declaration of `SwiftUIShapeNode` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIShapeNode; }
+// Forward declaration of `SwiftUIProgressKind` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIProgressKind; }
+// Forward declaration of `SwiftUIProgressNode` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIProgressNode; }
+// Forward declaration of `SwiftUIBitmapSource` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIBitmapSource; }
+// Forward declaration of `SwiftUIContentMode` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIContentMode; }
+// Forward declaration of `SwiftUIBitmapNode` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIBitmapNode; }
+// Forward declaration of `SwiftUIChartKind` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIChartKind; }
+// Forward declaration of `SwiftUIChartPoint` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIChartPoint; }
+// Forward declaration of `SwiftUIChartNode` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIChartNode; }
 // Forward declaration of `SwiftUINode_cxx` to properly resolve imports.
 namespace NitroUISwiftUI { class SwiftUINode_cxx; }
 #include <NitroModules/Result.hpp>
