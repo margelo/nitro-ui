@@ -9,6 +9,7 @@
 #include "MappedFileBuffer.hpp"
 #include "NitroUIDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
+#include <NitroUIErrors/UncaughtErrorReporter.hpp>
 #include <NitroUIRuntimeCoreCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
@@ -44,6 +45,7 @@ JSRuntime::JSRuntime(RuntimeBindings bindings)
         bindings.install(*_runtime);
       }
       nitro::install(*_runtime, _dispatcher);
+      nitroui::UncaughtErrorReporter::install(*_runtime);
     });
 
     // Register the shared HybridClass descriptors once for all runtimes.

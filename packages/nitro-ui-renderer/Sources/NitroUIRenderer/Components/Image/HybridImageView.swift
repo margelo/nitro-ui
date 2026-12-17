@@ -6,6 +6,8 @@
 //
 
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
@@ -143,7 +145,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
         try willHide()
       }
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
     }
     imageLoader = nil
     image = nil

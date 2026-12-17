@@ -63,6 +63,7 @@ foreach(MODULE IN LISTS NITRO_UI_MODULES)
 endforeach()
 include("${NITRO_UI_NETWORKING}/android/CMakeLists.txt")
 target_link_libraries(NitroUINavigation NitroUIRenderer)
+target_link_libraries(NitroUINetworking NitroUICore)
 
 set(SIMDUTF_SWIFT "${NITRO_UI_CORE}/third-party/simdutf-swift")
 set(CSIMDUTF "${SIMDUTF_SWIFT}/Sources/CSimdUTF")
@@ -74,7 +75,9 @@ target_link_libraries(NitroUICore NitroUISimdUTF)
 set(ADA_URL "${NITRO_UI_CORE}/third-party/ada")
 target_compile_definitions(NitroUICore PRIVATE ADA_INCLUDE_URL_PATTERN=0)
 target_include_directories(NitroUICore PRIVATE "${ADA_URL}/include" "${NITRO_UI_CORE}/Sources/NitroUIURL/include")
+target_include_directories(NitroUICore PUBLIC "${NITRO_UI_CORE}/Sources/NitroUIErrors/include")
 target_sources(NitroUICore PRIVATE
+  "${NITRO_UI_CORE}/Sources/NitroUIErrors/UncaughtErrorReporter.cpp"
   "${ADA_URL}/src/ada.cpp"
   "${NITRO_UI_CORE}/Sources/NitroUIURL/HybridNativeURL.cpp"
   "${NITRO_UI_CORE}/Sources/NitroUIURL/HybridNativeURLSearchParams.cpp"

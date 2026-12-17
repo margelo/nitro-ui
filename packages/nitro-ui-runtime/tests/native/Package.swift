@@ -11,7 +11,7 @@ let swiftSettings: [SwiftSetting] = [.interoperabilityMode(.Cxx)]
 let package = Package(
     name: "NitroUIRuntimeTests",
     platforms: [.iOS(.v16)],
-    dependencies: [.package(path: "../../../nitro-ui-runtime")],
+    dependencies: [.package(path: "../../../nitro-ui-runtime"), .package(path: "../../../nitro-ui-core")],
     targets: [
         .target(
             name: "RuntimeTestSupport",
@@ -20,7 +20,7 @@ let package = Package(
             resources: [.copy("Bundles")],
             swiftSettings: swiftSettings
         ),
-        .testTarget(name: "CoreTests", dependencies: ["RuntimeTestSupport", core], swiftSettings: swiftSettings),
+        .testTarget(name: "CoreTests", dependencies: ["RuntimeTestSupport", core, .product(name: "NitroUICore", package: "nitro-ui-core")], swiftSettings: swiftSettings),
         .testTarget(
             name: "NetworkingTests",
             dependencies: ["RuntimeTestSupport", core, networking],

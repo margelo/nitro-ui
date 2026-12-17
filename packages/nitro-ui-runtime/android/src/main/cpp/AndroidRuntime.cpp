@@ -3,6 +3,7 @@
 #include "JSErrorText.hpp"
 #include "MappedFileBuffer.hpp"
 #include <NitroModules/InstallNitro.hpp>
+#include <NitroUIErrors/UncaughtErrorReporter.hpp>
 #include <NitroUILayout/InstallHermesBindings.hpp>
 #include <NitroUINetworking/WebSocketRuntime.hpp>
 #include <jsi/instrumentation.h>
@@ -28,6 +29,7 @@ AndroidRuntime::AndroidRuntime() {
     _dispatcher->withJSEntry(*_runtime, [&] {
       layout::installHermesBindings(*_runtime);
       install(*_runtime, _dispatcher);
+      nitroui::UncaughtErrorReporter::install(*_runtime);
       networking::WebSocketRuntime::install(_dispatcher);
 #ifdef NITRO_UI_STATIC_FRAMEWORK
       _runtime->evaluateSHUnit(sh_export_nitro_framework);

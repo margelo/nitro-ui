@@ -1,4 +1,6 @@
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class HybridListView: HybridListViewSpec {
@@ -41,7 +43,7 @@ final class HybridListView: HybridListViewSpec {
       do {
         try self?.scheduleApply()
       } catch {
-        UIErrorHandler.report(error)
+        UncaughtErrorReporter.report(.uiCallback, error)
       }
     }
   }
@@ -69,7 +71,7 @@ final class HybridListView: HybridListViewSpec {
         do {
           try self?.onRefresh?.callSync(())
         } catch {
-          UIErrorHandler.report(error)
+          UncaughtErrorReporter.report(.uiCallback, error)
         }
       }
       control.addAction(pull, for: .valueChanged)

@@ -1,8 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.graphics.Typeface
-import com.margelo.nitro.core.ErrorSource
-import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.UncaughtErrorReporter
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.WeakHashMap
@@ -59,7 +58,7 @@ internal object AssetFonts {
       try {
         label.fontSettled()
       } catch (error: Throwable) {
-        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+        UncaughtErrorReporter.reportAssetFailure(error)
       }
     }
   }

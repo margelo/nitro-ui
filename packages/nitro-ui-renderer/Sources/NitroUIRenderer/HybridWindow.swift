@@ -1,4 +1,6 @@
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class HybridWindow: HybridWindowSpec {
@@ -45,7 +47,7 @@ final class HybridWindow: HybridWindowSpec {
       do {
         try listener.callSync()
       } catch {
-        UIErrorHandler.report(error)
+        UncaughtErrorReporter.report(.uiCallback, error)
       }
     }
   }

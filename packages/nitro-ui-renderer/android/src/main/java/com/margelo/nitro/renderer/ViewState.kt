@@ -15,7 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
-import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.UncaughtErrorReporter
 import kotlin.math.roundToInt
 
 class ViewState(
@@ -78,7 +78,7 @@ class ViewState(
         layoutNode.layoutIfNeeded()
       } catch (error: Throwable) {
         // A measure function or a view can throw. No JavaScript call is on the stack here to take the error.
-        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+        UncaughtErrorReporter.report(ErrorSource.UI_CALLBACK, error)
       }
     }
   }
