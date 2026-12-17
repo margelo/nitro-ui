@@ -1,5 +1,6 @@
 package com.margelo.nitro.navigation
 
+import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.drawable.ColorDrawable
 import android.content.Context
@@ -139,6 +140,7 @@ private constructor(
     }
     if (parentController === parent) return
     parentController = parent
+    StartupViews.needsAtLeast(startupViews, screens.size)
     bindFragment()
   }
 
@@ -296,6 +298,24 @@ private constructor(
   }
 
   companion object : HybridNavigationTabsSpec.Companion {
+    /**
+     * A bar for the first frame, which [StartupViews] makes in advance with as many items as the first bar had at the
+     * previous cold start. Its items keep their views when the tabs give them titles and icons.
+     */
+    val startupViews =
+      object : StartupViews.Kind<BottomNavigationView>("tabBarItems") {
+        @SuppressLint("RestrictedApi")
+        override fun make(context: Context, need: Int, ready: (BottomNavigationView) -> Unit) {
+          val bar = makeBar(context)
+          val presenter = bar.presenter
+          presenter.setUpdateSuspended(true)
+          for (index in 0 until minOf(need, bar.maxItemCount)) bar.menu.add(Menu.NONE, index, index, "")
+          presenter.setUpdateSuspended(false)
+          presenter.updateMenuView(true)
+          ready(bar)
+        }
+      }
+
     override fun constructor(): HybridNavigationTabs {
       val context = AndroidHost.context
       val root = LinearLayout(context)
@@ -304,7 +324,7 @@ private constructor(
       content.id = View.generateViewId()
       val contentLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
       root.addView(content, contentLayout)
-      val bar = makeBar(context)
+      val bar = startupViews.take() ?: makeBar(context)
       val barLayout =
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
       root.addView(bar, barLayout)
