@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test androidWidgets > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; grep -E '^\(pass\)|^\(fail\)|error:|Expected|Received|^ *[0-9]+ (pass|fail)|Ran ' "$EVIDENCE_DIR/test.log" | head -60; echo exit=$code
