@@ -144,6 +144,9 @@ private constructor(
     if (withoutFinishing != true) {
       prepare()
       apply(1f)
+    } else {
+      // The views stay where the animation left them until the next layout pass places them at their frames.
+      for ((state, start, end) in snapshots) if (start.frame != end.frame) state.animatedFrame = null
     }
     changes = null
     stopped = true

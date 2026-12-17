@@ -41,6 +41,16 @@ class ViewState(
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
 
   /**
+   * The frame an animation shows while it moves this view from its old layout frame to [layoutFrame], or null.
+   * Android lays a view out again when it requests a layout, for example when it gets its first background
+   * drawable. That pass keeps this frame, so the view does not jump to the end of the animation for a frame.
+   */
+  internal var animatedFrame: Frame? = null
+
+  /** The frame the view shows now: the animated frame during a frame animation, otherwise the layout frame. */
+  internal val shownFrame: Frame get() = animatedFrame ?: layoutFrame
+
+  /**
    * Whether the renderer laid this view out before. Until then its layout request comes from being new.
    * `View.isLaidOut` starts over each time the view is attached to a window.
    */
@@ -336,11 +346,14 @@ class ViewState(
     if (layoutFrame != frame) {
       HybridAnimator.record(this)
       layoutFrame = frame
+      // A new frame ends what an earlier animation showed. An animation capturing this change sets its start next.
+      animatedFrame = null
     }
-    val left = (frame.x * density).roundToInt()
-    val top = (frame.y * density).roundToInt()
-    val pixelWidth = (frame.width * density).roundToInt()
-    val pixelHeight = (frame.height * density).roundToInt()
+    val shown = shownFrame
+    val left = (shown.x * density).roundToInt()
+    val top = (shown.y * density).roundToInt()
+    val pixelWidth = (shown.width * density).roundToInt()
+    val pixelHeight = (shown.height * density).roundToInt()
     val width = pixelWidth.coerceAtLeast(0)
     val height = pixelHeight.coerceAtLeast(0)
     applyTextInsets()

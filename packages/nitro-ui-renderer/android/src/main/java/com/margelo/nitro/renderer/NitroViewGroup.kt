@@ -122,8 +122,8 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
 
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
     val state = tag as ViewState
-    val desiredWidth = state.layoutFrame.width
-    val desiredHeight = state.layoutFrame.height
+    val desiredWidth = state.shownFrame.width
+    val desiredHeight = state.shownFrame.height
     val density = resources.displayMetrics.density
     val width =
       if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED)
@@ -144,8 +144,10 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
     for (index in 0 until childCount) {
       val child = getChildAt(index)
       val state = child.tag as ViewState
-      val pixelWidth = (state.layoutFrame.width * state.density).roundToInt()
-      val pixelHeight = (state.layoutFrame.height * state.density).roundToInt()
+      // A child in a frame animation keeps the frame it shows, which layoutFrame has already moved past.
+      val frame = state.shownFrame
+      val pixelWidth = (frame.width * state.density).roundToInt()
+      val pixelHeight = (frame.height * state.density).roundToInt()
       val width = pixelWidth.coerceAtLeast(0)
       val height = pixelHeight.coerceAtLeast(0)
       val widthSpec = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
@@ -162,8 +164,9 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
     for (index in 0 until childCount) {
       val child = getChildAt(index)
       val state = child.tag as ViewState
-      val x = (state.layoutFrame.x * state.density).roundToInt()
-      val y = (state.layoutFrame.y * state.density).roundToInt()
+      val frame = state.shownFrame
+      val x = (frame.x * state.density).roundToInt()
+      val y = (frame.y * state.density).roundToInt()
       // Laying out a child clears its layout request. A new child gets its own frame next. A group that was laid
       // out before has its request for a view below it, which this pass does not reach.
       if (framed != null && state.wasLaidOut && child is ViewGroup && child.isLayoutRequested) {
