@@ -13,6 +13,8 @@ export * from '#nitro/ScrollView'
  */
 export type ContentInsetAdjustmentBehavior = 'automatic' | 'scrollableAxes' | 'never' | 'always'
 
+export type KeyboardDismissMode = 'none' | 'on-drag'
+
 @Android({
   language: 'kotlin',
   implementation: { className: 'HybridScrollView' },
@@ -27,6 +29,9 @@ export declare class ScrollView extends View {
   public constructor()
 
   setOnScroll(callback: ((event: ScrollEvent) => void) | undefined): void
+
+  /** How the keyboard responds when the user drags this view. Defaults to `none`. */
+  keyboardDismissMode: KeyboardDismissMode
 
   /** Whether the vertical scroll indicator can be shown. Defaults to true. */
   showsVerticalScrollIndicator: boolean

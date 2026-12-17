@@ -10,6 +10,8 @@ export function TextInputScreen() {
   const insets = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()
   const bottomPadding = insets.bottom + keyboardInset
+  const [showDragDemo, setShowDragDemo] = useState(false)
+  const [dismissOnDrag, setDismissOnDrag] = useState(false)
   const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState(initialMessage)
   const [status, setStatus] = useState('Ready')
@@ -66,6 +68,17 @@ export function TextInputScreen() {
     }
   }, [])
 
+  const dragDemoToggle = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => setShowDragDemo((current) => !current)
+    return gesture
+  }, [])
+  const dragModeToggle = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => setDismissOnDrag((current) => !current)
+    return gesture
+  }, [])
+
   const changed = message !== initialMessage
   useLayoutEffect(() => {
     if (!changed) return
@@ -88,7 +101,27 @@ export function TextInputScreen() {
 
   return (
     <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: bottomPadding }}>
-      <ScrollView>
+      <Text layout={{ padding: 12 }} gestureRecognizers={[dragDemoToggle]}>
+        {showDragDemo ? 'Back to text inputs' : 'Try keyboard dismissal on drag'}
+      </Text>
+      {showDragDemo ? (
+        <>
+          <Text layout={{ padding: 12 }} gestureRecognizers={[dragModeToggle]}>
+            {dismissOnDrag ? 'On drag (tap to change)' : 'Default (tap to change)'}
+          </Text>
+          <ScrollView keyboardDismissMode={dismissOnDrag ? 'on-drag' : undefined}>
+            <ScrollViewContent layout={{ padding: 16, gap: 8 }}>
+              <Text>Drag in the blank area below the field.</Text>
+              <TextInput
+                defaultValue="test query"
+                placeholder="Search"
+                layout={{ padding: 10 }}
+                style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+              />
+            </ScrollViewContent>
+          </ScrollView>
+        </>
+      ) : <ScrollView>
         <ScrollViewContent layout={{ padding: 16 }}>
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
             <Text
@@ -164,7 +197,7 @@ export function TextInputScreen() {
             style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
           />
         </ScrollViewContent>
-      </ScrollView>
+      </ScrollView>}
     </View>
   )
 }

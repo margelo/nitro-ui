@@ -26,6 +26,15 @@ final class HybridScrollView: HybridScrollViewSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
+  var keyboardDismissMode: KeyboardDismissMode = .none {
+    didSet {
+      let dismissesOnDrag = keyboardDismissMode == .onDrag
+      view.keyboardDismissMode = dismissesOnDrag ? .onDrag : .none
+      // Let UIKit recognize a vertical drag even when the content is shorter than the viewport.
+      view.alwaysBounceVertical = dismissesOnDrag
+    }
+  }
+
   var showsVerticalScrollIndicator: Bool {
     get { view.showsVerticalScrollIndicator }
     set { view.showsVerticalScrollIndicator = newValue }

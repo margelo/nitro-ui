@@ -32,6 +32,12 @@ abstract class HybridScrollViewSpec: HybridViewSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var keyboardDismissMode: KeyboardDismissMode
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var showsVerticalScrollIndicator: Boolean
 
   @get:DoNotStrip

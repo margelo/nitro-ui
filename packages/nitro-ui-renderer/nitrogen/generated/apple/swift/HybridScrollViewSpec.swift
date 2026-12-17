@@ -13,6 +13,7 @@ public protocol HybridScrollViewSpec_protocol: HybridScrollViewSpec_base, Hybrid
   init() throws
 
   // Properties
+  var keyboardDismissMode: KeyboardDismissMode { get set }
   var showsVerticalScrollIndicator: Bool { get set }
   var showsHorizontalScrollIndicator: Bool { get set }
   var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior { get set }

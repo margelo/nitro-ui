@@ -6,6 +6,7 @@
 ///
 
 #include <NitroUIRenderer/private/JHybridScrollViewSpec.hpp>
+#include <NitroUIRenderer/private/JKeyboardDismissMode.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
@@ -29,6 +30,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridScrollViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("keyboardDismissMode", &JHybridScrollViewSpec::getKeyboardDismissMode, &JHybridScrollViewSpec::setKeyboardDismissMode);
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridScrollViewSpec::getShowsVerticalScrollIndicator, &JHybridScrollViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridScrollViewSpec::getShowsHorizontalScrollIndicator, &JHybridScrollViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &JHybridScrollViewSpec::getContentInsetAdjustmentBehavior, &JHybridScrollViewSpec::setContentInsetAdjustmentBehavior);
@@ -73,6 +75,15 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
+  jni::local_ref<JKeyboardDismissMode> JHybridScrollViewSpec::getKeyboardDismissMode() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JKeyboardDismissMode>()>("getKeyboardDismissMode");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridScrollViewSpec::setKeyboardDismissMode(const jni::local_ref<JKeyboardDismissMode>& keyboardDismissMode) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JKeyboardDismissMode> /* keyboardDismissMode */)>("setKeyboardDismissMode");
+    __method(_javaPart, CxxPart::getClass(), keyboardDismissMode);
+  }
   jboolean JHybridScrollViewSpec::getShowsVerticalScrollIndicator() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowsVerticalScrollIndicator");
     auto __result = __method(_javaPart, CxxPart::getClass());

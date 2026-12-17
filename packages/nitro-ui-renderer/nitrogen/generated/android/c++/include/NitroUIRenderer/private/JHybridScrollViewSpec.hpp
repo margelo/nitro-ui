@@ -12,6 +12,7 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <NitroUIRenderer/private/JHybridScrollViewSpecJavaPart.hpp>
+#include <NitroUIRenderer/private/JKeyboardDismissMode.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
@@ -71,6 +72,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
+    jni::local_ref<JKeyboardDismissMode> getKeyboardDismissMode();
+    void setKeyboardDismissMode(const jni::local_ref<JKeyboardDismissMode>& keyboardDismissMode);
     jboolean getShowsVerticalScrollIndicator();
     void setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator);
     jboolean getShowsHorizontalScrollIndicator();
