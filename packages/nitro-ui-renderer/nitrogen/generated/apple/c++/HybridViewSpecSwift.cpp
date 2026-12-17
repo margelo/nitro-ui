@@ -178,6 +178,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setAriaBusy(ariaBusy);
   }
 
+  bool HybridViewSpecSwift::getAriaHidden() {
+    return _swiftPart.getAriaHidden();
+  }
+
+  void HybridViewSpecSwift::setAriaHidden(bool ariaHidden) {
+    return _swiftPart.setAriaHidden(ariaHidden);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -330,6 +338,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaChecked", &HybridViewSpecSwift::getAriaChecked, &HybridViewSpecSwift::setAriaChecked);
       clazz.registerHybridProperty("ariaExpanded", &HybridViewSpecSwift::getAriaExpanded, &HybridViewSpecSwift::setAriaExpanded);
       clazz.registerHybridProperty("ariaBusy", &HybridViewSpecSwift::getAriaBusy, &HybridViewSpecSwift::setAriaBusy);
+      clazz.registerHybridProperty("ariaHidden", &HybridViewSpecSwift::getAriaHidden, &HybridViewSpecSwift::setAriaHidden);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

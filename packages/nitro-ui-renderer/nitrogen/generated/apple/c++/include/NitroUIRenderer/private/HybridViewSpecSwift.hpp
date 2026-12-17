@@ -96,6 +96,8 @@ namespace margelo::nitro::renderer {
     void setAriaExpanded(const swift::Optional<bool>& ariaExpanded);
     bool getAriaBusy();
     void setAriaBusy(bool ariaBusy);
+    bool getAriaHidden();
+    void setAriaHidden(bool ariaHidden);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
     void setHidden(bool hidden);

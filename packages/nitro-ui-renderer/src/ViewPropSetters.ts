@@ -65,4 +65,7 @@ export const viewPropsSetters: {
   'aria-busy': (view, value) => {
     view.ariaBusy = value ?? false
   },
+  'aria-hidden': (view, value) => {
+    view.ariaHidden = value ?? false
+  },
 };

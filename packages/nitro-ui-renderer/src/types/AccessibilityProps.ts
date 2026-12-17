@@ -29,4 +29,6 @@ export type AccessibilityProps = {
   'aria-expanded'?: boolean
   /** Screen readers read the view as busy, such as while it loads. */
   'aria-busy'?: boolean
+  /** Hides this view and its children from screen readers, such as decorative content. */
+  'aria-hidden'?: boolean
 }

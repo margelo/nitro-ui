@@ -27,6 +27,7 @@ interface ViewOperations {
   var ariaChecked: AccessibilityCheckedState?
   var ariaExpanded: Boolean?
   var ariaBusy: Boolean
+  var ariaHidden: Boolean
 
   fun setBackgroundColor(color: Double?)
 

@@ -70,6 +70,21 @@ class AccessibilityTest {
     assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, view.importantForAccessibility)
     assertTrue(label.nativeState.view.isImportantForAccessibility)
   }
+
+  @Test fun `clearing aria-hidden returns to what accessible asked for`() {
+    val label = HybridLabel.constructor(null)
+    label.text = "Decoration"
+    val view = label.nativeState.view
+
+    label.accessible = false
+    label.ariaHidden = true
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, view.importantForAccessibility)
+    label.accessible = true
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, view.importantForAccessibility)
+    label.accessible = false
+    label.ariaHidden = false
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, view.importantForAccessibility)
+  }
 }
 
 private fun createView() = HybridApplication.createView() as HybridView

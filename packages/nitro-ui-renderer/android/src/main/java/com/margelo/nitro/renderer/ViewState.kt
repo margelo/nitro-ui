@@ -460,13 +460,20 @@ class ViewState(
   // Null until the prop is set, so other accessibility props keep the view's default.
   private var accessibleValue: Boolean? = null
 
+  override var ariaHidden = false
+    set(value) {
+      field = value
+      updateImportantForAccessibility()
+    }
+
   private fun updateImportantForAccessibility() {
-    view.importantForAccessibility = when (accessibleValue) {
-      true -> View.IMPORTANT_FOR_ACCESSIBILITY_YES
+    view.importantForAccessibility = when {
+      ariaHidden -> View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+      accessibleValue == true -> View.IMPORTANT_FOR_ACCESSIBILITY_YES
       // Android counts a TextView with text as important on its own, so `false` hides it, as on iOS.
       // Other views stay automatic, so screen readers still reach their children.
-      false -> if (view is TextView) View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-      null -> View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+      accessibleValue == false && view is TextView -> View.IMPORTANT_FOR_ACCESSIBILITY_NO
+      else -> View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     }
   }
 

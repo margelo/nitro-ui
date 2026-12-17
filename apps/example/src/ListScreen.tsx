@@ -25,7 +25,7 @@ function ListRow({ item, index }: ListRowProps) {
   const addedLines = expandedRows ? 2 : 0
   const detailLineCount = index % 3 + addedLines
   const detailLines = Array.from({ length: detailLineCount }, (_, lineIndex) => {
-    return <Text key={lineIndex}>{`Additional content line ${lineIndex + 1}`}</Text>
+    return <Text key={lineIndex} aria-hidden>{`Additional content line ${lineIndex + 1}`}</Text>
   })
 
   return (
