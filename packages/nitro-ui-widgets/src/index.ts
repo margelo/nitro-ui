@@ -23,6 +23,8 @@ export type {
 export { defineWidget } from './defineWidget'
 export type { Timeline, TimelineEntry, Widget, WidgetDefinition } from './defineWidget'
 export type { PlacedWidget, WidgetContext, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
+// Types of `fetch` and the other networking globals, which the bundler installs when a widget uses them.
+import type {} from 'nitro-networking/globals'
 import { Platform } from 'nitro-ui-core'
 import { Widgets as NativeWidgets, type PlacedWidget } from './specs/WidgetProvider.nitro'
 
