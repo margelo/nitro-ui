@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import type { NativeModule } from '../src/nativeModules'
+import { bundle } from 'nitro-ui-bundler'
+import { discoverModules, type NativeModule } from '../src/nativeModules'
 import { bundleWidgets, findWidgetNativeDependencies, writeLinkedWidgetModules } from '../src/widgets'
 
 const roots: string[] = []
@@ -46,7 +47,7 @@ async function nativeDependencies(app: { root: string; files: string[] }, module
 test('widgets link networking only when they use fetch', async () => {
   const plain = await nativeDependencies(await createApp([]))
   expect(plain.frameworkModules.map((module) => module.packageName)).toEqual(['nitro-ui-swiftui'])
-  const fetching = await nativeDependencies(await createApp(["export const load = () => fetch('https://example.com')"]))
+  const fetching = await nativeDependencies(await createApp(["export const load = () => fetch('https://example.com')", 'console.log(load)']))
   expect(fetching.frameworkModules.map((module) => module.packageName)).toEqual(['nitro-networking', 'nitro-ui-swiftui'])
 })
 
@@ -60,7 +61,7 @@ test("widgets can't import a package that doesn't run in an app extension", asyn
 })
 
 test("bundling fails when widgets use native code that prepare didn't link", async () => {
-  const app = await createApp(["export const load = () => fetch('https://example.com')"])
+  const app = await createApp(["export const load = () => fetch('https://example.com')", 'console.log(load)'])
   const bundle = { root: app.root, xcode: false, release: false, output: join(app.root, 'widgets.js'), envFile: undefined }
   await expect(bundleWidgets(bundle)).rejects.toThrow('Run nitro-ui prepare before bundling widgets.')
   await writeLinkedWidgetModules(app.root, { modules: [], frameworkModules: [] })
@@ -68,4 +69,62 @@ test("bundling fails when widgets use native code that prepare didn't link", asy
   await writeLinkedWidgetModules(app.root, await nativeDependencies(app))
   await bundleWidgets(bundle)
   expect(await Bun.file(bundle.output).exists()).toBe(true)
+})
+
+test('prepare links networking when only the production bundle loads the client', async () => {
+  const app = await createApp(["if (!__DEV__) require('./client').load()"])
+  const client = join(app.root, 'widgets/client.ts')
+  await Bun.write(client, "export const load = () => fetch('https://example.com/events')")
+  const dependencies = await nativeDependencies(app)
+  const entry = join(app.root, '.nitro/widgets/index.ts')
+  const result = await bundle(entry, undefined, {
+    target: 'widget',
+    platform: 'ios',
+    mode: 'production',
+    reactCompiler: false,
+    jsxImportSource: 'nitro-ui-widgets',
+    appPlugins: { root: app.root, entries: [] },
+  })
+  const [chunk] = result.output
+  expect(chunk.code).toContain('networking.Networking')
+  const packages = dependencies.frameworkModules.map((module) => module.packageName)
+  expect(packages).toContain('nitro-networking')
+})
+
+test('a transitive import of nitro-links fails extension validation', async () => {
+  const app = await createApp(["import 'client'"])
+  const manifest = join(app.root, 'package.json')
+  await Bun.write(manifest, '{"name":"widgets-test","dependencies":{"client":"1.0.0"}}')
+  const client = join(app.root, 'node_modules/client')
+  const dependencies = join(client, 'node_modules')
+  await mkdir(dependencies, { recursive: true })
+  const clientManifest = join(client, 'package.json')
+  await Bun.write(clientManifest, '{"name":"client","version":"1.0.0","main":"index.js","dependencies":{"nitro-links":"*"}}')
+  const index = join(client, 'index.js')
+  await Bun.write(index, "import { Linking } from 'nitro-links'; console.log(Linking)")
+  const links = resolve(import.meta.dir, '../../nitro-links')
+  const installed = join(dependencies, 'nitro-links')
+  await symlink(links, installed, 'dir')
+  const modules = await discoverModules(app.root, [])
+  const validation = nativeDependencies(app, modules)
+  await expect(validation).rejects.toThrow("Widgets import nitro-links, which can't run in an app extension")
+})
+
+test.each(["globalThis['fetch']", 'host.fetch'])('widgets link networking for %s', async (expression) => {
+  const app = await createApp(['const host = globalThis', `${expression}('https://example.com/events')`])
+  const dependencies = await nativeDependencies(app)
+  const packages = dependencies.frameworkModules.map((module) => module.packageName)
+  expect(packages).toContain('nitro-networking')
+})
+
+test('a discarded export does not link networking', async () => {
+  const app = await createApp(["import { title } from './client'", 'console.log(title)'])
+  const client = join(app.root, 'widgets/client.ts')
+  await Bun.write(client, `
+    export const title = 'Agenda'
+    export function unused() { return fetch('https://example.com/unused') }
+  `)
+  const dependencies = await nativeDependencies(app)
+  const packages = dependencies.frameworkModules.map((module) => module.packageName)
+  expect(packages).not.toContain('nitro-networking')
 })
