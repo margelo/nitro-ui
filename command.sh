@@ -1,0 +1,1 @@
+bash .review/run_ota.sh
