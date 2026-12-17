@@ -59,6 +59,8 @@ export type {
 } from './defineWidget'
 export type { LiveActivityStatus } from './specs/LiveActivities.nitro'
 export type { PlacedWidget, WidgetColorScheme, WidgetContext, WidgetEntryRelevance, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
+// Types of `fetch` and the other networking globals, which the bundler installs when a widget uses them.
+import type {} from 'nitro-networking/globals'
 import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import { LiveActivities as NativeLiveActivities, type LiveActivityStatus } from './specs/LiveActivities.nitro'
