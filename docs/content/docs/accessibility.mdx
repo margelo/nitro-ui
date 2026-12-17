@@ -32,9 +32,20 @@ export function ContactRow({ name, phone }: { name: string; phone: string }) {
 <Text aria-label="3 unread messages">3 ✉︎</Text>
 ```
 
+## Hint at the result
+
+`accessibilityHint` tells the user what happens when they act on a view. Screen readers read it after the label, and users can turn hints off, so keep the essential information in the label.
+
+```tsx
+<Text gestureRecognizers={[openTap]} accessibilityHint="Opens the message">
+  Lunch on Friday?
+</Text>
+```
+
 ## Props
 
 | Prop | Type | iOS | Android |
 | --- | --- | --- | --- |
 | `accessible` | `boolean` | `isAccessibilityElement` | Screen reader focusable and important for accessibility |
 | `aria-label` | `string` | `accessibilityLabel` | `contentDescription` |
+| `accessibilityHint` | `string` | `accessibilityHint` | Node hint text |

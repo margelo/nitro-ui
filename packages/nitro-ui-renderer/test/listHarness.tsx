@@ -52,6 +52,7 @@ class FakeView implements NativeView {
   isUserInteractionEnabled = true
   accessible = false
   ariaLabel?: string
+  accessibilityHint?: string
 
   constructor(readonly kind: string) {
     nodes.set(this.layoutNodePtr, { view: this, children: [] })

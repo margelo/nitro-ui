@@ -10,4 +10,6 @@ export type AccessibilityProps = {
    * A grouped view without a label reads its children's text.
    */
   'aria-label'?: string
+  /** Describes what happens when the user acts on this view, e.g. "Opens the message". Read after the label. */
+  accessibilityHint?: string
 }

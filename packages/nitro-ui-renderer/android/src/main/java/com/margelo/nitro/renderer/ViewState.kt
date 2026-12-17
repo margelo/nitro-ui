@@ -475,6 +475,24 @@ class ViewState(
       view.contentDescription = value
     }
 
+  override var accessibilityHint: String?
+    get() = accessibilityNodeDelegate?.hint
+    set(value) {
+      if (value == null && accessibilityNodeDelegate == null) return
+      requireAccessibilityNodeDelegate().hint = value
+    }
+
+  // Installed the first time a prop needs node info, so other views keep their default delegate.
+  private var accessibilityNodeDelegate: AccessibilityNodeDelegate? = null
+
+  private fun requireAccessibilityNodeDelegate(): AccessibilityNodeDelegate {
+    accessibilityNodeDelegate?.let { return it }
+    val delegate = AccessibilityNodeDelegate(ViewCompat.getAccessibilityDelegate(view))
+    ViewCompat.setAccessibilityDelegate(view, delegate)
+    accessibilityNodeDelegate = delegate
+    return delegate
+  }
+
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
     // A dispatcher consumes every touch, so with no recognizers the touch must reach the parent.

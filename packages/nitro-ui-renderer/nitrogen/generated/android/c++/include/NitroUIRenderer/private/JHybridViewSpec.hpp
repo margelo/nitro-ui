@@ -99,6 +99,8 @@ namespace margelo::nitro::renderer {
     void setAccessible(jboolean accessible);
     jni::local_ref<JOptional<jni::JString>> getAriaLabel();
     void setAriaLabel(const jni::local_ref<JOptional<jni::JString>>& ariaLabel);
+    jni::local_ref<JOptional<jni::JString>> getAccessibilityHint();
+    void setAccessibilityHint(const jni::local_ref<JOptional<jni::JString>>& accessibilityHint);
 
   public:
     // Methods
