@@ -65,6 +65,12 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
     // Static Methods
     fun setTimelines(kind: String, json: String): Unit
 
+    fun setWidgetTimelines(kind: String, widgetId: Double, json: String): Unit
+
+    fun setParameterOptions(kind: String, parameter: String, json: String): Unit
+
+    fun getWidgetConfiguration(kind: String, widgetId: Double): String?
+
     fun setOnUpdateRequest(listener: Callback<(kind: String) -> Unit>): Unit
 
     fun setOnAction(listener: Callback<(json: String) -> Unit>): Unit
@@ -104,6 +110,27 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
     @Keep
     private fun setTimelines_cxx(kind: String, json: String): Unit {
       HybridAndroidWidgets.setTimelines(kind, json)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun setWidgetTimelines_cxx(kind: String, widgetId: Double, json: String): Unit {
+      HybridAndroidWidgets.setWidgetTimelines(kind, widgetId, json)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun setParameterOptions_cxx(kind: String, parameter: String, json: String): Unit {
+      HybridAndroidWidgets.setParameterOptions(kind, parameter, json)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun getWidgetConfiguration_cxx(kind: String, widgetId: Double): String? {
+      return HybridAndroidWidgets.getWidgetConfiguration(kind, widgetId)
     }
 
     @JvmStatic

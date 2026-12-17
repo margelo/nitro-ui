@@ -45,34 +45,62 @@ internal object NitroWidgetStore {
 
   fun dataKey(kind: String) = "data.$kind"
 
-  private fun timelineFile(context: Context, kind: String): File {
+  private fun optionsKey(kind: String, parameter: String) = "options.$kind.$parameter"
+
+  private fun configKey(kind: String, widgetId: Int) = "config.$kind.$widgetId"
+
+  private fun widgetCacheKey(kind: String, widgetId: Int) = "$kind#$widgetId"
+
+  private fun timelineFile(context: Context, kind: String, widgetId: Int? = null): File {
     val dir = File(context.applicationContext.filesDir, "NitroWidgetTimelines")
     val encoded = URLEncoder.encode(kind, "UTF-8").replace("+", "%20")
-    return File(dir, "$encoded.json")
+    val suffix = if (widgetId == null) "" else "_$widgetId"
+    return File(dir, "$encoded$suffix.json")
+  }
+
+  private fun writeAtomic(destination: File, content: String) {
+    val directory = destination.parentFile ?: return
+    directory.mkdirs()
+    val temporary = File.createTempFile(".timeline-", ".tmp", directory)
+    try {
+      temporary.writeText(content)
+      if (!temporary.renameTo(destination)) {
+        destination.delete()
+        temporary.renameTo(destination)
+      }
+    } catch (_: Throwable) {
+      temporary.delete()
+    }
   }
 
   fun setTimelines(context: Context, kind: String, json: String) {
     val parsed = NitroTimelines.parse(json)
     synchronized(lock) { timelines[kind] = parsed }
-    val destination = timelineFile(context, kind)
-    val directory = destination.parentFile
-    if (directory != null) {
-      directory.mkdirs()
-      val temporary = File.createTempFile(".timeline-", ".tmp", directory)
-      try {
-        temporary.writeText(json)
-        if (!temporary.renameTo(destination)) {
-          destination.delete()
-          temporary.renameTo(destination)
-        }
-      } catch (_: Throwable) {
-        temporary.delete()
-      }
-    }
+    writeAtomic(timelineFile(context, kind), json)
     bumpRevision()
   }
 
-  fun timelines(context: Context, kind: String): NitroTimelines? {
+  fun setWidgetTimelines(context: Context, kind: String, widgetId: Int, json: String) {
+    val parsed = NitroTimelines.parse(json)
+    synchronized(lock) { timelines[widgetCacheKey(kind, widgetId)] = parsed }
+    writeAtomic(timelineFile(context, kind, widgetId), json)
+    bumpRevision()
+  }
+
+  fun timelines(context: Context, kind: String, widgetId: Int? = null): NitroTimelines? {
+    if (widgetId != null) {
+      val key = widgetCacheKey(kind, widgetId)
+      synchronized(lock) { timelines[key]?.let { return it } }
+      val file = timelineFile(context, kind, widgetId)
+      val json = if (file.exists()) runCatching { file.readText() }.getOrNull() else null
+      if (json != null) {
+        val parsed = runCatching { NitroTimelines.parse(json) }.getOrNull()
+        if (parsed != null) {
+          synchronized(lock) { timelines[key] = parsed }
+          return parsed
+        }
+      }
+    }
     synchronized(lock) { timelines[kind]?.let { return it } }
     val file = timelineFile(context, kind)
     val json = if (file.exists()) runCatching { file.readText() }.getOrNull() else null
@@ -80,6 +108,33 @@ internal object NitroWidgetStore {
     val parsed = runCatching { NitroTimelines.parse(json) }.getOrNull() ?: return null
     synchronized(lock) { timelines[kind] = parsed }
     return parsed
+  }
+
+  fun setParameterOptions(context: Context, kind: String, parameter: String, json: String) {
+    preferences(context).edit().putString(optionsKey(kind, parameter), json).apply()
+  }
+
+  fun getParameterOptions(context: Context, kind: String, parameter: String): String? =
+    preferences(context).getString(optionsKey(kind, parameter), null)
+
+  fun setWidgetConfiguration(context: Context, kind: String, widgetId: Int, json: String) {
+    preferences(context).edit().putString(configKey(kind, widgetId), json).apply()
+  }
+
+  fun getWidgetConfiguration(context: Context, kind: String, widgetId: Int): String? =
+    preferences(context).getString(configKey(kind, widgetId), null)
+
+  fun removeWidgetInstance(context: Context, kind: String, widgetId: Int) {
+    preferences(context).edit().remove(configKey(kind, widgetId)).apply()
+    synchronized(lock) { timelines.remove(widgetCacheKey(kind, widgetId)) }
+    timelineFile(context, kind, widgetId).delete()
+  }
+
+  fun hasActiveRuntime(): Boolean = synchronized(lock) { onUpdateRequest != null || onAction != null }
+
+  fun hasPendingActions(context: Context): Boolean = synchronized(lock) {
+    val queue = JSONArray(preferences(context).getString(ACTIONS, "[]"))
+    queue.length() > 0
   }
 
   fun setOnUpdateRequest(listener: Callback<(kind: String) -> Unit>?) {
@@ -94,17 +149,22 @@ internal object NitroWidgetStore {
     }
   }
 
-  /** Asks the app's runtime for a new timeline, when it is running. Otherwise the stored one shows. */
-  fun requestUpdate(kind: String) {
-    val listener = synchronized(lock) { onUpdateRequest } ?: return
+  /** Asks the app's runtime for a new timeline, or runs a headless background refresh when the app isn't running. */
+  fun requestUpdate(context: Context, kind: String) {
+    val listener = synchronized(lock) { onUpdateRequest }
+    if (listener == null) {
+      NitroWidgetWorker.enqueue(context, kind)
+      return
+    }
     if (runCatching { listener(kind) }.isFailure) {
       synchronized(lock) {
         if (onUpdateRequest === listener) onUpdateRequest = null
       }
+      NitroWidgetWorker.enqueue(context, kind)
     }
   }
 
-  /** Hands an action to the app, or keeps it until the app listens. */
+  /** Hands an action to the app, or queues it and schedules a headless background worker. */
   fun recordAction(context: Context, kind: String, action: String, value: Boolean?) {
     val event = JSONObject().put("kind", kind).put("action", action).put("value", value ?: JSONObject.NULL).toString()
     val listener = synchronized(lock) {
@@ -113,12 +173,17 @@ internal object NitroWidgetStore {
         enqueueActionLocked(context, event)
       }
       current
-    } ?: return
+    }
+    if (listener == null) {
+      NitroWidgetWorker.enqueue(context, kind)
+      return
+    }
     if (runCatching { listener(event) }.isFailure) {
       synchronized(lock) {
         if (onAction === listener) onAction = null
         enqueueActionLocked(context, event)
       }
+      NitroWidgetWorker.enqueue(context, kind)
     }
   }
 

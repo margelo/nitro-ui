@@ -19,6 +19,9 @@ import com.facebook.proguard.annotations.DoNotStrip
 data class AndroidPlacedWidget(
   @DoNotStrip
   @Keep
+  val id: Double,
+  @DoNotStrip
+  @Keep
   val kind: String,
   @DoNotStrip
   @Keep
@@ -30,13 +33,15 @@ data class AndroidPlacedWidget(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is AndroidPlacedWidget) return false
-    return this.kind == other.kind
+    return this.id.toBits() == other.id.toBits()
+      && this.kind == other.kind
       && this.width.toBits() == other.width.toBits()
       && this.height.toBits() == other.height.toBits()
   }
 
   override fun hashCode(): Int {
-    var result = this.kind.hashCode()
+    var result = this.id.hashCode()
+    result = 31 * result + this.kind.hashCode()
     result = 31 * result + this.width.hashCode()
     result = 31 * result + this.height.hashCode()
     return result
@@ -50,8 +55,8 @@ data class AndroidPlacedWidget(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(kind: String, width: Double, height: Double): AndroidPlacedWidget {
-      return AndroidPlacedWidget(kind, width, height)
+    private fun fromCpp(id: Double, kind: String, width: Double, height: Double): AndroidPlacedWidget {
+      return AndroidPlacedWidget(id, kind, width, height)
     }
   }
 }

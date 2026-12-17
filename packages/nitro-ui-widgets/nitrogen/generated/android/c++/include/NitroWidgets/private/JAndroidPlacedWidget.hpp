@@ -9,10 +9,10 @@
 
 #include <fbjni/fbjni.h>
 #include <NitroModules/JSIConverter.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 
 namespace margelo::nitro::widgets {
 
@@ -22,10 +22,15 @@ namespace margelo::nitro::widgets {
   struct JAndroidPlacedWidget final : public jni::JavaClass<JAndroidPlacedWidget> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/widgets/AndroidPlacedWidget;";
 
-    static jni::local_ref<JAndroidPlacedWidget> create(jni::alias_ref<jni::JString> kind, jdouble width, jdouble height) {
+    static jni::local_ref<JAndroidPlacedWidget> create(jdouble id, jni::alias_ref<jni::JString> kind, jdouble width, jdouble height) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JAndroidPlacedWidget(jni::alias_ref<jni::JString>, jdouble, jdouble)>("fromCpp");
-      return create(clazz, kind, width, height);
+      static const auto create = clazz->getStaticMethod<JAndroidPlacedWidget(jdouble, jni::alias_ref<jni::JString>, jdouble, jdouble)>("fromCpp");
+      return create(clazz, id, kind, width, height);
+    }
+
+    jdouble getId() const {
+      static const auto field = javaClassStatic()->getField<jdouble>("id");
+      return getFieldValue(field);
     }
 
     jni::local_ref<jni::JString> getKind() const {
