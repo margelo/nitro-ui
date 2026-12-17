@@ -5,7 +5,7 @@ import { readEnvFiles } from 'nitro-ui-bundler/env'
 import { writeEnvTypes } from './env'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
-import { prepareAppGroup, prepareURLScheme } from './iosWidgetsProject'
+import { prepareAppGroup, prepareURLScheme, prepareWidgetFonts } from './iosWidgetsProject'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
@@ -55,6 +55,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
       await writeLinkedWidgetModules(root, dependencies)
     }
     await writeAppPackage(root, iosModules, widgets)
+    await prepareWidgetFonts(root, config)
     await prepareAppGroup(root, config)
     await prepareURLScheme(root, config)
     await writeXcodeSettings(root, envFile)

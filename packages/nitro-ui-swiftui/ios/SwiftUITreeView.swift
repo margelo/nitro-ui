@@ -1,4 +1,5 @@
 public import SwiftUI
+import UIKit
 
 /// Draws a ``SwiftUITree`` that JavaScript described. Hosts such as WidgetKit embed it like any SwiftUI view.
 public struct SwiftUITreeView: View {
@@ -46,6 +47,14 @@ struct SwiftUINodeView: View {
         Spacer(minLength: spacer.minLength)
       case .sixth(let control):
         controlView(control)
+      case .seventh(let shape):
+        SwiftUIShapeView(node: shape)
+      case .eigth(let progress):
+        SwiftUIProgressView(node: progress)
+      case .ninth(let bitmap):
+        SwiftUIBitmapView(node: bitmap)
+      case .tenth(let chart):
+        SwiftUIChartView(node: chart)
       }
     }
   }
@@ -128,7 +137,19 @@ extension Font {
   init?(_ font: SwiftUIFont) {
     let weight = font.weight.map(Font.Weight.init)
     let design = font.design.map(Font.Design.init)
-    if let size = font.size {
+    if let family = font.family {
+      let style = font.style.map(Font.TextStyle.init) ?? .body
+      let base: Font
+      if let size = font.size {
+        base = .custom(family, fixedSize: CGFloat(size))
+      } else {
+        // The size at the default text size: `relativeTo:` applies the user's Dynamic Type setting once.
+        let defaultSize = UITraitCollection(preferredContentSizeCategory: .large)
+        let size = UIFont.preferredFont(forTextStyle: UIFont.TextStyle(style), compatibleWith: defaultSize).pointSize
+        base = .custom(family, size: size, relativeTo: style)
+      }
+      self = weight.map { base.weight($0) } ?? base
+    } else if let size = font.size {
       self = .system(size: size, weight: weight, design: design)
     } else if let style = font.style {
       self = .system(Font.TextStyle(style), design: design, weight: weight)
@@ -136,6 +157,24 @@ extension Font {
       self = .system(.body, design: design, weight: weight)
     } else {
       return nil
+    }
+  }
+}
+
+extension UIFont.TextStyle {
+  init(_ style: Font.TextStyle) {
+    switch style {
+    case .largeTitle: self = .largeTitle
+    case .title: self = .title1
+    case .title2: self = .title2
+    case .title3: self = .title3
+    case .headline: self = .headline
+    case .subheadline: self = .subheadline
+    case .callout: self = .callout
+    case .footnote: self = .footnote
+    case .caption: self = .caption1
+    case .caption2: self = .caption2
+    default: self = .body
     }
   }
 }
@@ -240,16 +279,40 @@ extension Color {
   }
 }
 
-extension View {
-  /// Applies modifiers in the order `SwiftUIModifiers` declares them.
-  func nitroModifiers(_ modifiers: SwiftUIModifiers) -> some View {
-    self
+struct NitroModifiers: ViewModifier {
+  let modifiers: SwiftUIModifiers
+  let clipped: Bool
+
+  func body(content: Content) -> some View {
+    content
       .nitroPadding(modifiers.padding)
       .nitroFrame(modifiers.frame)
+      .nitroClipped(clipped)
       .nitroForeground(modifiers.foregroundStyle)
+      .nitroForegroundGradient(modifiers.foregroundGradient)
       .nitroBackground(modifiers.background)
+      .nitroBackgroundGradient(modifiers.backgroundGradient)
       .nitroCornerRadius(modifiers.cornerRadius)
+      .nitroBorder(modifiers.border, cornerRadius: modifiers.cornerRadius)
+      .nitroShadow(modifiers.shadow)
       .nitroOpacity(modifiers.opacity)
+      .nitroEffects(modifiers)
+  }
+}
+
+extension View {
+  /// Applies modifiers in the order `SwiftUIModifiers` declares them.
+  func nitroModifiers(_ modifiers: SwiftUIModifiers, clipped: Bool = false) -> ModifiedContent<Self, NitroModifiers> {
+    modifier(NitroModifiers(modifiers: modifiers, clipped: clipped))
+  }
+
+  @ViewBuilder
+  func nitroClipped(_ clipped: Bool) -> some View {
+    if clipped {
+      self.clipped()
+    } else {
+      self
+    }
   }
 
   @ViewBuilder
@@ -292,7 +355,7 @@ extension View {
   @ViewBuilder
   func nitroCornerRadius(_ radius: Double?) -> some View {
     if let radius {
-      self.clipShape(RoundedRectangle(cornerRadius: CGFloat(radius)))
+      self.clipShape(RoundedRectangle(cornerRadius: CGFloat(radius), style: .continuous))
     } else {
       self
     }

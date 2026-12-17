@@ -1,11 +1,24 @@
 import type {
   SwiftUIAlignment,
+  SwiftUIBitmapSource,
+  SwiftUIBorder,
+  SwiftUIChartKind,
+  SwiftUIChartPoint,
+  SwiftUIContentMode,
+  SwiftUIContentTransition,
   SwiftUIDateStyle,
   SwiftUIFont,
   SwiftUIFrame,
+  SwiftUIGradient,
   SwiftUIImageScale,
   SwiftUIModifiers,
   SwiftUINode,
+  SwiftUIOffset,
+  SwiftUIProgressKind,
+  SwiftUIRedactionReason,
+  SwiftUIRenderingMode,
+  SwiftUIShadow,
+  SwiftUIShapeKind,
   SwiftUIStackNode,
 } from './specs/SwiftUITree.nitro'
 
@@ -47,9 +60,22 @@ export interface ModifierProps {
   padding?: number
   frame?: SwiftUIFrame
   foregroundStyle?: SwiftUIColor
+  foregroundGradient?: SwiftUIGradient
   background?: SwiftUIColor
+  backgroundGradient?: SwiftUIGradient
+  border?: SwiftUIBorder
   cornerRadius?: number
+  shadow?: SwiftUIShadow
   opacity?: number
+  rotation?: number
+  offset?: SwiftUIOffset
+  contentTransition?: SwiftUIContentTransition
+  widgetAccentable?: boolean
+  privacySensitive?: boolean
+  redacted?: SwiftUIRedactionReason
+  unredacted?: boolean
+  invalidatableContent?: boolean
+  renderingModes?: SwiftUIRenderingMode[]
 }
 
 export interface VStackProps extends ModifierProps {
@@ -96,14 +122,63 @@ export interface SpacerProps {
   minLength?: number
 }
 
+export interface ShapeProps extends ModifierProps {
+  shape: SwiftUIShapeKind
+  /** For `roundedRectangle`. */
+  shapeCornerRadius?: number
+  fill?: SwiftUIColor
+  fillGradient?: SwiftUIGradient
+  /** Strokes the outline in this color instead of filling the shape. */
+  stroke?: SwiftUIColor
+  lineWidth?: number
+}
+
+export interface ProgressViewProps extends ModifierProps {
+  kind: SwiftUIProgressKind
+  value?: number
+  total?: number
+  /** With `end`, a linear or circular progress view advances by itself between the dates. */
+  start?: Date
+  end?: Date
+  tint?: SwiftUIColor
+  label?: string
+}
+
+export interface BitmapImageProps extends ModifierProps {
+  source: SwiftUIBitmapSource
+  path: string
+  contentMode?: SwiftUIContentMode
+  template?: boolean
+}
+
+export interface ChartProps extends ModifierProps {
+  kind: SwiftUIChartKind
+  points: ReadonlyArray<SwiftUIChartPoint>
+  color?: SwiftUIColor
+  showAxes?: boolean
+}
+
 function modifiers(props: ModifierProps): SwiftUIModifiers {
   return {
     padding: props.padding,
     frame: props.frame,
     foregroundStyle: props.foregroundStyle,
+    foregroundGradient: props.foregroundGradient,
     background: props.background,
+    backgroundGradient: props.backgroundGradient,
+    border: props.border,
     cornerRadius: props.cornerRadius,
+    shadow: props.shadow,
     opacity: props.opacity,
+    rotation: props.rotation,
+    offset: props.offset,
+    contentTransition: props.contentTransition,
+    widgetAccentable: props.widgetAccentable,
+    privacySensitive: props.privacySensitive,
+    redacted: props.redacted,
+    unredacted: props.unredacted,
+    invalidatableContent: props.invalidatableContent,
+    renderingModes: props.renderingModes,
   }
 }
 
@@ -168,6 +243,43 @@ export function Link(props: LinkProps): SwiftUIElement {
 
 export function Spacer(props: SpacerProps): SwiftUIElement {
   return leaf({ minLength: props.minLength ?? 0 })
+}
+
+/** A shape, such as `Capsule()` or `Circle()`, or a `Divider()`. */
+export function Shape(props: ShapeProps): SwiftUIElement {
+  return leaf({
+    shape: props.shape,
+    cornerRadius: props.shapeCornerRadius,
+    fill: props.fill,
+    fillGradient: props.fillGradient,
+    stroke: props.stroke,
+    lineWidth: props.lineWidth,
+    modifiers: modifiers(props),
+  })
+}
+
+/** `ProgressView` or `Gauge`. */
+export function ProgressView(props: ProgressViewProps): SwiftUIElement {
+  return leaf({
+    progress: props.kind,
+    value: props.value,
+    total: props.total,
+    startDate: props.start?.getTime(),
+    endDate: props.end?.getTime(),
+    tint: props.tint,
+    label: props.label,
+    modifiers: modifiers(props),
+  })
+}
+
+/** `Image(uiImage:)` from a file in the bundle or at an absolute path. */
+export function BitmapImage(props: BitmapImageProps): SwiftUIElement {
+  return leaf({ bitmap: props.source, path: props.path, contentMode: props.contentMode, template: props.template, modifiers: modifiers(props) })
+}
+
+/** A Swift Charts chart with one kind of mark. */
+export function Chart(props: ChartProps): SwiftUIElement {
+  return leaf({ chart: props.kind, points: [...props.points], color: props.color, showAxes: props.showAxes, modifiers: modifiers(props) })
 }
 
 /** Groups children without adding a view. */
