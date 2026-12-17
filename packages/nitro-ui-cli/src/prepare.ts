@@ -1,6 +1,8 @@
 import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
+import { readEnvFiles } from 'nitro-ui-bundler/env'
+import { writeEnvTypes } from './env'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { prepareAppGroup, prepareLiveActivities, prepareURLScheme, prepareWidgetFonts } from './iosWidgetsProject'
@@ -11,9 +13,14 @@ import { prepareAndroid } from './prepareAndroid'
 import { prepareAndroidWidgets } from './androidWidgets'
 import { upgradeStatus } from './upgrade'
 import { findActivityFiles, findControlFiles, findWidgetFiles, findWidgetNativeDependencies, readControlDeclarations, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
+import { writeXcodeSettings } from './xcodeSettings'
 
-export async function prepare(root: string, clean: boolean): Promise<void> {
+/** Prepares the native projects. `envFile` is the file `--env-file` selected, or undefined for the app root's `.env` files. */
+export async function prepare(root: string, clean: boolean, envFile: string | undefined): Promise<void> {
   const config = await readAppConfig(root)
+  // A missing or malformed env file fails here, before any native build starts.
+  if (envFile !== undefined) readEnvFiles(root, 'development', envFile)
+  await writeEnvTypes(root)
   const frameworkDirectory = resolve(import.meta.dir, '..')
   const providerName = config.layoutEngine ?? 'nitro-ui-layout-starlight'
   const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root
@@ -55,21 +62,13 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     if (widgets !== undefined) await writeWidgetBundle(root, config, widgets.declarations, activityFiles.length > 0, controls)
     await prepareLiveActivities(root, config, activityFiles.length > 0)
     await prepareWidgetFonts(root, config)
-    const cli = join(frameworkDirectory, 'src/cli.ts')
-    const settings = [
-      `NITRO_PROJECT_ROOT = ${root}`,
-      `NITRO_CLI_PATH = ${cli}`,
-      `NITRO_BUN_BINARY = ${process.execPath}`,
-      ...(await prepareAppGroup(root, config)),
-      ...(await prepareURLScheme(root, config)),
-    ]
-    const configuration = settings.join('\n')
-    const configurationPath = join(root, '.nitro/NitroUI.xcconfig')
-    await writeChanged(configurationPath, `${configuration}\n`)
+    await prepareAppGroup(root, config)
+    await prepareURLScheme(root, config)
+    await writeXcodeSettings(root, envFile)
   }
   const android = resolve(root, config.android.project)
   if (await directoryExists(android)) {
-    await prepareAndroid(root, frameworkDirectory, modules, provider)
+    await prepareAndroid(root, frameworkDirectory, modules, provider, envFile)
     // Receivers subclass a class from nitro-ui-widgets, so they exist only when the app depends on it.
     const hasWidgetsModule = modules.some((module) => module.name === 'NitroWidgets')
     const declarations = hasWidgetsModule ? await readWidgetDeclarations(await findWidgetFiles(root, config.widgets)) : []
