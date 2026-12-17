@@ -1,0 +1,1 @@
+bash fixture/glass-tint/run.sh
