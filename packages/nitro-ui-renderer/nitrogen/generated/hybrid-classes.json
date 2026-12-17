@@ -1,6 +1,20 @@
 {
   "version": 2,
   "classes": {
+    "Alert": {
+      "android": {
+        "implementation": {
+          "className": "HybridAlert"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridAlert"
+        },
+        "language": "swift"
+      }
+    },
     "Animator": {
       "android": {
         "implementation": {

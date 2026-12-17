@@ -8,6 +8,7 @@
 #include <NitroUIRenderer/NitroUIRendererAutolinking.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 
+#include <NitroUIRenderer/private/HybridAlertSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridAnimatorSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridAppearanceSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridApplicationSpecSwift.hpp>
@@ -39,6 +40,7 @@ namespace margelo::nitro::renderer {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
+    HybridClassRegistry::registerHybridClass("renderer.Alert", HybridAlertSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Animator", HybridAnimatorSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Appearance", HybridAppearanceSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Application", HybridApplicationSpecSwift::Class::get());

@@ -1,0 +1,33 @@
+---
+title: Alerts
+description: Show a native alert dialog with a title, a message, and buttons.
+---
+
+`Alert` is available from `nitro-ui-renderer`. It shows `UIAlertController` on iOS and a Material dialog on Android.
+
+## alert()
+
+Pass a title, an optional message, and buttons. Each button can have an `onPress` callback. Without buttons, the alert shows a single OK button.
+
+```tsx
+import { Alert } from 'nitro-ui-renderer'
+
+Alert.alert('Delete photo?', 'This cannot be undone.', [
+  { text: 'Cancel', style: 'cancel' },
+  { text: 'Delete', style: 'destructive', onPress: deletePhoto },
+])
+```
+
+The returned promise resolves after the pressed button's `onPress` runs.
+
+A button's `style` is `'default'`, `'cancel'`, or `'destructive'`. An alert can have only one cancel button. Destructive buttons are shown in red.
+
+Android alerts support up to three buttons and show them in the order you pass them, with the last one as the main action.
+
+## Dismissing without a button
+
+iOS alerts close only when a button is pressed. On Android, set `cancelable: true` to let a tap outside the alert or the back button close it. The promise then resolves without calling any `onPress`.
+
+```tsx
+await Alert.alert('Copied', undefined, undefined, { cancelable: true })
+```
