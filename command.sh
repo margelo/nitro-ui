@@ -1,0 +1,1 @@
+bash scratch-widgets/check.sh
