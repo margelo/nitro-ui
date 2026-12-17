@@ -21,6 +21,7 @@
 #include <NitroUIRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageViewSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridKeyboardSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridLabelSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridListViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridMaskedViewSpecSwift.hpp>
@@ -51,6 +52,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.ImageFactory", HybridImageFactorySpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageLoader", HybridImageLoaderSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageView", HybridImageViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Keyboard", HybridKeyboardSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", HybridLabelSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ListView", HybridListViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.MaskedView", HybridMaskedViewSpecSwift::Class::get());

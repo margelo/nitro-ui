@@ -79,11 +79,28 @@ export declare class ImageView extends View {
    */
   decodeSize?: ImageDecodeSize
   /**
+   * Keeps images decoded for this view in graphics memory, where the GPU draws
+   * them directly. Without it, Android holds each displayed image twice: its
+   * pixels on the heap and the texture uploaded from them. A photo then takes
+   * about half the memory.
+   *
+   * Mounting can take more or less CPU time depending on the device, so measure
+   * a Release build on the devices you target. A hardware bitmap cannot be drawn
+   * on a software canvas: code that renders the view into a `Bitmap` throws while
+   * one is shown.
+   *
+   * Applies to view-sized decodes of at least 128×128 px from an
+   * {@linkcode ImageLoader}. `decodeSize="original"` and the `center` resize mode
+   * keep their pixels on the heap. Android 10 and later only. iOS ignores it.
+   * @default false
+   */
+  androidEnableHardwareBitmap?: boolean
+  /**
    * A key that uniquely identifies an Image that should be displayed.
    *
-   * If the {@linkcode recyclingKey} changes, the displayed {@linkcode Image}
-   * will be cleared to display _nothing_, until the next {@linkcode Image}
-   * has been loaded.
+   * If the {@linkcode recyclingKey} changes, the view clears the previous
+   * image while loading. An image already available from the loader's
+   * cache can replace it immediately.
    *
    * It is recommended to set this to the {@linkcode Image}'s URL in
    * large lists to prevent the recycled views from displaying

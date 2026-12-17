@@ -4,7 +4,7 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-internal import NitroModules
+public import NitroModules
 internal import CxxStdlib
 internal import NitroUIRendererAppleCxx
 
@@ -153,6 +153,15 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
 
   // Methods
 
+  public final func setOnScroll(callback: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__ScrollEvent)?) -> bridge.Result_void {
+    do {
+      try __implementation.setOnScroll(callback: callback.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func setHorizontal(horizontal: Bool) -> bridge.Result_void {
     do {
       try __implementation.setHorizontal(horizontal: horizontal)
@@ -227,9 +236,9 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
 
   // Constructor
 
-  public class func constructor() -> bridge.Result_void_ {
+  public class func constructor(queueMicrotask: UnsafeRawPointer) -> bridge.Result_void_ {
     do {
-      let value = try HybridListView()
+      let value = try HybridListView(queueMicrotask: queueMicrotask.load(as: margelo.nitro.renderer.swift_bridge.Callback_void_Callback_void___.self))
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

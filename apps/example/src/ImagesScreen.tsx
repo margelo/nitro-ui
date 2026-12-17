@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { Platform } from 'nitro-ui-core'
 import { SharedElement, useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
 import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'nitro-ui-renderer'
 import type { ImageLoader } from 'nitro-ui-renderer/hybrids'
@@ -57,6 +58,14 @@ export type ImageRoutes = {
   ImageDetail: { imageId: BundledImageId }
 }
 
+// Material Symbols become vector images when the app is built, so their sources are written as literals.
+const symbols = [
+  { key: 'thin', image: Platform.select({ ios: { sfSymbol: 'star', weight: 'ultraLight' }, android: { materialSymbol: 'star' } }) },
+  { key: 'regular', image: Platform.select({ ios: { sfSymbol: 'star', weight: 'regular' }, android: { materialSymbol: 'star', style: 'rounded' } }) },
+  { key: 'semibold', image: Platform.select({ ios: { sfSymbol: 'star', weight: 'semibold' }, android: { materialSymbol: 'star', style: 'sharp' } }) },
+  { key: 'black', image: Platform.select({ ios: { sfSymbol: 'star', weight: 'black' }, android: { materialSymbol: 'star', fill: true } }) },
+] satisfies { key: string; image: ImageProps['image'] }[]
+
 const resizeModes: { mode: NonNullable<ImageProps['resizeMode']>; description: string }[] = [
   { mode: 'contain', description: 'Fits the whole image' },
   { mode: 'cover', description: 'Fills the frame and crops the edges' },
@@ -64,15 +73,17 @@ const resizeModes: { mode: NonNullable<ImageProps['resizeMode']>; description: s
   { mode: 'center', description: 'Centers the image at its native size' },
 ]
 
-function ImageExample({ title, description, image, resizeMode = 'contain', imageId, onTap }: {
+function ImageExample({ title, description, image, resizeMode = 'contain', androidEnableHardwareBitmap = false, imageId, onTap }: {
   title: string
   description: string
   image: LoadedImage | ImageLoader
   resizeMode?: ImageProps['resizeMode']
+  androidEnableHardwareBitmap?: boolean
   imageId?: BundledImageId
   onTap?: () => void
 }) {
-  const makeGesture = useCallback(() => {
+  const gestures = useMemo(() => {
+    if (onTap === undefined) return undefined
     const gesture = new TapGestureRecognizer()
     gesture.onTap = onTap
     return [gesture]
@@ -81,6 +92,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
     <Image
       image={image}
       resizeMode={resizeMode}
+      androidEnableHardwareBitmap={androidEnableHardwareBitmap}
       layout={{ width: 128, height: 128, overflow: 'hidden' }}
       style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
     />
@@ -90,7 +102,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
     <View
       layout={{ flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 }}
       style={{ background: 'rgba(120, 120, 128, 0.08)', cornerRadius: 8 }}
-      gestureRecognizers={onTap ? makeGesture : undefined}
+      gestureRecognizers={gestures}
     >
       {imageId ? <SharedElement id={imageId}>{thumbnail}</SharedElement> : thumbnail}
       <View layout={{ flex: 1, marginLeft: 12 }}>
@@ -142,7 +154,7 @@ export function ImagesScreen() {
   const insets = useSafeAreaInsets()
   const images = useContext(BundledImagesContext)
   const [showPreviews, setShowPreviews] = useState(true)
-  const togglePreviews = useCallback(() => {
+  const togglePreviews = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
       setShowPreviews(visible => !visible)
@@ -189,7 +201,24 @@ export function ImagesScreen() {
             <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48 }} style={{ tintColor: '#007aff' }} />
           </View>
 
-          <Text layout={{ marginBottom: 12 }}>Remote image</Text>
+          <Text layout={{ marginBottom: 12 }}>Symbols</Text>
+          <View layout={{ flexDirection: 'row', marginBottom: 24 }}>
+            {symbols.map(symbol => (
+              <Image key={symbol.key} image={symbol.image} resizeMode="contain" layout={{ width: 32, height: 32, marginRight: 12 }} style={{ tintColor: '#ff9500' }} />
+            ))}
+            <Image image={{ materialSymbol: 'favorite', fill: true }} resizeMode="contain" layout={{ width: 32, height: 32 }} style={{ tintColor: '#ff2d55' }} />
+          </View>
+
+          <Text layout={{ marginBottom: 12 }}>Hardware bitmap</Text>
+          <ImageExample
+            title="Graphics memory"
+            description="Android keeps this decode in graphics memory instead of on the heap"
+            image={portraitJpeg}
+            resizeMode="cover"
+            androidEnableHardwareBitmap
+          />
+
+          <Text layout={{ marginTop: 12, marginBottom: 12 }}>Remote image</Text>
           <ImageExample title="Remote PNG" description="Loaded over HTTPS" image={remoteImage} />
         </ScrollViewContent>
       </ScrollView>

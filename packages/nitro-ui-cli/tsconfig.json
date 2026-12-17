@@ -3,6 +3,8 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "customConditions": ["nitro-ui"],
+    "moduleSuffixes": [".ios", ".android", ""],
     "jsx": "react-jsx",
     "lib": ["ESNext"],
     "types": [],

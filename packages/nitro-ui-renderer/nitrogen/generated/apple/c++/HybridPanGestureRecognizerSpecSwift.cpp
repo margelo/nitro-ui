@@ -34,11 +34,19 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setMinimumNumberOfTouches(minimumNumberOfTouches);
   }
 
-  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&)>> HybridPanGestureRecognizerSpecSwift::getOnPan() {
+  swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridPanGestureRecognizerSpecSwift::getGestureRecognizerShouldBegin() {
+    return _swiftPart.getGestureRecognizerShouldBegin();
+  }
+
+  void HybridPanGestureRecognizerSpecSwift::setGestureRecognizerShouldBegin(const swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& gestureRecognizerShouldBegin) {
+    return _swiftPart.setGestureRecognizerShouldBegin(gestureRecognizerShouldBegin);
+  }
+
+  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridPanGestureRecognizerSpecSwift::getOnPan() {
     return _swiftPart.getOnPan();
   }
 
-  void HybridPanGestureRecognizerSpecSwift::setOnPan(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&)>>& onPan) {
+  void HybridPanGestureRecognizerSpecSwift::setOnPan(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& onPan) {
     return _swiftPart.setOnPan(onPan);
   }
 
@@ -78,6 +86,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("maximumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMaximumNumberOfTouches);
       clazz.registerHybridProperty("minimumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMinimumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMinimumNumberOfTouches);
+      clazz.registerHybridProperty("gestureRecognizerShouldBegin", &HybridPanGestureRecognizerSpecSwift::getGestureRecognizerShouldBegin, &HybridPanGestureRecognizerSpecSwift::setGestureRecognizerShouldBegin);
       clazz.registerHybridProperty("onPan", &HybridPanGestureRecognizerSpecSwift::getOnPan, &HybridPanGestureRecognizerSpecSwift::setOnPan);
       clazz.registerHybridMethod("translation", &HybridPanGestureRecognizerSpecSwift::translation);
       clazz.registerHybridMethod("velocity", &HybridPanGestureRecognizerSpecSwift::velocity);

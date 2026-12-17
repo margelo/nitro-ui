@@ -160,6 +160,15 @@ public final class HybridImageViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.decodeSize = decodeSize
   }
 
+  public final func getAndroidEnableHardwareBitmap() -> Bool? {
+    let value = __implementation.androidEnableHardwareBitmap
+    return value
+  }
+
+  public final func setAndroidEnableHardwareBitmap(androidEnableHardwareBitmap: Bool?) -> Void {
+    __implementation.androidEnableHardwareBitmap = androidEnableHardwareBitmap
+  }
+
   public final func getRecyclingKey() -> String? {
     let value = __implementation.recyclingKey
     return value

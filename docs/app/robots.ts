@@ -1,11 +1,10 @@
 import type { MetadataRoute } from 'next'
 import { siteUrl } from '@/components/site/site-config'
 
-// Crawl everything except the temporary design playgrounds and the search API.
+// Let search engines crawl the playground pages to read their noindex tags.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/playground/', '/api/'] },
+    rules: { userAgent: '*', disallow: '/api/' },
     sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
   }
 }

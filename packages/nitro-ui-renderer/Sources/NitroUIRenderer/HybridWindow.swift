@@ -11,6 +11,8 @@ final class HybridWindow: HybridWindowSpec {
     self.window = window
     // The generated base initializer is empty. Wrapping this UIKit object cannot fail.
     try! super.init()
+    // Observe keyboard visibility before the window's content can receive focus.
+    _ = KeyboardDismissal.shared
   }
   
   convenience init(scene: any HybridWindowSceneSpec, rootViewController: any HybridViewControllerSpec) throws {
@@ -33,6 +35,19 @@ final class HybridWindow: HybridWindowSpec {
   func hideSplashScreen() throws {
     guard let window = window as? SplashScreenWindow else { return }
     window.hideSplashScreen()
+  }
+
+  func addOnClosedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription {
+    guard let window = window as? SplashScreenWindow else {
+      throw RuntimeError("Closed listeners require a window created by NitroUI.")
+    }
+    return window.addOnClosedListener {
+      do {
+        try listener.callSync()
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
   }
 
   func dispose() {

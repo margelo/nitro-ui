@@ -9,9 +9,25 @@ export default withMDX({
   turbopack: { root: root },
   async redirects() {
     return [
+      { source: '/docs/text-input', destination: '/docs/components/text-input', permanent: true },
       { source: '/docs/images', destination: '/docs/components/image', permanent: true },
       { source: '/docs/lists', destination: '/docs/components/list', permanent: true },
       { source: '/docs/components', destination: '/docs/components/view', permanent: true },
     ]
+  },
+  async rewrites() {
+    // beforeFiles so that the Markdown wins over the prerendered docs pages.
+    // The .md rules come first, as rewrites apply in order.
+    return {
+      beforeFiles: [
+        { source: '/docs.md', destination: '/llms.mdx/docs' },
+        { source: '/docs/:path*.md', destination: '/llms.mdx/docs/:path*' },
+        {
+          source: '/docs/:path*',
+          has: [{ type: 'header', key: 'accept', value: '.*text/markdown.*' }],
+          destination: '/llms.mdx/docs/:path*',
+        },
+      ],
+    }
   },
 })

@@ -1,30 +1,53 @@
-import type { RolldownOptions } from 'rolldown'
-import type { BundleOptions } from './bundle'
+import type { InputOptions } from 'rolldown'
+import type { BundleMode, BundleOptions } from './bundle'
 import { envDefines } from './env'
 import { inlinePlatform } from './inlinePlatform'
-import { nativeAssets } from './nativeAssets'
+import { missingCrypto } from './missingCrypto'
+import { androidResources, nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
+import { appPlugins } from './plugins'
+import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
+import { resolveOptions } from './resolveOptions'
+import { shareMemoCache } from './shareMemoCache'
+
+// Selects React's development or production build.
+function define(mode: BundleMode) {
+  return {
+    __DEV__: mode === 'development' ? 'true' : 'false',
+    'process.env.NODE_ENV': JSON.stringify(mode),
+  }
+}
+
+/**
+ * The dev server emits ESM, where Rolldown keeps `import.meta` as valid syntax.
+ * Hermes evaluates that bundle as a script and rejects the syntax, so it has to be replaced here.
+ */
+export const devServerDefine = {
+  ...define('development'),
+  // Rolldown rewrites this for Fast Refresh. Mapping it to itself keeps the next entry from replacing it first.
+  'import.meta.hot': 'import.meta.hot',
+  // The value Rolldown gives it in the IIFE Release bundle.
+  'import.meta': '{}',
+}
 
 /** `appEnvironment: false` leaves out the app's `.env` values, for framework bundles such as the dev client. */
-export function buildOptions(entry: string, options: BundleOptions, appEnvironment = true): RolldownOptions {
+export function buildOptions(entry: string, options: BundleOptions, appEnvironment = true): InputOptions {
   const mode = options.mode ?? 'development'
+  const development = mode === 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
-  const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
+  const resources = androidResources(options.androidAssetsDirectory)
+  const plugins = options.platform === undefined ? [assets, resources, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, resources, optimizeNitroReexports()]
+  const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]
   return {
     input: entry,
-    plugins: [...plugins, removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, options.platform, mode, options.target), missingCrypto(options.appPlugins?.root ?? process.cwd()), ...plugins, ...compiler, shareMemoCache(), removeRuntimeImports()],
     platform: 'neutral',
-    resolve: {
-      mainFields: ['module', 'main'],
-    },
+    resolve: resolveOptions(options.platform),
     transform: {
-      // Selects React's development or production build, and inlines the app's public environment.
-      define: {
-        ...(appEnvironment ? envDefines(entry, mode, options.envFile) : {}),
-        __DEV__: mode === 'development' ? 'true' : 'false',
-        'process.env.NODE_ENV': JSON.stringify(mode),
-      },
+      // Also inlines the app's public environment.
+      define: { ...(appEnvironment ? envDefines(entry, mode, options.envFile) : {}), ...define(mode) },
+      jsx: { runtime: 'automatic', development: development, importSource: options.jsxImportSource },
     },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.

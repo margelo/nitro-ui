@@ -18,7 +18,7 @@ export type ListHostProps = Omit<SharedViewProps, 'children'> & {
 }
 
 export const ListHost = registerView('ListView', (props) => {
-  const list = new ListView()
+  const list = new ListView(queueMicrotask)
   list.setHorizontal(props.horizontal)
   return list
 }, {

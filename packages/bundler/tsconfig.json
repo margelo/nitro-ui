@@ -12,7 +12,8 @@
   "include": [
     "src",
     "test",
-    "tests/*.ts"
+    "tests"
   ],
-  "exclude": ["src/client"]
+  // The syntaxErrors fixtures don't parse on purpose.
+  "exclude": ["src/client", "test/fixtures/syntaxErrors"]
 }
