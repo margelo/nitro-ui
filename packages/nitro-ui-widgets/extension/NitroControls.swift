@@ -1,4 +1,5 @@
 public import AppIntents
+public import NitroUIRuntimeCore
 public import SwiftUI
 public import WidgetKit
 internal import Foundation
@@ -99,9 +100,9 @@ public enum NitroControlConfiguration {
     displayName: String,
     fallback: NitroControlValue,
     action: some AppIntent,
-    registerModules: @escaping () -> Void
+    modules: [RuntimeModule]
   ) -> some ControlWidgetConfiguration {
-    WidgetHost.shared.configure(registerModules: registerModules)
+    WidgetHost.shared.configure(modules: modules)
     return StaticControlConfiguration(kind: kind, provider: NitroControlValueProvider(kind: kind, fallback: fallback)) { value in
       ControlWidgetButton(action: action) {
         Label(value.title, systemImage: value.icon)
@@ -117,9 +118,9 @@ public enum NitroControlConfiguration {
     displayName: String,
     fallback: NitroControlValue,
     action: Intent,
-    registerModules: @escaping () -> Void
+    modules: [RuntimeModule]
   ) -> some ControlWidgetConfiguration where Intent.ValueType == Bool {
-    WidgetHost.shared.configure(registerModules: registerModules)
+    WidgetHost.shared.configure(modules: modules)
     return StaticControlConfiguration(kind: kind, provider: NitroControlValueProvider(kind: kind, fallback: fallback)) { value in
       ControlWidgetToggle(isOn: value.isOn, action: action) {
         Text(value.title)
@@ -138,9 +139,9 @@ public enum NitroControlConfiguration {
     fallback: NitroControlValue,
     intent: Config.Type,
     action: @escaping (String) -> Action,
-    registerModules: @escaping () -> Void
+    modules: [RuntimeModule]
   ) -> some ControlWidgetConfiguration {
-    WidgetHost.shared.configure(registerModules: registerModules)
+    WidgetHost.shared.configure(modules: modules)
     return AppIntentControlConfiguration(kind: kind, provider: NitroAppIntentControlValueProvider<Config>(kind: kind, fallback: fallback)) { value in
       ControlWidgetButton(action: action(value.configurationJSON)) {
         Label(value.title, systemImage: value.icon)
@@ -157,9 +158,9 @@ public enum NitroControlConfiguration {
     fallback: NitroControlValue,
     intent: Config.Type,
     action: @escaping (String) -> Action,
-    registerModules: @escaping () -> Void
+    modules: [RuntimeModule]
   ) -> some ControlWidgetConfiguration where Action.ValueType == Bool {
-    WidgetHost.shared.configure(registerModules: registerModules)
+    WidgetHost.shared.configure(modules: modules)
     return AppIntentControlConfiguration(kind: kind, provider: NitroAppIntentControlValueProvider<Config>(kind: kind, fallback: fallback)) { value in
       ControlWidgetToggle(isOn: value.isOn, action: action(value.configurationJSON)) {
         Text(value.title)

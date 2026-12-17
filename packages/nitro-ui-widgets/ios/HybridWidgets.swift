@@ -24,6 +24,14 @@ final class HybridWidgets: HybridWidgetsSpec {
     }
   }
 
+  static func saveTimeline(kind: String, family: WidgetFamily, json: String) throws {
+    try SavedTimelines.save(json, kind: kind, family: family)
+  }
+
+  static func getSavedTimeline(kind: String, family: WidgetFamily) throws -> String? {
+    return try SavedTimelines.read(kind: kind, family: family)
+  }
+
   static func getAppGroup() throws -> String? {
     return AppGroup.identifier
   }
