@@ -19,7 +19,7 @@ export async function loadNoteText(url: string): Promise<string> {
 }
 ```
 
-Pass the HTTP method, headers and body in the second argument. The `method` field accepts an uppercase method or a `RequestMethod` value from `nitro-networking`. If a redirect crosses origins, the runtime removes any caller-supplied `Authorization` header. Pass an `AbortSignal` in the `signal` field to cancel a request or a pending body read.
+Pass the HTTP method, headers and body in the second argument. The `method` field accepts an uppercase method or a `RequestMethod` value from `nitro-networking`. If a redirect crosses origins, the runtime removes any caller-supplied `Authorization` and `Cookie` headers. Pass an `AbortSignal` in the `signal` field to cancel a request or a pending body read.
 
 ```ts
 const body = JSON.stringify({ text: 'Hello' })
@@ -27,6 +27,15 @@ const response = await fetch(url, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: body,
+})
+```
+
+On iOS, `fetch` stores cookies from responses in the app's shared cookie storage and sends them on later requests to the same domain. Android keeps no cookies. If the app manages a session cookie itself, pass `credentials: 'omit'` so iOS neither sends stored cookies nor stores new ones.
+
+```ts
+const response = await fetch(url, {
+  headers: { Cookie: `session=${sessionToken}` },
+  credentials: 'omit',
 })
 ```
 

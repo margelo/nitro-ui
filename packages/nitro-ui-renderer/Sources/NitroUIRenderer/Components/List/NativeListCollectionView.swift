@@ -1,5 +1,7 @@
 internal import Dispatch
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate {
@@ -20,6 +22,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private weak var bindingCell: NativeListCell?
   private var hasScheduledLayoutInvalidation = false
   private(set) var crossAxisSize: CGFloat = 0
+  var onScroll: (any Callback<ScrollEvent, Void>)?
 
   init() {
     let layout = UICollectionViewFlowLayout()
@@ -51,6 +54,11 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     anchorAlignment = alignment
     anchorId = id
     setNeedsLayout()
+  }
+
+  func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    guard let onScroll else { return }
+    ScrollEventDelegate.report(scrollView, to: onScroll)
   }
 
   func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
@@ -199,6 +207,12 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     guard bindingCell !== cell else { return }
     let mainAxisChanged = isHorizontal ? size.width != previousSize.width : size.height != previousSize.height
     guard mainAxisChanged else { return }
+    if LayoutRequests.shared.isRunning {
+      // A native view resized the cell outside a React commit. The row has to get its new size in the commit that
+      // draws the cell's new content. UIKit sizes the cells in its next layout, after this pass.
+      flowLayout.invalidateLayout()
+      return
+    }
     guard hasScheduledLayoutInvalidation == false else { return }
     hasScheduledLayoutInvalidation = true
     // UIKit sizes cells after the React commit updates their bounds.
@@ -224,7 +238,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     do {
       try completion?.callSync(())
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
     }
   }
 
@@ -262,7 +276,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     do {
       try cellRenderer.callSync(arguments)
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
     }
   }
 }

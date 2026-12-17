@@ -28,7 +28,10 @@ data class RequestOptions(
   val bodyFormData: Array<FormDataPart>?,
   @DoNotStrip
   @Keep
-  val headers: Map<String, String>?
+  val headers: Map<String, String>?,
+  @DoNotStrip
+  @Keep
+  val handleCookies: Boolean?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -37,6 +40,7 @@ data class RequestOptions(
       && (this.body == null && other.body == null || this.body != null && other.body != null && this.body == other.body)
       && (this.bodyFormData == null && other.bodyFormData == null || this.bodyFormData != null && other.bodyFormData != null && this.bodyFormData.contentDeepEquals(other.bodyFormData))
       && (this.headers == null && other.headers == null || this.headers != null && other.headers != null && this.headers == other.headers)
+      && (this.handleCookies == null && other.handleCookies == null || this.handleCookies != null && other.handleCookies != null && this.handleCookies == other.handleCookies)
   }
 
   override fun hashCode(): Int {
@@ -44,6 +48,7 @@ data class RequestOptions(
     result = 31 * result + (if (this.body != null) this.body.hashCode() else 0)
     result = 31 * result + (if (this.bodyFormData != null) this.bodyFormData.contentDeepHashCode() else 0)
     result = 31 * result + (if (this.headers != null) this.headers.hashCode() else 0)
+    result = 31 * result + (if (this.handleCookies != null) this.handleCookies.hashCode() else 0)
     return result
   }
 
@@ -55,8 +60,8 @@ data class RequestOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(method: RequestMethod?, body: Variant_ArrayBuffer_String?, bodyFormData: Array<FormDataPart>?, headers: Map<String, String>?): RequestOptions {
-      return RequestOptions(method, body, bodyFormData, headers)
+    private fun fromCpp(method: RequestMethod?, body: Variant_ArrayBuffer_String?, bodyFormData: Array<FormDataPart>?, headers: Map<String, String>?, handleCookies: Boolean?): RequestOptions {
+      return RequestOptions(method, body, bodyFormData, headers, handleCookies)
     }
   }
 }

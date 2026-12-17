@@ -19,7 +19,7 @@ public protocol HybridScrollViewSpec_protocol: HybridScrollViewSpec_base, Hybrid
   var isNestedScrollingEnabled: Bool? { get set }
 
   // Methods
-
+  func setOnScroll(callback: (any Callback<(/* event */ ScrollEvent), Void>)?) throws -> Void
 
   // Static Properties
 

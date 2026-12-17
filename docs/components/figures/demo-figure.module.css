@@ -143,6 +143,103 @@
   color: var(--ink);
 }
 
+.stage[data-duo] {
+  /* One point of the Duo, so the open device is 54cqw wide. */
+  --pt: calc(54cqw / 977);
+  --duo-width: calc(var(--duo-points) * var(--pt));
+  --duo-points: 492;
+}
+
+.stage[data-duo='open'] { --duo-points: 977; }
+
+.stage[data-duo] .editor {
+  width: calc(100% - var(--duo-width) - 2 * var(--gutter) + 2cqw);
+  transition: width 0.45s ease;
+}
+
+.stage[data-duo] .code code > span { padding-right: 1ch; }
+
+.duo {
+  position: absolute;
+  top: var(--phone-top);
+  right: var(--gutter);
+  width: var(--duo-width);
+  height: calc(704 * var(--pt));
+  padding: calc(3 * var(--pt));
+  border-radius: calc(62 * var(--pt));
+  background: linear-gradient(135deg, var(--titanium-highlight), var(--titanium-mid) 22%, var(--titanium-sheen) 48%, var(--titanium-shadow) 74%, var(--titanium-edge));
+  box-shadow: 0 10px 12px #3b272033;
+  color: var(--status);
+  font-family: "SF Pro Text", -apple-system, system-ui, sans-serif;
+  transition: width 0.45s ease, height 0.45s ease;
+}
+
+.duo[data-posture='open'] { height: calc(695 * var(--pt)); }
+
+.duoScreen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: calc(10 * var(--pt)) solid #0b0b0c;
+  border-radius: calc(59 * var(--pt));
+  background: var(--screen);
+}
+
+.duoStatus {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 2px 24px;
+  font-size: 12px;
+  font-weight: 590;
+}
+
+.duoStatus svg { height: 9px; }
+
+.duoContent {
+  height: 100%;
+  color: var(--ink);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--color-fd-muted-foreground);
+  font-size: 12px;
+}
+
+.controls [role='group'] {
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 8px;
+}
+
+.controls button {
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.controls [aria-pressed='true'] {
+  background: var(--color-fd-accent);
+  color: var(--color-fd-accent-foreground);
+  font-weight: 600;
+}
+
+.controls button:focus-visible { outline: 2px solid #d94a00; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .duo, .stage[data-duo] .editor { transition: none; }
+}
+
 .caption {
   margin-top: 8px;
   color: var(--color-fd-muted-foreground);
@@ -160,5 +257,10 @@
   .file { height: 28px; }
   .code { padding-block: 7px; font-size: 11px; line-height: 1.55; }
   .code code > span { padding-inline: 3.8ch 1ch; }
-  .device { right: 50%; translate: 50% 0; }
+  .device, .duo { right: 50%; translate: 50% 0; }
+  .stage[data-duo] {
+    --pt: calc((100cqw - 2 * var(--gutter)) / 977);
+    --stage-height: calc(var(--phone-top) + 704 * var(--pt) + var(--gutter));
+  }
+  .stage[data-duo] .editor { width: calc(100% - 2 * var(--gutter)); }
 }

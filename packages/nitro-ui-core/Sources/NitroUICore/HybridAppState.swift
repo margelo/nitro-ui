@@ -1,6 +1,7 @@
 internal import Foundation
 internal import NitroModules
 internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class HybridAppState: HybridAppStateSpec {
@@ -80,7 +81,7 @@ final class HybridAppState: HybridAppStateSpec {
       do {
         try listener.callback.callSync(state)
       } catch {
-        margelo.nitro.GlobalErrorHandler.reportError(.uiCallback, error.toCpp())
+        UncaughtErrorReporter.report(.uiCallback, error)
       }
     }
   }

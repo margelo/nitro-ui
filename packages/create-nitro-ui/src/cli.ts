@@ -7,6 +7,16 @@ import { initializeIOS } from 'nitro-ui-cli/init-ios'
 import { initializeAndroid } from 'nitro-ui-cli/init-android'
 import manifest from '../package.json'
 
+// The lowercase name becomes the Android package. The Android build rejects Java keywords in it, and Kotlin can't compile its hard keywords there.
+const reservedWords = new Set([
+  'abstract', 'as', 'assert', 'boolean', 'break', 'byte', 'case', 'catch', 'char', 'class', 'const', 'continue',
+  'default', 'do', 'double', 'else', 'enum', 'extends', 'false', 'final', 'finally', 'float', 'for', 'fun', 'goto',
+  'if', 'implements', 'import', 'in', 'instanceof', 'int', 'interface', 'is', 'long', 'native', 'new', 'null',
+  'object', 'package', 'private', 'protected', 'public', 'return', 'short', 'static', 'strictfp', 'super', 'switch',
+  'synchronized', 'this', 'throw', 'throws', 'transient', 'true', 'try', 'typealias', 'typeof', 'val', 'var', 'void',
+  'volatile', 'when', 'while',
+])
+
 try {
   const { positionals, values } = parseArgs({
     args: process.argv.slice(2),
@@ -24,17 +34,19 @@ try {
     const name = basename(directory)
     const nameSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/, 'Use an app name containing letters and numbers, starting with a letter.')
     nameSchema.parse(name)
+    const packageName = name.toLowerCase()
+    if (reservedWords.has(packageName)) throw new Error(`${name} becomes the Android package com.example.${packageName}, and "${packageName}" is a reserved word in Java or Kotlin. Choose another app name.`)
     await mkdir(directory, { recursive: true })
     const files = await readdir(directory)
     if (files.length !== 0) throw new Error(`${directory} must be empty.`)
     const template = resolve(import.meta.dir, '../template')
     await cp(template, directory, { recursive: true })
-    const packageName = name.toLowerCase()
     const dependencies = {
       'nitro-ui-core': manifest.version,
       'nitro-ui-renderer': manifest.version,
       'nitro-ui-navigation': manifest.version,
       'nitro-ui-glass': manifest.version,
+      'nitro-links': manifest.version,
       'nitro-ui-cli': manifest.version,
       react: '19.3.0',
     }
@@ -56,7 +68,7 @@ try {
     const packagePath = join(directory, 'package.json')
     const packageContents = JSON.stringify(appManifest, undefined, 2)
     await writeFile(packagePath, `${packageContents}\n`)
-    const config = { name: name, modules: ['Modules/*', 'node_modules/nitro-ui-glass'] }
+    const config = { name: name }
     const configContents = JSON.stringify(config, undefined, 2)
     const configPath = join(directory, 'app.json')
     await writeFile(configPath, `${configContents}\n`)
