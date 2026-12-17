@@ -76,9 +76,22 @@ test('widget files are found in nested folders, in a stable order', async () => 
   expect(await findWidgetFiles(root, 'missing')).toEqual([])
 })
 
+test('a widget with parameters gets an App Intent, and a static widget for iOS 16', async () => {
+  const declarations = await readSources(`
+export default defineWidget({
+  kind: 'team', displayName: 'Team', description: 'Scores', families: ['small'],
+  parameters: [{ name: 'compact', type: 'boolean', title: 'Compact', default: true }],
+})
+`)
+  const source = widgetsSwiftSource(declarations)
+  expect(source).toContain('public struct TeamWidgetIntent: NitroWidgetIntent {')
+  expect(source).toContain('intent: TeamWidgetIntent.self,\n      modules: NitroUIAppWidgets.modules')
+  expect(source).toContain('struct TeamWidgetStatic: Widget {')
+})
+
 test("names can't break out of the generated Swift strings", () => {
-  const source = widgetsSwiftSource([{ kind: '2048', displayName: 'Say "hi" \\(name)', description: 'One\nTwo', families: ['small'] }], [])
-  expect(source).toContain('public struct Widget2048: Widget {')
+  const source = widgetsSwiftSource([{ kind: '2048', displayName: 'Say "hi" \\(name)', description: 'One\nTwo', families: ['small'] }])
+  expect(source).toContain('struct Widget2048: Widget {')
   expect(source).toContain(String.raw`displayName: "Say \"hi\" \\(name)"`)
   expect(source).toContain(String.raw`description: "One\nTwo"`)
 })

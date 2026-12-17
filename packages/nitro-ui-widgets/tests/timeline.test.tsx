@@ -6,7 +6,7 @@ import { Widgets } from '../src/specs/WidgetProvider.nitro'
 
 mock.module('nitro-ui-core', () => ({ Platform: { OS: 'ios' } }))
 
-const context: WidgetContext = { family: 'small', size: { width: 158, height: 158 }, isPreview: false }
+const context: WidgetContext = { family: 'small', size: { width: 158, height: 158 }, isPreview: false, configuration: {} }
 const date = new Date(1_800_000_000_000)
 
 function widget(kind: string, timeline: () => Timeline<string> | Promise<Timeline<string>>) {
@@ -76,6 +76,17 @@ test('timelines are saved for each kind and family, and never from the gallery',
   expect(savedEntries('other', context)).toEqual([])
 })
 
+test('copies of a widget with different settings keep their own timelines', async () => {
+  const red = { ...context, configuration: { team: 'red', size: 'big' } }
+  const blue = { ...context, configuration: { team: 'blue', size: 'big' } }
+  const timeline = (title: string) => widget('team', () => ({ entries: [{ date: date, data: title }], refresh: 'never' })).timeline(context)
+  saveTimeline('team', red, await timeline('Red'))
+  saveTimeline('team', blue, await timeline('Blue'))
+  expect(savedEntries('team', { ...context, configuration: { size: 'big', team: 'red' } })[0]?.view.nodes[0]).toMatchObject({ text: 'Red' })
+  expect(savedEntries('team', blue)[0]?.view.nodes[0]).toMatchObject({ text: 'Blue' })
+  expect(savedEntries('team', context)).toEqual([])
+})
+
 test('a timeline that cannot be saved still reaches the widget', async () => {
   const timeline = await widget('full', () => ({ entries: [{ date: date, data: 'Good' }], refresh: 'never' })).timeline(context)
   const save = spyOn(Widgets, 'saveTimeline').mockImplementation(() => {
@@ -91,7 +102,9 @@ test('a timeline that cannot be saved still reaches the widget', async () => {
   }
 })
 
-test('a saved timeline with another format is rejected', () => {
+test('a saved timeline with another format is rejected, and replaced by the next one', async () => {
   Widgets.saveTimeline('old', 'small', '[{"date":1,"nodes":"none","root":0}]')
   expect(() => savedEntries('old', context)).toThrow('The saved old timeline is not valid.')
+  saveTimeline('old', context, await widget('old', () => ({ entries: [{ date: date, data: 'New' }], refresh: 'never' })).timeline(context))
+  expect(savedEntries('old', context)).toHaveLength(1)
 })

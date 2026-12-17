@@ -1,5 +1,5 @@
 import { afterEach, expect, spyOn, test } from 'bun:test'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { appConfigSchema } from '../src/appConfig'
@@ -66,7 +66,8 @@ test('add-widgets turns the starter project into the widgets example', async () 
   const expected = await readFile(join(example, 'NitroUI.xcodeproj/project.pbxproj'), 'utf8')
   const project = await readFile(join(root, projectPath), 'utf8')
   expect(project).toBe(expected.replaceAll('com.margelo.nitroui.widgetsexample', 'com.example.app'))
-  expect(await readFile(join(root, 'ios/NitroUIWidgets/Widgets.swift'), 'utf8')).toBe(await readFile(join(example, 'NitroUIWidgets/Widgets.swift'), 'utf8'))
+  // prepare generates the entry point, and a second @main would not compile.
+  expect((await readdir(join(root, 'ios/NitroUIWidgets'))).sort()).toEqual(['Info.plist'])
   await addWidgetExtension(root)
   expect(await readFile(join(root, projectPath), 'utf8')).toBe(project)
 })
