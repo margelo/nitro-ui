@@ -108,7 +108,13 @@ export function makeSimulatedDevice(embeddedBytes: Uint8Array, fingerprint: stri
     }
   }
 
-  return { bridge: bridge, objects: objects, state: state, simulateRebootIntoStaged: simulateRebootIntoStaged }
+  return {
+    bridge: bridge,
+    objects: objects,
+    state: state,
+    simulateRebootIntoStaged: simulateRebootIntoStaged,
+    releases: releases,
+  }
 }
 
 /**
@@ -135,14 +141,15 @@ export function createTestCDN(scope: { projectId: string; channel: string; finge
     files.set(objectPath, bytes)
   }
 
-  function signCatalog() {
+  function signCatalog(channel = scope.channel) {
     if (manifest === undefined) return
-    const catalogPath = `${scope.projectId}/${manifest.platform}/${scope.channel}/${scope.fingerprint}/catalog.json`
+    const catalogPath = `${scope.projectId}/${manifest.platform}/${channel}/${scope.fingerprint}/catalog.json`
     catalogVersion += 1
     const now = Date.now()
     const expiry = new Date(now + 7 * 24 * 3600_000)
     const payload = JSON.stringify({
       ...scope,
+      channel: channel,
       platform: manifest.platform,
       frameworkId: manifest.frameworkId,
       hbcVersion: manifest.hbcVersion,
@@ -217,6 +224,10 @@ export function createTestCDN(scope: { projectId: string; channel: string; finge
         metadata: {},
       })
       signCatalog()
+    },
+    /** Sign a second channel's catalog without rebuilding or uploading any objects. */
+    promote(channel: string) {
+      signCatalog(channel)
     },
     revoke(releaseId: string) {
       revokedReleaseIds.push(releaseId)

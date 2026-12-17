@@ -20,6 +20,21 @@ The service creates the signing key for your project. The CLI writes `callstack.
 
 The SDK can verify catalogs with multiple public keys indexed by key ID. The service currently provisions one signing key per project and does not expose a rotation workflow.
 
+### Choose the build channel
+
+By default, builds read `production`. Map Xcode configurations and Android variant names to channels in `app.json`. Names are matched case-insensitively.
+
+```json
+{
+  "ota": {
+    "enabled": true,
+    "channels": { "Staging": "staging", "stagingRelease": "staging", "Release": "production" }
+  }
+}
+```
+
+Set `NITRO_OTA_CHANNEL` to override the mapping for a single build. Changing the embedded channel resets local release state. Pass `channel` to `OTA.configure` only if you intend to override the build's channel at runtime.
+
 ### How OTA changes Release builds
 
 Release builds compile React and NitroUI into native code with Static Hermes while loading app code from Hermes bytecode (`main.hbc`). Enabling OTA adds three build steps.
@@ -114,7 +129,6 @@ import callstack from './callstack.json'
 OTA.configure({
   driver: new CallstackOTADriver(callstack),
   platform: Platform.OS === 'android' ? 'android' : 'ios',
-  channel: 'production',
   onEvent(event) {
     if (event.type === 'error') {
       console.warn('OTA error:', event.phase, event.message)
