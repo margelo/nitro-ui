@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import type { Connected, Update } from '../src/protocol'
@@ -7,6 +8,9 @@ type ServerMessage = Connected | Update
 
 const devServerPath = resolve(import.meta.dir, '../src/dev.ts')
 const dependencySource = (value: string) => `export const value = ${JSON.stringify(value)}\nimport.meta.hot.accept()\n`
+// The bundler only hashes and sends a font's bytes, so they don't need to form a valid font.
+const fontData = Uint8Array.from({ length: 64 }, (_, index) => (index * 37 + 11) % 256)
+const fontName = `nitro_font_${createHash('sha256').update('ttf').update(fontData).digest('hex')}`
 
 let app: string
 let dependency: string
@@ -19,10 +23,12 @@ beforeAll(async () => {
   await mkdir(join(app, 'src'))
   const entry = join(app, 'src/index.ts')
   dependency = join(app, 'src/dependency.ts')
+  await writeFile(join(app, 'src/font.ttf'), fontData)
   await writeFile(entry, [
     "import { Platform } from 'nitro-ui-core'",
     "import { value } from './dependency'",
-    "globalThis.devServerTest = [value, Platform.select({ ios: 'ios-value', android: 'android-value' })]",
+    "import font from './font.ttf'",
+    "globalThis.devServerTest = [value, Platform.select({ ios: 'ios-value', android: 'android-value' }), font]",
   ].join('\n'))
   await writeFile(dependency, dependencySource('before'))
 
@@ -96,6 +102,17 @@ test('serves each platform its own app bundle', async () => {
   const android = await fetch(`${url}/app.js?platform=android`).then(response => response.text())
   expect(android).toContain('android-value')
   expect(android).not.toContain('ios-value')
+}, 15000)
+
+test('serves an imported font from /assets instead of putting its bytes in the bundle', async () => {
+  const bundle = await fetch(`${url}/app.js?platform=ios`).then(response => response.text())
+  expect(bundle).toContain(fontName)
+  expect(bundle).not.toContain(Array.from(fontData).join(','))
+
+  const response = await fetch(`${url}/assets/${fontName}`)
+  expect(response.status).toBe(200)
+  expect(response.headers.get('content-type')).toBe('font/ttf')
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(fontData)
 }, 15000)
 
 test('rejects an app bundle request without a platform', async () => {

@@ -29,7 +29,7 @@ struct SwiftUINodeView: View {
           .font(Font(text.font))
           .strikethrough(text.strikethrough)
           .lineLimit(text.lineLimit.flatMap { value in
-            guard value.isFinite, value >= 0, value <= Double(Int.max) else { return nil }
+            guard value.isFinite, value >= 0, value < Double(Int.max) else { return nil }
             return Int(value)
           })
           .nitroModifiers(text.modifiers)
