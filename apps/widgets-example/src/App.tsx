@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Linking } from 'nitro-links'
-import { TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { TapGestureRecognizer, Text, useColorScheme, useWindowScene, View } from 'nitro-ui-renderer'
 import { Widgets } from 'nitro-ui-widgets'
 
 const defaultFocus = 'Ship widgets'
@@ -14,10 +13,15 @@ export function App() {
   const colorScheme = useColorScheme()
   const [reloads, setReloads] = useState(0)
   const [focus, setFocus] = useState(0)
-  const [openedURL, setOpenedURL] = useState<string | undefined>(undefined)
+  const scene = useWindowScene()
+  const [openedURL, setOpenedURL] = useState(() => scene.initialURLs[0])
   const focusIndex = useRef(0)
-  // A tapped widget opens the app with nitrowidgets://events/<title>.
-  useEffect(() => Linking.addURLListener(setOpenedURL), [])
+
+  useLayoutEffect(() => {
+    const subscription = scene.addOnOpenURLListener(setOpenedURL)
+    return subscription.remove
+  }, [scene])
+
   const changeFocus = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {

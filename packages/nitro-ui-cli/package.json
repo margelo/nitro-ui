@@ -26,6 +26,7 @@
     "@types/prompts": "^2.4.9"
   },
   "scripts": {
+    "test": "bun test",
     "typecheck": "tsc --project tsconfig.tools.json"
   },
   "publishConfig": {

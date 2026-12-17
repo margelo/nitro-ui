@@ -8,12 +8,11 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p widgets"
   },
   "dependencies": {
-    "nitro-links": "workspace:*",
+    "react": "^19.3.0",
     "nitro-ui-core": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
-    "nitro-ui-widgets": "workspace:*",
-    "react": "^19.3.0"
+    "nitro-ui-widgets": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

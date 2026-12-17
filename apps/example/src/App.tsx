@@ -7,6 +7,7 @@ import {
   ScrollViewContent,
   View,
   useSafeAreaInsets,
+  useWindowScene,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
 import { createContext, useContext, useLayoutEffect, useMemo, useState } from "react";
@@ -26,11 +27,13 @@ import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
 import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
+import { ApplicationStateScreen } from './ApplicationStateScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
 import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
+import { LinkingScreen } from './LinkingScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
@@ -46,10 +49,12 @@ type Routes = {
   LinearGradient: undefined
   Colors: undefined
   Appearance: undefined
+  ApplicationState: undefined
   Shadows: undefined
   MaskedView: undefined
   RestoredSheet: undefined
   ScrollContentOffset: undefined
+  Linking: undefined
   Platform: undefined
   Modal: undefined
   NestedModal: undefined
@@ -183,10 +188,12 @@ function HomeScreen() {
           {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
+          <Item text="App state" onTap={() => navigation.push('ApplicationState')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
           <Item text="Scroll view in a sheet" onTap={() => navigation.push('ScrollViewSheet')} />
+          <Item text="Linking" onTap={() => navigation.push('Linking')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
@@ -215,13 +222,20 @@ export function App({ onReady }: { onReady: () => void }) {
     tabBarActiveIndicatorColor: '#334155',
   } : {};
   const splitColors = customTabColors ? { tabBarActiveTintColor: '#22c55e' } : {};
-  const [initialState] = useState(() => consumeInitialSheet() ? {
-    index: 0,
-    routes: [{ name: 'Examples', state: {
-      index: 1,
-      routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
-    } }],
-  } : undefined);
+  const scene = useWindowScene();
+  const [initialState] = useState(() => {
+    const restoreSheet = consumeInitialSheet();
+    const hasLink = scene.initialURLs.length > 0;
+    if (!hasLink && !restoreSheet) return undefined;
+    const screen = hasLink ? 'Linking' : 'RestoredSheet';
+    return {
+      index: 0,
+      routes: [{ name: 'Examples', state: {
+        index: 1,
+        routes: [{ name: 'Home' }, { name: screen }],
+      } }],
+    };
+  });
 
   return (
     <TabColorsContext.Provider value={{ custom: customTabColors, toggle: () => setCustomTabColors((value) => !value) }}>
@@ -255,6 +269,7 @@ function ExamplesTab() {
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
+          <Stack.Screen name="ApplicationState" component={ApplicationStateScreen} options={{ title: 'App state' }} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="ScrollContentOffset" component={ScrollContentOffsetScreen} options={{ title: 'Scroll content offsets' }} />
@@ -270,6 +285,7 @@ function ExamplesTab() {
             }}
           />
           <Stack.Screen name="RestoredSheet" component={InitialSheetScreen} options={{ title: 'Restored sheet', presentation: 'modal' }} />
+          <Stack.Screen name="Linking" component={LinkingScreen} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />

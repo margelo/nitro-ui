@@ -11,10 +11,6 @@
 namespace NitroLinks { class HybridLinkingSpec_cxx; }
 #include <NitroModules/Promise.hpp>
 namespace swift { class String; }
-#include <NitroModules/Callback.hpp>
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Optional; }
-#endif
 #include <NitroModules/Result.hpp>
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridLinkingSpecSwift` to properly resolve imports.
@@ -29,13 +25,9 @@ namespace margelo::nitro::links::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__links__HybridLinkingSpec_ create_std__shared_ptr_margelo__nitro__links__HybridLinkingSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__links__HybridLinkingSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_bool = Promise<bool>;
   using Promise_void = Promise<void>;
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
   using Result_void = Result<void, margelo::nitro::links::swift_bridge::ResultTag>;
-  using Callback_void_swift__String = Callback<void(const swift::String&)>;
-  Result<void, margelo::nitro::links::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept;
-  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
-  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
-  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::links::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
 } // namespace margelo::nitro::links::swift_bridge

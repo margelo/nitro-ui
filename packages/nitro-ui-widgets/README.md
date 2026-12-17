@@ -122,7 +122,26 @@ return { entries: [{ date: new Date(), data: event, url: `/events/${event.id}` }
 </Link>
 ```
 
-URLs are absolute, such as `myapp://events/42`, or paths when app.json sets `scheme`. The app receives them with `Linking.addURLListener` from `nitro-links`.
+Set `"scheme": "myapp"` in `app.json` and run `nitro-ui prepare` to register the scheme on iOS. The widget resolves `/events/42` to `myapp://events/42`. You can also pass an absolute URL directly.
+
+In the app, read the launch URL synchronously and listen for later taps on the same window scene. Each window receives its own links.
+
+```tsx
+import { useLayoutEffect, useState } from 'react'
+import { Text, useWindowScene } from 'nitro-ui-renderer'
+
+function App() {
+  const scene = useWindowScene()
+  const [url, setURL] = useState(() => scene.initialURLs[0])
+
+  useLayoutEffect(() => {
+    const subscription = scene.addOnOpenURLListener(setURL)
+    return subscription.remove
+  }, [scene])
+
+  return <Text>{url ?? 'Home'}</Text>
+}
+```
 
 ## Views
 

@@ -22,8 +22,9 @@ public protocol HybridLinkingSpec_protocol: HybridLinkingSpec_base, HybridObject
 
 
   // Static Methods
+  static func canOpenURL(url: String) throws -> any Promise<Bool>
+  static func openSettings() throws -> any Promise<Void>
   static func openURL(url: String) throws -> any Promise<Void>
-  static func setOnURL(onURL: (any Callback<(/* url */ String), Void>)?) throws -> Void
 }
 
 public extension HybridLinkingSpec_protocol {

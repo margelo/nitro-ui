@@ -20,7 +20,7 @@ function cmakeString(value: string): string {
   return dollars.replaceAll(';', '\\;')
 }
 
-export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string, envFile: string | undefined): Promise<void> {
+export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string, envFile: string | undefined, androidProject: string, otaEnabled: boolean): Promise<void> {
   const { hermescPath, shermesPath } = await import('nitro-hermes')
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
@@ -64,6 +64,8 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
   const bundlerDirectory = packageDirectory('nitro-ui-bundler', frameworkDirectory)
   const metadata = {
     projectRoot: root,
+    androidProject: androidProject,
+    otaEnabled: otaEnabled,
     cliDirectory: frameworkDirectory,
     bundlerDirectory: bundlerDirectory,
     bun: process.execPath,

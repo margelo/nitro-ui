@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import type { Connected, Update } from '../src/protocol'
+import type { Connected, Manifest, Update } from '../src/protocol'
 
 type ServerMessage = Connected | Update
 
@@ -13,7 +13,8 @@ const fontData = Uint8Array.from({ length: 64 }, (_, index) => (index * 37 + 11)
 const fontName = `nitro_font_${createHash('sha256').update('ttf').update(fontData).digest('hex')}`
 
 let app: string
-let dependency: string
+let iosDependency: string
+let androidDependency: string
 let url: string
 let server: Bun.Subprocess<'ignore', 'pipe', 'inherit'>
 
@@ -22,7 +23,9 @@ beforeAll(async () => {
   app = await mkdtemp(join(import.meta.dir, 'dev-server-'))
   await mkdir(join(app, 'src'))
   const entry = join(app, 'src/index.ts')
-  dependency = join(app, 'src/dependency.ts')
+  // Both engines watch the app concurrently. A broken iOS edit must never reach an Android socket.
+  iosDependency = join(app, 'src/dependency.ios.ts')
+  androidDependency = join(app, 'src/dependency.android.ts')
   await writeFile(join(app, 'src/font.ttf'), fontData)
   await writeFile(entry, [
     "import { Platform } from 'nitro-ui-core'",
@@ -30,7 +33,10 @@ beforeAll(async () => {
     "import font from './font.ttf'",
     "globalThis.devServerTest = [value, Platform.select({ ios: 'ios-value', android: 'android-value' }), font]",
   ].join('\n'))
-  await writeFile(dependency, dependencySource('before'))
+  const iosSource = dependencySource('ios-before')
+  const androidSource = dependencySource('android-before')
+  await writeFile(iosDependency, iosSource)
+  await writeFile(androidDependency, androidSource)
 
   const probe = Bun.serve({ port: 0, fetch: () => new Response() })
   const port = probe.port
@@ -97,10 +103,12 @@ test('serves the dev client', async () => {
 test('serves each platform its own app bundle', async () => {
   const ios = await fetch(`${url}/app.js?platform=ios`).then(response => response.text())
   expect(ios).toContain('ios-value')
+  expect(ios).toContain('ios-before')
   expect(ios).not.toContain('android-value')
 
   const android = await fetch(`${url}/app.js?platform=android`).then(response => response.text())
   expect(android).toContain('android-value')
+  expect(android).toContain('android-before')
   expect(android).not.toContain('ios-value')
 }, 15000)
 
@@ -120,6 +128,42 @@ test('rejects an app bundle request without a platform', async () => {
   expect(response.status).toBe(400)
 })
 
+async function fetchManifest(platform: string) {
+  const response = await fetch(`${url}/manifest?platform=${platform}`)
+  expect(response.status).toBe(200)
+  const manifest: Manifest = JSON.parse(await response.text())
+  return { manifest: manifest, tag: response.headers.get('etag') }
+}
+
+test('lists the version of each file it would send, and answers 304 for the current bundle', async () => {
+  const bundle = await fetch(`${url}/app.js?platform=ios`)
+  const client = await fetch(`${url}/client.js`)
+  const { manifest, tag } = await fetchManifest('ios')
+  expect(tag).not.toBeNull()
+  expect(tag).toBe(bundle.headers.get('etag'))
+  expect(tag).toBe(`"${manifest.versions['app.js']}"`)
+  expect(client.headers.get('etag')).toBe(`"${manifest.versions['client.js']}"`)
+
+  const current = await fetch(`${url}/manifest?platform=ios`, { headers: { 'If-None-Match': String(tag) } })
+  expect(current.status).toBe(304)
+  const outdated = await fetch(`${url}/manifest?platform=ios`, { headers: { 'If-None-Match': '"outdated"' } })
+  expect(outdated.status).toBe(200)
+}, 15000)
+
+// The server only builds an edit once its file watcher reports it.
+async function bundleWith(text: string) {
+  for (;;) {
+    const response = await fetch(`${url}/app.js?platform=ios`)
+    if (response.ok && (await response.text()).includes(text)) return
+    await Bun.sleep(20)
+  }
+}
+
+test('rejects a manifest request without a platform', async () => {
+  const response = await fetch(`${url}/manifest`)
+  expect(response.status).toBe(400)
+})
+
 test('sends a patch after a file changes, then a syntax error', async () => {
   const socket = new WebSocket(`${url.replace('http:', 'ws:')}/hmr?platform=ios`)
   try {
@@ -127,16 +171,22 @@ test('sends a patch after a file changes, then a syntax error', async () => {
     socket.send('ready:app')
 
     const patch = nextMessage(socket, 'Patch')
-    await writeFile(dependency, dependencySource('after'))
+    const afterSource = dependencySource('after')
+    await writeFile(iosDependency, afterSource)
     expect((await patch).code).toContain('after')
 
     const failure = nextMessage(socket, 'BuildError')
-    await writeFile(dependency, 'export const value = \n')
+    await writeFile(iosDependency, 'export const value = \n')
     expect((await failure).title).toBe('Syntax Error')
 
     const response = await fetch(`${url}/app.js?platform=ios`)
     expect(response.status).toBe(500)
     expect(await response.json()).toMatchObject({ type: 'BuildError', title: 'Syntax Error' })
+
+    const android = await fetch(`${url}/app.js?platform=android`)
+    expect(android.status).toBe(200)
+    const code = await android.text()
+    expect(code).toContain('android-before')
   } finally {
     socket.close()
   }
@@ -149,15 +199,16 @@ test('reports an import that cannot be resolved, until it is removed', async () 
     socket.send('ready:app')
 
     const failure = nextMessage(socket, 'BuildError')
-    await writeFile(dependency, "import { readFile } from 'node:fs'\nexport const value = readFile\n")
-    expect((await failure).message).toContain("Could not resolve 'node:fs' in src/dependency.ts\n    at compile (nitro:///")
+    await writeFile(androidDependency, "import { readFile } from 'node:fs'\nexport const value = readFile\n")
+    expect((await failure).message).toContain("Could not resolve 'node:fs' in src/dependency.android.ts\n    at compile (nitro:///")
 
     const broken = await fetch(`${url}/app.js?platform=android`)
     expect(broken.status).toBe(500)
     expect(await broken.json()).toMatchObject({ type: 'BuildError', title: 'Build Error' })
 
     const reload = nextMessage(socket, 'FullReload')
-    await writeFile(dependency, dependencySource('resolved'))
+    const resolvedSource = dependencySource('resolved')
+    await writeFile(androidDependency, resolvedSource)
     await reload
     const fixed = await fetch(`${url}/app.js?platform=android`)
     expect(fixed.status).toBe(200)
@@ -168,7 +219,7 @@ test('reports an import that cannot be resolved, until it is removed', async () 
 }, 15000)
 
 test('still builds a require of a missing module inside a try block', async () => {
-  await writeFile(dependency, "let fs\ntry { fs = require('node:fs') } catch {}\nexport const value = fs\n")
+  await writeFile(androidDependency, "let fs\ntry { fs = require('node:fs') } catch {}\nexport const value = fs\n")
   // The previous build may still be current, so wait for the one with this change.
   let code = ''
   while (!code.includes('node:fs')) {
@@ -185,11 +236,46 @@ test('recommends react-native-quick-crypto for an import of crypto, with its sou
     await nextMessage(socket, 'Connected')
     socket.send('ready:app')
     const failure = nextMessage(socket, 'BuildError')
-    await writeFile(dependency, "import { createHash } from 'crypto'\nexport const value = createHash\n")
+    await writeFile(androidDependency, "import { createHash } from 'crypto'\nexport const value = createHash\n")
     const [advice, location] = (await failure).message.split('\n')
-    expect(advice).toContain('src/dependency.ts imports `crypto`, but NitroUI has no built-in crypto module. We recommend react-native-quick-crypto')
+    expect(advice).toContain('src/dependency.android.ts imports `crypto`, but NitroUI has no built-in crypto module. We recommend react-native-quick-crypto')
     expect(location).toStartWith('    at compile (nitro:///')
   } finally {
     socket.close()
+  }
+}, 15000)
+
+// The last good bundle stays in memory after a failed hot update, so nothing may report it as current.
+test('leaves the app bundle out until a failed hot update is fixed', async () => {
+  const socketURL = `${url.replace('http:', 'ws:')}/hmr?platform=ios`
+  const goodSource = dependencySource('good')
+  await writeFile(iosDependency, goodSource)
+  await bundleWith('good')
+  const socket = new WebSocket(socketURL)
+  const sockets = [socket]
+  try {
+    const connected = await nextMessage(socket, 'Connected')
+    const good = await fetchManifest('ios')
+    expect(good.manifest.versions['app.js']).toBeDefined()
+    expect(connected.bundleID).toBe(good.manifest.versions['app.js'])
+    socket.send('ready:app')
+
+    const failure = nextMessage(socket, 'BuildError')
+    await writeFile(iosDependency, 'export const value = \n')
+    await failure
+    expect((await fetchManifest('ios')).manifest.versions['app.js']).toBeUndefined()
+
+    const reconnected = new WebSocket(socketURL)
+    sockets.push(reconnected)
+    expect((await nextMessage(reconnected, 'Connected')).bundleID).toBeUndefined()
+    const responses = await Promise.all([1, 2, 3].map(() => fetch(`${url}/app.js?platform=ios`)))
+    expect(responses.map((response) => response.status)).toEqual([500, 500, 500])
+
+    const fixedSource = dependencySource('fixed')
+    await writeFile(iosDependency, fixedSource)
+    await bundleWith('fixed')
+    expect((await fetchManifest('ios')).manifest.versions['app.js']).toBeDefined()
+  } finally {
+    for (const open of sockets) open.close()
   }
 }, 15000)

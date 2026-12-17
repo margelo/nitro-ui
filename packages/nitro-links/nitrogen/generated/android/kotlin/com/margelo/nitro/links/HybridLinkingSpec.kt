@@ -12,7 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.Callback
 import com.margelo.nitro.links.HybridLinking
 import com.margelo.nitro.core.HybridObject
 
@@ -63,9 +62,11 @@ abstract class HybridLinkingSpec: HybridObject() {
 
 
     // Static Methods
-    fun openURL(url: String): Promise<Unit>
+    fun canOpenURL(url: String): Promise<Boolean>
 
-    fun setOnURL(onURL: Callback<(url: String) -> Unit>?): Unit
+    fun openSettings(): Promise<Unit>
+
+    fun openURL(url: String): Promise<Unit>
   }
 
   protected companion object Bridge {
@@ -78,15 +79,22 @@ abstract class HybridLinkingSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun openURL_cxx(url: String): Promise<Unit> {
-      return HybridLinking.openURL(url)
+    private fun canOpenURL_cxx(url: String): Promise<Boolean> {
+      return HybridLinking.canOpenURL(url)
     }
 
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun setOnURL_cxx(onURL: Callback<(url: String) -> Unit>?): Unit {
-      HybridLinking.setOnURL(onURL)
+    private fun openSettings_cxx(): Promise<Unit> {
+      return HybridLinking.openSettings()
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun openURL_cxx(url: String): Promise<Unit> {
+      return HybridLinking.openURL(url)
     }
   }
 }

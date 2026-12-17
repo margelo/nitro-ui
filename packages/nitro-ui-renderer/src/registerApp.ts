@@ -16,7 +16,7 @@ export function registerApp(App: ComponentType): void {
     const controller = new ViewController()
     controller.view.setBackgroundColor(0xffffffff)
     const element = createElement(App)
-    const unmount = renderRoot(element, controller)
+    const unmount = renderRoot(element, controller, scene)
     const window = new Window(scene, controller)
     // The runtime can outlive its window, and the next window renders the app again.
     window.addOnClosedListener(unmount)

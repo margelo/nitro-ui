@@ -1,4 +1,5 @@
 internal import NitroModules
+internal import NitroUIErrorReporting
 internal import UIKit
 internal import NitroLayout
 
@@ -168,7 +169,7 @@ final class HybridLabel: HybridLabelSpec {
     do {
       try afterUpdate()
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.reportAssetFailure(error)
     }
     invalidateLayout()
   }

@@ -11,7 +11,7 @@ import com.margelo.nitro.core.callAndForget
 
 class HybridWindow
 private constructor(
-  private val scene: HybridWindowScene,
+  internal val scene: HybridWindowScene,
   private val controller: HybridViewController,
 ) : HybridWindowSpec() {
   private var isSplashScreenHeld = false

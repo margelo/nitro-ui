@@ -1,4 +1,5 @@
 internal import CoreText
+internal import Foundation
 internal import NitroModules
 internal import UIKit
 
@@ -11,12 +12,18 @@ enum AssetFonts {
   private static var rejected: [String: String] = [:]
 
   static func hasFont(name: String) -> Bool {
-    return descriptors[name] != nil || NSDataAsset(name: name) != nil
+    return descriptors[name] != nil || NSDataAsset(name: name) != nil || OTAAssetRegistry.provider?.resolveFont(named: name) != nil
   }
 
   static func expectFont(name: String) {
     rejected[name] = nil
     if waiting[name] == nil { waiting[name] = NSHashTable<HybridLabel>.weakObjects() }
+  }
+
+  static func clearCache() {
+    descriptors.removeAll()
+    rejected.removeAll()
+    waiting.removeAll()
   }
 
   static func registerFont(name: String, data: Data) throws {
@@ -43,16 +50,22 @@ enum AssetFonts {
     } else if let labels = waiting[name] {
       labels.add(label)
       return nil
-    } else {
-      guard let asset = NSDataAsset(name: name) else {
-        throw RuntimeError("Font asset \(name) is missing from the app's asset catalog. Import the font file and rebuild the app.")
-      }
+    } else if let asset = NSDataAsset(name: name) {
       let data = asset.data as CFData
       guard let loaded = CTFontManagerCreateFontDescriptorFromData(data) else {
         throw RuntimeError("Font asset \(name) could not be decoded.")
       }
       descriptors[name] = loaded
       descriptor = loaded
+    } else if let fontURL = OTAAssetRegistry.provider?.resolveFont(named: name) {
+      let data = try Data(contentsOf: fontURL) as CFData
+      guard let loaded = CTFontManagerCreateFontDescriptorFromData(data) else {
+        throw RuntimeError("OTA font asset \(name) could not be decoded.")
+      }
+      descriptors[name] = loaded
+      descriptor = loaded
+    } else {
+      throw RuntimeError("Font asset \(name) is missing from the app's asset catalog. Import the font file and rebuild the app.")
     }
     let font = CTFontCreateWithFontDescriptor(descriptor, size, nil)
     return font as UIFont
