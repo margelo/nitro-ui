@@ -9,6 +9,7 @@ import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
+import { prepareOTANativeBridge } from './otaNativeBridge'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
@@ -28,6 +29,7 @@ export function registerSuite(nonce: string) {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['ota-native-bridge', prepareOTANativeBridge],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {
