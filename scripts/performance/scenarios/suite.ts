@@ -5,7 +5,7 @@ import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
-import { preparePanInScroll, prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
+import { preparePanInScroll, preparePanWithScroll, prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareLinkingCanOpenURL } from './linking'
@@ -57,6 +57,7 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined)
     ['self-sizing-input', prepareSelfSizingInput],
     ['scroll', prepareScroll],
     ['pan-in-scroll', preparePanInScroll],
+    ['pan-with-scroll', preparePanWithScroll],
     ['images', prepareImages],
     ['hardware-images', prepareHardwareImages],
   ] as const

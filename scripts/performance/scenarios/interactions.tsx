@@ -1,6 +1,6 @@
 import { createRef, useState } from 'react'
 import { expect, render, waitFor } from 'nitro-ui-harness'
-import { GestureRecognizerState, List, ListDataSource, PanGestureRecognizer, ScrollView, ScrollViewContent, Text, TextInput, View, type ListItem, type ListRenderers, type TextInputRef, type ViewDefinitionMap } from 'nitro-ui-renderer'
+import { GestureRecognizerState, List, ListDataSource, PanGestureRecognizer, ScrollView, ScrollViewContent, Text, TextInput, View, type ListItem, type ListRenderers, type ScrollViewRef, type TextInputRef, type ViewDefinitionMap } from 'nitro-ui-renderer'
 import type { DriveInteraction } from './interactionTypes'
 
 function EditingScreen(props: { changed: (text: string) => void }) {
@@ -134,6 +134,47 @@ export async function preparePanInScroll(drive: DriveInteraction) {
     run: () => drive('pan-in-scroll'),
     // The native driver checks that the scroll view kept its offset.
     verify: () => {
+      expect(states[0]).toBe(GestureRecognizerState.Began)
+      expect(states.at(-1)).toBe(GestureRecognizerState.Ended)
+      expect(states.length).toBeGreaterThan(24)
+      expect(translation).toBeLessThan(-100)
+    },
+  }
+}
+
+/** An upward drag on a pan that covers the content of a vertical scroll view and recognizes with scrolling. */
+export async function preparePanWithScroll(drive: DriveInteraction) {
+  const scrollView = createRef<ScrollViewRef>()
+  const pan = new PanGestureRecognizer()
+  const states: GestureRecognizerState[] = []
+  let relations = 0
+  let translation = 0
+  pan.shouldRecognizeSimultaneouslyWith = (_, other) => {
+    relations++
+    return other === scrollView.current?.panGestureRecognizer
+  }
+  pan.onPan = (recognizer, view) => {
+    states.push(recognizer.state)
+    translation = recognizer.translation(view).y
+  }
+  const rows = Array.from({ length: 96 }, (_, index) => (
+    <View key={index} layout={{ height: 48, flexShrink: 0 }}>
+      <Text>{`Pan row ${index}`}</Text>
+    </View>
+  ))
+  const screen = (
+    <ScrollView ref={scrollView}>
+      <ScrollViewContent>
+        <View gestureRecognizers={[pan]}>{rows}</View>
+      </ScrollViewContent>
+    </ScrollView>
+  )
+  await render(screen)
+  return {
+    run: () => drive('pan-with-scroll'),
+    // The native driver checks that the scroll view moved with the drag.
+    verify: () => {
+      expect(relations).toBeGreaterThan(0)
       expect(states[0]).toBe(GestureRecognizerState.Began)
       expect(states.at(-1)).toBe(GestureRecognizerState.Ended)
       expect(states.length).toBeGreaterThan(24)
