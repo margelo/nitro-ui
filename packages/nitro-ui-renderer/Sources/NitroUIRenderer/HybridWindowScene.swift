@@ -45,7 +45,7 @@ public final class HybridWindowScene: HybridWindowSceneSpec {
       do {
         try listener.callSync(url)
       } catch {
-        UIErrorHandler.report(error)
+        UncaughtErrorReporter.report(.uiCallback, error)
       }
     }
   }
