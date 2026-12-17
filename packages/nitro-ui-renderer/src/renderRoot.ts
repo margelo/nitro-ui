@@ -27,6 +27,7 @@ export function renderRoot(
     "surface-", // identifierPrefix,
     function onUncaughtError(error, info) {
       console.error("NitroUI Renderer Error:", error, info);
+      globalThis.reportError(error);
     },
     function onCaughtError(error, info) {
       console.error("NitroUI Renderer Caught Error:", error, info);

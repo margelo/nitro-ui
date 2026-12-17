@@ -11,7 +11,7 @@ export function runtimeModuleProperty(name: string): string {
 }
 
 /** Generates the Swift package targets that make a native module available to a `JSRuntime`. */
-export function runtimeModule(module: Pick<NativeModule, 'name' | 'wrapper' | 'namespace'>) {
+export function runtimeModule(module: Pick<NativeModule, 'name' | 'wrapper' | 'namespace' | 'iosInitializer'>) {
   const target = `${module.name}RuntimeModule`
   const cxxTarget = `${target}Cxx`
   const property = runtimeModuleProperty(module.name)
@@ -44,12 +44,15 @@ void ${register}(void);
 }
 #endif
 `.trim()
+  const initializer = module.iosInitializer
+  const declaration = initializer === undefined ? '' : `#include <mutex>\nextern "C" void ${initializer}(void);\n`
+  const install = initializer === undefined ? '' : `\n  static std::once_flag once;\n  std::call_once(once, ${initializer});`
   const source = `
 #include "${cxxTarget}.h"
 #include <${module.name}/${module.name}Autolinking.hpp>
-
+${declaration}
 void ${register}(void) {
-  margelo::nitro::${module.namespace}::registerHybridClasses();
+  margelo::nitro::${module.namespace}::registerHybridClasses();${install}
 }
 `.trim()
   const swift = `

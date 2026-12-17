@@ -1,8 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.graphics.Typeface
-import com.margelo.nitro.core.ErrorSource
-import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.UncaughtErrorReporter
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.WeakHashMap
@@ -15,7 +14,7 @@ internal object AssetFonts {
   // Why an expected font never arrived, reported by every label that uses it.
   private val rejected = mutableMapOf<String, String>()
 
-  fun hasFont(name: String): Boolean = registered.containsKey(name) || resourceId(name) != 0
+  fun hasFont(name: String): Boolean = registered.containsKey(name) || resourceId(name) != 0 || OTAAssetRegistry.provider?.resolveFont(name) != null
 
   fun expectFont(name: String) {
     rejected.remove(name)
@@ -48,8 +47,18 @@ internal object AssetFonts {
       return null
     }
     val id = resourceId(name)
-    require(id != 0) { "Font asset $name is missing from the app's resources. Import the font file and rebuild the app." }
-    return AndroidHost.context.resources.getFont(id)
+    if (id != 0) return AndroidHost.context.resources.getFont(id)
+    val file = OTAAssetRegistry.provider?.resolveFont(name)
+    require(file != null) { "Font asset $name is missing from the app's resources. Import the font file and rebuild the app." }
+    val typeface = Typeface.createFromFile(file)
+    registered[name] = typeface
+    return typeface
+  }
+
+  fun clearCache() {
+    registered.clear()
+    waiting.clear()
+    rejected.clear()
   }
 
   private fun updateWaitingLabels(name: String) {
@@ -59,7 +68,7 @@ internal object AssetFonts {
       try {
         label.fontSettled()
       } catch (error: Throwable) {
-        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+        UncaughtErrorReporter.reportAssetFailure(error)
       }
     }
   }

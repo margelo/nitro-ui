@@ -6,6 +6,9 @@ declare global {
   /** Set by the bundler for development and release builds. */
   const __DEV__: boolean
 
+  /** Reports an uncaught error to the native host. */
+  function reportError(error: unknown): void
+
   /** Monotonic timing installed by `nitro-ui-runtime`. */
   var performance: Pick<Performance, 'now' | 'timeOrigin'>
 

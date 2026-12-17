@@ -3,6 +3,7 @@ import type { BundleMode, BundleOptions } from './bundle'
 import { envDefines } from './env'
 import { inlinePlatform } from './inlinePlatform'
 import { missingCrypto } from './missingCrypto'
+import type { NativeAsset } from './NativeAsset'
 import { androidResources, nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
@@ -32,11 +33,21 @@ export const devServerDefine = {
   'import.meta': '{}',
 }
 
+export interface BuildOptions extends BundleOptions {
+  /** OTA builds collect assets for the release's content-addressed object directory. */
+  otaAssets?: NativeAsset[]
+}
+
 /** `appEnvironment: false` leaves out the app's `.env` values, for framework bundles such as the dev client. */
-export function buildOptions(entry: string, options: BundleOptions, appEnvironment = true): InputOptions {
+export function buildOptions(entry: string, options: BuildOptions, appEnvironment = true): InputOptions {
   const mode = options.mode ?? 'development'
   const development = mode === 'development'
-  const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
+  const assets = nativeAssets(entry, {
+    assetCatalog: options.assetCatalog,
+    androidAssetsDirectory: options.androidAssetsDirectory,
+    onAssets: options.onAssets,
+    otaAssets: options.otaAssets,
+  })
   const resources = androidResources(options.androidAssetsDirectory)
   const plugins = options.platform === undefined ? [assets, resources, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, resources, optimizeNitroReexports()]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]

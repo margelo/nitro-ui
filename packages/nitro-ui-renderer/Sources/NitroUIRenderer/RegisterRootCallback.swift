@@ -15,6 +15,10 @@ public struct RegisterRootCallback {
 
   public static var isRegistered: Bool { onSceneCreated != nil }
 
+  public static func clear() {
+    Self.onSceneCreated = nil
+  }
+
   internal static func registerRoot(onSceneCreated: any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>) throws {
     Self.onSceneCreated = onSceneCreated
   }
@@ -32,5 +36,18 @@ public struct RegisterRootCallback {
   public static func onSceneDisconnected(_ window: UIWindow) {
     let window = window as? SplashScreenWindow
     window?.close()
+  }
+
+  @MainActor
+  public static func detachWindow(_ window: UIWindow) {
+    if let splash = window as? SplashScreenWindow {
+      splash.close()
+      splash.hideSplashScreen()
+    }
+    if let root = window.rootViewController, root.presentedViewController != nil {
+      root.dismiss(animated: false)
+    }
+    window.isHidden = true
+    window.rootViewController = nil
   }
 }
