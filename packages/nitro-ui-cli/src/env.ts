@@ -95,3 +95,10 @@ export async function writeEnvTypes(root: string): Promise<void> {
   ]
   await writeChanged(path, `${lines.join('\n')}\n`)
 }
+
+/** Prints the public environment as JSON, for native build tools that cannot parse `.env` files themselves. */
+export function printEnv(root: string, release: boolean, envFile: string | undefined): void {
+  const env = loadPublicEnv(root, release ? 'production' : 'development', envFile)
+  const values = Object.fromEntries(env)
+  console.log(JSON.stringify(values))
+}

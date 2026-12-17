@@ -56,7 +56,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     await writeXcodeSettings(root, envFile)
   }
   const android = resolve(root, config.android.project)
-  if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider)
+  if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider, envFile)
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
   const contents = JSON.stringify(status, undefined, 2)

@@ -73,3 +73,40 @@ test('a directory named .env is skipped', async () => {
   await writeEnvTypes(root)
   expect(await properties(root)).toEqual(['readonly NITRO_PUBLIC_A?: string'])
 })
+
+/** Runs `nitro-ui env` the way the Gradle plugin does: as its own process, in the app root. */
+async function printedEnv(root: string, args: string[], environment: Record<string, string> = {}) {
+  const cli = join(import.meta.dir, '../src/cli.ts')
+  const command = Bun.spawn([process.execPath, cli, 'env', '--root', root, ...args], {
+    cwd: root,
+    env: { ...process.env, ...environment },
+    stdout: 'pipe',
+    stderr: 'pipe',
+  })
+  const [stdout, stderr, code] = await Promise.all([new Response(command.stdout).text(), new Response(command.stderr).text(), command.exited])
+  expect(stderr).toBe('')
+  expect(code).toBe(0)
+  const values: unknown = JSON.parse(stdout)
+  return values
+}
+
+test('nitro-ui env prints the public values of each mode as JSON', async () => {
+  const root = await createRoot({
+    '.env': 'NITRO_PUBLIC_SHARED=shared\nSECRET=hidden',
+    '.env.development': 'NITRO_PUBLIC_API_URL=https://dev.example.com',
+    '.env.production': 'NITRO_PUBLIC_API_URL=https://api.example.com',
+  })
+  expect(await printedEnv(root, [])).toEqual({ NITRO_PUBLIC_SHARED: 'shared', NITRO_PUBLIC_API_URL: 'https://dev.example.com' })
+  expect(await printedEnv(root, ['--release'])).toEqual({ NITRO_PUBLIC_SHARED: 'shared', NITRO_PUBLIC_API_URL: 'https://api.example.com' })
+})
+
+test('nitro-ui env leaves out values Bun or the shell put in its environment', async () => {
+  // Bun loads .env.development from the working directory on its own, which must not leak into Release values.
+  const root = await createRoot({ '.env.development': 'NITRO_PUBLIC_DEBUG_ONLY=1' })
+  expect(await printedEnv(root, ['--release'], { NITRO_PUBLIC_FROM_SHELL: 'shell' })).toEqual({})
+})
+
+test('nitro-ui env reads --env-file relative to the root', async () => {
+  const root = await createRoot({ '.env': 'NITRO_PUBLIC_A=default', 'staging.env': 'NITRO_PUBLIC_A=staging' })
+  expect(await printedEnv(root, ['--release', '--env-file', 'staging.env'])).toEqual({ NITRO_PUBLIC_A: 'staging' })
+})

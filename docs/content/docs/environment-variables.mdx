@@ -43,6 +43,20 @@ The bundler replaces each `process.env.NITRO_PUBLIC_*` read with its value as a 
 
 The dev server loads the files once, so restart it after editing a `.env` file.
 
+## Android
+
+The Gradle plugin adds each public key to the app's `BuildConfig` and as a manifest placeholder. A build gets the same mode's values as its JavaScript bundle: Debug builds `development`, Release builds `production`. Other build types get the mode of the first of their `matchingFallbacks` that is `debug` or `release`, which is also the JavaScript bundle they ship.
+
+```kotlin
+val apiUrl = BuildConfig.NITRO_PUBLIC_API_URL
+```
+
+```xml
+<meta-data android:name="api_url" android:value="${NITRO_PUBLIC_API_URL}" />
+```
+
+Gradle reads the `.env` files on every build, so an edit takes effect in the next build, including builds started from Android Studio. Those builds use the `--env-file` of the last command that prepared the native projects: `prepare`, `ios`, `android` or `test`.
+
 ## Types
 
 `nitro-ui prepare` and `nitro-ui start` write `nitro-env.d.ts` to the app root. It types each public key on `process.env`: a key is a `string` when every build sets it, and optional otherwise. The file lists key names, never values, and ignores `.local` files, so you can commit it.
