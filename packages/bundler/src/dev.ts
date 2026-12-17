@@ -245,12 +245,12 @@ async function buildWidgetsPreview(platform: BundlePlatform): Promise<WidgetPrev
       resolveId(source) {
         if (source === entryId) return entryId
         // The main app runtime already installs fetch/networking globals.
-        if (source === 'nitro-ui-widgets/fetch') return '\0preview-fetch-noop'
+        if (source === 'nitro-networking/globals') return '\0preview-networking-noop'
         return null
       },
       load(id) {
         if (id === entryId) return entrySource
-        if (id === '\0preview-fetch-noop') return ''
+        if (id === '\0preview-networking-noop') return ''
         return null
       },
     }
