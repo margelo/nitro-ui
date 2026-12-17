@@ -183,7 +183,7 @@ val measure = LayoutNode.Measure { width, widthMode, height, heightMode ->
 val state = ViewState(control, measure)
 ```
 
-A view has no background drawable until its style sets a color, a border or a corner radius. A custom `ViewGroup` that paints in `onDraw` must call `setWillNotDraw(false)`, because Android skips `onDraw` for a view group without a background.
+A view has no background drawable until its style sets a color, a border or a corner radius. A custom `ViewGroup` that paints in `onDraw` or overrides `draw()` must call `setWillNotDraw(false)`, for example in its `init` block. Android skips both methods for a view group without a background, so the view draws nothing and reports no error.
 
 ### When the content size changes
 
