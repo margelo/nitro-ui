@@ -57,6 +57,7 @@
 #include <NitroUISwiftUI/private/SwiftUIImageNode-Swift.hpp>
 #include <NitroUISwiftUI/private/SwiftUISpacerNode-Swift.hpp>
 #include <NitroUISwiftUI/private/SwiftUIControlKind-Swift.hpp>
+#include <NitroUISwiftUI/private/SwiftUIToggleStyle-Swift.hpp>
 #include <NitroUISwiftUI/private/SwiftUIControlNode-Swift.hpp>
 #include <NitroUISwiftUI/private/SwiftUIShapeKind-Swift.hpp>
 #include <NitroUISwiftUI/private/SwiftUIShapeNode-Swift.hpp>

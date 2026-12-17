@@ -10,6 +10,7 @@ android {
   // `nitro-ui prepare` writes one widget provider description and the localized widget names here.
   sourceSets {
     main {
+      res.srcDirs += new File(buildscript.sourceFile.parentFile, 'src/main/res')
       res.srcDirs += project.file(project.ext.nitroUIConfigDirectory).toPath().resolve('widgets-res').toFile()
       assets.srcDirs += project.file(project.ext.nitroUIConfigDirectory).toPath().resolve('widgets-assets').toFile()
     }

@@ -298,10 +298,28 @@ extension Color {
     }
     switch name {
     case "primary": self = .primary
+    case "onPrimary": self = .white
     case "secondary": self = .secondary
+    case "onSecondary": self = .white
     case "tertiary": self = Color(uiColor: .tertiaryLabel)
     case "accent": self = .accentColor
     case "background": self = Color(uiColor: .systemBackground)
+    case "onBackground": self = .primary
+    case "surface": self = Color(uiColor: .secondarySystemBackground)
+    case "onSurface": self = .primary
+    case "surfaceVariant": self = Color(uiColor: .tertiarySystemBackground)
+    case "onSurfaceVariant": self = .secondary
+    case "primaryContainer": self = .accentColor.opacity(0.18)
+    case "onPrimaryContainer": self = .accentColor
+    case "secondaryContainer": self = Color(uiColor: .secondarySystemFill)
+    case "onSecondaryContainer": self = .primary
+    case "tertiaryContainer": self = Color(uiColor: .tertiarySystemFill)
+    case "onTertiaryContainer": self = .primary
+    case "outline": self = Color(uiColor: .separator)
+    case "inverseSurface": self = Color(uiColor: .label)
+    case "inverseOnSurface": self = Color(uiColor: .systemBackground)
+    case "error": self = .red
+    case "onError": self = .white
     case "red": self = .red
     case "orange": self = .orange
     case "yellow": self = .yellow

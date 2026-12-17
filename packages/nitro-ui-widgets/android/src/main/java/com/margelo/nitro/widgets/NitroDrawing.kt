@@ -91,11 +91,12 @@ internal object NitroDrawing {
   }
 
   /** A small gradient that the image view stretches over the view. Radial and angular gradients draw as linear ones. */
-  fun gradient(context: Context, gradient: JSONObject): Bitmap {
+  fun gradient(context: Context, gradient: JSONObject, resolvedColors: IntArray? = null): Bitmap {
     val size = 64
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val names = gradient.optJSONArray("colors") ?: JSONArray()
-    val colors = IntArray(names.length()) { NitroColors.parse(names.getString(it)) ?: NitroColors.named(names.getString(it)) }
+    val colors = resolvedColors
+      ?: IntArray(names.length()) { NitroColors.parse(names.getString(it)) ?: NitroColors.named(names.getString(it)) }
     if (colors.isEmpty()) return bitmap
     if (colors.size == 1) {
       bitmap.eraseColor(colors[0])

@@ -139,7 +139,12 @@ internal object NitroWidgetStore {
 }
 
 /** A kind's timelines, one per family, as the app's runtime rendered them. */
-internal class NitroTimelines(val background: String?, val families: List<NitroFamilyTimeline>) {
+internal class NitroTimelines(
+  val background: String?,
+  val backgroundGradient: JSONObject?,
+  val contentMarginsDisabled: Boolean,
+  val families: List<NitroFamilyTimeline>,
+) {
   /** The family laid out for the size closest to the widget's, preferring ones that fit. */
   fun family(width: Float, height: Float): NitroFamilyTimeline? {
     val fitting = families.filter { it.width <= width + 1 && it.height <= height + 1 }
@@ -153,6 +158,8 @@ internal class NitroTimelines(val background: String?, val families: List<NitroF
       val families = root.getJSONArray("families")
       return NitroTimelines(
         background = root.optStringOrNull("background"),
+        backgroundGradient = root.optJSONObject("backgroundGradient"),
+        contentMarginsDisabled = root.optBoolean("contentMarginsDisabled", false),
         families = List(families.length()) { NitroFamilyTimeline.parse(families.getJSONObject(it)) },
       )
     }

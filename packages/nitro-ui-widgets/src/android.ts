@@ -111,7 +111,34 @@ export async function renderAndroidWidget(kind: string): Promise<void> {
     })
   }
   if (families.length === 0 && __DEV__) console.warn(`The ${kind} widget has no family Android shows. Add small, medium or large.`)
-  AndroidWidgets.setTimelines(kind, JSON.stringify({ background: widget.background ?? null, families: families }))
+  const gradientDirection = widget.backgroundGradient?.direction ?? 'vertical'
+  let startPoint = 'top'
+  let endPoint = 'bottom'
+  if (gradientDirection === 'horizontal') {
+    startPoint = 'leading'
+    endPoint = 'trailing'
+  } else if (gradientDirection === 'diagonal') {
+    startPoint = 'topLeading'
+    endPoint = 'bottomTrailing'
+  }
+  const backgroundGradient = widget.backgroundGradient === undefined
+    ? null
+    : {
+        kind: widget.backgroundGradient.kind ?? 'linear',
+        colors: [...widget.backgroundGradient.colors],
+        stops: widget.backgroundGradient.stops !== undefined ? [...widget.backgroundGradient.stops] : undefined,
+        startPoint: startPoint,
+        endPoint: endPoint,
+      }
+  AndroidWidgets.setTimelines(
+    kind,
+    JSON.stringify({
+      background: widget.background ?? null,
+      backgroundGradient: backgroundGradient,
+      contentMarginsDisabled: widget.contentMarginsDisabled === true,
+      families: families,
+    })
+  )
 }
 
 export async function renderAllAndroidWidgets(): Promise<void> {

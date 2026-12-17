@@ -102,6 +102,8 @@ export interface SwiftUIStackNode {
   axis: SwiftUIStackAxis
   alignment: SwiftUIAlignment
   spacing?: number
+  /** When true, Android Glance draws this vertical stack as a scrollable LazyColumn. */
+  scrollable?: boolean
   /** Indices into the tree's nodes. */
   children: number[]
   modifiers: SwiftUIModifiers
@@ -138,6 +140,7 @@ export interface SwiftUISpacerNode {
 
 /** `button` and `toggle` run App Intents, which a later change adds. Until then they draw only their label. */
 export type SwiftUIControlKind = 'link' | 'button' | 'toggle'
+export type SwiftUIToggleStyle = 'switch' | 'checkbox'
 
 /** A view that wraps its children and reacts to taps, such as `Link`. */
 export interface SwiftUIControlNode {
@@ -151,6 +154,8 @@ export interface SwiftUIControlNode {
   action?: string
   /** Whether a `toggle` is on. */
   isOn?: boolean
+  /** Control appearance on Android Glance: `switch` (default) or `checkbox`. */
+  toggleStyle?: SwiftUIToggleStyle
   /** Indices into the tree's nodes, drawn as the control's label. */
   children: number[]
   modifiers: SwiftUIModifiers
