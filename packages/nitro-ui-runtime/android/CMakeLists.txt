@@ -26,6 +26,12 @@ string(APPEND CMAKE_CXX_FLAGS_DEBUG " -O3 -DNDEBUG")
 add_subdirectory("${NITRO_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
 set(CMAKE_C_FLAGS_DEBUG "${NITRO_UI_C_FLAGS_DEBUG}")
 set(CMAKE_CXX_FLAGS_DEBUG "${NITRO_UI_CXX_FLAGS_DEBUG}")
+# Only Android calls into libNitroUIRuntime.so, through JNI_OnLoad and JNIEXPORT functions. Exporting the rest of its
+# C++ symbols made the dynamic linker read and resolve tens of thousands of them on every cold start, before the app's
+# JavaScript could run.
+set(CMAKE_C_VISIBILITY_PRESET hidden)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 
 add_subdirectory("${NITRO_UI_LAYOUT}" layout EXCLUDE_FROM_ALL)
 # Static Hermes uses NDEBUG to select the VM object layout.
@@ -118,6 +124,9 @@ endif()
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
 target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp")
 target_link_libraries(NitroUIRuntime PRIVATE jnigraphics android)
+# The relocations the dynamic linker applies at every start take about 1 MB as plain entries and 175 KB packed.
+# Android reads packed relocations since API 23.
+target_link_options(NitroUIRuntime PRIVATE "-Wl,--pack-dyn-relocs=android")
 
 include("${NITRO_UI_CONFIG_DIRECTORY}/modules.cmake")
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}/NitroUIAppOnLoad.cpp")
