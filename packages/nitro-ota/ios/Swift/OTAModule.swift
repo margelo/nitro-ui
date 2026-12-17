@@ -89,6 +89,12 @@ private final class IOSOTABundleProvider: OTABundleProvider {
     return OTABundleDescriptor(fileURL: fileURL, sourceURL: sourceURL, isOTA: true)
   }
 
+  func willBootEmbedded() {
+    cancelWatchdog()
+    activeReleaseId = nil
+    NitroOTA_WillBootEmbedded()
+  }
+
   func notifyForegroundLaunch(bundle: OTABundleDescriptor) {
     guard bundle.isOTA, let releaseId = activeReleaseId else { return }
     let shouldRollback = releaseId.withCString { NitroOTA_NotifyForegroundLaunch($0) }

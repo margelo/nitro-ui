@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
-import { extname, join, relative, resolve } from 'node:path'
+import { dirname, extname, join, relative, resolve } from 'node:path'
 import { spawn } from 'bun'
 import { buildFullSurfaceFramework, compilerFlags, readHermesBytecodeVersion, sha256Hex } from 'nitro-ui-bundler/release'
 import { z } from 'zod'
@@ -473,7 +473,7 @@ export async function computeFingerprint(options: ComputeFingerprintOptions): Pr
   let svgHashes: ReadonlyArray<{ name: string; sha256: string }>
   if (options.embeddedSvgHashes !== undefined) {
     svgHashes = options.embeddedSvgHashes
-  } else if (options.embeddedManifestPath !== undefined && existsSync(options.embeddedManifestPath)) {
+  } else if (options.embeddedManifestPath !== undefined) {
     svgHashes = await loadEmbeddedSvgHashes(options.embeddedManifestPath)
   } else {
     svgHashes = await discoverAppSvgs(root)
@@ -546,11 +546,22 @@ export async function runFingerprintCommand(options: {
     throw new Error(`Unsupported platform ${JSON.stringify(options.platform)}. Use "ios" or "android".`)
   }
   const platform: FingerprintPlatform = options.platform === 'android' ? 'android' : 'ios'
-  const report = await computeFingerprint({ root: options.root, platform: platform })
+  let previousReport: FingerprintReport | undefined
+  let embeddedManifestPath: string | undefined
   if (options.comparePath !== undefined) {
-    const raw = await readFile(resolve(options.root, options.comparePath), 'utf8')
+    const comparePath = resolve(options.root, options.comparePath)
+    const raw = await readFile(comparePath, 'utf8')
     const parsed: unknown = JSON.parse(raw)
-    const previousReport = fingerprintReportSchema.parse(parsed)
+    const reportSchema = fingerprintReportSchema.extend({ embeddedBuildId: z.string().optional() })
+    const previous = reportSchema.parse(parsed)
+    previousReport = previous
+    // Only the archive records which vectors survived tree shaking, including package imports.
+    const directory = dirname(comparePath)
+    const manifest = join(directory, 'embedded-manifest.json')
+    if (previous.embeddedBuildId !== undefined || existsSync(manifest)) embeddedManifestPath = manifest
+  }
+  const report = await computeFingerprint({ root: options.root, platform: platform, embeddedManifestPath: embeddedManifestPath })
+  if (previousReport !== undefined) {
     const diff = diffFingerprints(previousReport, report)
     if (options.json) {
       console.log(JSON.stringify({ report: report, diff: diff }, undefined, 2))

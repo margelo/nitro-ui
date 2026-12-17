@@ -273,11 +273,20 @@ bool OTAStore::verifyReleaseObjectsLocked(const OTAReleaseRecord& release, std::
   return true;
 }
 
-OTABootSelection OTAStore::resolveBootRelease(bool countAttempt) {
-  std::lock_guard<std::mutex> lock(_mutex);
+void OTAStore::clearRunningReleaseLocked() {
   _runningReleaseId.clear();
   activateAssetSnapshotLocked(std::nullopt);
   _currentBootCounted = false;
+}
+
+void OTAStore::willBootEmbedded() {
+  std::lock_guard<std::mutex> lock(_mutex);
+  clearRunningReleaseLocked();
+}
+
+OTABootSelection OTAStore::resolveBootRelease(bool countAttempt) {
+  std::lock_guard<std::mutex> lock(_mutex);
+  clearRunningReleaseLocked();
   auto next = _state;
 
   // Candidate priority: staged -> active -> previousHealthy -> embedded.
@@ -328,6 +337,10 @@ OTABootSelection OTAStore::resolveBootRelease(bool countAttempt) {
       next.launchState = OTALaunchState::Launching;
       if (countAttempt) next.launchAttempts += 1;
     } else {
+      if (candidateId != next.activeReleaseId) {
+        next.activeReleaseId = candidateId;
+        next.previousHealthyReleaseId.clear();
+      }
       next.launchingReleaseId.clear();
       next.launchState = OTALaunchState::Healthy;
       next.launchAttempts = 0;
@@ -357,8 +370,7 @@ bool OTAStore::notifyForegroundLaunch(const std::string& releaseId) {
   auto next = _state;
   next.launchAttempts += 1;
   if (!tryCommitStateLocked(std::move(next))) {
-    _runningReleaseId.clear();
-    activateAssetSnapshotLocked(std::nullopt);
+    clearRunningReleaseLocked();
     return true;
   }
   _currentBootCounted = true;
@@ -370,6 +382,8 @@ bool OTAStore::confirmLaunchReady(const std::string& releaseId) {
   if (releaseId.empty() || releaseId != _runningReleaseId) return false;
 
   if (_state.isFailed(releaseId)) return false;
+  // A rollback clears the launch pointer, but the outgoing runtime can still send a late confirmation.
+  if (_state.launchingReleaseId != releaseId) return _state.activeReleaseId == releaseId;
   auto next = _state;
   if (!next.activeReleaseId.empty() && next.activeReleaseId != releaseId && !next.isFailed(next.activeReleaseId)) {
     next.previousHealthyReleaseId = next.activeReleaseId;
@@ -378,9 +392,7 @@ bool OTAStore::confirmLaunchReady(const std::string& releaseId) {
   if (next.stagedReleaseId == releaseId) {
     next.stagedReleaseId.clear();
   }
-  if (next.launchingReleaseId == releaseId) {
-    next.launchingReleaseId.clear();
-  }
+  next.launchingReleaseId.clear();
   next.launchState = OTALaunchState::Healthy;
   next.launchAttempts = 0;
   if (!tryCommitStateLocked(std::move(next))) return false;
@@ -393,15 +405,14 @@ OTABootSelection OTAStore::recordLaunchFailureLocked(const std::string& releaseI
   next.markFailed(releaseId);
   next.removeRelease(releaseId);
   next.launchAttempts = 0;
-  _currentBootCounted = false;
+  clearRunningReleaseLocked();
 
   // Prefer the existing healthy active release (when a staged update failed), then previousHealthy, then embedded.
   std::vector<std::string> fallbacks;
-  if (!next.activeReleaseId.empty() && next.activeReleaseId != releaseId && !next.isFailed(next.activeReleaseId)) {
+  if (!next.activeReleaseId.empty() && !next.isFailed(next.activeReleaseId)) {
     fallbacks.push_back(next.activeReleaseId);
   }
   if (!next.previousHealthyReleaseId.empty() &&
-      next.previousHealthyReleaseId != releaseId &&
       next.previousHealthyReleaseId != next.activeReleaseId &&
       !next.isFailed(next.previousHealthyReleaseId)) {
     fallbacks.push_back(next.previousHealthyReleaseId);
@@ -414,8 +425,6 @@ OTABootSelection OTAStore::recordLaunchFailureLocked(const std::string& releaseI
       next.activeReleaseId = fallback->releaseId;
       next.launchingReleaseId.clear();
       next.launchState = OTALaunchState::Healthy;
-      _runningReleaseId.clear();
-      activateAssetSnapshotLocked(std::nullopt);
       commitStateLocked(std::move(next));
       _runningReleaseId = fallback->releaseId;
       activateAssetSnapshotLocked(fallback);
@@ -427,8 +436,6 @@ OTABootSelection OTAStore::recordLaunchFailureLocked(const std::string& releaseI
   next.previousHealthyReleaseId.clear();
   next.launchingReleaseId.clear();
   next.launchState = OTALaunchState::Embedded;
-  _runningReleaseId.clear();
-  activateAssetSnapshotLocked(std::nullopt);
   commitStateLocked(std::move(next));
   return OTABootSelection{};
 }
@@ -486,9 +493,17 @@ bool OTAStore::applyRevocations(const std::vector<std::string>& revokedReleaseId
   bool runningRevoked = false;
   bool changed = false;
   for (const auto& releaseId : revokedReleaseIds) {
-    if (releaseId.empty()) continue;
+    if (!isSafeId(releaseId)) continue;
     if (_runningReleaseId == releaseId) runningRevoked = true;
     if (next.isFailed(releaseId)) continue;
+    // A catalog can revoke many releases this device never installed. Only local releases
+    // can be selected here, including cached releases eligible for an explicit rollback.
+    if (releaseId != _runningReleaseId && releaseId != next.launchingReleaseId &&
+        releaseId != next.stagedReleaseId && releaseId != next.activeReleaseId &&
+        releaseId != next.previousHealthyReleaseId) {
+      const auto path = _rootDir + "/releases/" + releaseId + ".ota";
+      if (!nitroBundleIsFile(path.c_str())) continue;
+    }
     next.markFailed(releaseId);
     next.removeRelease(releaseId);
     changed = true;
@@ -869,6 +884,7 @@ void OTAStore::commitStateLocked(OTAStoreState&& next) {
 }
 
 bool OTAStore::tryCommitStateLocked(OTAStoreState&& next) {
+  if (next.launchState != OTALaunchState::Launching && next == _state) return true;
   std::ostringstream out;
   out << "embeddedBuildId\t" << escapeLineField(next.embeddedBuildId) << "\n";
   out << "fingerprint\t" << escapeLineField(next.fingerprint) << "\n";

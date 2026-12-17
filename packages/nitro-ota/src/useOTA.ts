@@ -71,7 +71,8 @@ export function useOTA(options: UseOTAOptions = {}): UseOTAResult {
   const confirmReady = useCallback(() => {
     const confirmed = client.confirmReady()
     if (isMountedRef.current) {
-      setState(client.getState())
+      const current = client.getState()
+      setState(current)
     }
     return confirmed
   }, [client])
@@ -124,7 +125,11 @@ export function useOTA(options: UseOTAOptions = {}): UseOTAResult {
       }
       if (nextPlan.kind === 'noop') {
         if (isMountedRef.current) {
-          setStatus('up-to-date')
+          const current = client.getState()
+          setState(current)
+          const staged = current?.stagedReleaseId
+          const nextStatus: OTAStatus = staged ? 'ready' : 'up-to-date'
+          setStatus(nextStatus)
         }
       } else {
         if (isMountedRef.current) {
