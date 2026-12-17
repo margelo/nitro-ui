@@ -69,6 +69,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
     "text-input" -> textEdits(root, deadline, selfSizing = false)
     "self-sizing-input" -> textEdits(root, deadline, selfSizing = true)
     "scroll" -> scrollDrag(root)
+    "pan-in-scroll" -> panDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
   }
@@ -209,6 +210,32 @@ private fun scrollDrag(root: View): Gesture {
     touch(root, downAt, now, action, x, y, "The app did not handle the scroll gesture")
   }, {
     check(scroll.scrollY - initialY > viewport / 4) { "The scroll gesture did not move the native viewport" }
+  })
+}
+
+/** Drags sideways across a pan in the scroll view's content. Every move goes to the pan, and the scroll view stays. */
+private fun panDrag(root: View): Gesture {
+  val scroll = root.descendants().filterIsInstance<ScrollView>().single()
+  check(scroll.height > 0 && scroll.canScrollVertically(1)) { "The mounted ScrollView has no scrollable content" }
+  val location = IntArray(2)
+  scroll.getLocationInWindow(location)
+  val y = location[1] + scroll.height * 0.5f
+  val initialY = scroll.scrollY
+  var downAt = 0L
+  val moves = 48
+  return Gesture(moves + 2, { frame ->
+    val action = when (frame) {
+      0 -> MotionEvent.ACTION_DOWN
+      moves + 1 -> MotionEvent.ACTION_UP
+      else -> MotionEvent.ACTION_MOVE
+    }
+    val now = SystemClock.uptimeMillis()
+    if (frame == 0) downAt = now
+    val fraction = minOf(frame, moves).toFloat() / moves
+    val x = location[0] + scroll.width * (0.8f - 0.6f * fraction)
+    touch(root, downAt, now, action, x, y, "The app did not handle the pan gesture")
+  }, {
+    check(scroll.scrollY == initialY) { "The pan gesture scrolled the native viewport" }
   })
 }
 
