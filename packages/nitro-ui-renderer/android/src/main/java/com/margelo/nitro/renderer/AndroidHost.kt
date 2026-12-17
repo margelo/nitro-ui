@@ -34,6 +34,14 @@ object AndroidHost {
 
   var reload: (() -> Unit)? = null
 
+  /**
+   * Blurs with the CPU fallback where blur views would otherwise use hardware layers: below API 31, and for
+   * progressive blur on API 31 and 32. Off by default. Set it before the first blur view draws, for example
+   * in `Activity.onCreate`, if hardware layers misbehave on a device.
+   */
+  @JvmStatic
+  var disableLayerBlur = false
+
   fun clearSession() {
     HybridApplication.clearRoot()
     attachments.clear()

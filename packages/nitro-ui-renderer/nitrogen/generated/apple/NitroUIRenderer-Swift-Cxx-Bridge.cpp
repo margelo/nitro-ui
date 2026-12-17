@@ -49,6 +49,8 @@
 #include <NitroUIRenderer/private/Point-Swift.hpp>
 #include <NitroUIRenderer/private/ScrollEvent-Swift.hpp>
 #include <NitroUIRenderer/private/HybridMaskedViewSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridNativeBlurTargetViewSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridNativeBlurViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScreenSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewContentSpecSwift.hpp>
@@ -771,6 +773,34 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_MaskedView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_& value) {
+    return value;
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridNativeBlurTargetViewSpecSwift>(::NitroUIRenderer::HybridNativeBlurTargetViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridNativeBlurTargetViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridNativeBlurTargetViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeBlurTargetView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_& value) {
+    return value;
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridNativeBlurViewSpecSwift>(::NitroUIRenderer::HybridNativeBlurViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridNativeBlurViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridNativeBlurViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeBlurView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_& value) {
     return value;
   }
 

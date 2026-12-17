@@ -1,4 +1,5 @@
 #include "AndroidRuntime.hpp"
+#include "BackdropBoxBlur.hpp"
 #include "NitroUIAppOnLoad.hpp"
 #include "LayoutNode.hpp"
 #include "ImagePixels.hpp"
@@ -23,6 +24,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     margelo::nitro::renderer::registerAllNatives();
     margelo::nitro::navigation::registerAllNatives();
     margelo::nitro::renderer::LayoutNode::registerNatives();
+    margelo::nitro::renderer::BackdropBoxBlur::registerNatives();
     margelo::nitro::renderer::ImagePixels::registerNatives();
     margelo::nitro::runtime::AndroidRuntime::registerNatives();
     nitroUIRegisterAppNatives();
