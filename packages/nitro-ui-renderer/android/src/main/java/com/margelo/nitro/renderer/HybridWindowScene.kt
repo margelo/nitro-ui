@@ -17,8 +17,11 @@ class HybridWindowScene(override val initialURLs: Array<String> = emptyArray()) 
   private val activationListeners = mutableMapOf<Int, Callback<(SceneActivationState) -> Unit>>()
   private var nextListenerId = 0
   private var lifecycle: Lifecycle? = null
-  override var activationState = SceneActivationState.UNATTACHED
-    private set
+  private var currentState = SceneActivationState.UNATTACHED
+  private var deliveringState: SceneActivationState? = null
+
+  override val activationState: SceneActivationState
+    get() = deliveringState ?: currentState
 
   private val observer = LifecycleEventObserver { owner, _ ->
     // Adding an observer replays earlier events up to the Activity's current state.
@@ -77,12 +80,20 @@ class HybridWindowScene(override val initialURLs: Array<String> = emptyArray()) 
   }
 
   private fun updateActivationState(next: SceneActivationState) {
-    // When the Activity is recreated, resume delivery once its replacement has a window.
+    if (next == currentState) return
+    // A timer queued during recreation can run before the resume event is delivered.
+    currentState = next
+    if (activationListeners.isEmpty()) return
+    val ids = activationListeners.keys.toList()
     RuntimeResources.whenActive {
-      if (next == activationState) return@whenActive
-      activationState = next
-      val current = activationListeners.values.toList()
-      for (listener in current) listener.callOnUI(next)
+      // Reads inside a queued callback describe that transition, even if the host has moved on.
+      val previous = deliveringState
+      deliveringState = next
+      try {
+        for (id in ids) activationListeners[id]?.callOnUI(next)
+      } finally {
+        deliveringState = previous
+      }
     }
   }
 
