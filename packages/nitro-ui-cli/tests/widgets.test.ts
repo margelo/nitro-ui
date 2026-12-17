@@ -41,7 +41,7 @@ export default defineWidget({
 }
 
 async function nativeDependencies(app: { root: string; files: string[] }, modules: NativeModule[] = []) {
-  return await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, modules: modules })
+  return await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, modules: modules, envFile: undefined })
 }
 
 test('widgets link networking only when they use fetch', async () => {
@@ -128,3 +128,20 @@ test('a discarded export does not link networking', async () => {
   const packages = dependencies.frameworkModules.map((module) => module.packageName)
   expect(packages).not.toContain('nitro-networking')
 })
+
+test('bundling checks the build type and env file that ship', async () => {
+  const app = await createApp(["if (process.env.NITRO_PUBLIC_REMOTE === 'yes' && !__DEV__) console.log(() => fetch('https://example.com'))"])
+  await Bun.write(join(app.root, '.env'), 'NITRO_PUBLIC_REMOTE=no')
+  const envFile = join(app.root, 'staging.env')
+  await Bun.write(envFile, 'NITRO_PUBLIC_REMOTE=yes')
+  const bundle = { root: app.root, xcode: false, release: true, output: join(app.root, 'widgets.hbc'), envFile: envFile }
+  // Prepared without the env file, so the extension doesn't link networking.
+  await writeLinkedWidgetModules(app.root, await nativeDependencies(app))
+  await expect(bundleWidgets(bundle)).rejects.toThrow(`Widgets now use nitro-networking, which the widget extension doesn't link yet. Run nitro-ui prepare --env-file ${envFile}`)
+  // The Debug build doesn't use it.
+  await bundleWidgets({ ...bundle, release: false, output: join(app.root, 'widgets.js') })
+  const prepared = await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, modules: [], envFile: envFile })
+  await writeLinkedWidgetModules(app.root, prepared)
+  await bundleWidgets(bundle)
+  expect(await Bun.file(bundle.output).exists()).toBe(true)
+}, 60000)
