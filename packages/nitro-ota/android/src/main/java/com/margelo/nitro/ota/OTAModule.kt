@@ -58,7 +58,7 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
     val binary = readEmbeddedFingerprint(context.assets) ?: return false
     NitroRuntimeLibrary.ensureLoaded()
     val storageRoot = File(context.noBackupFilesDir, "NitroOTA").apply { mkdirs() }
-    nativeInitialize(
+    nativeInitialized = nativeInitialize(
       storageRoot = storageRoot.absolutePath,
       embeddedBuildId = binary.embeddedBuildId,
       embeddedBaseSha256 = binary.embeddedBaseSha256,
@@ -66,11 +66,12 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
       fingerprint = binary.fingerprint,
       frameworkId = binary.frameworkId,
       hbcVersion = binary.hbcVersion,
+      channel = binary.channel,
+      embeddedAssetNames = binary.embeddedAssetNames,
       assetManager = context.assets,
       embeddedAssetName = embeddedAssetName,
     )
-    nativeInitialized = true
-    return true
+    return nativeInitialized
   }
 
   override fun resolveBundle(embeddedAssetName: String): OTABundleDescriptor? {
@@ -184,22 +185,33 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
     val fingerprint: String,
     val frameworkId: String,
     val hbcVersion: Int,
+    val channel: String,
+    val embeddedAssetNames: Array<String>,
   )
 
   private fun readEmbeddedFingerprint(assets: AssetManager): BinaryIdentity? {
     return try {
       val text = assets.open("fingerprint.json").bufferedReader().use { it.readText() }
       val json = JSONObject(text)
-      val fingerprint = json.optString("fingerprint", "")
-      val frameworkId = json.optString("frameworkId", "")
-      if (fingerprint.isEmpty() || frameworkId.isEmpty()) return null
+      val fingerprint = json.opt("fingerprint") as? String ?: return null
+      val frameworkId = json.opt("frameworkId") as? String ?: return null
+      val buildId = json.opt("embeddedBuildId") as? String ?: return null
+      val baseHash = json.opt("embeddedBaseSha256") as? String ?: return null
+      val builtAt = json.opt("builtAt") as? String ?: return null
+      val hbcVersion = json.opt("hbcVersion") as? Int ?: return null
+      if (fingerprint.isEmpty() || frameworkId.isEmpty() || hbcVersion <= 0) return null
+      if (buildId.isEmpty() || baseHash.isEmpty() || builtAt.isEmpty()) return null
+      val names = json.getJSONArray("embeddedAssetNames")
+      val embeddedAssetNames = Array(names.length()) { index -> names.getString(index) }
       BinaryIdentity(
-        embeddedBuildId = json.optString("embeddedBuildId", ""),
-        embeddedBaseSha256 = json.optString("embeddedBaseSha256", ""),
-        embeddedBuiltAt = json.optString("builtAt", ""),
+        embeddedBuildId = buildId,
+        embeddedBaseSha256 = baseHash,
+        embeddedBuiltAt = builtAt,
         fingerprint = fingerprint,
         frameworkId = frameworkId,
-        hbcVersion = json.optInt("hbcVersion", 100),
+        hbcVersion = hbcVersion,
+        channel = json.optString("channel", ""),
+        embeddedAssetNames = embeddedAssetNames,
       )
     } catch (_: Throwable) {
       null
@@ -214,9 +226,11 @@ object OTAModule : NitroActivityInitializer, OTABundleProvider, OTAAssetProvider
     fingerprint: String,
     frameworkId: String,
     hbcVersion: Int,
+    channel: String,
+    embeddedAssetNames: Array<String>,
     assetManager: AssetManager,
     embeddedAssetName: String,
-  )
+  ): Boolean
 
   private external fun nativeResolveBootRelease(): Array<String>?
   private external fun nativeNotifyForegroundLaunch(releaseId: String): Boolean

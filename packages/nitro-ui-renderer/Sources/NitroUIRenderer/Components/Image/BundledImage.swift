@@ -24,7 +24,8 @@ enum BundledImage {
 
     // Match UIKit image sets: use the greatest supplied scale at or below the
     // display scale, or the smallest supplied scale if all are larger.
-    let scales = preferredScales(for: resolvedDisplayScale(traits))
+    let displayScale = resolvedDisplayScale(traits)
+    let scales = preferredScales(for: displayScale)
     for scale in scales {
       let assetName = "\(name)_\(scale)x"
       if let asset = NSDataAsset(name: assetName) {
@@ -38,15 +39,20 @@ enum BundledImage {
     guard let provider = OTAAssetRegistry.provider else {
       return nil
     }
-    let displayScale = Int(resolvedDisplayScale(traits).rounded())
-    let clampedScale = max(1, min(3, displayScale))
+    let scale = resolvedDisplayScale(traits)
+    let rounded = scale.rounded()
+    let displayScale = Int(rounded)
+    let cappedScale = min(3, displayScale)
+    let clampedScale = max(1, cappedScale)
     guard let asset = provider.resolveImage(named: name, displayScale: clampedScale) else {
       return nil
     }
     guard let data = try? Data(contentsOf: asset.fileURL) else {
       return nil
     }
-    return UIImage(data: data, scale: CGFloat(max(1, asset.scale)))
+    let assetScale = max(1, asset.scale)
+    let imageScale = CGFloat(assetScale)
+    return UIImage(data: data, scale: imageScale)
   }
 
   private static func resolvedDisplayScale(_ traits: UITraitCollection) -> CGFloat {

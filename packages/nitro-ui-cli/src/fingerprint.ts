@@ -66,6 +66,9 @@ const embeddedVectorManifestSchema = z.object({
 const ignoredDirectoryNames = new Set([
   '.git',
   '.gradle',
+  '.cxx',
+  '.kotlin',
+  '.build',
   '.nitro',
   '.swiftpm',
   'DerivedData',
@@ -87,6 +90,9 @@ const textExtensions = new Set([
   '.cpp',
   '.entitlements',
   '.gradle',
+  '.cxx',
+  '.kotlin',
+  '.build',
   '.h',
   '.hpp',
   '.java',
@@ -224,10 +230,10 @@ function platformPackageEntries(packageName: string, platform: FingerprintPlatfo
     return ['package.json', 'CMakeLists.txt', 'cpp', 'android', 'shared', 'Sources']
   }
   if (platform === 'ios') {
-    return ['package.json', 'Package.swift', 'Sources', 'Generated', 'include', 'nitrogen/generated/apple', 'nitrogen/generated/shared', 'third-party']
+    return ['package.json', 'Package.swift', 'ios', 'cpp', 'Sources', 'Generated', 'include', 'nitrogen/generated/apple', 'nitrogen/generated/shared', 'third-party']
   }
-  // Android CMake compiles shared C++ from Sources/ (e.g. MappedFileBuffer, RuntimeErrorObserver, NitroUIURL).
-  return ['package.json', 'CMakeLists.txt', 'android', 'Sources', 'Generated', 'include', 'nitrogen/generated/android', 'nitrogen/generated/shared', 'third-party']
+  // Android CMake compiles shared C++ from Sources/ (e.g. MappedFileBuffer, NitroUIURL).
+  return ['package.json', 'CMakeLists.txt', 'android', 'cpp', 'Sources', 'Generated', 'include', 'nitrogen/generated/android', 'nitrogen/generated/shared', 'third-party']
 }
 
 async function hashIOSProjectFiles(root: string, projectPath: string): Promise<string | null> {
@@ -367,7 +373,8 @@ export async function computeFingerprint(options: ComputeFingerprintOptions): Pr
     readHermescVersion(hermescPath),
     readPackageVersion(nitroHermesDir),
   ])
-  const rolldownDir = packageDirectory('rolldown', resolve(frameworkDirectory, '../bundler'))
+  const bundlerDir = packageDirectory('nitro-ui-bundler', frameworkDirectory)
+  const rolldownDir = packageDirectory('rolldown', bundlerDir)
   const rolldownVersion = await readPackageVersion(rolldownDir)
   sources.push({
     key: 'hermes:toolchain',

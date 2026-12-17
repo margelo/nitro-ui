@@ -117,3 +117,26 @@ test('embedded manifest and SVG validation enforce Decision 2A', async () => {
   const hbcVersion = await readHermesBytecodeVersion(nitroHermesDir)
   expect(hbcVersion).toBe(100)
 })
+
+test('observing retained assets does not let a plain release omit its native output', async () => {
+  const prefix = join(fixtureDir, '.release-assets-')
+  const scratch = await mkdtemp(prefix)
+  try {
+    const entry = join(scratch, 'app.ts')
+    const font = join(scratch, 'Font.ttf')
+    const bytecode = join(scratch, 'main.hbc')
+    await writeFile(font, 'fixture')
+    await writeFile(entry, "import font from './Font.ttf'\nconsole.log(font)")
+    const { bundleReleaseWithOptions } = await import('../src/release')
+    let observed = 0
+    const release = bundleReleaseWithOptions(entry, bytecode, {
+      onAssets: assets => {
+        observed = assets.length
+      },
+    })
+    await expect(release).rejects.toThrow('Image and font imports require --asset-catalog or --android-assets-dir')
+    expect(observed).toBe(1)
+  } finally {
+    await rm(scratch, { recursive: true, force: true })
+  }
+})

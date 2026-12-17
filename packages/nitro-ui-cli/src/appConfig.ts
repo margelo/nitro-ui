@@ -11,10 +11,17 @@ export const appConfigSchema = z.object({
     plugins: z.array(z.union([z.string().min(1), z.tuple([z.string().min(1), z.unknown()])])).default([]),
   }).prefault({}),
   modules: z.array(z.string().min(1)).default(['Modules/*']),
+  /** The directory with the app's `*.widget.tsx` files. */
+  widgets: z.string().min(1).default('widgets'),
   ios: z.object({
     project: z.string().min(1).default('ios/NitroUI.xcodeproj'),
     scheme: z.string().min(1).default('NitroUI'),
     target: z.string().min(1).optional(),
+    /**
+     * An App Group, such as `group.com.example.app`, that the app shares with its widget extension.
+     * `nitro-ui prepare` adds it to each target's entitlements and Info.plist.
+     */
+    appGroup: z.string().regex(/^group(?:\.[A-Za-z0-9-]+)+$/, 'ios.appGroup must look like group.com.example.app.').optional(),
   }).prefault({}),
   android: z.object({
     project: z.string().min(1).default('android'),
