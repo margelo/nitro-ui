@@ -129,3 +129,47 @@ test('the bundle inlines public values for its mode and leaves other keys out', 
   expect(production).toContain('"https://api.example.com"')
   expect(production).not.toContain('dev.example.com')
 })
+
+test('writing a public value fails the build', async () => {
+  const writes = [
+    'process.env.NITRO_PUBLIC_API_URL = "x"',
+    'process.env.NITRO_PUBLIC_API_URL ??= "x"',
+    'process.env.NITRO_PUBLIC_API_URL += "/v2"',
+    'process.env.NITRO_PUBLIC_API_URL++',
+    'delete process.env.NITRO_PUBLIC_API_URL',
+    'process.env["NITRO_PUBLIC_API_URL"] = "x"',
+    '(process.env.NITRO_PUBLIC_API_URL) = "x"',
+    'process.env.NITRO_PUBLIC_API_URL! = "x"',
+    ';({ url: process.env.NITRO_PUBLIC_API_URL } = { url: "x" })',
+    ';[process.env.NITRO_PUBLIC_API_URL = "x"] = []',
+    'for (process.env.NITRO_PUBLIC_API_URL of ["x"]) {}',
+  ]
+  const root = await createApp({ '.env': 'NITRO_PUBLIC_API_URL=https://api.example.com' })
+  for (const [index, write] of writes.entries()) {
+    const entry = join(root, `write${index}.ts`)
+    await writeFile(entry, `${write}\n`)
+    await expect(bundle(entry, undefined, { reactCompiler: false }), write).rejects.toThrow("process.env.NITRO_PUBLIC_API_URL can't be assigned or deleted")
+  }
+})
+
+test('a public key fails the build when written even if no .env file sets it', async () => {
+  const root = await createApp({ 'index.ts': 'process.env.NITRO_PUBLIC_LATER = "x"\n' })
+  await expect(bundle(join(root, 'index.ts'), undefined, { reactCompiler: false })).rejects.toThrow("process.env.NITRO_PUBLIC_LATER can't be assigned or deleted")
+})
+
+test('a local named process and private keys can still be written', async () => {
+  const root = await createApp({
+    '.env': 'NITRO_PUBLIC_API_URL=https://api.example.com',
+    'index.ts': [
+      'function withEnv(process: { env: Record<string, string> }) { process.env.NITRO_PUBLIC_API_URL = "param" }',
+      'function later() { process.env.NITRO_PUBLIC_API_URL = "hoisted"; var process = { env: {} as Record<string, string> } }',
+      'process.env.SECRET = "private"',
+      'globalThis.values = [withEnv, later, process.env.NITRO_PUBLIC_API_URL]',
+      '',
+    ].join('\n'),
+  })
+  const result = await bundle(join(root, 'index.ts'), undefined, { reactCompiler: false })
+  const code = result.output.map((output) => output.type === 'chunk' ? output.code : '').join('\n')
+  expect(code).toContain('process.env.NITRO_PUBLIC_API_URL = "param"')
+  expect(code).toContain('"https://api.example.com"')
+})
