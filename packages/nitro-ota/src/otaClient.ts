@@ -26,9 +26,9 @@ export interface OTAClientConfig {
 }
 
 /** The configured channel, else the one the build embedded, else `production`. */
-function resolveChannel(cfg: OTAClientConfig, native: OTANativeBridge): string {
+function resolveChannel(cfg: OTAClientConfig, state: NativeOTAState): string {
   if (cfg.channel !== undefined) return cfg.channel
-  const embedded = native.getState().embeddedChannel
+  const embedded = state.embeddedChannel
   return embedded === '' ? 'production' : embedded
 }
 
@@ -83,7 +83,7 @@ async function fetchArrayBuffer(
 
 export class OTAClient {
   private config: OTAClientConfig | undefined
-  private inFlightDownload: Promise<OTAInstallResult> | null = null
+  private pending: { plan: UpdatePlan; result: Promise<OTAInstallResult> } | undefined
 
   configure(config: OTAClientConfig): void {
     this.config = config
@@ -126,10 +126,10 @@ export class OTAClient {
   async checkForUpdate(): Promise<UpdatePlan> {
     const cfg = this.requireConfig()
     const native = this.native()
-    const channel = resolveChannel(cfg, native)
+    const state = native.getState()
+    const channel = resolveChannel(cfg, state)
     this.emit({ type: 'check_start', driver: cfg.driver.name, channel: channel })
     try {
-      const state = native.getState()
       const plan = await cfg.driver.checkForUpdate({
         state: state,
         platform: cfg.platform,
@@ -164,19 +164,19 @@ export class OTAClient {
     }
   }
 
-  async downloadAndStage(plan: UpdatePlan): Promise<OTAInstallResult> {
-    if (this.inFlightDownload !== null) {
-      return this.inFlightDownload
+  downloadAndStage(plan: UpdatePlan): Promise<OTAInstallResult> {
+    const previous = this.pending
+    if (previous?.plan === plan) return previous.result
+
+    // Serialize writes to the native store. A rollback must run even if the previous download failed.
+    const stage = () => this.downloadAndStageExclusive(plan)
+    const result = previous === undefined ? stage() : previous.result.then(stage, stage)
+    this.pending = { plan: plan, result: result }
+    const clear = () => {
+      if (this.pending?.result === result) this.pending = undefined
     }
-    const run = this.downloadAndStageExclusive(plan)
-    this.inFlightDownload = run
-    try {
-      return await run
-    } finally {
-      if (this.inFlightDownload === run) {
-        this.inFlightDownload = null
-      }
-    }
+    void result.then(clear, clear)
+    return result
   }
 
   private async downloadAndStageExclusive(plan: UpdatePlan): Promise<OTAInstallResult> {
@@ -184,7 +184,8 @@ export class OTAClient {
     const native = this.native()
     const fetchFn = cfg.fetchImpl ?? fetch
     const allowInsecureHttp = cfg.allowInsecureHttp === true
-    const channel = resolveChannel(cfg, native)
+    const state = native.getState()
+    const channel = resolveChannel(cfg, state)
 
     if (plan.kind === 'noop') {
       return { applied: false, kind: 'noop', usedPatch: false, downloadedBytes: 0, reusedAssets: 0 }
@@ -200,7 +201,6 @@ export class OTAClient {
         }
       }
       if (plan.catalogVersion !== undefined) {
-        const state = native.getState()
         const scopeKey = plan.catalogScopeKey ?? `${channel}:${state.fingerprint}`
         native.updateLastSeenCatalogVersion(scopeKey, plan.catalogVersion)
       }
@@ -213,7 +213,6 @@ export class OTAClient {
     let reusedAssets = 0
 
     try {
-      const state = native.getState()
       // 1. Stage the launch asset: reuse CAS if present, else try smallest eligible bsdiff-zlib patch, else full gzip.
       const { launchAsset } = plan
       if (native.hasObject(launchAsset.sha256)) {
@@ -272,10 +271,11 @@ export class OTAClient {
         }
       }
 
-      // 2. Stage only non-embedded assets missing from local CAS.
+      // Builds with the same fingerprint can ship different images and fonts.
+      const embeddedNames = new Set(state.embeddedAssetNames)
       const nativeAssets: NativeOTAReleaseAssetInput[] = []
       for (const asset of plan.assets) {
-        if (asset.embedded) {
+        if (embeddedNames.has(asset.name)) {
           this.emit({ type: 'asset_reused', name: asset.name, sha256: asset.sha256 })
           reusedAssets += 1
           continue

@@ -75,7 +75,10 @@ void initializeOTAStore(const std::string& storageRoot, const OTABinaryIdentity&
   }
   std::lock_guard<std::mutex> lock(gStoreInitMutex);
   if (gSharedStore == nullptr) {
-    gSharedStore = std::make_unique<OTAStore>(storageRoot);
+    auto store = std::make_unique<OTAStore>(storageRoot);
+    store->configureBinary(identity);
+    gSharedStore = std::move(store);
+    return;
   }
   gSharedStore->configureBinary(identity);
 }
@@ -87,8 +90,10 @@ OTAStore& sharedOTAStore() {
     if (root.empty()) {
       throw std::runtime_error("OTA store has not been initialized with a valid storage directory.");
     }
-    gSharedStore = std::make_unique<OTAStore>(root);
-    gSharedStore->configureBinary(platformReadBinaryIdentity());
+    auto store = std::make_unique<OTAStore>(root);
+    const auto identity = platformReadBinaryIdentity();
+    store->configureBinary(identity);
+    gSharedStore = std::move(store);
   }
   return *gSharedStore;
 }
@@ -102,6 +107,7 @@ NativeOTAState HybridOTA::getState() {
       binary.embeddedBaseSha256,
       binary.embeddedBuiltAt,
       binary.channel,
+      binary.embeddedAssetNames,
       binary.fingerprint,
       binary.frameworkId,
       static_cast<double>(binary.hbcVersion),

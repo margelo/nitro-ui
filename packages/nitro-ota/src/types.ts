@@ -2,7 +2,7 @@ import type { NativeOTAReleaseInput, NativeOTAState } from './specs/OTANative.ni
 
 export type OTAPlatform = 'ios' | 'android'
 
-export type OTAPatchAlgorithm = 'bsdiff-zlib' | 'bsdiff-zstd' | 'hdiff' | 'bsdiff'
+export type OTAPatchAlgorithm = 'bsdiff-zlib'
 
 export interface OTAPatchCandidate {
   algorithm: OTAPatchAlgorithm
@@ -28,7 +28,6 @@ export interface OTAAssetPlan {
   sha256: string
   size: number
   url: string
-  embedded: boolean
 }
 
 export interface UpdatePlanVerificationMeta {

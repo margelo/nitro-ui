@@ -2,42 +2,17 @@ import { expect, test } from 'bun:test'
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { spawn } from 'bun'
-import { compilerFlags, createBsdiffZstdPatch, sha256Hex } from 'nitro-ui-bundler/release'
-
-const cppDir = resolve(import.meta.dir, '../cpp')
+import { compilerFlags, createBsdiffPatch, sha256Hex } from 'nitro-ui-bundler/release'
+import { compileCore } from './compileCore'
 
 test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C++ patch + Ed25519 interop', async () => {
   const workDir = await mkdtemp(join(tmpdir(), 'nitro-ota-cxx-test-'))
   try {
     const binaryPath = join(workDir, 'ota_core_tests')
-    const compile = spawn([
-      'clang++',
-      '-std=c++20',
-      '-Wall',
-      '-Wextra',
-      '-Werror',
-      `-I${join(cppDir, 'include')}`,
-      join(cppDir, 'OTASha256.cpp'),
-      join(cppDir, 'OTAEd25519.cpp'),
-      join(cppDir, 'OTAHbcValidator.cpp'),
-      join(cppDir, 'OTAPatcher.cpp'),
-      join(cppDir, 'OTAStore.cpp'),
-      resolve(import.meta.dir, 'cpp/OTACoreTests.cpp'),
-      '-lz',
-      '-o',
-      binaryPath,
-    ], { stdout: 'pipe', stderr: 'pipe' })
-    const [compileOut, compileErr, compileStatus] = await Promise.all([
-      new Response(compile.stdout).text(),
-      new Response(compile.stderr).text(),
-      compile.exited,
-    ])
-    if (compileStatus !== 0) {
-      throw new Error(`clang++ failed (${compileStatus}):\n${compileOut}\n${compileErr}`)
-    }
+    await compileCore(binaryPath, 'OTACoreTests.cpp')
 
     // Generate a real Ed25519 keypair and signature via node:crypto.
     const { publicKey, privateKey } = generateKeyPairSync('ed25519')
@@ -61,7 +36,7 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
 
     const baseBytes = await readFile(baseHbc)
     const nextBytes = await readFile(nextHbc)
-    const patchBytes = createBsdiffZstdPatch(baseBytes, nextBytes, 'zlib')
+    const patchBytes = createBsdiffPatch(baseBytes, nextBytes)
     const gzipBytes = gzipSync(nextBytes, { level: 9 })
     const patchPath = join(workDir, 'r0_r1.notapat1')
     const gzipPath = join(workDir, 'r1.hbc.gz')
@@ -93,4 +68,4 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
   } finally {
     await rm(workDir, { recursive: true, force: true })
   }
-})
+}, 60_000)

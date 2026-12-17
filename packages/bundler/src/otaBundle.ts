@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { spawn } from 'bun'
 import { z } from 'zod'
-import { applyBsdiffZstdPatch, BSDIFF_ZLIB_ALGORITHM, createBsdiffZstdPatch } from './bsdiffZstd'
+import { applyBsdiffPatch, BSDIFF_ZLIB_ALGORITHM, createBsdiffPatch } from './bsdiff'
 import type { BundlePlatform } from './inlinePlatform'
 import type { NativeAsset } from './NativeAsset'
 import { readHermesBytecodeVersion, sha256Hex, validateOTAAssetsAgainstEmbedded, type EmbeddedManifest } from './otaManifest'
@@ -13,7 +13,8 @@ import type { AppPlugins } from './plugins'
 import { compilerFlags, composeHermesSourceMap } from './release'
 import { bundleAppForStaticFramework } from './staticFramework'
 
-export type OTAPatchAlgorithm = 'bsdiff-zlib' | 'bsdiff-zstd' | 'hdiff' | 'bsdiff'
+/** NOTAPAT1 with zlib-compressed streams. */
+export type OTAPatchAlgorithm = typeof BSDIFF_ZLIB_ALGORITHM
 
 export interface OTAPatchEntry {
   algorithm: OTAPatchAlgorithm
@@ -70,6 +71,8 @@ export interface OTAReleaseManifest {
 export interface BundleOTAOptions {
   /** Application entry file path. */
   entry: string
+  /** Optional environment file used for the app bundle. */
+  envFile?: string
   /** Target platform (`ios` or `android`). */
   platform: BundlePlatform
   /** Directory containing archived `embedded-manifest.json` and `embedded.hbc` from the native build. */
@@ -162,43 +165,25 @@ async function runHermesc(compiler: string, flags: string[], directory: string):
   }
 }
 
-interface EmbeddedAssetIndex {
-  fonts: Map<string, string>
-  bitmaps: Map<string, string>
-}
-
-/**
- * Indexes embedded assets by their native asset name (plus scale for bitmaps).
- * Matching by content hash alone would wrongly skip uploading variants when a new density variant
- * changes a bitmap's content-derived native asset name.
- */
-function indexEmbeddedAssets(manifest: EmbeddedManifest): EmbeddedAssetIndex {
-  const fonts = new Map<string, string>()
-  const bitmaps = new Map<string, string>()
-  for (const asset of manifest.assets) {
-    if (asset.kind === 'font') {
-      fonts.set(asset.name, asset.sha256)
-    } else if (asset.kind === 'bitmap') {
-      for (const scaleKey of ['1', '2', '3'] as const) {
-        const variant = asset.variants[scaleKey]
-        if (variant !== undefined) {
-          bitmaps.set(`${asset.name}@${scaleKey}`, variant.sha256)
-        }
-      }
-    }
-  }
-  return { fonts: fonts, bitmaps: bitmaps }
+// Binaries with the same fingerprint can contain different images and fonts.
+// The receiving binary decides which objects it already has.
+async function writeAssetObject(outputDirectory: string, data: Buffer): Promise<OTAReleaseAssetVariant> {
+  const sha256 = sha256Hex(data)
+  const objectPath = `objects/${sha256}`
+  const absolutePath = join(outputDirectory, objectPath)
+  await writeFile(absolutePath, data)
+  return { sha256: sha256, size: data.byteLength, objectPath: objectPath, embedded: false }
 }
 
 /**
  * Compiles an OTA release against an archived native build:
  * - Verifies pinned Hermes bytecode version matches `embedded-manifest.json`
  * - Links app JS against the native binary's exact full-surface static framework contract
- * - Enforces Decision 2A (rejects new or modified `.svg` assets)
+ * - Rejects new or modified `.svg` assets
  * - Compiles `main.hbc` once with `hermesc -base-bytecode=<embedded.hbc>` for a single canonical hash
  * - Composes `main.hbc.map` for canonical `app:///main.hbc`
  * - Generates and round-trip verifies `bsdiff-zlib` patches from `embedded.hbc` and previous releases
- * - Deduplicates unchanged embedded assets by name + hash and writes content-addressed objects
+ * - Writes content-addressed objects for every font and bitmap variant
  */
 export async function bundleOTA(options: BundleOTAOptions): Promise<BundleOTAResult> {
   const baseDirectory = resolve(options.baseDirectory)
@@ -209,7 +194,9 @@ export async function bundleOTA(options: BundleOTAOptions): Promise<BundleOTARes
     throw new Error(`Missing embedded-manifest.json or embedded.hbc in ${baseDirectory}. Build the native binary with OTA artifacts enabled first.`)
   }
 
-  const embeddedManifest = parseEmbeddedManifest(JSON.parse(await readFile(embeddedManifestPath, 'utf8')))
+  const text = await readFile(embeddedManifestPath, 'utf8')
+  const parsed: unknown = JSON.parse(text)
+  const embeddedManifest = parseEmbeddedManifest(parsed)
   if (embeddedManifest.platform !== options.platform) {
     throw new Error(`Platform mismatch: embedded manifest is for ${embeddedManifest.platform}, but OTA target is ${options.platform}.`)
   }
@@ -232,7 +219,7 @@ export async function bundleOTA(options: BundleOTAOptions): Promise<BundleOTARes
     throw new Error(`Archived embedded.hbc SHA-256 (${embeddedSha256}) does not match embedded-manifest.json (${embeddedManifest.launchAsset.sha256}).`)
   }
 
-  let collectedAssets: ReadonlyArray<NativeAsset> = []
+  const collectedAssets: NativeAsset[] = []
   const emitSourceMap = options.sourceMap !== false
   const appResult = await bundleAppForStaticFramework(
     resolve(options.entry),
@@ -241,15 +228,13 @@ export async function bundleOTA(options: BundleOTAOptions): Promise<BundleOTARes
       platform: options.platform,
       reactCompiler: options.reactCompiler,
       appPlugins: options.appPlugins,
-      onAssets: (assets) => {
-        collectedAssets = assets
-      },
+      envFile: options.envFile,
+      otaAssets: collectedAssets,
     },
     { frameworkId: embeddedManifest.frameworkId, specifiers: embeddedManifest.frameworkSpecifiers },
     emitSourceMap,
   )
 
-  // Decision 2A: fail fast if an OTA update introduces or modifies any SVG.
   validateOTAAssetsAgainstEmbedded(collectedAssets, embeddedManifest)
 
   await mkdir(outputDirectory, { recursive: true })
@@ -303,9 +288,9 @@ export async function bundleOTA(options: BundleOTAOptions): Promise<BundleOTARes
     const maxPatchBytes = Math.floor(compressedLaunch.byteLength * maxPatchRatio)
     const patches: OTAPatchEntry[] = []
     for (const [fromSha256, baseBytes] of [...patchBases.entries()].sort((a, b) => compareStrings(a[0], b[0]))) {
-      const patchBytes = createBsdiffZstdPatch(baseBytes, bytecodeBytes, 'zlib')
+      const patchBytes = createBsdiffPatch(baseBytes, bytecodeBytes)
       // Always verify round-trip integrity before publishing any patch.
-      const reconstructed = applyBsdiffZstdPatch(baseBytes, patchBytes)
+      const reconstructed = applyBsdiffPatch(baseBytes, patchBytes)
       if (sha256Hex(reconstructed) !== targetSha256) {
         throw new Error(`Patch verification failed for base ${fromSha256} -> ${targetSha256}.`)
       }
@@ -322,7 +307,6 @@ export async function bundleOTA(options: BundleOTAOptions): Promise<BundleOTARes
       }
     }
 
-    const embeddedAssets = indexEmbeddedAssets(embeddedManifest)
     const releaseAssets: OTAReleaseAssetEntry[] = []
     let reusedAssetCount = 0
     let uploadedAssetCount = 0
@@ -334,51 +318,15 @@ export async function bundleOTA(options: BundleOTAOptions): Promise<BundleOTARes
         continue
       }
       if (asset.kind === 'font') {
-        const sha256 = sha256Hex(asset.data)
-        const embedded = embeddedAssets.fonts.get(asset.name) === sha256
-        const objectPath = `objects/${sha256}`
-        if (embedded) {
-          reusedAssetCount += 1
-        } else {
-          await writeFile(join(outputDirectory, objectPath), asset.data)
-          uploadedAssetCount += 1
-        }
-        releaseAssets.push({
-          kind: 'font',
-          name: asset.name,
-          format: asset.format,
-          sha256: sha256,
-          size: asset.data.byteLength,
-          objectPath: objectPath,
-          embedded: embedded,
-        })
+        const object = await writeAssetObject(outputDirectory, asset.data)
+        releaseAssets.push({ kind: 'font', name: asset.name, format: asset.format, ...object })
+        uploadedAssetCount += 1
         continue
       }
       const variants: Partial<Record<'1' | '2' | '3', OTAReleaseAssetVariant>> = {}
       for (const variant of [...asset.variants].sort((a, b) => a.scale - b.scale)) {
-        let key: '1' | '2' | '3'
-        if (variant.scale === 1) {
-          key = '1'
-        } else if (variant.scale === 2) {
-          key = '2'
-        } else {
-          key = '3'
-        }
-        const sha256 = sha256Hex(variant.data)
-        const embedded = embeddedAssets.bitmaps.get(`${asset.name}@${key}`) === sha256
-        const objectPath = `objects/${sha256}`
-        if (embedded) {
-          reusedAssetCount += 1
-        } else {
-          await writeFile(join(outputDirectory, objectPath), variant.data)
-          uploadedAssetCount += 1
-        }
-        variants[key] = {
-          sha256: sha256,
-          size: variant.data.byteLength,
-          objectPath: objectPath,
-          embedded: embedded,
-        }
+        variants[variant.scale] = await writeAssetObject(outputDirectory, variant.data)
+        uploadedAssetCount += 1
       }
       releaseAssets.push({
         kind: 'bitmap',

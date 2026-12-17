@@ -65,6 +65,8 @@ shutil.copytree(sources / "assets", benchmark / "assets", dirs_exist_ok=True)
 config_path = app / "app.json"
 config = json.loads(config_path.read_text())
 config["entry"] = "src/performance/entry.tsx"
+if "nitro-ota" in manifest["dependencies"]:
+    config["ota"] = {"enabled": True}
 config_path.write_text(json.dumps(config, indent=2) + "\n")
 
 release = app / "android/app/src/release"

@@ -12,6 +12,7 @@
 #include <random>
 #include <set>
 #include <sstream>
+#include <stdexcept>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -162,8 +163,9 @@ OTAStore::OTAStore(std::string rootDirectory) : _rootDir(std::move(rootDirectory
   sweepTempDirectoryLocked();
   loadStateLocked();
   if (_state.installId.empty()) {
-    _state.installId = generateInstallId();
-    persistStateLocked();
+    auto next = _state;
+    next.installId = generateInstallId();
+    commitStateLocked(std::move(next));
   }
 }
 
@@ -203,33 +205,33 @@ std::string OTAStore::makeTempPath(const std::string& prefix) const {
 
 void OTAStore::configureBinary(const OTABinaryIdentity& identity) {
   std::lock_guard<std::mutex> lock(_mutex);
-  _binary = identity;
-  const bool fingerprintChanged =
-      !_state.fingerprint.empty() && !identity.fingerprint.empty() && _state.fingerprint != identity.fingerprint;
-  const bool buildChanged =
-      !_state.embeddedBuildId.empty() && !identity.embeddedBuildId.empty() &&
-      _state.embeddedBuildId != identity.embeddedBuildId;
-
-  if (buildChanged || fingerprintChanged) {
-    // Store binary changed: invalidate active/staged OTA pointers so stale OTAs never shadow a newer store build,
-    // while keeping CAS objects on disk for future patch reuse.
-    _state.activeReleaseId.clear();
-    _state.stagedReleaseId.clear();
-    _state.previousHealthyReleaseId.clear();
-    _state.launchingReleaseId.clear();
-    _state.launchState = OTALaunchState::Embedded;
-    _state.launchAttempts = 0;
-    _state.failedReleaseIds.clear();
+  if (!identity.isValid()) {
+    throw std::invalid_argument("Incomplete OTA binary identity.");
   }
+  if (_state.fingerprint == identity.fingerprint && _state.embeddedBuildId == identity.embeddedBuildId) {
+    _binary = identity;
+    return;
+  }
+  const bool fingerprintChanged = _state.fingerprint != identity.fingerprint;
+  auto next = _state;
+  // Store upgrades invalidate OTA pointers. Keep CAS objects for future patch reuse.
+  next.activeReleaseId.clear();
+  next.stagedReleaseId.clear();
+  next.previousHealthyReleaseId.clear();
+  next.launchingReleaseId.clear();
+  next.launchState = OTALaunchState::Embedded;
+  next.launchAttempts = 0;
+  next.failedReleaseIds.clear();
   if (fingerprintChanged) {
     // Catalog versions are numbered per (app, platform, channel, fingerprint) starting at 1,
     // so a new native fingerprint starts fresh instead of rejecting lower catalog versions.
-    _state.lastSeenCatalogVersion = 0;
-    _state.catalogVersions.clear();
+    next.lastSeenCatalogVersion = 0;
+    next.catalogVersions.clear();
   }
-  _state.embeddedBuildId = identity.embeddedBuildId;
-  _state.fingerprint = identity.fingerprint;
-  persistStateLocked();
+  next.embeddedBuildId = identity.embeddedBuildId;
+  next.fingerprint = identity.fingerprint;
+  commitStateLocked(std::move(next));
+  _binary = identity;
 }
 
 OTABinaryIdentity OTAStore::getBinaryIdentity() const {
@@ -254,16 +256,26 @@ bool OTAStore::isLaunchUnconfirmed(const std::string& releaseId) const {
          _state.launchState == OTALaunchState::Launching;
 }
 
-bool OTAStore::isFailedLocked(const std::string& releaseId) const {
-  return std::find(_state.failedReleaseIds.begin(), _state.failedReleaseIds.end(), releaseId) !=
-         _state.failedReleaseIds.end();
+bool OTAStoreState::isFailed(const std::string& releaseId) const {
+  return std::find(failedReleaseIds.begin(), failedReleaseIds.end(), releaseId) !=
+         failedReleaseIds.end();
 }
 
-void OTAStore::markFailedLocked(const std::string& releaseId) {
-  if (releaseId.empty() || isFailedLocked(releaseId)) return;
-  _state.failedReleaseIds.push_back(releaseId);
-  if (_state.failedReleaseIds.size() > kMaxFailedHistory) {
-    _state.failedReleaseIds.erase(_state.failedReleaseIds.begin());
+void OTAStoreState::markFailed(const std::string& releaseId) {
+  if (releaseId.empty() || isFailed(releaseId)) return;
+  failedReleaseIds.push_back(releaseId);
+  if (failedReleaseIds.size() > kMaxFailedHistory) {
+    failedReleaseIds.erase(failedReleaseIds.begin());
+  }
+}
+
+void OTAStoreState::removeRelease(const std::string& releaseId) {
+  if (stagedReleaseId == releaseId) stagedReleaseId.clear();
+  if (activeReleaseId == releaseId) activeReleaseId.clear();
+  if (previousHealthyReleaseId == releaseId) previousHealthyReleaseId.clear();
+  if (launchingReleaseId == releaseId) {
+    launchingReleaseId.clear();
+    launchAttempts = 0;
   }
 }
 
@@ -289,8 +301,8 @@ bool OTAStore::verifyReleaseObjectsLocked(const OTAReleaseRecord& release, std::
     return false;
   }
   // Fail closed when the running binary lacks embedded OTA identity metadata.
-  if (_binary.fingerprint.empty() || _binary.frameworkId.empty()) {
-    error = "Running binary has no embedded OTA fingerprint or frameworkId.";
+  if (!_binary.isValid()) {
+    error = "Running binary has no valid OTA identity.";
     return false;
   }
   if (release.fingerprint != _binary.fingerprint) {
@@ -334,8 +346,10 @@ bool OTAStore::verifyReleaseObjectsLocked(const OTAReleaseRecord& release, std::
 
 OTABootSelection OTAStore::resolveBootRelease(bool countAttempt) {
   std::lock_guard<std::mutex> lock(_mutex);
-  OTABootSelection selection;
+  _runningReleaseId.clear();
+  activateAssetSnapshotLocked(std::nullopt);
   _currentBootCounted = false;
+  auto next = _state;
 
   // Candidate priority: staged -> active -> previousHealthy -> embedded.
   std::vector<std::string> candidates;
@@ -349,94 +363,60 @@ OTABootSelection OTAStore::resolveBootRelease(bool countAttempt) {
   pushUnique(_state.previousHealthyReleaseId);
 
   for (const auto& candidateId : candidates) {
-    if (isFailedLocked(candidateId)) {
-      if (_state.stagedReleaseId == candidateId) _state.stagedReleaseId.clear();
-      if (_state.activeReleaseId == candidateId) _state.activeReleaseId.clear();
-      if (_state.previousHealthyReleaseId == candidateId) _state.previousHealthyReleaseId.clear();
-      if (_state.launchingReleaseId == candidateId) {
-        _state.launchingReleaseId.clear();
-        _state.launchAttempts = 0;
-      }
+    if (next.isFailed(candidateId)) {
+      next.removeRelease(candidateId);
       continue;
     }
 
     const bool isUnconfirmedCandidate =
-        (candidateId == _state.stagedReleaseId) ||
-        (candidateId == _state.launchingReleaseId && _state.launchState == OTALaunchState::Launching);
-
-    if (isUnconfirmedCandidate && countAttempt) {
-      if (_state.launchingReleaseId != candidateId) {
-        _state.launchingReleaseId = candidateId;
-        _state.launchAttempts = 0;
+        candidateId == next.stagedReleaseId ||
+        (candidateId == next.launchingReleaseId && next.launchState == OTALaunchState::Launching);
+    if (isUnconfirmedCandidate) {
+      if (next.launchingReleaseId != candidateId) {
+        next.launchingReleaseId = candidateId;
+        next.launchAttempts = 0;
       }
-      // If previous boots crashed before JS confirmLaunchReady() (including native eval/mount crashes),
-      // reject this candidate immediately before booting it again.
-      if (_state.launchAttempts >= kMaxUnconfirmedLaunches) {
-        markFailedLocked(candidateId);
-        if (_state.stagedReleaseId == candidateId) _state.stagedReleaseId.clear();
-        if (_state.activeReleaseId == candidateId) _state.activeReleaseId.clear();
-        if (_state.previousHealthyReleaseId == candidateId) _state.previousHealthyReleaseId.clear();
-        _state.launchingReleaseId.clear();
-        _state.launchAttempts = 0;
+      if (next.launchAttempts >= kMaxUnconfirmedLaunches) {
+        next.markFailed(candidateId);
+        next.removeRelease(candidateId);
         continue;
       }
     }
 
     const auto record = loadReleaseRecordLocked(candidateId);
     if (!record.has_value()) {
-      if (_state.stagedReleaseId == candidateId) _state.stagedReleaseId.clear();
-      if (_state.activeReleaseId == candidateId) _state.activeReleaseId.clear();
-      if (_state.previousHealthyReleaseId == candidateId) _state.previousHealthyReleaseId.clear();
-      if (_state.launchingReleaseId == candidateId) {
-        _state.launchingReleaseId.clear();
-        _state.launchAttempts = 0;
-      }
+      next.removeRelease(candidateId);
       continue;
     }
-
     std::string error;
     if (!verifyReleaseObjectsLocked(*record, error)) {
-      markFailedLocked(candidateId);
-      if (_state.stagedReleaseId == candidateId) _state.stagedReleaseId.clear();
-      if (_state.activeReleaseId == candidateId) _state.activeReleaseId.clear();
-      if (_state.previousHealthyReleaseId == candidateId) _state.previousHealthyReleaseId.clear();
-      if (_state.launchingReleaseId == candidateId) {
-        _state.launchingReleaseId.clear();
-        _state.launchAttempts = 0;
-      }
+      next.markFailed(candidateId);
+      next.removeRelease(candidateId);
       continue;
     }
 
-    selection.isOTA = true;
-    selection.releaseId = record->releaseId;
-    selection.launchAssetPath = objectPath(record->launchAssetSha256);
-    selection.launchAssetSha256 = record->launchAssetSha256;
+    if (isUnconfirmedCandidate) {
+      next.launchState = OTALaunchState::Launching;
+      if (countAttempt) next.launchAttempts += 1;
+    } else {
+      next.launchingReleaseId.clear();
+      next.launchState = OTALaunchState::Healthy;
+      next.launchAttempts = 0;
+    }
+
+    // Never hand the runtime a candidate or its assets before the attempt is durable.
+    if (!tryCommitStateLocked(std::move(next))) return {};
+    _currentBootCounted = isUnconfirmedCandidate && countAttempt;
     _runningReleaseId = record->releaseId;
     activateAssetSnapshotLocked(record);
-
-    if (isUnconfirmedCandidate) {
-      _state.launchingReleaseId = record->releaseId;
-      _state.launchState = OTALaunchState::Launching;
-      if (countAttempt) {
-        _state.launchAttempts += 1;
-        _currentBootCounted = true;
-      }
-    } else {
-      _state.launchingReleaseId.clear();
-      _state.launchState = OTALaunchState::Healthy;
-      _state.launchAttempts = 0;
-    }
-    persistStateLocked();
-    return selection;
+    return OTABootSelection{true, record->releaseId, objectPath(record->launchAssetSha256), record->launchAssetSha256};
   }
 
-  _runningReleaseId.clear();
-  activateAssetSnapshotLocked(std::nullopt);
-  _state.launchingReleaseId.clear();
-  _state.launchState = OTALaunchState::Embedded;
-  _state.launchAttempts = 0;
-  persistStateLocked();
-  return selection;
+  next.launchingReleaseId.clear();
+  next.launchState = OTALaunchState::Embedded;
+  next.launchAttempts = 0;
+  commitStateLocked(std::move(next));
+  return {};
 }
 
 bool OTAStore::notifyForegroundLaunch(const std::string& releaseId) {
@@ -444,16 +424,15 @@ bool OTAStore::notifyForegroundLaunch(const std::string& releaseId) {
   if (releaseId.empty() || releaseId != _runningReleaseId) return false;
   if (_state.launchState != OTALaunchState::Launching || _state.launchingReleaseId != releaseId) return false;
 
-  if (!_currentBootCounted) {
-    _state.launchAttempts += 1;
-    _currentBootCounted = true;
-  }
-  if (_state.launchAttempts > kMaxUnconfirmedLaunches) {
-    // Exceeded foreground boot budget without JS confirmReady(): mark failed and roll back.
-    recordLaunchFailureLocked(releaseId);
+  if (_currentBootCounted) return false;
+  auto next = _state;
+  next.launchAttempts += 1;
+  if (!tryCommitStateLocked(std::move(next))) {
+    _runningReleaseId.clear();
+    activateAssetSnapshotLocked(std::nullopt);
     return true;
   }
-  persistStateLocked();
+  _currentBootCounted = true;
   return false;
 }
 
@@ -461,67 +440,67 @@ bool OTAStore::confirmLaunchReady(const std::string& releaseId) {
   std::lock_guard<std::mutex> lock(_mutex);
   if (releaseId.empty() || releaseId != _runningReleaseId) return false;
 
-  if (!_state.activeReleaseId.empty() && _state.activeReleaseId != releaseId && !isFailedLocked(_state.activeReleaseId)) {
-    _state.previousHealthyReleaseId = _state.activeReleaseId;
+  if (_state.isFailed(releaseId)) return false;
+  auto next = _state;
+  if (!next.activeReleaseId.empty() && next.activeReleaseId != releaseId && !next.isFailed(next.activeReleaseId)) {
+    next.previousHealthyReleaseId = next.activeReleaseId;
   }
-  _state.activeReleaseId = releaseId;
-  if (_state.stagedReleaseId == releaseId) {
-    _state.stagedReleaseId.clear();
+  next.activeReleaseId = releaseId;
+  if (next.stagedReleaseId == releaseId) {
+    next.stagedReleaseId.clear();
   }
-  if (_state.launchingReleaseId == releaseId) {
-    _state.launchingReleaseId.clear();
+  if (next.launchingReleaseId == releaseId) {
+    next.launchingReleaseId.clear();
   }
-  _state.launchState = OTALaunchState::Healthy;
-  _state.launchAttempts = 0;
+  next.launchState = OTALaunchState::Healthy;
+  next.launchAttempts = 0;
+  if (!tryCommitStateLocked(std::move(next))) return false;
   _currentBootCounted = false;
-  persistStateLocked();
   return true;
 }
 
 OTABootSelection OTAStore::recordLaunchFailureLocked(const std::string& releaseId) {
-  if (!releaseId.empty()) {
-    markFailedLocked(releaseId);
-    if (_state.stagedReleaseId == releaseId) _state.stagedReleaseId.clear();
-    if (_state.activeReleaseId == releaseId) _state.activeReleaseId.clear();
-    if (_state.previousHealthyReleaseId == releaseId) _state.previousHealthyReleaseId.clear();
-    if (_state.launchingReleaseId == releaseId) _state.launchingReleaseId.clear();
-  }
-  _state.launchAttempts = 0;
+  auto next = _state;
+  next.markFailed(releaseId);
+  next.removeRelease(releaseId);
+  next.launchAttempts = 0;
   _currentBootCounted = false;
 
   // Prefer the existing healthy active release (when a staged update failed), then previousHealthy, then embedded.
   std::vector<std::string> fallbacks;
-  if (!_state.activeReleaseId.empty() && _state.activeReleaseId != releaseId && !isFailedLocked(_state.activeReleaseId)) {
-    fallbacks.push_back(_state.activeReleaseId);
+  if (!next.activeReleaseId.empty() && next.activeReleaseId != releaseId && !next.isFailed(next.activeReleaseId)) {
+    fallbacks.push_back(next.activeReleaseId);
   }
-  if (!_state.previousHealthyReleaseId.empty() &&
-      _state.previousHealthyReleaseId != releaseId &&
-      _state.previousHealthyReleaseId != _state.activeReleaseId &&
-      !isFailedLocked(_state.previousHealthyReleaseId)) {
-    fallbacks.push_back(_state.previousHealthyReleaseId);
+  if (!next.previousHealthyReleaseId.empty() &&
+      next.previousHealthyReleaseId != releaseId &&
+      next.previousHealthyReleaseId != next.activeReleaseId &&
+      !next.isFailed(next.previousHealthyReleaseId)) {
+    fallbacks.push_back(next.previousHealthyReleaseId);
   }
 
   for (const auto& fallbackId : fallbacks) {
     const auto fallback = loadReleaseRecordLocked(fallbackId);
     std::string error;
     if (fallback.has_value() && verifyReleaseObjectsLocked(*fallback, error)) {
-      _state.activeReleaseId = fallback->releaseId;
-      _state.launchingReleaseId.clear();
-      _state.launchState = OTALaunchState::Healthy;
+      next.activeReleaseId = fallback->releaseId;
+      next.launchingReleaseId.clear();
+      next.launchState = OTALaunchState::Healthy;
+      _runningReleaseId.clear();
+      activateAssetSnapshotLocked(std::nullopt);
+      commitStateLocked(std::move(next));
       _runningReleaseId = fallback->releaseId;
       activateAssetSnapshotLocked(fallback);
-      persistStateLocked();
       return OTABootSelection{true, fallback->releaseId, objectPath(fallback->launchAssetSha256), fallback->launchAssetSha256};
     }
   }
 
-  _state.activeReleaseId.clear();
-  _state.previousHealthyReleaseId.clear();
-  _state.launchingReleaseId.clear();
-  _state.launchState = OTALaunchState::Embedded;
+  next.activeReleaseId.clear();
+  next.previousHealthyReleaseId.clear();
+  next.launchingReleaseId.clear();
+  next.launchState = OTALaunchState::Embedded;
   _runningReleaseId.clear();
   activateAssetSnapshotLocked(std::nullopt);
-  persistStateLocked();
+  commitStateLocked(std::move(next));
   return OTABootSelection{};
 }
 
@@ -543,68 +522,53 @@ bool OTAStore::reportUnconfirmedLaunchError() {
 
 void OTAStore::rollbackToEmbedded() {
   std::lock_guard<std::mutex> lock(_mutex);
-  _state.stagedReleaseId.clear();
-  _state.activeReleaseId.clear();
-  _state.previousHealthyReleaseId.clear();
-  _state.launchingReleaseId.clear();
-  _state.launchState = OTALaunchState::Embedded;
-  _state.launchAttempts = 0;
+  auto next = _state;
+  next.stagedReleaseId.clear();
+  next.activeReleaseId.clear();
+  next.previousHealthyReleaseId.clear();
+  next.launchingReleaseId.clear();
+  next.launchState = OTALaunchState::Embedded;
+  next.launchAttempts = 0;
+  commitStateLocked(std::move(next));
   _currentBootCounted = false;
-  persistStateLocked();
 }
 
 bool OTAStore::rollbackToRelease(const std::string& releaseId) {
   std::lock_guard<std::mutex> lock(_mutex);
-  if (releaseId.empty() || isFailedLocked(releaseId)) return false;
+  if (releaseId.empty() || _state.isFailed(releaseId)) return false;
   const auto record = loadReleaseRecordLocked(releaseId);
   if (!record.has_value()) return false;
   std::string error;
   if (!verifyReleaseObjectsLocked(*record, error)) return false;
-  _state.stagedReleaseId = releaseId;
+  auto next = _state;
+  next.stagedReleaseId = releaseId;
   // Do not clobber an active unconfirmed launch in progress; next boot resolves stagedReleaseId.
-  if (_state.launchState != OTALaunchState::Launching) {
-    _state.launchState = OTALaunchState::Staged;
-    _state.launchAttempts = 0;
+  if (next.launchState != OTALaunchState::Launching) {
+    next.launchState = OTALaunchState::Staged;
+    next.launchAttempts = 0;
   }
-  return persistStateLocked();
+  commitStateLocked(std::move(next));
+  return true;
 }
 
 bool OTAStore::applyRevocations(const std::vector<std::string>& revokedReleaseIds) {
   std::lock_guard<std::mutex> lock(_mutex);
-  bool changed = false;
+  auto next = _state;
   bool runningRevoked = false;
+  bool changed = false;
   for (const auto& releaseId : revokedReleaseIds) {
     if (releaseId.empty()) continue;
-    if (!isFailedLocked(releaseId)) {
-      markFailedLocked(releaseId);
-      changed = true;
-    }
-    if (_state.stagedReleaseId == releaseId) {
-      _state.stagedReleaseId.clear();
-      changed = true;
-    }
-    if (_state.activeReleaseId == releaseId) {
-      _state.activeReleaseId.clear();
-      changed = true;
-    }
-    if (_state.previousHealthyReleaseId == releaseId) {
-      _state.previousHealthyReleaseId.clear();
-      changed = true;
-    }
-    if (_state.launchingReleaseId == releaseId) {
-      _state.launchingReleaseId.clear();
-      _state.launchAttempts = 0;
-      changed = true;
-    }
-    if (_runningReleaseId == releaseId) {
-      runningRevoked = true;
-    }
+    if (_runningReleaseId == releaseId) runningRevoked = true;
+    if (next.isFailed(releaseId)) continue;
+    next.markFailed(releaseId);
+    next.removeRelease(releaseId);
+    changed = true;
   }
   if (changed) {
-    if (_state.activeReleaseId.empty() && _state.stagedReleaseId.empty() && _state.launchingReleaseId.empty()) {
-      _state.launchState = OTALaunchState::Embedded;
+    if (next.activeReleaseId.empty() && next.stagedReleaseId.empty() && next.launchingReleaseId.empty()) {
+      next.launchState = OTALaunchState::Embedded;
     }
-    persistStateLocked();
+    commitStateLocked(std::move(next));
   }
   return runningRevoked;
 }
@@ -619,21 +583,22 @@ std::uint64_t OTAStore::getLastSeenCatalogVersion(const std::string& scopeKey) c
 
 void OTAStore::updateLastSeenCatalogVersion(const std::string& scopeKey, std::uint64_t version) {
   std::lock_guard<std::mutex> lock(_mutex);
+  auto next = _state;
   bool changed = false;
   if (!scopeKey.empty()) {
     const std::string safeScope = escapeLineField(scopeKey);
-    const auto it = _state.catalogVersions.find(safeScope);
-    if (it == _state.catalogVersions.end() || version > it->second) {
-      _state.catalogVersions[safeScope] = version;
+    const auto it = next.catalogVersions.find(safeScope);
+    if (it == next.catalogVersions.end() || version > it->second) {
+      next.catalogVersions[safeScope] = version;
       changed = true;
     }
   }
-  if (version > _state.lastSeenCatalogVersion) {
-    _state.lastSeenCatalogVersion = version;
+  if (version > next.lastSeenCatalogVersion) {
+    next.lastSeenCatalogVersion = version;
     changed = true;
   }
   if (changed) {
-    persistStateLocked();
+    commitStateLocked(std::move(next));
   }
 }
 
@@ -769,7 +734,7 @@ bool OTAStore::applyPatchAndStageLaunchAsset(
 
 bool OTAStore::commitStagedRelease(const OTAReleaseRecord& release, std::string& error) {
   std::lock_guard<std::mutex> lock(_mutex);
-  if (isFailedLocked(release.releaseId)) {
+  if (_state.isFailed(release.releaseId)) {
     error = "Release " + release.releaseId + " is blocklisted after a previous launch failure.";
     return false;
   }
@@ -779,13 +744,14 @@ bool OTAStore::commitStagedRelease(const OTAReleaseRecord& release, std::string&
   if (!saveReleaseRecordLocked(release, error)) {
     return false;
   }
-  _state.stagedReleaseId = release.releaseId;
+  auto next = _state;
+  next.stagedReleaseId = release.releaseId;
   // Never clobber an active Launching state for the currently running release.
-  if (_state.launchState != OTALaunchState::Launching) {
-    _state.launchState = OTALaunchState::Staged;
-    _state.launchAttempts = 0;
+  if (next.launchState != OTALaunchState::Launching) {
+    next.launchState = OTALaunchState::Staged;
+    next.launchAttempts = 0;
   }
-  if (!persistStateLocked()) {
+  if (!tryCommitStateLocked(std::move(next))) {
     error = "Failed to persist OTA store state.";
     return false;
   }
@@ -967,25 +933,33 @@ void OTAStore::loadStateLocked() {
   }
 }
 
-bool OTAStore::persistStateLocked() const {
+void OTAStore::commitStateLocked(OTAStoreState&& next) {
+  if (!tryCommitStateLocked(std::move(next))) {
+    throw std::runtime_error("Failed to persist OTA store state.");
+  }
+}
+
+bool OTAStore::tryCommitStateLocked(OTAStoreState&& next) {
   std::ostringstream out;
-  out << "embeddedBuildId\t" << escapeLineField(_state.embeddedBuildId) << "\n";
-  out << "fingerprint\t" << escapeLineField(_state.fingerprint) << "\n";
-  out << "installId\t" << escapeLineField(_state.installId) << "\n";
-  out << "lastSeenCatalogVersion\t" << _state.lastSeenCatalogVersion << "\n";
-  for (const auto& [scope, ver] : _state.catalogVersions) {
+  out << "embeddedBuildId\t" << escapeLineField(next.embeddedBuildId) << "\n";
+  out << "fingerprint\t" << escapeLineField(next.fingerprint) << "\n";
+  out << "installId\t" << escapeLineField(next.installId) << "\n";
+  out << "lastSeenCatalogVersion\t" << next.lastSeenCatalogVersion << "\n";
+  for (const auto& [scope, ver] : next.catalogVersions) {
     out << "catalogVersion\t" << escapeLineField(scope) << "\t" << ver << "\n";
   }
-  out << "activeReleaseId\t" << escapeLineField(_state.activeReleaseId) << "\n";
-  out << "stagedReleaseId\t" << escapeLineField(_state.stagedReleaseId) << "\n";
-  out << "previousHealthyReleaseId\t" << escapeLineField(_state.previousHealthyReleaseId) << "\n";
-  out << "launchingReleaseId\t" << escapeLineField(_state.launchingReleaseId) << "\n";
-  out << "launchState\t" << launchStateToString(_state.launchState) << "\n";
-  out << "launchAttempts\t" << _state.launchAttempts << "\n";
-  for (const auto& failed : _state.failedReleaseIds) {
+  out << "activeReleaseId\t" << escapeLineField(next.activeReleaseId) << "\n";
+  out << "stagedReleaseId\t" << escapeLineField(next.stagedReleaseId) << "\n";
+  out << "previousHealthyReleaseId\t" << escapeLineField(next.previousHealthyReleaseId) << "\n";
+  out << "launchingReleaseId\t" << escapeLineField(next.launchingReleaseId) << "\n";
+  out << "launchState\t" << launchStateToString(next.launchState) << "\n";
+  out << "launchAttempts\t" << next.launchAttempts << "\n";
+  for (const auto& failed : next.failedReleaseIds) {
     out << "failed\t" << escapeLineField(failed) << "\n";
   }
-  return atomicWriteFile(_rootDir, _rootDir + "/state.ota", out.str());
+  if (!atomicWriteFile(_rootDir, _rootDir + "/state.ota", out.str())) return false;
+  _state = std::move(next);
+  return true;
 }
 
 } // namespace margelo::nitro::ota

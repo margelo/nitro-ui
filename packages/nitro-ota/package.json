@@ -3,6 +3,7 @@
   "version": "0.6.1",
   "dependencies": {
     "nitro-core": "catalog:",
+    "react-native-quick-crypto": "2.0.0-alpha.2",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
     "zod": "4.6.7"

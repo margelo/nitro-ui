@@ -17,7 +17,6 @@ private:
   };
   AndroidRuntime();
   static facebook::jni::local_ref<jhybriddata> initHybrid(facebook::jni::alias_ref<jhybridobject>);
-  static void setErrorObserverEnabledNative(facebook::jni::alias_ref<jclass>, bool enabled);
   void setActiveNative(bool active);
   void handleMemoryPressureNative();
   std::string evaluateFileNative(const std::string& path, const std::string& sourceURL);

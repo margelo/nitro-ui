@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { bundle } from 'nitro-ui-bundler'
 import { bundleRelease, bundleStaticFramework, sha256Hex, type StaticFrameworkReleaseResult } from 'nitro-ui-bundler/release'
@@ -6,6 +6,7 @@ import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
 import { computeFingerprint, type FingerprintPlatform } from './fingerprint'
 import { platformSchema } from './upgrade'
+import { updateXcodeSettings, xcodeEnvFile } from './xcodeSettings'
 
 /**
  * The channel a Release build reads updates from: `NITRO_OTA_CHANNEL`, then the app.json
@@ -32,10 +33,14 @@ async function writeOTAArtifacts(params: {
   releaseResult: StaticFrameworkReleaseResult
 }): Promise<void> {
   const { root, platform, channel, bundleOutput, artifactsDirectory, releaseResult } = params
+  // Each image name hashes its entire family of scales. Font names hash the format and bytes.
+  const embeddedAssetNames: string[] = []
   const embeddedSvgHashes: Array<{ name: string; sha256: string }> = []
   for (const asset of releaseResult.embeddedManifest.assets) {
     if (asset.kind === 'vector') {
       embeddedSvgHashes.push({ name: asset.name, sha256: asset.sha256 })
+    } else {
+      embeddedAssetNames.push(asset.name)
     }
   }
   const report = await computeFingerprint({
@@ -48,17 +53,21 @@ async function writeOTAArtifacts(params: {
   // build of the same code clears the OTA store instead of keeping the other channel's release.
   const embeddedBuildId = sha256Hex(`${report.fingerprint}:${releaseResult.launchAssetSha256}:${channel}`)
   const builtAt = new Date().toISOString()
-  const fingerprintPayload = `${JSON.stringify({
+  const identity = {
     ...report,
     embeddedBuildId: embeddedBuildId,
+    embeddedAssetNames: embeddedAssetNames,
     embeddedBaseSha256: releaseResult.launchAssetSha256,
     builtAt: builtAt,
     channel: channel,
-  }, undefined, 2)}\n`
-  await mkdir(artifactsDirectory, { recursive: true })
-  await writeFile(join(artifactsDirectory, 'fingerprint.json'), fingerprintPayload)
+  }
+  const fingerprintPayload = `${JSON.stringify(identity, undefined, 2)}\n`
+  const archivePath = join(artifactsDirectory, 'fingerprint.json')
+  await writeFile(archivePath, fingerprintPayload)
   // Embed fingerprint.json next to the bundle so the native binary can read its own identity at boot.
-  await writeFile(join(dirname(bundleOutput), 'fingerprint.json'), fingerprintPayload)
+  const bundleDir = dirname(bundleOutput)
+  const fingerprintPath = join(bundleDir, 'fingerprint.json')
+  await writeFile(fingerprintPath, fingerprintPayload)
 }
 
 export async function bundleApp(options: {
@@ -75,14 +84,15 @@ export async function bundleApp(options: {
   buildConfiguration?: string
   platform: string | undefined
   xcode: boolean
+  envFile: string | undefined
 }): Promise<void> {
-  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, sourceMapOutput, otaArtifactsDirectory, xcode } = options
+  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, sourceMapOutput, otaArtifactsDirectory, xcode, envFile } = options
   const platform = platformSchema.optional().parse(options.platform)
   const config = await readAppConfig(root)
   const entryPath = resolve(root, entry ?? config.entry)
   const { reactCompiler } = config
   const appPlugins = { root: root, entries: config.bundler.plugins }
-  const fullSurfaceFramework = config.ota.enabled
+
   if (xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
@@ -93,10 +103,12 @@ export async function bundleApp(options: {
     if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
     const frameworkSource = join(derivedFiles, 'NitroUIFramework.c')
     const assetCatalogPath = join(derivedFiles, 'NitroUIImages.xcassets')
+    const selectedEnvFile = envFile ?? xcodeEnvFile(process.env)
+    await updateXcodeSettings(root, selectedEnvFile, process.env)
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins, envFile: selectedEnvFile })
     } else {
       const destination = join(directory, resources, 'main.hbc')
       let otaDir: string | undefined
@@ -105,6 +117,7 @@ export async function bundleApp(options: {
       } else if (config.ota.enabled) {
         otaDir = join(derivedFiles, 'ota')
       }
+      const sourceMap = join(derivedFiles, 'main.hbc.map')
       const releaseResult = await bundleStaticFramework(
         entryPath,
         destination,
@@ -113,10 +126,11 @@ export async function bundleApp(options: {
         'ios',
         reactCompiler,
         appPlugins,
-        join(derivedFiles, 'main.hbc.map'),
-        { fullSurfaceFramework: fullSurfaceFramework, otaArtifactsDirectory: otaDir },
+        sourceMap,
+        selectedEnvFile,
+        otaDir,
       )
-      if (otaDir !== undefined) {
+      if (otaDir !== undefined && releaseResult !== undefined) {
         await writeOTAArtifacts({
           root: root,
           platform: 'ios',
@@ -125,6 +139,9 @@ export async function bundleApp(options: {
           artifactsDirectory: otaDir,
           releaseResult: releaseResult,
         })
+      } else {
+        const fingerprint = join(directory, resources, 'fingerprint.json')
+        await rm(fingerprint, { force: true })
       }
     }
     return
@@ -146,7 +163,8 @@ export async function bundleApp(options: {
     if (otaArtifactsDirectory !== undefined) {
       otaDir = resolve(root, otaArtifactsDirectory)
     } else if (config.ota.enabled) {
-      otaDir = join(dirname(frameworkSource), 'ota')
+      const frameworkDir = dirname(frameworkSource)
+      otaDir = join(frameworkDir, 'ota')
     }
     let resolvedSourceMapOutput: string | undefined
     if (sourceMapOutput !== undefined) {
@@ -161,9 +179,10 @@ export async function bundleApp(options: {
       reactCompiler,
       appPlugins,
       resolvedSourceMapOutput,
-      { fullSurfaceFramework: fullSurfaceFramework, otaArtifactsDirectory: otaDir },
+      envFile,
+      otaDir,
     )
-    if (otaDir !== undefined) {
+    if (otaDir !== undefined && releaseResult !== undefined) {
       await writeOTAArtifacts({
         root: root,
         platform: 'android',
@@ -172,10 +191,14 @@ export async function bundleApp(options: {
         artifactsDirectory: otaDir,
         releaseResult: releaseResult,
       })
+    } else {
+      const bundleDir = dirname(destination)
+      const fingerprint = join(bundleDir, 'fingerprint.json')
+      await rm(fingerprint, { force: true })
     }
   } else if (release) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins, envFile)
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins, envFile: envFile })
   }
 }

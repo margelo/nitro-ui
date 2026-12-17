@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { URL } from 'node:url'
 import { build, type OutputChunk, type Plugin, type SourceMap } from 'rolldown'
-import { buildOptions } from './buildOptions'
+import { buildOptions, type BuildOptions } from './buildOptions'
 import type { BundleOptions } from './bundle'
 import { plainExports } from './plainExports'
 
@@ -171,7 +171,7 @@ export async function buildFullSurfaceFramework(
     reactCompiler: options.reactCompiler,
     appPlugins: options.appPlugins,
   }
-  const baseInput = buildOptions(entryPath, frameworkOptions)
+  const baseInput = buildOptions(entryPath, frameworkOptions, false)
   const result = await build({
     ...baseInput,
     input: { framework: surfaceId },
@@ -232,7 +232,7 @@ function start(factories, entry) {
  */
 export async function bundleAppForStaticFramework(
   entry: string,
-  options: BundleOptions,
+  options: BuildOptions,
   contract: StaticFrameworkContract,
   sourceMaps = false,
 ) {

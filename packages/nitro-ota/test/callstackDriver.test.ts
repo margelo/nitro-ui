@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test'
 import { createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto'
 import { gunzipSync, gzipSync } from 'node:zlib'
-import { applyBsdiffZstdPatch, createBsdiffZstdPatch, sha256Hex } from 'nitro-ui-bundler/release'
+import { applyBsdiffPatch, createBsdiffPatch, sha256Hex } from 'nitro-ui-bundler/release'
 import type { NativeOTAReleaseInput, NativeOTAState } from '../src/specs/OTANative.nitro'
 import type { OTANativeBridge, OTATelemetryEvent } from '../src/types'
 
@@ -32,9 +32,10 @@ function makeFakeNativeBridge(embeddedBytes: Uint8Array, initialState: Partial<N
   const embeddedSha = sha256Hex(embeddedBytes)
   const state: NativeOTAState = {
     embeddedBuildId: 'build-1',
+    embeddedAssetNames: ['nitro_image_embedded'],
+    embeddedChannel: '',
     embeddedBaseSha256: embeddedSha,
     embeddedBuiltAt: '2026-01-01T00:00:00.000Z',
-    embeddedChannel: '',
     fingerprint: 'fp-ios-001',
     frameworkId: 'fw-001',
     hbcVersion: 100,
@@ -69,7 +70,7 @@ function makeFakeNativeBridge(embeddedBytes: Uint8Array, initialState: Partial<N
     applyPatchAndStageLaunchAsset: async (baseSha256, patchData, expectedTargetSha256) => {
       const base = objects.get(baseSha256) ?? (baseSha256 === embeddedSha ? embeddedBytes : undefined)
       if (base === undefined) throw new Error('Base missing')
-      const out = applyBsdiffZstdPatch(base, new Uint8Array(patchData))
+      const out = applyBsdiffPatch(base, new Uint8Array(patchData))
       if (sha256Hex(out) !== expectedTargetSha256) throw new Error('Patched SHA-256 mismatch')
       objects.set(expectedTargetSha256, out)
     },
@@ -136,13 +137,16 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
   const targetHbc = Buffer.from('HBC_BASE_DATA_'.repeat(150) + 'UPDATED_V1_' + 'HBC_BASE_DATA_'.repeat(150))
   const embeddedSha = sha256Hex(embeddedHbc)
   const targetSha = sha256Hex(targetHbc)
-  const validPatch = createBsdiffZstdPatch(embeddedHbc, targetHbc, 'zlib')
+  const validPatch = createBsdiffPatch(embeddedHbc, targetHbc)
   const fullGzip = gzipSync(targetHbc, { level: 9 })
   const newAssetBytes = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8])
   const newAssetSha = sha256Hex(newAssetBytes)
   const embeddedAssetSha = sha256Hex('embedded-png')
   const unavailableBaseSha = sha256Hex('unavailable-sibling-base')
 
+  let failDownload = false
+  let conditionalHits = 0
+  let clock = Date.now()
   let serveCorruptPatch = false
   let catalogVersion = 1
   let expiresAt = new Date(Date.now() + 3600_000).toISOString()
@@ -163,6 +167,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
       const url = new URL(request.url)
       lastAssetAuthHeader = request.headers.get('authorization')
       if (url.pathname === `/objects/${newAssetSha}`) {
+        if (failDownload) return new Response(null, { status: 503 })
         return new Response(newAssetBytes)
       }
       return new Response('Not found', { status: 404 })
@@ -255,6 +260,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
         if (tamperSignature) signature = Buffer.alloc(64, 1).toString('base64')
         const etag = `"v${catalogVersion}-${revokedReleaseIds.join(',')}-${rolloutPercent}-${releaseCreatedAt}-${extraReleases.length}"`
         if (request.headers.get('if-none-match') === etag && !tamperSignature) {
+          conditionalHits += 1
           return new Response(null, { status: 304, headers: { etag: etag } })
         }
         return Response.json(
@@ -299,6 +305,7 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
         publicKeys: publicKeys,
         allowInsecureHttp: true,
         nativeBridge: env1.bridge,
+        now: () => clock,
       }),
       platform: 'ios',
       channel: 'production',
@@ -310,10 +317,19 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
 
     const plan1 = await client1.checkForUpdate()
     expect(plan1.kind).toBe('update')
-    const install1 = await client1.downloadAndStage(plan1)
+    const repeated = await client1.checkForUpdate()
+    expect(repeated.kind).toBe('update')
+    expect(conditionalHits).toBe(1)
+    failDownload = true
+    await expect(client1.downloadAndStage(repeated)).rejects.toThrow('HTTP 503')
+    failDownload = false
+    const retry = await client1.checkForUpdate()
+    expect(conditionalHits).toBe(2)
+    expect(retry.kind).toBe('update')
+    const install1 = await client1.downloadAndStage(retry)
     expect(install1.applied).toBe(true)
-    expect(install1.usedPatch).toBe(true)
-    expect(install1.reusedAssets).toBe(1)
+    // The failed install already staged the patched launch object.
+    expect(install1.reusedAssets).toBe(2)
     expect(unavailablePatchHits).toBe(0)
     expect(String(lastCatalogAuthHeader)).toBe('Bearer secret-catalog-token')
     expect(lastAssetAuthHeader).toBeNull()
@@ -325,6 +341,9 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     // 1b. Conditional 304 Not Modified returns noop cleanly.
     const cachedPlan = await client1.checkForUpdate()
     expect(cachedPlan.kind).toBe('noop')
+    clock = Date.parse(expiresAt)
+    await expect(client1.checkForUpdate()).rejects.toThrow('expired')
+    clock = Date.now()
 
     // 2. Corrupt patch triggers transparent fallback to full gzip download + key rotation.
     serveCorruptPatch = true
@@ -389,6 +408,20 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     })
     const rollbackPlan = await driver3.checkForUpdate({ state: env3.bridge.getState(), platform: 'ios', channel: 'production' })
     expect(rollbackPlan.kind).toBe('rollback')
+    const again = await driver3.checkForUpdate({ state: env3.bridge.getState(), platform: 'ios', channel: 'production' })
+    expect(again.kind).toBe('rollback')
+
+    const concurrent = new OTAClient()
+    concurrent.configure({ driver: driver3, nativeBridge: env3.bridge, platform: 'ios', allowInsecureHttp: true })
+    const update = concurrent.downloadAndStage(plan1)
+    expect(concurrent.downloadAndStage(plan1)).toBe(update)
+    const rollback = concurrent.downloadAndStage(rollbackPlan)
+    const installed = await update
+    expect(installed.kind).toBe('update')
+    const rolledBack = await rollback
+    expect(rolledBack.kind).toBe('rollback')
+    expect(env3.state.stagedReleaseId).toBe('')
+    expect(env3.state.launchState).toBe('embedded')
     revokedReleaseIds = []
 
     // 4. Older OTA release does NOT downgrade a newer embedded binary with the same fingerprint.
