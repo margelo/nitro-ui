@@ -12,6 +12,7 @@ import { prepareLinkingCanOpenURL } from './linking'
 import { prepareLinks } from './links'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
+import { prepareOTANativeBridge } from './otaNativeBridge'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
@@ -31,6 +32,7 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined)
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['ota-native-bridge', prepareOTANativeBridge],
     ['linkingCanOpenURL', prepareLinkingCanOpenURL],
   ] as const
   for (const [name, prepare] of measuredScenarios) {

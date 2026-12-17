@@ -47,6 +47,9 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
   open func sceneDidBecomeActive(_ scene: UIScene) {
     guard let windowScene = scene as? UIWindowScene else { return }
     NitroUIAppDelegate.devLoader?.bind(to: windowScene)
+    if let appDelegate = UIApplication.shared.delegate as? NitroUIAppDelegate {
+      appDelegate.notifyForegroundLaunchIfNeeded(for: windowScene)
+    }
   }
 
   open func sceneDidDisconnect(_ scene: UIScene) {
@@ -55,17 +58,37 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
     rootScene = nil
     pendingURLs.removeAll()
     NitroUIAppDelegate.devLoader?.unbind(from: windowScene)
+    // The runtime outlives the scene, and a scene that connects again mounts a new window.
+    if let window {
+      RegisterRootCallback.onSceneDisconnected(window)
+    }
+    window = nil
+  }
+
+  internal func detachRoot() {
+    rootScene?.dispose()
+    rootScene = nil
+    if let window { RegisterRootCallback.detachWindow(window) }
+    window = nil
+  }
+
+  internal func mountRootThrowing(in scene: UIWindowScene) throws {
+    let root = HybridWindowScene(scene: scene, initialURLs: pendingURLs)
+    let window = try RegisterRootCallback.onSceneCreated(root)
+    rootScene?.dispose()
+    rootScene = root
+    pendingURLs.removeAll()
+    window.makeKeyAndVisible()
+    self.window = window
   }
 
   func mountRoot(in scene: UIWindowScene) {
+    if let appDelegate = UIApplication.shared.delegate as? NitroUIAppDelegate {
+      appDelegate.mountScene(scene, delegate: self)
+      return
+    }
     do {
-      rootScene?.dispose()
-      let root = HybridWindowScene(scene: scene, initialURLs: pendingURLs)
-      pendingURLs.removeAll()
-      rootScene = root
-      let window = try RegisterRootCallback.onSceneCreated(root)
-      window.makeKeyAndVisible()
-      self.window = window
+      try mountRootThrowing(in: scene)
     } catch {
       fatalError("Could not mount NitroUI: \(error)")
     }

@@ -15,7 +15,8 @@ Application.registerRoot((scene) => {
   window.showSplashScreen('launch_screen');
   const onReady = () => window.hideSplashScreen();
   const app = <App onReady={onReady} />;
-  renderRoot(app, viewController, scene);
+  const unmount = renderRoot(app, viewController, scene);
+  window.addOnClosedListener(unmount);
 
   return window;
 });

@@ -197,7 +197,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 
 const measuredScenarioNames = [
   'mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount',
-  'scroll-view-content-update', 'memoized-rerender', 'linkingCanOpenURL',
+  'scroll-view-content-update', 'memoized-rerender', 'ota-native-bridge', 'linkingCanOpenURL',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
 // The comparison runs the same suite on both revisions. Only opt in when both have scene URL delivery.

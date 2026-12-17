@@ -11,6 +11,8 @@ internal class NitroSession : ViewModel() {
   var runtime: JSRuntime? = null
   var window: HybridWindow? = null
     private set
+  var activeBundle: OTABundleDescriptor? = null
+  var notifiedForegroundLaunch: Boolean = false
 
   private val pendingURLs = mutableListOf<String>()
 
@@ -22,12 +24,12 @@ internal class NitroSession : ViewModel() {
     else scene.receiveURL(url)
   }
 
-  fun createWindow() {
+  fun createWindow(): HybridWindow {
     val initialURLs = pendingURLs.toTypedArray()
-    pendingURLs.clear()
     val root = HybridApplication.createWindow(initialURLs)
+    pendingURLs.clear()
     window = root
-    root.makeKeyAndVisible()
+    return root
   }
 
   fun close() {
@@ -37,6 +39,8 @@ internal class NitroSession : ViewModel() {
     runtime?.close()
     runtime = null
     window = null
+    activeBundle = null
+    notifiedForegroundLaunch = false
   }
 
   override fun onCleared() = close()

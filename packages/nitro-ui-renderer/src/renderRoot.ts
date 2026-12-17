@@ -5,18 +5,22 @@ import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
 import { RootProviders } from "./RootProviders";
 
-/** Pass the scene from Application.registerRoot to make it available through useWindowScene. */
+/**
+ * Renders a React element into a native view controller.
+ * @param scene The scene from Application.registerRoot, available to descendants via useWindowScene.
+ * @returns A function that unmounts the element. Pass it to `Window.addOnClosedListener`.
+ */
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
   scene?: WindowScene,
-) {
+): () => void {
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
   };
   const renderer = createNitroRenderer(reactRootView.rootView);
   const NitroUIRenderer = renderer.reconciler;
-  rootViewController.addOnSizeChangedListener(renderer.requestLayout);
+  const sizeSubscription = rootViewController.addOnSizeChangedListener(renderer.requestLayout);
   const reactContainer = NitroUIRenderer.createContainer(
     reactRootView,
     1, // tag
@@ -26,6 +30,7 @@ export function renderRoot(
     "surface-", // identifierPrefix,
     function onUncaughtError(error, info) {
       console.error("NitroUI Renderer Error:", error, info);
+      globalThis.reportError(error);
     },
     function onCaughtError(error, info) {
       console.error("NitroUI Renderer Caught Error:", error, info);
@@ -48,4 +53,11 @@ export function renderRoot(
     children: reactElement,
   });
   NitroUIRenderer.updateContainer(rootElement, reactContainer);
+  return () => {
+    sizeSubscription.remove();
+    // The tree is gone when this returns, so a collection that follows releases its native views.
+    renderer.flushSync(() => {
+      NitroUIRenderer.updateContainer(null, reactContainer);
+    });
+  };
 }
