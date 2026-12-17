@@ -55,3 +55,18 @@ The starter's `tsconfig.json` includes `nitro-env.d.ts`. In an app created befor
   "include": ["src", "nitro-env.d.ts"]
 }
 ```
+
+## iOS
+
+`nitro-ui prepare` adds each public key to `.nitro/NitroUI.xcconfig`, the build settings of the starter's Xcode targets. The Debug configuration gets `development` values and every other configuration `production` values, matching the bundle each one ships. `Info.plist` and other build settings can use them:
+
+```xml
+<key>APIURL</key>
+<string>$(NITRO_PUBLIC_API_URL)</string>
+```
+
+Xcode reads build settings before a build starts. When a build started from Xcode finds that the `.env` files changed since then, it updates the settings and stops with an error, so native code and JavaScript never ship different values. Build again to continue. `nitro-ui ios` prepares the project first, so its builds do not stop.
+
+An xcconfig file cannot hold `$`, line breaks or spaces at either end of a value, so a key with such a value is left out of the build settings with a warning. JavaScript still gets it.
+
+Builds started from Xcode use the `--env-file` of the last command that prepared the native projects: `prepare`, `ios`, `android` or `test`.
