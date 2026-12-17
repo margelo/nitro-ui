@@ -23,12 +23,11 @@ public struct RegisterRootCallback {
     Self.onSceneCreated = onSceneCreated
   }
   
-  public static func onSceneCreated(_ scene: UIWindowScene) throws -> UIWindow {
+  public static func onSceneCreated(_ scene: HybridWindowScene) throws -> UIWindow {
     guard let onSceneCreated = Self.onSceneCreated else {
       throw RuntimeError("No `onSceneCreated` listener was installed - was `registerRoot(..)` called?")
     }
-    let hybridWindowScene = HybridWindowScene(scene: scene)
-    let hybridWindow = try onSceneCreated.callSync(hybridWindowScene)
+    let hybridWindow = try onSceneCreated.callSync(scene)
     return hybridWindow.window
   }
 

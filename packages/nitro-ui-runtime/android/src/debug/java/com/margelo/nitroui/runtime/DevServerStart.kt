@@ -6,7 +6,6 @@ import com.facebook.jni.CppException
 import com.margelo.nitro.dev.DevBundleLoad
 import com.margelo.nitro.dev.DevErrors
 import com.margelo.nitro.dev.DevSession
-import com.margelo.nitro.renderer.HybridApplication
 
 /** Loads Debug JavaScript from the dev server. Release builds compile an empty copy, so they contain no dev tools. */
 internal object DevServerStart {
@@ -82,8 +81,7 @@ internal object DevServerStart {
       return
     }
     DevSession.markAppLoaded()
-    val window = HybridApplication.createWindow()
-    activity.session.window = window
+    val window = activity.session.createWindow()
     window.makeKeyAndVisible()
     DevSession.save(load)
   }

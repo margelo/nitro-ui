@@ -7,6 +7,7 @@ import {
   ScrollViewContent,
   View,
   useSafeAreaInsets,
+  useWindowScene,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
 import { createContext, useContext, useLayoutEffect, useMemo, useState } from "react";
@@ -32,6 +33,7 @@ import { Platform } from 'nitro-ui-core';
 import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
 import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
+import { LinkingScreen } from './LinkingScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
@@ -52,6 +54,7 @@ type Routes = {
   MaskedView: undefined
   RestoredSheet: undefined
   ScrollContentOffset: undefined
+  Linking: undefined
   Platform: undefined
   Modal: undefined
   NestedModal: undefined
@@ -190,6 +193,7 @@ function HomeScreen() {
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
           <Item text="Scroll view in a sheet" onTap={() => navigation.push('ScrollViewSheet')} />
+          <Item text="Linking" onTap={() => navigation.push('Linking')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
@@ -218,13 +222,20 @@ export function App({ onReady }: { onReady: () => void }) {
     tabBarActiveIndicatorColor: '#334155',
   } : {};
   const splitColors = customTabColors ? { tabBarActiveTintColor: '#22c55e' } : {};
-  const [initialState] = useState(() => consumeInitialSheet() ? {
-    index: 0,
-    routes: [{ name: 'Examples', state: {
-      index: 1,
-      routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
-    } }],
-  } : undefined);
+  const scene = useWindowScene();
+  const [initialState] = useState(() => {
+    const restoreSheet = consumeInitialSheet();
+    const hasLink = scene.initialURLs.length > 0;
+    if (!hasLink && !restoreSheet) return undefined;
+    const screen = hasLink ? 'Linking' : 'RestoredSheet';
+    return {
+      index: 0,
+      routes: [{ name: 'Examples', state: {
+        index: 1,
+        routes: [{ name: 'Home' }, { name: screen }],
+      } }],
+    };
+  });
 
   return (
     <TabColorsContext.Provider value={{ custom: customTabColors, toggle: () => setCustomTabColors((value) => !value) }}>
@@ -274,6 +285,7 @@ function ExamplesTab() {
             }}
           />
           <Stack.Screen name="RestoredSheet" component={InitialSheetScreen} options={{ title: 'Restored sheet', presentation: 'modal' }} />
+          <Stack.Screen name="Linking" component={LinkingScreen} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />

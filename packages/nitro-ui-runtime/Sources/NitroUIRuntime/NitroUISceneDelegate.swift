@@ -4,6 +4,8 @@ public import UIKit
 /// Shows the window that JavaScript creates with `registerRoot`.
 open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
   public var window: UIWindow?
+  private var rootScene: HybridWindowScene?
+  private var pendingURLs: [String] = []
 
   open func scene(
     _ scene: UIScene,
@@ -11,10 +13,34 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     guard let windowScene = scene as? UIWindowScene else { return }
+    for context in connectionOptions.urlContexts { receiveURL(context.url) }
+    for activity in connectionOptions.userActivities { receiveUserActivity(activity) }
     NitroUIAppDelegate.devLoader?.bind(to: windowScene)
     // A dev loader runs the JavaScript after the scene connects, and mounts it once it has.
     if NitroUIAppDelegate.devLoader == nil || RegisterRootCallback.isRegistered {
       mountRoot(in: windowScene)
+    }
+  }
+
+  open func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    for context in URLContexts { receiveURL(context.url) }
+  }
+
+  open func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    receiveUserActivity(userActivity)
+  }
+
+  private func receiveUserActivity(_ activity: NSUserActivity) {
+    guard activity.activityType == NSUserActivityTypeBrowsingWeb, let url = activity.webpageURL else { return }
+    receiveURL(url)
+  }
+
+  private func receiveURL(_ url: URL) {
+    let value = url.absoluteString
+    if let rootScene {
+      rootScene.receiveURL(value)
+    } else {
+      pendingURLs.append(value)
     }
   }
 
@@ -28,6 +54,9 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   open func sceneDidDisconnect(_ scene: UIScene) {
     guard let windowScene = scene as? UIWindowScene else { return }
+    rootScene?.dispose()
+    rootScene = nil
+    pendingURLs.removeAll()
     NitroUIAppDelegate.devLoader?.unbind(from: windowScene)
     // The runtime outlives the scene, and a scene that connects again mounts a new window.
     if let window {
@@ -37,12 +66,18 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
   }
 
   internal func detachRoot() {
+    rootScene?.dispose()
+    rootScene = nil
     if let window { RegisterRootCallback.detachWindow(window) }
     window = nil
   }
 
   internal func mountRootThrowing(in scene: UIWindowScene) throws {
-    let window = try RegisterRootCallback.onSceneCreated(scene)
+    let root = HybridWindowScene(scene: scene, initialURLs: pendingURLs)
+    let window = try RegisterRootCallback.onSceneCreated(root)
+    rootScene?.dispose()
+    rootScene = root
+    pendingURLs.removeAll()
     window.makeKeyAndVisible()
     self.window = window
   }

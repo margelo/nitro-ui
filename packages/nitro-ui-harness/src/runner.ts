@@ -53,7 +53,8 @@ export function startHarness(files: Record<string, TestFileLoader>): void {
   Application.registerRoot((scene) => {
     const controller = new ViewController()
     controller.view.setBackgroundColor(0xffffffff)
-    const unmount = renderRoot(createElement(HarnessRoot), controller)
+    const element = createElement(HarnessRoot)
+    const unmount = renderRoot(element, controller, scene)
     const window = new Window(scene, controller)
     window.addOnClosedListener(unmount)
     return window

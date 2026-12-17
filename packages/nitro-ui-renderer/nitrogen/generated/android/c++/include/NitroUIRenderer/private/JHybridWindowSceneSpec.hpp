@@ -17,6 +17,11 @@
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroUIRenderer/private/JListenerSubscription.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -63,10 +68,11 @@ namespace margelo::nitro::renderer {
   public:
     // Properties
     jni::local_ref<jni::JArrayClass<JHybridWindowSpecJavaPart>> getWindows();
+    jni::local_ref<jni::JArrayClass<jni::JString>> getInitialURLs();
 
   public:
     // Methods
-
+    jni::local_ref<JListenerSubscription> addOnOpenURLListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>& listener);
 
   public:
     // Constructor and static members

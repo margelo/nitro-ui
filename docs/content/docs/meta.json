@@ -24,6 +24,7 @@
     "runtime",
     "app-state",
     "networking",
+    "linking",
     "storage",
     "environment-variables",
     "builds",

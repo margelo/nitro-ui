@@ -22,11 +22,29 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getWindows();
   }
 
+  swift::Array<swift::String> HybridWindowSceneSpecSwift::getInitialURLs() {
+    return _swiftPart.getInitialURLs();
+  }
+
   // Methods
+
+  ::NitroUIRenderer::ListenerSubscription HybridWindowSceneSpecSwift::addOnOpenURLListener(const Callback<void(const swift::String&)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnOpenURLListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
 
   const std::shared_ptr<const HybridClass>& HybridWindowSceneSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("windows", &HybridWindowSceneSpecSwift::getWindows);
+      clazz.registerHybridProperty("initialURLs", &HybridWindowSceneSpecSwift::getInitialURLs);
+      clazz.registerHybridMethod("addOnOpenURLListener", &HybridWindowSceneSpecSwift::addOnOpenURLListener);
     });
     return hybridClass;
   }

@@ -14,9 +14,10 @@ public protocol HybridWindowSceneSpec_protocol: HybridWindowSceneSpec_base, Hybr
 
   // Properties
   var windows: [(any HybridWindowSpec)] { get }
+  var initialURLs: [String] { get }
 
   // Methods
-
+  func addOnOpenURLListener(listener: any Callback<(/* url */ String), Void>) throws -> ListenerSubscription
 
   // Static Properties
 
