@@ -174,7 +174,7 @@ function listen<Server>(start: () => Server): Server {
     return start()
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'EADDRINUSE') {
-      console.error(`Port ${devServerPort} is already in use. Stop the process that uses it, or set NITRO_DEV_SERVER_URL to use another port, such as http://localhost:${devServerPort + 1}.`)
+      console.error(`Port ${devServerPort} is already in use. Stop the process that uses it, or set NITRO_DEV_SERVER_URL to another port, such as http://localhost:${devServerPort + 1}, for both \`nitro-ui start\` and \`nitro-ui ios\`/\`android\`.`)
       process.exit(1)
     }
     throw error
