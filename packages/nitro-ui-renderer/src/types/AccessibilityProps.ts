@@ -31,4 +31,12 @@ export type AccessibilityProps = {
   'aria-busy'?: boolean
   /** Hides this view and its children from screen readers, such as decorative content. */
   'aria-hidden'?: boolean
+  /** The lower bound of a range value, such as a slider's minimum. */
+  'aria-valuemin'?: number
+  /** The upper bound of a range value. */
+  'aria-valuemax'?: number
+  /** The current value. With `aria-valuemin` and `aria-valuemax`, screen readers read it as a percentage. */
+  'aria-valuenow'?: number
+  /** Read instead of `aria-valuenow` when set, e.g. "50 percent". */
+  'aria-valuetext'?: string
 }

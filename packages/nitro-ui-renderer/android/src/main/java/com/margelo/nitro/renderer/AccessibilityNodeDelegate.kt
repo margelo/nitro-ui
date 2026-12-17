@@ -7,6 +7,8 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.RangeInfoCompat
+import java.text.NumberFormat
 import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
 
 /**
@@ -23,6 +25,10 @@ internal class AccessibilityNodeDelegate(original: AccessibilityDelegateCompat?)
   var checked: AccessibilityCheckedState? = null
   var expanded: Boolean? = null
   var busy = false
+  var valueMin: Double? = null
+  var valueMax: Double? = null
+  var valueNow: Double? = null
+  var valueText: String? = null
 
   override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
     base.onInitializeAccessibilityNodeInfo(host, info)
@@ -42,9 +48,19 @@ internal class AccessibilityNodeDelegate(original: AccessibilityDelegateCompat?)
       val action = if (it) AccessibilityActionCompat.ACTION_COLLAPSE else AccessibilityActionCompat.ACTION_EXPAND
       info.addAction(action)
     }
+    // A full range reads like a native SeekBar. Without one, the current value is read as text.
+    val now = valueNow
+    val min = valueMin
+    val max = valueMax
+    val hasRange = now != null && min != null && max != null
+    if (now != null && min != null && max != null) {
+      info.rangeInfo = RangeInfoCompat.obtain(RangeInfoCompat.RANGE_TYPE_FLOAT, min.toFloat(), max.toFloat(), now.toFloat())
+    }
     // Android has no node fields for these, so TalkBack reads them from the state description.
     // A state description replaces TalkBack's own checked announcement, so it repeats it.
     val parts = mutableListOf<String>()
+    val valueDescription = valueText ?: now?.takeIf { !hasRange }?.let { NumberFormat.getNumberInstance().format(it) }
+    valueDescription?.let { parts.add(it) }
     if (checked == AccessibilityCheckedState.MIXED) parts.add("mixed")
     expanded?.let { parts.add(if (it) "expanded" else "collapsed") }
     if (busy) parts.add("busy")

@@ -28,6 +28,10 @@ interface ViewOperations {
   var ariaExpanded: Boolean?
   var ariaBusy: Boolean
   var ariaHidden: Boolean
+  var ariaValueMin: Double?
+  var ariaValueMax: Double?
+  var ariaValueNow: Double?
+  var ariaValueText: String?
 
   fun setBackgroundColor(color: Double?)
 

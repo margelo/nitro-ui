@@ -60,6 +60,10 @@ class FakeView implements NativeView {
   ariaExpanded?: boolean
   ariaBusy = false
   ariaHidden = false
+  ariaValueMin?: number
+  ariaValueMax?: number
+  ariaValueNow?: number
+  ariaValueText?: string
 
   constructor(readonly kind: string) {
     nodes.set(this.layoutNodePtr, { view: this, children: [] })

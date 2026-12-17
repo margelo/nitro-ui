@@ -14,6 +14,10 @@ public struct AccessibilityAttributes {
   var checked: AccessibilityCheckedState?
   var expanded: Bool?
   var busy = false
+  var valueMin: Double?
+  var valueMax: Double?
+  var valueNow: Double?
+  var valueText: String?
   /// The traits the view had before a prop first changed them, restored when the props are cleared.
   var defaultTraits: UIAccessibilityTraits?
 
@@ -24,9 +28,10 @@ public struct AccessibilityAttributes {
     return traits
   }
 
-  /// The state VoiceOver reads after the label. UIKit has no traits for these.
-  var stateValue: String? {
+  /// What VoiceOver reads after the label: the value, then the states UIKit has no traits for.
+  var value: String? {
     var parts: [String] = []
+    if let rangeValue { parts.append(rangeValue) }
     switch checked {
     case .checked: parts.append("checked")
     case .unchecked: parts.append("unchecked")
@@ -38,6 +43,17 @@ public struct AccessibilityAttributes {
     }
     if busy { parts.append("busy") }
     return parts.isEmpty ? nil : parts.joined(separator: ", ")
+  }
+
+  /// The text, or the current value as a percentage of the range like `UISlider` reads it.
+  private var rangeValue: String? {
+    if let valueText { return valueText }
+    guard let valueNow else { return nil }
+    if let valueMin, let valueMax, valueMax > valueMin {
+      let fraction = (valueNow - valueMin) / (valueMax - valueMin)
+      return fraction.formatted(.percent.precision(.fractionLength(0)))
+    }
+    return valueNow.formatted()
   }
 
   public init() {}

@@ -62,6 +62,10 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaExpanded", &JHybridViewSpec::getAriaExpanded, &JHybridViewSpec::setAriaExpanded);
       clazz.registerHybridProperty("ariaBusy", &JHybridViewSpec::getAriaBusy, &JHybridViewSpec::setAriaBusy);
       clazz.registerHybridProperty("ariaHidden", &JHybridViewSpec::getAriaHidden, &JHybridViewSpec::setAriaHidden);
+      clazz.registerHybridProperty("ariaValueMin", &JHybridViewSpec::getAriaValueMin, &JHybridViewSpec::setAriaValueMin);
+      clazz.registerHybridProperty("ariaValueMax", &JHybridViewSpec::getAriaValueMax, &JHybridViewSpec::setAriaValueMax);
+      clazz.registerHybridProperty("ariaValueNow", &JHybridViewSpec::getAriaValueNow, &JHybridViewSpec::setAriaValueNow);
+      clazz.registerHybridProperty("ariaValueText", &JHybridViewSpec::getAriaValueText, &JHybridViewSpec::setAriaValueText);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -306,6 +310,42 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAriaHidden(jboolean ariaHidden) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* ariaHidden */)>("setAriaHidden");
     __method(_javaPart, ariaHidden);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getAriaValueMin() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getAriaValueMin");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaValueMin(const jni::local_ref<JOptional<jni::JDouble>>& ariaValueMin) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* ariaValueMin */)>("setAriaValueMin");
+    __method(_javaPart, ariaValueMin);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getAriaValueMax() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getAriaValueMax");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaValueMax(const jni::local_ref<JOptional<jni::JDouble>>& ariaValueMax) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* ariaValueMax */)>("setAriaValueMax");
+    __method(_javaPart, ariaValueMax);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getAriaValueNow() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getAriaValueNow");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaValueNow(const jni::local_ref<JOptional<jni::JDouble>>& ariaValueNow) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* ariaValueNow */)>("setAriaValueNow");
+    __method(_javaPart, ariaValueNow);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridViewSpec::getAriaValueText() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JString>>()>("getAriaValueText");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaValueText(const jni::local_ref<JOptional<jni::JString>>& ariaValueText) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* ariaValueText */)>("setAriaValueText");
+    __method(_javaPart, ariaValueText);
   }
 
   // Methods

@@ -98,6 +98,14 @@ namespace margelo::nitro::renderer {
     void setAriaBusy(bool ariaBusy);
     bool getAriaHidden();
     void setAriaHidden(bool ariaHidden);
+    swift::Optional<double> getAriaValueMin();
+    void setAriaValueMin(const swift::Optional<double>& ariaValueMin);
+    swift::Optional<double> getAriaValueMax();
+    void setAriaValueMax(const swift::Optional<double>& ariaValueMax);
+    swift::Optional<double> getAriaValueNow();
+    void setAriaValueNow(const swift::Optional<double>& ariaValueNow);
+    swift::Optional<swift::String> getAriaValueText();
+    void setAriaValueText(const swift::Optional<swift::String>& ariaValueText);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
     void setHidden(bool hidden);

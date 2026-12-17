@@ -38,6 +38,10 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   var ariaExpanded: Bool? { get set }
   var ariaBusy: Bool { get set }
   var ariaHidden: Bool { get set }
+  var ariaValueMin: Double? { get set }
+  var ariaValueMax: Double? { get set }
+  var ariaValueNow: Double? { get set }
+  var ariaValueText: String? { get set }
 
   // Methods
   func setBackgroundColor(color: Double?) throws -> Void

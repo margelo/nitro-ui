@@ -161,6 +161,30 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var ariaHidden: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaValueMin: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaValueMax: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaValueNow: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaValueText: String?
+
   // Methods
   @DoNotStrip
   @Keep

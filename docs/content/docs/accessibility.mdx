@@ -83,6 +83,23 @@ The state props tell the screen reader what a view is doing: `aria-disabled`, `a
 </View>
 ```
 
+## Report a value
+
+The value props describe the current value of a view such as a slider or a progress bar. With `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, screen readers read the value as a percentage of the range. `aria-valuetext` replaces the number when it reads better, such as a unit.
+
+```tsx
+<View
+  accessible
+  aria-label="Download"
+  aria-valuemin={0}
+  aria-valuemax={100}
+  aria-valuenow={progress}
+  aria-valuetext={`${progress} percent`}
+>
+  <View layout={{ width: `${progress}%`, height: 4 }} style={{ background: '#007aff' }} />
+</View>
+```
+
 ## Props
 
 | Prop | Type | iOS | Android |
@@ -93,3 +110,4 @@ The state props tell the screen reader what a view is doing: `aria-disabled`, `a
 | `role` | `Role` | `accessibilityTraits` | Node class name, heading, or role description |
 | `aria-disabled`, `aria-selected`, `aria-checked`, `aria-expanded`, `aria-busy` | `boolean`, or `'mixed'` for `aria-checked` | Traits, value, and expanded status on iOS 18 | Node enabled, selected, checked, expand actions, state description |
 | `aria-hidden` | `boolean` | `accessibilityElementsHidden` | Important for accessibility, no, hiding descendants |
+| `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` | `number`, or `string` for `aria-valuetext` | `accessibilityValue` | Node range info, or state description for `aria-valuetext` |
