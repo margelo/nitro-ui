@@ -71,6 +71,14 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
+  abstract fun setOnStartReached(threshold: Double, callback: Callback<(distance: Double) -> Unit>?): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun setOnEndReached(threshold: Double, callback: Callback<(distance: Double) -> Unit>?): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun applySnapshot(items: Array<ListItemDescriptor>, animated: Boolean, renderer: Callback<(cellId: Double, container: HybridViewSpec, itemId: String, index: Double) -> Unit>, onApplied: Callback<() -> Unit>): Unit
 
   @DoNotStrip

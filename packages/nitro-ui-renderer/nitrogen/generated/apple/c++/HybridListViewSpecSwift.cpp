@@ -87,6 +87,20 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridListViewSpecSwift::setOnStartReached(double threshold, const swift::Optional<Callback<void(double)>>& callback) {
+    auto __result = _swiftPart.setOnStartReached(threshold, callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridListViewSpecSwift::setOnEndReached(double threshold, const swift::Optional<Callback<void(double)>>& callback) {
+    auto __result = _swiftPart.setOnEndReached(threshold, callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridListViewSpecSwift::applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied) {
     auto __result = ([&](const void* renderer) {
       return ([&](const void* onApplied) {
@@ -128,6 +142,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setEstimatedItemSize", &HybridListViewSpecSwift::setEstimatedItemSize);
       clazz.registerHybridMethod("setAnchorItemId", &HybridListViewSpecSwift::setAnchorItemId);
       clazz.registerHybridMethod("setContentPadding", &HybridListViewSpecSwift::setContentPadding);
+      clazz.registerHybridMethod("setOnStartReached", &HybridListViewSpecSwift::setOnStartReached);
+      clazz.registerHybridMethod("setOnEndReached", &HybridListViewSpecSwift::setOnEndReached);
       clazz.registerHybridMethod("applySnapshot", &HybridListViewSpecSwift::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &HybridListViewSpecSwift::clearDataSource);
       clazz.registerHybridConstructor(&HybridListViewSpecSwift::constructor);

@@ -67,3 +67,10 @@ public func __nitro_NitroUIRenderer_metadata_Callback_void___NitroUIRenderer__Sc
   // Imported C++ records' metadata is always complete (MetadataState::Complete).
   return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__ScrollEvent.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }
+
+/// Exported copy of `$sSo7margeloO5nitroO0039CallbackCDoubleVoid_kiFBgaBoaFagChHsicgVMa`, the type metadata accessor of `margelo.nitro.Callback<((CDouble) -> Void)>`.
+@_silgen_name("nitro_NitroUIRenderer_metadata_Callback_void_double")
+public func __nitro_NitroUIRenderer_metadata_Callback_void_double(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+  // Imported C++ records' metadata is always complete (MetadataState::Complete).
+  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void_double.self as Any.Type, to: UnsafeRawPointer.self), 0)
+}

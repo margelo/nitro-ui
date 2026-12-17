@@ -11,6 +11,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.core.callSync
 import com.margelo.nitro.core.createMainHandler
 import kotlin.math.roundToInt
@@ -53,6 +54,13 @@ class HybridListView private constructor(
   private var nextItemId = 0L
   private val viewTypes = mutableMapOf<String, Int>()
   private val applyUpdate = Runnable { applyPendingUpdates() }
+  private var startObserver: EdgeObserver? = null
+  private var endObserver: EdgeObserver? = null
+  private var isEdgeCheckScheduled = false
+  private val edgeCheck = Runnable {
+    isEdgeCheckScheduled = false
+    checkEdges()
+  }
 
   init {
     nativeState.bind(this)
@@ -67,6 +75,7 @@ class HybridListView private constructor(
 
       override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
         updateScrollOffset(dx, dy)
+        scheduleEdgeCheck()
       }
     })
     recyclerView.clipToPadding = false
@@ -169,6 +178,62 @@ class HybridListView private constructor(
     offsetX = x
     offsetY = y
     onScroll?.reportScroll(x, y, nativeState.density)
+  }
+
+  override fun setOnStartReached(threshold: Double, callback: Callback<(Double) -> Unit>?) {
+    require(threshold.isFinite() && threshold >= 0) { "List onStartReachedThreshold must be finite and non-negative." }
+    startObserver = callback?.let { EdgeObserver(threshold, it, startObserver) }
+    scheduleEdgeCheck()
+  }
+
+  override fun setOnEndReached(threshold: Double, callback: Callback<(Double) -> Unit>?) {
+    require(threshold.isFinite() && threshold >= 0) { "List onEndReachedThreshold must be finite and non-negative." }
+    endObserver = callback?.let { EdgeObserver(threshold, it, endObserver) }
+    scheduleEdgeCheck()
+  }
+
+  // Scrolling, layout and snapshots all move the edges, so one posted check covers a turn's changes.
+  private fun scheduleEdgeCheck() {
+    if (startObserver == null && endObserver == null) return
+    if (isEdgeCheckScheduled) return
+    isEdgeCheckScheduled = true
+    handler.post(edgeCheck)
+  }
+
+  private fun checkEdges() {
+    // An applying snapshot reports its own row count once it has finished.
+    if (isClosed || cellRenderer == null || pendingSnapshot != null || snapshotCompletion != null) return
+    val count = items.size
+    val first = layoutManager.getChildAt(0)
+    val last = layoutManager.getChildAt(layoutManager.childCount - 1)
+    if (count == 0 || first == null || last == null) {
+      startObserver?.reset()
+      endObserver?.reset()
+      return
+    }
+    val viewport = if (horizontal) recyclerView.width else recyclerView.height
+    if (viewport <= 0) return
+    val reversed = horizontal && recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    val direction = if (reversed) -1L else 1L
+    // Rows that are not laid out are taken to be as long as the laid out rows are on average.
+    val firstPosition = layoutManager.getPosition(first)
+    val lastPosition = layoutManager.getPosition(last)
+    val before = estimatedLead(first, last, firstPosition)
+    val after = estimatedLead(first, last, count - 1 - lastPosition)
+    val start = (startDistance(first) * direction + before).coerceAtLeast(0L)
+    val end = (endDistance(last) + after).coerceAtLeast(0L)
+    val density = nativeState.density.toDouble()
+    startObserver?.report(start / density, viewport / density, count)
+    endObserver?.report(end / density, viewport / density, count)
+  }
+
+  /** How far the row's trailing edge sits past the padded trailing edge of the viewport, in pixels. */
+  private fun endDistance(cell: View): Long {
+    if (horizontal == false) return cell.bottom.toLong() - recyclerView.height + recyclerView.paddingBottom
+    if (recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+      return recyclerView.paddingLeft.toLong() - cell.left
+    }
+    return cell.right.toLong() - recyclerView.width + recyclerView.paddingRight
   }
 
   override fun setHorizontal(horizontal: Boolean) {
@@ -283,6 +348,10 @@ class HybridListView private constructor(
     pendingSnapshot = null
     snapshotCompletion = null
     cellRenderer = null
+    startObserver?.reset()
+    endObserver?.reset()
+    handler.removeCallbacks(edgeCheck)
+    isEdgeCheckScheduled = false
     anchorId = null
     anchorPosition = RecyclerView.NO_POSITION
     needsClearDataSource = true
@@ -353,6 +422,7 @@ class HybridListView private constructor(
       // Take in what the layout moved before aligning the anchor, which scrolls from there.
       updateScrollOffset(0, 0)
       if (hasAnchor) positionMeasuredAnchor()
+      scheduleEdgeCheck()
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {
@@ -422,12 +492,15 @@ class HybridListView private constructor(
     val completion = snapshotCompletion
     snapshotCompletion = null
     completion?.callSync()
+    scheduleEdgeCheck()
   }
 
   override fun close() {
     if (isClosed) return
     isClosed = true
     onScroll = null
+    startObserver = null
+    endObserver = null
     trackedFirst.holder = null
     trackedLast.holder = null
     shell.onLayoutRequested = null
@@ -495,6 +568,30 @@ class HybridListView private constructor(
     val stableId: Long,
     val viewType: Int,
   )
+
+  /** Reports reaching one end of the list once per visit to its threshold and per row count. */
+  private class EdgeObserver(
+    private val threshold: Double,
+    private val callback: Callback<(Double) -> Unit>,
+    previous: EdgeObserver?,
+  ) {
+    // A replaced threshold or callback keeps what the previous observer already reported.
+    private var reportedCount: Int? = previous?.reportedCount
+
+    fun reset() {
+      reportedCount = null
+    }
+
+    fun report(distance: Double, viewport: Double, count: Int) {
+      if (distance > threshold * viewport) {
+        reportedCount = null
+        return
+      }
+      if (reportedCount == count) return
+      reportedCount = count
+      callback.callOnUI(distance)
+    }
+  }
 
   private class TrackedRow {
     var holder: RecyclerView.ViewHolder? = null
