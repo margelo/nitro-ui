@@ -1,2 +1,1 @@
-export { Linking } from './Linking'
-export type { ListenerSubscription } from './ListenerSubscription'
+export { Linking } from './specs/Linking.nitro'
