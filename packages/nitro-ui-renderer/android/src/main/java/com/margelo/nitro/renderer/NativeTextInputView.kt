@@ -78,11 +78,13 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
 
   internal fun finishComposition() {
     val editable = text ?: return
-    if (markedRange == null) return
+    // Inside a batch edit, the composition can end before its edit is decided.
+    val composing = markedRange != null
+    if (composing == false && compositionStart == null) return
     BaseInputConnection.removeComposingSpans(editable)
     decideComposition()
     onNativeChange?.invoke()
-    context.getSystemService(InputMethodManager::class.java).restartInput(this)
+    if (composing) context.getSystemService(InputMethodManager::class.java).restartInput(this)
   }
 
   internal fun beginMutation(composing: Boolean = false) {
