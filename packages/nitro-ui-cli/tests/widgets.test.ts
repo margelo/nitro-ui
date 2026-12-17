@@ -47,7 +47,7 @@ async function nativeDependencies(app: { root: string; files: string[] }, module
 test('widgets link networking only when they use fetch', async () => {
   const plain = await nativeDependencies(await createApp([]))
   expect(plain.frameworkModules.map((module) => module.packageName)).toEqual(['nitro-ui-swiftui'])
-  const fetching = await nativeDependencies(await createApp(["export const load = () => fetch('https://example.com')"]))
+  const fetching = await nativeDependencies(await createApp(["export const load = () => fetch('https://example.com')", 'console.log(load)']))
   expect(fetching.frameworkModules.map((module) => module.packageName)).toEqual(['nitro-networking', 'nitro-ui-swiftui'])
 })
 
@@ -61,7 +61,7 @@ test("widgets can't import a package that doesn't run in an app extension", asyn
 })
 
 test("bundling fails when widgets use native code that prepare didn't link", async () => {
-  const app = await createApp(["export const load = () => fetch('https://example.com')"])
+  const app = await createApp(["export const load = () => fetch('https://example.com')", 'console.log(load)'])
   const bundle = { root: app.root, xcode: false, release: false, output: join(app.root, 'widgets.js'), envFile: undefined }
   await expect(bundleWidgets(bundle)).rejects.toThrow('Run nitro-ui prepare before bundling widgets.')
   await writeLinkedWidgetModules(app.root, { modules: [], frameworkModules: [] })
