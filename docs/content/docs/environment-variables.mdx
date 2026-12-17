@@ -39,7 +39,7 @@ Values only come from `.env` files, never from variables set in the shell. On CI
 
 ## Read values
 
-The bundler replaces each `process.env.NITRO_PUBLIC_*` read with its value as a string when it builds the app. Nothing is looked up at runtime, so write out the whole `process.env.NITRO_PUBLIC_API_URL` expression. Destructuring `process.env` or reading a key by a computed name gives `undefined`.
+The bundler replaces each `process.env.NITRO_PUBLIC_*` read with its value as a string when it builds the app. Nothing is looked up at runtime, so write out the whole `process.env.NITRO_PUBLIC_API_URL` expression. Destructuring `process.env` or reading a key by a computed name gives `undefined`. Assigning or deleting a public key fails the build, since every read would still get the value from the file. Copy it into a local variable to change it, for example in a test.
 
 The dev server loads the files once, so restart it after editing a `.env` file.
 
