@@ -1,6 +1,7 @@
-export { BitmapImage, Chart, HStack, Image, Link, ProgressView, Shape, Spacer, Text, VStack, ZStack } from './components'
+export { BitmapImage, Button, Chart, HStack, Image, Link, ProgressView, Shape, Spacer, Text, Toggle, VStack, ZStack } from './components'
 export type {
   BitmapImageProps,
+  ButtonProps,
   ChartProps,
   HStackProps,
   ImageProps,
@@ -14,6 +15,7 @@ export type {
   SwiftUIElement,
   TextChild,
   TextProps,
+  ToggleProps,
   VStackProps,
   ZStackProps,
 } from './components'

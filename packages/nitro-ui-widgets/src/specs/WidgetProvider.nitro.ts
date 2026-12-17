@@ -50,12 +50,14 @@ export declare class WidgetProvider extends HybridObject {
    * @param timeline Renders every entry of a timeline ahead of time.
    * @param placeholder Renders without I/O, for the redacted placeholder and the gallery.
    * @param savedEntries The entries of the last timeline that succeeded, for when a refresh fails. Empty without one.
+   * @param action Performs a `Button` or `Toggle` action, as the JSON its view encoded, with a toggle's new value.
    */
   public constructor(
     kind: string,
     timeline: (context: WidgetContext) => Promise<WidgetTimeline>,
     placeholder: (context: WidgetContext) => SwiftUITree,
     savedEntries: (context: WidgetContext) => WidgetTimelineEntry[],
+    action: (action: string, value: boolean | undefined) => Promise<void>,
   )
 
   readonly kind: string
@@ -98,6 +100,13 @@ export declare class Widgets extends HybridObject {
    * Stored in the App Group, where the Edit Widget sheet reads them. Reloads the kind's timelines.
    */
   static setParameterOptions(kind: string, parameter: string, json: string): void
+  /**
+   * Calls `listener` with each action a widget `Button` or `Toggle` performed, as JSON
+   * `{ kind, action, value }` (where `action` is the JSON-encoded `{ name, payload }` string),
+   * including ones performed while the app wasn't running. Replaces the previous listener, or
+   * pauses draining when `undefined`.
+   */
+  static setOnAction(listener: ((json: string) => void) | undefined): void
   /** The widgets the user placed, on the home screen, the Lock Screen or in StandBy. */
   static getPlacedWidgets(): Promise<PlacedWidget[]>
 }

@@ -42,7 +42,7 @@ public enum NitroWidgetConfiguration {
     WidgetHost.shared.configure(modules: modules)
     let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
     return StaticConfiguration(kind: kind, provider: NitroTimelineProvider(kind: kind)) { entry in
-      NitroWidgetEntryView(entry: entry, background: color)
+      NitroWidgetEntryView(entry: entry, background: color, kind: kind)
     }
     .configurationDisplayName(displayName)
     .description(description)
@@ -87,7 +87,7 @@ extension NitroWidgetConfiguration {
     WidgetHost.shared.configure(modules: modules)
     let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
     return AppIntentConfiguration(kind: kind, intent: intent, provider: NitroIntentTimelineProvider<Intent>(kind: kind)) { entry in
-      NitroWidgetEntryView(entry: entry, background: color)
+      NitroWidgetEntryView(entry: entry, background: color, kind: kind)
     }
     .configurationDisplayName(displayName)
     .description(description)
@@ -266,7 +266,7 @@ private func failureEntries(_ error: any Error, kind: String, context: WidgetCon
 /// Returns the operation's result, or throws once the deadline passes. A JavaScript promise can't be
 /// cancelled, so the operation may still finish later; its result is then dropped.
 @MainActor
-private func withDeadline<T>(_ deadline: Duration, kind: String, _ operation: @escaping @MainActor () async throws -> T) async throws -> T {
+func withDeadline<T>(_ deadline: Duration, kind: String, what: String = "timeline", _ operation: @escaping @MainActor () async throws -> T) async throws -> T {
   try await withCheckedThrowingContinuation { continuation in
     let state = DeadlineState()
     let work = Task { @MainActor in
@@ -281,7 +281,7 @@ private func withDeadline<T>(_ deadline: Duration, kind: String, _ operation: @e
       try? await Task.sleep(for: deadline)
       if Task.isCancelled { return }
       work.cancel()
-      state.finish { continuation.resume(throwing: WidgetRenderError(description: "The \(kind) timeline didn't finish within \(deadline).")) }
+      state.finish { continuation.resume(throwing: WidgetRenderError(description: "The \(kind) \(what) didn't finish within \(deadline).")) }
     }
   }
 }
@@ -381,6 +381,7 @@ struct NitroWidgetEntryView: View {
   let entry: NitroWidgetEntry
   let background: Color
   @Environment(\.widgetFamily) private var family
+  let kind: String
 
   var body: some View {
     Group {
@@ -403,6 +404,7 @@ struct NitroWidgetEntryView: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
     }
+    .environment(\.nitroControlActions, NitroWidgetActions.controls(kind: kind))
     .widgetURL(entry.url)
     .widgetBackground(background, family: family)
   }

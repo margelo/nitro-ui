@@ -118,6 +118,19 @@ export interface LinkProps extends ModifierProps {
   children?: SwiftUIChild
 }
 
+export interface ButtonProps extends ModifierProps {
+  /** Passed to the host's button view, which performs it, such as a widget's App Intent. */
+  action: string
+  children?: SwiftUIChild
+}
+
+export interface ToggleProps extends ModifierProps {
+  /** Passed to the host's toggle view, with the new value. */
+  action: string
+  isOn: boolean
+  children?: SwiftUIChild
+}
+
 export interface SpacerProps {
   minLength?: number
 }
@@ -239,6 +252,16 @@ export function Image(props: ImageProps): SwiftUIElement {
 /** `Link(destination:)`: opens the URL when its children are tapped. */
 export function Link(props: LinkProps): SwiftUIElement {
   return { node: { control: 'link', url: props.destination, children: [], modifiers: modifiers(props) }, children: flattenChildren(props.children) }
+}
+
+/** `Button(intent:)` in widgets: performs `action` when tapped. The children are its label. */
+export function Button(props: ButtonProps): SwiftUIElement {
+  return { node: { control: 'button', action: props.action, children: [], modifiers: modifiers(props) }, children: flattenChildren(props.children) }
+}
+
+/** `Toggle(isOn:intent:)` in widgets: flips `isOn` right away, then performs `action` with the new value. */
+export function Toggle(props: ToggleProps): SwiftUIElement {
+  return { node: { control: 'toggle', action: props.action, isOn: props.isOn, children: [], modifiers: modifiers(props) }, children: flattenChildren(props.children) }
 }
 
 export function Spacer(props: SpacerProps): SwiftUIElement {

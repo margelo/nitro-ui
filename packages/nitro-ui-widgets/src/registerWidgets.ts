@@ -22,6 +22,7 @@ export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { schem
       },
       (context) => widget.placeholder(context),
       (context) => savedEntries(widget.kind, context),
+      (action, value) => widget.perform(action, value),
     )
     providers.push(provider)
   }

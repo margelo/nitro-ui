@@ -144,6 +144,13 @@ export interface SwiftUIControlNode {
   control: SwiftUIControlKind
   /** The absolute URL a `link` opens. */
   url?: string
+  /**
+   * What a `button` or `toggle` does, as a string its host understands. Hosts install the views
+   * that perform actions; without one, the control draws only its label.
+   */
+  action?: string
+  /** Whether a `toggle` is on. */
+  isOn?: boolean
   /** Indices into the tree's nodes, drawn as the control's label. */
   children: number[]
   modifiers: SwiftUIModifiers

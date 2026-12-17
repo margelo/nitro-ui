@@ -7,17 +7,20 @@ final class HybridWidgetProvider: HybridWidgetProviderSpec {
   typealias TimelineFunc = any Callback<(WidgetContext), any Promise<WidgetTimeline>>
   typealias PlaceholderFunc = any Callback<(WidgetContext), any HybridSwiftUITreeSpec>
   typealias SavedEntriesFunc = any Callback<(WidgetContext), [WidgetTimelineEntry]>
+  typealias ActionFunc = any Callback<(String, Bool?), any Promise<Void>>
 
   let kind: String
   private let timelineCallback: TimelineFunc
   private let placeholderCallback: PlaceholderFunc
   private let savedEntriesCallback: SavedEntriesFunc
+  private let actionCallback: ActionFunc
 
-  init(kind: String, timeline: TimelineFunc, placeholder: PlaceholderFunc, savedEntries: SavedEntriesFunc) throws {
+  init(kind: String, timeline: TimelineFunc, placeholder: PlaceholderFunc, savedEntries: SavedEntriesFunc, action: ActionFunc) throws {
     self.kind = kind
     self.timelineCallback = timeline
     self.placeholderCallback = placeholder
     self.savedEntriesCallback = savedEntries
+    self.actionCallback = action
     try super.init()
     // JavaScript runs on the main thread, so its constructor calls arrive there.
     MainActor.assumeIsolated {
@@ -29,6 +32,12 @@ final class HybridWidgetProvider: HybridWidgetProviderSpec {
   fileprivate func timeline(for context: WidgetContext) async throws -> WidgetTimeline {
     let promise = try timelineCallback.callSync(context)
     return try await promise.await()
+  }
+
+  @MainActor
+  fileprivate func perform(action: String, value: Bool?) async throws {
+    let promise = try actionCallback.callSync(action, value)
+    try await promise.await()
   }
 
   @MainActor
@@ -77,6 +86,10 @@ package enum WidgetProviders {
 
   package static func timeline(kind: String, context: WidgetContext) async throws -> WidgetTimeline {
     return try await provider(kind).timeline(for: context)
+  }
+
+  package static func perform(kind: String, action: String, value: Bool?) async throws {
+    try await provider(kind).perform(action: action, value: value)
   }
 
   package static func placeholder(kind: String, context: WidgetContext) throws -> any HybridSwiftUITreeSpec {
