@@ -1,5 +1,6 @@
 package com.margelo.nitroui.example
 
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,11 +15,20 @@ import android.widget.ImageView
 import android.widget.ScrollView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 import com.margelo.nitro.renderer.NitroViewGroup
+import java.io.File
 import kotlin.math.roundToInt
 import org.json.JSONObject
 
 class BenchmarkSnapshot : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
+    if (intent.getBooleanExtra("ota-memory", false)) {
+      val manager = context.getSystemService(ActivityManager::class.java)
+      val status = File("/proc/self/status").readLines()
+      fun kib(key: String) = status.first { it.startsWith("$key:") }.substringAfter(':').trim().substringBefore(' ').toLong()
+      val pid = android.os.Process.myPid()
+      resultData = "$pid ${kib("VmRSS")} ${kib("VmHWM")} ${manager.isLowRamDevice}"
+      return
+    }
     val imageColor = intent.getStringExtra("image-cache-color")
     if (imageColor != null) {
       val color = when (imageColor) {

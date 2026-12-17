@@ -10,6 +10,7 @@ import { prepareLayoutViewMount } from './layoutViews'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
+import { prepareOTANativeBridge } from './otaNativeBridge'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
@@ -29,6 +30,7 @@ export function registerSuite(nonce: string) {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['ota-native-bridge', prepareOTANativeBridge],
     ['layout-view-mount', () => prepareLayoutViewMount(async (viewCount) => {
       await post('/verify-layout-views', { nonce: nonce, count: viewCount })
     })],

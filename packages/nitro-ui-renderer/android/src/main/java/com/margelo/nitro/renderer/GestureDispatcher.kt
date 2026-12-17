@@ -4,7 +4,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
-import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.UncaughtErrorReporter
 import com.margelo.nitro.core.callSync
 
 interface AndroidGesture {
@@ -24,7 +24,7 @@ internal fun <G : HybridGestureRecognizerSpec> G.shouldBegin(
   val accepted = try {
     predicate?.callSync(this, view) ?: true
   } catch (error: Throwable) {
-    GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+    UncaughtErrorReporter.report(ErrorSource.UI_CALLBACK, error)
     false
   }
   return accepted && isEnabled && state == GestureRecognizerState.POSSIBLE

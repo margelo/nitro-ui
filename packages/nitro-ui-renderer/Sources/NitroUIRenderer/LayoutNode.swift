@@ -1,4 +1,6 @@
 public import NitroLayout
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 public import UIKit
 
 /// The layout engine's node for one native view. The view's hybrid object owns its node.
@@ -80,7 +82,7 @@ public struct LayoutNode: ~Copyable {
       do {
         try view.setFrame(frame: frame)
       } catch {
-        UIErrorHandler.report(error)
+        UncaughtErrorReporter.report(.uiCallback, error)
       }
     }
   }
