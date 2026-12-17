@@ -1,0 +1,1 @@
+cd packages/nitro-ui-widgets && bun test tests/links.test.tsx 2>&1 | tee "$EVIDENCE_DIR/links.log"; echo "links exit ${PIPESTATUS[0]}"; bun test 2>&1 | tail -n 15; echo "widgets suite exit ${PIPESTATUS[0]}"; cd ../nitro-ui-swiftui && bun test 2>&1 | tail -n 6; cd ../nitro-ui-cli && bun test 2>&1 | tail -n 12; echo "cli exit ${PIPESTATUS[0]}"
