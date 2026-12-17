@@ -20,6 +20,7 @@
 #include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JScrollEvent.hpp>
+#include <NitroUIRenderer/private/JScrollToOptions.hpp>
 #include <NitroUIRenderer/private/JHybridScrollViewSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -83,6 +84,7 @@ namespace margelo::nitro::renderer {
   public:
     // Methods
     void setOnScroll(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_ScrollEvent::JavaPart>>>& callback);
+    void scrollTo(const jni::local_ref<JScrollToOptions>& options);
 
   public:
     // Constructor and static members

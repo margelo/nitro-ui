@@ -3,14 +3,15 @@ import type { ScrollEvent } from "../specs/ScrollEvent";
 import { useOnScroll } from "../hooks/useOnScroll";
 import type { LayoutStyleProps } from "../types/LayoutStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
-import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
+import type { ContentInsetAdjustmentBehavior, ScrollView as ScrollViewRef } from "../specs/ScrollView.nitro";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { SharedViewProps } from "./View";
 
-export type { ContentInsetAdjustmentBehavior };
+export type { ContentInsetAdjustmentBehavior, ScrollViewRef };
+export type { ScrollToOptions } from "../specs/ScrollView.nitro";
 
-export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollViewHybrid> {
+export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollViewRef> {
   /** Called when the native content offset changes. */
   onScroll?: (event: ScrollEvent) => void;
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */

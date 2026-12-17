@@ -80,6 +80,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridListViewSpecSwift::scrollToItemId(const swift::String& id, double alignment, bool animated) {
+    auto __result = _swiftPart.scrollToItemId(id, alignment, animated);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridListViewSpecSwift::setContentPadding(const ::NitroUIRenderer::EdgeInsets& padding) {
     auto __result = _swiftPart.setContentPadding(padding);
     if (__result.hasError()) [[unlikely]] {
@@ -127,6 +134,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("clearRefreshControl", &HybridListViewSpecSwift::clearRefreshControl);
       clazz.registerHybridMethod("setEstimatedItemSize", &HybridListViewSpecSwift::setEstimatedItemSize);
       clazz.registerHybridMethod("setAnchorItemId", &HybridListViewSpecSwift::setAnchorItemId);
+      clazz.registerHybridMethod("scrollToItemId", &HybridListViewSpecSwift::scrollToItemId);
       clazz.registerHybridMethod("setContentPadding", &HybridListViewSpecSwift::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &HybridListViewSpecSwift::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &HybridListViewSpecSwift::clearDataSource);

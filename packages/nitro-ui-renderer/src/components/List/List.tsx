@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useOnScroll } from '../../hooks/useOnScroll'
 import type { ScrollEvent } from '../../specs/ScrollEvent'
 import { RendererContext } from '../../contexts/RendererContext'
@@ -7,8 +7,8 @@ import type { EdgeInsets } from '../../specs/EdgeInsets'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
 import type { SharedViewProps } from '../View'
-import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
-import { ListHost } from './ListHost'
+import { listItemId, type ListDataSource, type ListDataSourceEntry, type ListDataSourceSnapshot, type ListItem } from './ListDataSource'
+import { ListHost, validateListAlignment } from './ListHost'
 
 type CellSlot<Types> = {
   id: number
@@ -22,8 +22,21 @@ export type ListRenderers<Types> = {
   [Type in keyof Types & string]: (info: { item: ListItem<Types, Type>; index: number }) => ReactNode
 }
 
+export type ScrollToItemOptions<Types> = Pick<ListItem<Types>, 'type' | 'key'> & {
+  /** From 0 (leading edge) to 1 (trailing edge). Defaults to 0. */
+  alignment?: number
+  /** Whether to animate the scroll. Defaults to false. */
+  animated?: boolean
+}
+
+export interface ListRef<Types> {
+  /** Scrolls once to a row in the list. Missing rows are ignored. */
+  scrollToItem(options: ScrollToItemOptions<Types>): void
+}
+
 /** Props for a self-sizing native {@linkcode List}. */
 export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
+  ref?: Ref<ListRef<Types>>
   /**
    * Borrowed by the list. Unmounting unsubscribes without releasing the source.
    * Changing its identity resets the scroll position and cell state.
@@ -101,8 +114,9 @@ export function List<Types>(props: ListProps<Types>) {
 function ListInstance<Types>(props: ListProps<Types>) {
   // The React Compiler skips this component, because it changes the slots Map in place.
   'use no memo'
-  const { dataSource, renderers, anchorItem, horizontal = false, onScroll, layout, ...viewProps } = props
+  const { dataSource, renderers, anchorItem, horizontal = false, onScroll, layout, ref, ...viewProps } = props
   const listRef = useOnScroll<ListView>(onScroll)
+  const requestScroll = useRef<ListView['scrollToItemId'] | null>(null)
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a NitroUI root.')
@@ -124,14 +138,22 @@ function ListInstance<Types>(props: ListProps<Types>) {
     let applying = false
     let appliedEntries: readonly ListDataSourceEntry<Types>[] | undefined
     let pending: ListDataSourceSnapshot<Types> | undefined
+    let receivedRevision = 0
+    let appliedRevision = 0
+    let pendingScroll: { revision: number; id: string; alignment: number; animated: boolean } | undefined
     // Payloads from an equivalent replacement that native never received.
     let refreshedEntries: readonly ListDataSourceEntry<Types>[] | undefined
 
-    function apply(snapshot: ListDataSourceSnapshot<Types>) {
-      if (applying) {
-        pending = snapshot
-        return
+    function finishRevision(revision: number) {
+      appliedRevision = revision
+      if (pendingScroll !== undefined && pendingScroll.revision <= appliedRevision) {
+        const { id, alignment, animated } = pendingScroll
+        pendingScroll = undefined
+        list.scrollToItemId(id, alignment, animated)
       }
+    }
+
+    function apply(snapshot: ListDataSourceSnapshot<Types>, revision: number) {
       const previous = appliedEntries
       const incoming = snapshot.entries
       if (previous !== undefined && previous.length === incoming.length) {
@@ -150,6 +172,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
           // reads the new payloads by index for cells that bind later.
           appliedEntries = snapshot.entries
           refreshedEntries = snapshot.entries
+          finishRevision(revision)
           return
         }
       }
@@ -246,27 +269,53 @@ function ListInstance<Types>(props: ListProps<Types>) {
           setRevision((revision) => revision + 1)
         }
         applying = false
+        finishRevision(revision)
         const next = pending
         pending = undefined
         if (next !== undefined) {
-          apply(next)
+          apply(next, receivedRevision)
         }
       })
     }
 
-    const unsubscribe = dataSource.subscribe(apply)
-    const snapshot = dataSource.getSnapshot()
-    apply(snapshot)
+    function receive(snapshot: ListDataSourceSnapshot<Types>) {
+      receivedRevision += 1
+      if (applying) {
+        pending = snapshot
+      } else {
+        apply(snapshot, receivedRevision)
+      }
+    }
+
+    requestScroll.current = (id, alignment, animated) => {
+      if (appliedRevision === receivedRevision) {
+        list.scrollToItemId(id, alignment, animated)
+      } else {
+        // A newer command supersedes any scroll waiting for native to receive its rows.
+        pendingScroll = { revision: receivedRevision, id: id, alignment: alignment, animated: animated }
+      }
+    }
+    const unsubscribe = dataSource.subscribe(receive)
+    receive(dataSource.getSnapshot())
     return () => {
       listRef.current = null
+      requestScroll.current = null
       connected = false
       unsubscribe()
       pending = undefined
+      pendingScroll = undefined
       list.clearRefreshControl()
       list.clearDataSource()
       slots.clear()
     }
   }, [dataSource, renderer, slots, listRef])
+
+  useImperativeHandle(ref, (): ListRef<Types> => ({
+    scrollToItem({ type, key, alignment = 0, animated = false }) {
+      validateListAlignment(alignment)
+      requestScroll.current?.(listItemId(type, key), alignment, animated)
+    },
+  }), [])
 
   const portals: ReactNode[] = []
   for (const slot of slots.values()) {

@@ -17,6 +17,12 @@ export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   showsHorizontalScrollIndicator?: boolean
 }
 
+export function validateListAlignment(alignment: number) {
+  if (Number.isFinite(alignment) === false || alignment < 0 || alignment > 1) {
+    throw new RangeError('List alignment must be finite and between 0 and 1.')
+  }
+}
+
 export const ListHost = registerView('ListView', (props) => {
   const list = new ListView(queueMicrotask)
   list.setHorizontal(props.horizontal)
@@ -27,9 +33,7 @@ export const ListHost = registerView('ListView', (props) => {
     const alignment = value?.alignment ?? 0
     const previousAlignment = previous?.alignment ?? 0
     if (value?.type === previous?.type && value?.key === previous?.key && alignment === previousAlignment) return
-    if (Number.isFinite(alignment) === false || alignment < 0 || alignment > 1) {
-      throw new RangeError('List anchor alignment must be finite and between 0 and 1.')
-    }
+    validateListAlignment(alignment)
     const id = value === undefined ? undefined : listItemId(value.type, value.key)
     list.setAnchorItemId(id, alignment)
   },
