@@ -20,6 +20,7 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
   override var state = GestureRecognizerState.POSSIBLE
     private set
 
+  private val touch = GestureLocation()
   private var tracker: VelocityTracker? = null
   private var startX = 0f
   private var startY = 0f
@@ -32,6 +33,8 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
     state = next
     onPan?.callOnUI(this, view)
   }
+
+  override fun location(inView: HybridViewSpec) = touch.locate(inView)
 
   override fun translation(inParent: HybridViewSpec) = mapVector(inParent, dx, dy)
 
@@ -58,6 +61,7 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
       return
     }
     numberOfTouches = event.pointerCount.toDouble()
+    touch.update(host.view, event)
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         tracker?.recycle()

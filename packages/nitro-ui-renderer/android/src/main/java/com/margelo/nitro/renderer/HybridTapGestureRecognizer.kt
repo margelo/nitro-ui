@@ -18,11 +18,14 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
   override var state = GestureRecognizerState.POSSIBLE
     private set
 
+  private val touch = GestureLocation()
   private var x = 0f
   private var y = 0f
   private var taps = 0
   private var lastUp = 0L
   private var maxTouches = 0
+
+  override fun location(inView: HybridViewSpec) = touch.locate(inView)
 
   override fun onTouch(host: ViewState, event: MotionEvent) {
     if (!isEnabled) {
@@ -30,6 +33,7 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
       return
     }
     numberOfTouches = event.pointerCount.toDouble()
+    touch.update(host.view, event)
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         if (event.eventTime - lastUp > ViewConfiguration.getDoubleTapTimeout()) taps = 0
@@ -66,6 +70,7 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
 
   override fun onClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 1.0 || numberOfTouchesRequired != 1.0) return false
+    touch.center(ViewState.of(view).view)
     state = GestureRecognizerState.POSSIBLE
     return recognize(view)
   }
