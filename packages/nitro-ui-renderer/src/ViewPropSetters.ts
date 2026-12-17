@@ -82,4 +82,7 @@ export const viewPropsSetters: {
   },
   accessibilityActions: applyAccessibilityActions,
   onAccessibilityAction: applyAccessibilityActionHandler,
+  'aria-modal': (view, value) => {
+    view.ariaModal = value ?? false
+  },
 };

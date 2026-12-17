@@ -52,4 +52,9 @@ export type AccessibilityProps = {
   accessibilityActions?: readonly AccessibilityAction[]
   /** Called when a screen reader user performs one of `accessibilityActions`. */
   onAccessibilityAction?: (event: AccessibilityActionEvent) => void
+  /**
+   * Screen readers ignore this view's siblings while it's shown, such as the content behind a
+   * custom alert. Render the view as a sibling of the content it covers.
+   */
+  'aria-modal'?: boolean
 }

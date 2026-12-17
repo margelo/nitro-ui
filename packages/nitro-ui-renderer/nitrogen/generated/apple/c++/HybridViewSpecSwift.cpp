@@ -234,6 +234,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setOnAccessibilityAction(onAccessibilityAction);
   }
 
+  bool HybridViewSpecSwift::getAriaModal() {
+    return _swiftPart.getAriaModal();
+  }
+
+  void HybridViewSpecSwift::setAriaModal(bool ariaModal) {
+    return _swiftPart.setAriaModal(ariaModal);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -393,6 +401,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaValueText", &HybridViewSpecSwift::getAriaValueText, &HybridViewSpecSwift::setAriaValueText);
       clazz.registerHybridProperty("accessibilityActions", &HybridViewSpecSwift::getAccessibilityActions, &HybridViewSpecSwift::setAccessibilityActions);
       clazz.registerHybridProperty("onAccessibilityAction", &HybridViewSpecSwift::getOnAccessibilityAction, &HybridViewSpecSwift::setOnAccessibilityAction);
+      clazz.registerHybridProperty("ariaModal", &HybridViewSpecSwift::getAriaModal, &HybridViewSpecSwift::setAriaModal);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

@@ -466,9 +466,65 @@ class ViewState(
       updateImportantForAccessibility()
     }
 
+  // Like iOS, a modal view hides its siblings while it's attached. Props are set before the view is
+  // added to its parent, so hiding waits for the attach.
+  override var ariaModal = false
+    set(value) {
+      if (field == value) return
+      field = value
+      if (value) {
+        val listener = modalAttachListener ?: ModalAttachListener().also { modalAttachListener = it }
+        view.addOnAttachStateChangeListener(listener)
+        if (view.isAttachedToWindow) hideSiblingsFromAccessibility()
+      } else {
+        modalAttachListener?.let { view.removeOnAttachStateChangeListener(it) }
+        restoreSiblingsForAccessibility()
+      }
+    }
+
+  private var modalAttachListener: ModalAttachListener? = null
+  private var hiddenSiblings: List<ViewState>? = null
+
+  // How many modal siblings hide this view. Each modal gives up only its own hold, so closing one
+  // keeps the view hidden while `aria-hidden` or another modal still hides it.
+  private var modalsHiding = 0
+    set(value) {
+      field = value
+      updateImportantForAccessibility()
+    }
+
+  private inner class ModalAttachListener : View.OnAttachStateChangeListener {
+    override fun onViewAttachedToWindow(v: View) = hideSiblingsFromAccessibility()
+
+    override fun onViewDetachedFromWindow(v: View) = restoreSiblingsForAccessibility()
+  }
+
+  // Siblings added while the view is shown stay visible to screen readers.
+  private fun hideSiblingsFromAccessibility() {
+    if (hiddenSiblings != null) return
+    val parent = view.parent as? ViewGroup ?: return
+    val hidden = mutableListOf<ViewState>()
+    for (index in 0 until parent.childCount) {
+      val sibling = parent.getChildAt(index).tag as? ViewState ?: continue
+      if (sibling === this) continue
+      hidden.add(sibling)
+      sibling.modalsHiding += 1
+    }
+    hiddenSiblings = hidden
+    // TalkBack announces a pane by its title when it appears.
+    view.contentDescription?.let { ViewCompat.setAccessibilityPaneTitle(view, it) }
+  }
+
+  private fun restoreSiblingsForAccessibility() {
+    val hidden = hiddenSiblings ?: return
+    hiddenSiblings = null
+    for (sibling in hidden) sibling.modalsHiding -= 1
+    ViewCompat.setAccessibilityPaneTitle(view, null)
+  }
+
   private fun updateImportantForAccessibility() {
     view.importantForAccessibility = when {
-      ariaHidden -> View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+      ariaHidden || modalsHiding > 0 -> View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
       accessibleValue == true -> View.IMPORTANT_FOR_ACCESSIBILITY_YES
       // Android counts a TextView with text as important on its own, so `false` hides it, as on iOS.
       // Other views stay automatic, so screen readers still reach their children.

@@ -85,6 +85,72 @@ class AccessibilityTest {
     label.ariaHidden = false
     assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, view.importantForAccessibility)
   }
+
+  private class ModalScene(root: FrameLayout) {
+    val container: HybridView = createView()
+    val content: HybridView = createView()
+
+    init {
+      container.appendChild(content)
+      root.addView(container.nativeState.view)
+    }
+
+    val contentImportance get() = content.nativeState.view.importantForAccessibility
+
+    fun openModal(): HybridView {
+      val modal = createView()
+      modal.ariaModal = true
+      container.appendChild(modal)
+      return modal
+    }
+  }
+
+  @Test fun `a modal hides its siblings until it is removed`() {
+    val scene = ModalScene(root)
+    scene.content.accessible = true
+
+    val modal = scene.openModal()
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, scene.contentImportance)
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, modal.nativeState.view.importantForAccessibility)
+
+    scene.container.removeChild(modal)
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, scene.contentImportance)
+  }
+
+  @Test fun `closing a modal keeps a sibling that aria-hidden hid while it was open`() {
+    val scene = ModalScene(root)
+    val modal = scene.openModal()
+    scene.content.ariaHidden = true
+
+    scene.container.removeChild(modal)
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, scene.contentImportance)
+    scene.content.ariaHidden = false
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, scene.contentImportance)
+  }
+
+  @Test fun `props changed while a modal is open apply once it closes`() {
+    val scene = ModalScene(root)
+    scene.content.ariaHidden = true
+    val modal = scene.openModal()
+
+    scene.content.ariaHidden = false
+    scene.content.accessible = true
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, scene.contentImportance)
+
+    modal.ariaModal = false
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, scene.contentImportance)
+  }
+
+  @Test fun `a sibling stays hidden until the last of two modals closes`() {
+    val scene = ModalScene(root)
+    val first = scene.openModal()
+    val second = scene.openModal()
+
+    scene.container.removeChild(first)
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, scene.contentImportance)
+    scene.container.removeChild(second)
+    assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, scene.contentImportance)
+  }
 }
 
 private fun createView() = HybridApplication.createView() as HybridView
