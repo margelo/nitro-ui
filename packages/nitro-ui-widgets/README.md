@@ -64,6 +64,8 @@ Set an App Group in app.json to share data between the app and its widgets:
 
 `nitro-ui prepare` then writes entitlements with the group for every target, signs each target with them through `.nitro/NitroUI.xcconfig`, and adds the group to each Info.plist as `NitroUIAppGroup`. With automatic signing, Xcode registers the group the first time it builds.
 
+If a target needs other entitlements too, such as push notifications, give it its own file. Copy `.nitro/ios/<Target>.entitlements` into your `ios` directory, set the target's `CODE_SIGN_ENTITLEMENTS` build setting to the copy, and add your entitlements there. `nitro-ui prepare` never changes that file, and warns when the group is missing from it.
+
 The app stores data for a widget kind, which also reloads that kind's timelines. The widget reads it in `timeline()`:
 
 ```ts
