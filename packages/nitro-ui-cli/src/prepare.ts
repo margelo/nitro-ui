@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { readEnvFiles } from 'nitro-ui-bundler/env'
-import { writeEnvTypes, xcconfigEnvSettings } from './env'
+import { writeEnvTypes } from './env'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { linkNativePackages } from './linkNativePackages'
@@ -11,6 +11,7 @@ import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
 import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations } from './widgets'
+import { writeXcodeSettings } from './xcodeSettings'
 
 /** Prepares the native projects. `envFile` is the file `--env-file` selected, or undefined for the app root's `.env` files. */
 export async function prepare(root: string, clean: boolean, envFile: string | undefined): Promise<void> {
@@ -52,16 +53,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
       widgets = { declarations: declarations, dependencies: dependencies }
     }
     await writeAppPackage(root, iosModules, widgets)
-    const cli = join(frameworkDirectory, 'src/cli.ts')
-    const settings = [
-      `NITRO_PROJECT_ROOT = ${root}`,
-      `NITRO_CLI_PATH = ${cli}`,
-      `NITRO_BUN_BINARY = ${process.execPath}`,
-      ...xcconfigEnvSettings(root, envFile),
-    ]
-    const configuration = settings.join('\n')
-    const configurationPath = join(root, '.nitro/NitroUI.xcconfig')
-    await writeChanged(configurationPath, `${configuration}\n`)
+    await writeXcodeSettings(root, envFile)
   }
   const android = resolve(root, config.android.project)
   if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider)

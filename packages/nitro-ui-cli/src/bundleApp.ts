@@ -4,6 +4,7 @@ import { bundleRelease, bundleStaticFramework } from 'nitro-ui-bundler/release'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
 import { platformSchema } from './upgrade'
+import { updateXcodeSettings, xcodeEnvFile } from './xcodeSettings'
 
 export async function bundleApp(options: {
   root: string
@@ -34,9 +35,8 @@ export async function bundleApp(options: {
     if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
     const frameworkSource = join(derivedFiles, 'NitroUIFramework.c')
     const assetCatalogPath = join(derivedFiles, 'NitroUIImages.xcassets')
-    // Xcode passes build settings as environment variables, including the env file that `prepare` selected.
-    const xcodeEnvFile = process.env.NITRO_ENV_FILE
-    const selectedEnvFile = envFile ?? (xcodeEnvFile === undefined || xcodeEnvFile === '' ? undefined : xcodeEnvFile)
+    const selectedEnvFile = envFile ?? xcodeEnvFile(process.env)
+    await updateXcodeSettings(root, selectedEnvFile, process.env)
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')

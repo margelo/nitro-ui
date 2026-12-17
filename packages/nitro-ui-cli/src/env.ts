@@ -7,14 +7,14 @@ import { writeChanged } from './files'
 /** The declarations for `process.env`, in the app root so the app's tsconfig can include it. */
 export const envTypesFile = 'nitro-env.d.ts'
 
-/** xcconfig files have no escape for these. */
-const unsupportedValue = /[$\r\n]/
+/** xcconfig files have no escape for `$` and line breaks, and they trim spaces at either end of a value. */
+const unsupportedValue = /[$\r\n]|^\s|\s$/
 
 /**
  * Formats the public environment as xcconfig build settings: Release values by default, Debug values for the Debug
  * configuration, matching which bundle `nitro-ui bundle --xcode` builds. `NITRO_ENV_FILE` records the selected env
  * file, so the bundle build phase, which Xcode gives the build settings as environment variables, reads the same file.
- * xcconfig files cannot hold `$` or line breaks, so keys with such a value are left out with a warning.
+ * Keys with a value an xcconfig file cannot hold are left out with a warning.
  */
 export function xcconfigEnvSettings(root: string, envFile: string | undefined): string[] {
   const production = loadPublicEnv(root, 'production', envFile)
@@ -22,13 +22,13 @@ export function xcconfigEnvSettings(root: string, envFile: string | undefined): 
   // Leaving out the whole key keeps Debug from silently getting the Release value.
   const skipped = new Set([...production, ...development].filter(([, value]) => unsupportedValue.test(value)).map(([key]) => key))
   for (const key of skipped) {
-    console.warn(`${key} contains $ or a line break, which xcconfig files cannot hold. iOS build settings leave it out; JavaScript still gets it.`)
+    console.warn(`${key} has $, a line break or spaces at either end, which xcconfig files cannot hold. iOS build settings leave it out; JavaScript still gets it.`)
   }
   let selectedFile: string
   if (envFile === undefined) {
     selectedFile = ''
   } else if (unsupportedValue.test(envFile)) {
-    console.warn('The --env-file path contains $ or a line break, which xcconfig files cannot hold. Builds started from Xcode use the app root\'s .env files.')
+    console.warn('The --env-file path has $, a line break or spaces at either end, which xcconfig files cannot hold. Builds started from Xcode use the app root\'s .env files.')
     selectedFile = ''
   } else {
     selectedFile = xcconfigValue(envFile)
