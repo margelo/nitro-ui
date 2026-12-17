@@ -39,9 +39,9 @@ let package = Package(
             publicHeadersPath: "Sources/NitroUILayout/include",
             cSettings: [
                 .define("STATIC_HERMES"),
-                .define("NDEBUG", .when(configuration: .release)),
+                // Static Hermes uses NDEBUG to select the VM object layout.
+                .define("NDEBUG"),
                 .headerSearchPath("Generated"),
-                // Match the VM layout used by the pinned Hermes Swift package.
                 .unsafeFlags([
                     "-I\(hermesDirectory)/Generated/include",
                     "-I\(hermesDirectory)/hermes/include",

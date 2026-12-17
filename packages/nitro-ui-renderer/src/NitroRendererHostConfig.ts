@@ -10,10 +10,12 @@ import type {
   ReconcilerProps,
 } from "./types/NitroUIReconcilerHostConfig";
 import { DefaultEventPriority } from "react-reconciler/constants";
+import { Platform } from "nitro-ui-core";
 import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
 import { getViewLayoutNode } from "./getViewLayoutNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
+import { createTextRendererHint } from "./createTextRendererHint";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
 
@@ -37,9 +39,16 @@ export function createNitroRenderer(rootView: View) {
   let currentUpdatePriority = DefaultEventPriority;
 
   const mountedViews = new Map<NLNodeRef, View>();
+  // On iOS an image view on a hidden screen keeps its bitmap, and a view deleted there gets no
+  // native signal. These are disposed on deletion so the bitmap does not wait for garbage collection.
+  const disposesImageViews = Platform.OS === "ios";
+  const imageViews = new WeakSet<View>();
+  // React detaches an instance once per fiber, so an updated view arrives here twice.
+  const disposedViews = new WeakSet<View>();
   const layoutRootNode = getViewLayoutNode(rootView);
   mountedViews.set(layoutRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
+  const textRendererHint = createTextRendererHint();
 
   const HostConfig: NitroUIReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -54,16 +63,20 @@ export function createNitroRenderer(rootView: View) {
     supportsHydration: false,
 
     // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
-    createInstance(type, props) {
+    createInstance(type, props, _rootContainer, _hostContext, internalHandle) {
       const viewFactory = reconcilerViewRegistry.factories[type];
       if (viewFactory == null) {
         throw new Error(`No view registered for type: ${type}`);
       }
       const viewInstance = viewFactory(props);
-      const layoutNode = getViewLayoutNode(viewInstance);
-      mountedViews.set(layoutNode, viewInstance);
 
       updatePropsOnView(viewInstance, type, props);
+      if (disposesImageViews && type === "Image") {
+        imageViews.add(viewInstance);
+      }
+      if (textRendererHint !== undefined && type === "Text") {
+        textRendererHint.track(viewInstance, props, internalHandle);
+      }
       return viewInstance;
     },
 
@@ -94,6 +107,7 @@ export function createNitroRenderer(rootView: View) {
 
     appendChildToContainer(container, child) {
       appendChild(container.rootView, child);
+      mountedViews.set(getViewLayoutNode(child), child);
       if (container.rootView !== rootView) {
         portalRoots.add(container);
       }
@@ -103,6 +117,7 @@ export function createNitroRenderer(rootView: View) {
 
     insertInContainerBefore(container, child, beforeChild) {
       insertBefore(container.rootView, child, beforeChild);
+      mountedViews.set(getViewLayoutNode(child), child);
       if (container.rootView !== rootView) {
         portalRoots.add(container);
       }
@@ -120,6 +135,7 @@ export function createNitroRenderer(rootView: View) {
       const parentLayoutNode = getViewLayoutNode(container.rootView);
       const childLayoutNode = getViewLayoutNode(child);
       nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
+      mountedViews.delete(childLayoutNode);
       const childCount = nitroLayout.NLChildCount(parentLayoutNode);
       if (childCount === 0) {
         if (container.rootView !== rootView) {
@@ -130,6 +146,7 @@ export function createNitroRenderer(rootView: View) {
     },
 
     detachDeletedInstance(instance) {
+      if (disposesImageViews && disposedViews.has(instance)) return;
       // Break native gesture callback cycles, including callbacks that capture this view.
       instance.setGestureRecognizers(undefined);
       const layoutNode = getViewLayoutNode(instance);
@@ -137,6 +154,10 @@ export function createNitroRenderer(rootView: View) {
       // TODO: eagerly "gc", figure out if this is a good idea performance wise
       // TODO: disabled for now, measure memory impact of this!
       // instance.dispose();
+      if (imageViews.delete(instance)) {
+        instance.dispose();
+        disposedViews.add(instance);
+      }
     },
 
     clearContainer(container) {
@@ -149,6 +170,7 @@ export function createNitroRenderer(rootView: View) {
         if (child == null) throw new Error("View not found for layout node");
         container.rootView.removeChild(child);
         nitroLayout.NLRemoveChild(rootLayoutNode, childNode);
+        mountedViews.delete(childNode);
         childNode = nitroLayout.NLFirstChild(rootLayoutNode);
       }
       if (container.rootView !== rootView) {
@@ -182,9 +204,13 @@ export function createNitroRenderer(rootView: View) {
       for (const container of portalRoots) {
         performPortalLayout(container);
       }
+      textRendererHint?.report();
     },
-    commitUpdate(instance, type, prevProps, nextProps) {
+    commitUpdate(instance, type, prevProps, nextProps, internalHandle) {
       updatePropsOnView(instance, type, nextProps, prevProps);
+      if (textRendererHint !== undefined && type === "Text") {
+        textRendererHint.track(instance, nextProps, internalHandle);
+      }
     },
     hideInstance(instance) {
       setInstanceHidden(instance, true);
@@ -308,13 +334,8 @@ export function createNitroRenderer(rootView: View) {
     isLayoutPending = false;
     const node = getViewLayoutNode(rootView);
     const { width, height } = rootView.getFrame();
-    const start = performance.now();
     nitroLayout.NLSolve(node, width, height);
-    const end = performance.now();
-    console.log(`Layout calculation took ${end - start} ms`);
     nitroLayout.NLApplyLayout(node);
-    const applicationEnd = performance.now();
-    console.log(`Layout application took ${applicationEnd - end} ms`);
   }
 
   const reconciler = createReconciler(HostConfig);
@@ -333,20 +354,11 @@ export function createNitroRenderer(rootView: View) {
     reconciler.flushSyncFromReconciler(update);
   }
 
-  function requestPortalLayout(container: ReactRoot) {
-    queueMicrotask(() => {
-      if (portalRoots.has(container)) {
-        performPortalLayout(container);
-      }
-    });
-  }
-
   return {
     reconciler: reconciler,
     requestLayout: requestLayout,
     createPortal: createPortal,
     flushSync: flushSync,
-    requestPortalLayout: requestPortalLayout,
   };
 }
 
@@ -379,6 +391,7 @@ const updatePropsOnView = ((
   prevProps?: ReconcilerProps,
 ) => {
   const propSetters = reconcilerViewRegistry.propSetters[type]
+  let needsAfterUpdate = prevProps === undefined
 
   // Check if a prop has been removed
   if (prevProps != null) {
@@ -393,6 +406,7 @@ const updatePropsOnView = ((
       const propSetter = propSetters?.[key]
       if (propSetter != null) {
         propSetter(view, undefined, prevProps[key])
+        needsAfterUpdate = true
       }
     }
   }
@@ -418,6 +432,9 @@ const updatePropsOnView = ((
       }
     }
     propSetter(view, propValue, previousPropValue)
+    needsAfterUpdate = true
   }
-  view.afterUpdate();
+  if (needsAfterUpdate) {
+    view.afterUpdate();
+  }
 });

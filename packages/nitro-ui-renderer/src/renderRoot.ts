@@ -2,20 +2,22 @@ import { createNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
-import { RootContext } from "./contexts/RootContext";
-import { RootLayoutContext } from "./contexts/RootLayoutContext";
-import { RendererContext } from "./contexts/RendererContext";
+import { RootProviders } from "./RootProviders";
 
+/**
+ * Renders a React element into a native view controller.
+ * @returns A function that unmounts the element. Pass it to `Window.addOnClosedListener`.
+ */
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
-) {
+): () => void {
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
   };
   const renderer = createNitroRenderer(reactRootView.rootView);
   const NitroUIRenderer = renderer.reconciler;
-  rootViewController.addOnSizeChangedListener(renderer.requestLayout);
+  const sizeSubscription = rootViewController.addOnSizeChangedListener(renderer.requestLayout);
   const reactContainer = NitroUIRenderer.createContainer(
     reactRootView,
     1, // tag
@@ -40,20 +42,17 @@ export function renderRoot(
     null, // transitionCallbacks
   );
 
-  const layoutElement = createElement(
-    RootLayoutContext.Provider,
-    { value: renderer.requestLayout },
-    reactElement,
-  );
-  const contextElement = createElement(
-    RootContext.Provider,
-    { value: rootViewController },
-    layoutElement,
-  );
-  const rootElement = createElement(
-    RendererContext.Provider,
-    { value: renderer },
-    contextElement,
-  );
+  const rootElement = createElement(RootProviders, {
+    renderer: renderer,
+    viewController: rootViewController,
+    children: reactElement,
+  });
   NitroUIRenderer.updateContainer(rootElement, reactContainer);
+  return () => {
+    sizeSubscription.remove();
+    // The tree is gone when this returns, so a collection that follows releases its native views.
+    renderer.flushSync(() => {
+      NitroUIRenderer.updateContainer(null, reactContainer);
+    });
+  };
 }

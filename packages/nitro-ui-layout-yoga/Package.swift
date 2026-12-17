@@ -20,7 +20,10 @@ let package = Package(
             path: ".",
             sources: ["Sources", "yoga/yoga"],
             publicHeadersPath: "include",
-            cxxSettings: [.headerSearchPath("yoga")]
+            cxxSettings: [
+                .headerSearchPath("yoga"),
+                .unsafeFlags(["-O2"], .when(configuration: .debug)),
+            ]
         ),
     ],
     cxxLanguageStandard: .cxx20

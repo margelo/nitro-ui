@@ -13,42 +13,42 @@ export async function bundleApp(options: {
   assetCatalog: string | undefined
   androidAssetsDirectory: string | undefined
   staticFrameworkOutput?: string
+  sourceMapOutput?: string
   platform: string | undefined
   xcode: boolean
   envFile: string | undefined
 }): Promise<void> {
-  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, xcode } = options
+  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, sourceMapOutput, xcode, envFile } = options
   const platform = platformSchema.optional().parse(options.platform)
-  let entryPath: string
-  if (entry === undefined) {
-    const config = await readAppConfig(root)
-    entryPath = resolve(root, config.entry)
-  } else {
-    entryPath = resolve(root, entry)
-  }
+  const config = await readAppConfig(root)
+  const entryPath = resolve(root, entry ?? config.entry)
+  const { reactCompiler } = config
+  const appPlugins = { root: root, entries: config.bundler.plugins }
   if (xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
     const derivedFiles = process.env.DERIVED_FILE_DIR
     if (directory === undefined || resources === undefined || derivedFiles === undefined) throw new Error('The --xcode option requires an Xcode build environment.')
     if (staticFrameworkOutput !== undefined) throw new Error('Xcode sets the native framework output in DERIVED_FILE_DIR.')
+    if (sourceMapOutput !== undefined) throw new Error('Xcode sets the source map output in DERIVED_FILE_DIR.')
     if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
     const frameworkSource = join(derivedFiles, 'NitroUIFramework.c')
     const assetCatalogPath = join(derivedFiles, 'NitroUIImages.xcassets')
     // Xcode passes build settings as environment variables, including the env file that `prepare` selected.
-    const selectedEnvFile = process.env.NITRO_ENV_FILE
-    const envFile = options.envFile ?? (selectedEnvFile === undefined || selectedEnvFile === '' ? undefined : selectedEnvFile)
+    const xcodeEnvFile = process.env.NITRO_ENV_FILE
+    const selectedEnvFile = envFile ?? (xcodeEnvFile === undefined || xcodeEnvFile === '' ? undefined : xcodeEnvFile)
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', envFile: envFile })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins, envFile: selectedEnvFile })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', envFile)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins, join(derivedFiles, 'main.hbc.map'), selectedEnvFile)
     }
     return
   }
 
+  if (sourceMapOutput !== undefined && (release === false || staticFrameworkOutput === undefined)) throw new Error('--sourcemap-output requires a Release bundle with --static-framework-output.')
   if (output === undefined) throw new Error('Specify --output or --xcode.')
   const destination = resolve(root, output)
   let assetCatalogPath: string | undefined
@@ -60,10 +60,10 @@ export async function bundleApp(options: {
       throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
     }
     const frameworkSource = resolve(root, staticFrameworkOutput)
-    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', options.envFile)
+    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins, sourceMapOutput === undefined ? undefined : resolve(root, sourceMapOutput), envFile)
   } else if (release) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, options.envFile)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins, envFile)
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, envFile: options.envFile })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins, envFile: envFile })
   }
 }

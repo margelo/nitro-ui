@@ -11,6 +11,7 @@ class HybridImageView
 private constructor(private val imageView: VisibleImageView, override val nativeState: ViewState) :
   HybridImageViewSpec(), ViewOperations by nativeState {
   private var loader: HybridImageLoaderSpec? = null
+  private var loadedImage: HybridImageSpec? = null
   private var visible = false
   private var needsUpdate = false
   private var clearBeforeLoad = false
@@ -62,6 +63,14 @@ private constructor(private val imageView: VisibleImageView, override val native
       if (loader != null) needsUpdate = true
     }
 
+  override var androidEnableHardwareBitmap: Boolean? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      // The loader decodes again, into the other kind of memory.
+      if (loader != null && decodeSize != ImageDecodeSize.ORIGINAL) needsUpdate = true
+    }
+
   override var recyclingKey: String? = null
     set(value) {
       if (field == value) return
@@ -80,11 +89,10 @@ private constructor(private val imageView: VisibleImageView, override val native
   }
 
   override fun setLoadedImage(image: HybridImageSpec?) {
-    if (image == null) imageView.setImageDrawable(null)
-    else {
-      val drawable = image.makeDrawable()
-      imageView.setImageDrawable(drawable)
-    }
+    if (image === loadedImage) return
+    val drawable = image?.makeDrawable()
+    imageView.setImageDrawable(drawable)
+    loadedImage = image
   }
 
   override fun afterUpdate() {
@@ -93,18 +101,23 @@ private constructor(private val imageView: VisibleImageView, override val native
     needsUpdate = false
     val previous = loader
     loader = null
-    previous?.dropImage(this)
-    if (clearBeforeLoad) {
-      imageView.setImageDrawable(null)
-      clearBeforeLoad = false
-    }
+    if (previous is HybridImageLoader) previous.cancelRequest(this)
+    else previous?.dropImage(this)
+    val clearOnMiss = previous != null || clearBeforeLoad
+    clearBeforeLoad = false
     when (val source = image) {
       is Variant_HybridImageSpec_HybridImageLoaderSpec.First -> setLoadedImage(source.value)
       is Variant_HybridImageSpec_HybridImageLoaderSpec.Second -> {
-        loader = source.value
-        if (visible) source.value.requestImage(this)
+        val next = source.value
+        loader = next
+        if (visible && next is HybridImageLoader) {
+          next.requestImage(this, clearOnMiss)
+        } else {
+          if (clearOnMiss) setLoadedImage(null)
+          if (visible) next.requestImage(this)
+        }
       }
-      null -> imageView.setImageDrawable(null)
+      null -> setLoadedImage(null)
     }
   }
 
@@ -114,7 +127,7 @@ private constructor(private val imageView: VisibleImageView, override val native
     image = null
     imageView.onSizeChange = null
     imageView.onVisibility = null
-    imageView.setImageDrawable(null)
+    setLoadedImage(null)
     super.dispose()
   }
 

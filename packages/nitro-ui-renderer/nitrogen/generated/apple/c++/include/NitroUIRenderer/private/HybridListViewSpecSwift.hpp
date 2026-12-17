@@ -61,6 +61,7 @@ namespace margelo::nitro::renderer {
     bool getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
     // Methods
+    void setOnScroll(const swift::Optional<Callback<void(const ::NitroUIRenderer::ScrollEvent&)>>& callback);
     void setHorizontal(bool horizontal);
     void setRefreshControl(const Callback<void()>& onRefresh, bool refreshing, double offset, const swift::Optional<double>& tint);
     void clearRefreshControl();
@@ -70,7 +71,7 @@ namespace margelo::nitro::renderer {
     void applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied);
     void clearDataSource();
     // Constructor
-    static ::NitroUIRenderer::HybridListViewSpec_cxx constructor();
+    static ::NitroUIRenderer::HybridListViewSpec_cxx constructor(const Callback<void(const Callback<void()>&)>& queueMicrotask);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

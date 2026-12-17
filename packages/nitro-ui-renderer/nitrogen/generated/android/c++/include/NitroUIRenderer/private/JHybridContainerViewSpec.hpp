@@ -16,6 +16,10 @@
 #include <NitroUIRenderer/private/JBoxShadowOptions.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JHybridViewSpec.hpp>
 
 namespace margelo::nitro::renderer {
@@ -67,7 +71,7 @@ namespace margelo::nitro::renderer {
   public:
     // Methods
     void setBackgroundGradient(const jni::local_ref<JLinearGradientOptions>& gradient);
-    void setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows);
+    void setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows, const jni::local_ref<JOptional<jni::JBoolean>>& renderEffectOnAndroid);
 
   public:
     // Constructor and static members

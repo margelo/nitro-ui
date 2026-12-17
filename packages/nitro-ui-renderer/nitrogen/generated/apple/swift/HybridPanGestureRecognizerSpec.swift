@@ -15,7 +15,8 @@ public protocol HybridPanGestureRecognizerSpec_protocol: HybridPanGestureRecogni
   // Properties
   var maximumNumberOfTouches: Double { get set }
   var minimumNumberOfTouches: Double { get set }
-  var onPan: (any Callback<(/* recognizer */ (any HybridPanGestureRecognizerSpec)), Void>)? { get set }
+  var gestureRecognizerShouldBegin: (any Callback<(/* recognizer */ (any HybridPanGestureRecognizerSpec), /* view */ (any HybridViewSpec)), Bool>)? { get set }
+  var onPan: (any Callback<(/* recognizer */ (any HybridPanGestureRecognizerSpec), /* view */ (any HybridViewSpec)), Void>)? { get set }
 
   // Methods
   func translation(inParent: (any HybridViewSpec)) throws -> Point

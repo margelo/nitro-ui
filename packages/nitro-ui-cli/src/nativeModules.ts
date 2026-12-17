@@ -138,14 +138,14 @@ export async function generateModules(options: {
     const hash = createHash('sha256')
     hash.update(nitrogenVersion)
     hash.update(frameworkManifest)
-    const glob = new Bun.Glob('**/*.nitro.ts')
-    const specs: string[] = []
+    const glob = new Bun.Glob('**/*.{ts,tsx}')
+    const sources: string[] = []
     for await (const path of glob.scan({ cwd: module.directory })) {
       if (path.startsWith('node_modules/') || path.startsWith('nitrogen/')) continue
-      specs.push(path)
+      sources.push(path)
     }
-    specs.sort()
-    const inputs = ['nitro.json', 'package.json', ...specs]
+    sources.sort()
+    const inputs = ['nitro.json', 'package.json', ...sources]
     for (const input of inputs) {
       const path = join(module.directory, input)
       const contents = await readFile(path, 'utf8')

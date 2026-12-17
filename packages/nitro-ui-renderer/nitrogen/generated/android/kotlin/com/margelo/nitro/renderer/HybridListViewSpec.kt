@@ -43,6 +43,10 @@ abstract class HybridListViewSpec: HybridViewSpec() {
   // Methods
   @DoNotStrip
   @Keep
+  abstract fun setOnScroll(callback: Callback<(event: ScrollEvent) -> Unit>?): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun setHorizontal(horizontal: Boolean): Unit
 
   @DoNotStrip
@@ -103,7 +107,7 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
     // Static Methods
     /** Creates an instance for JavaScript's `new ListView(...)`. */
-    fun constructor(): HybridListView
+    fun constructor(queueMicrotask: Callback<(apply: Callback<() -> Unit>) -> Unit>): HybridListView
   }
 
   protected companion object Bridge {
@@ -116,8 +120,8 @@ abstract class HybridListViewSpec: HybridViewSpec() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun constructor_cxx(): HybridListViewSpec {
-      return HybridListView.constructor()
+    private fun constructor_cxx(queueMicrotask: Callback<(apply: Callback<() -> Unit>) -> Unit>): HybridListViewSpec {
+      return HybridListView.constructor(queueMicrotask)
     }
   }
 }

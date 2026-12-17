@@ -8,6 +8,8 @@
     "tab-navigator",
     "tab-screen",
     "tab-group",
+    "split-navigator",
+    "split-screen",
     "shared-element"
   ]
 }

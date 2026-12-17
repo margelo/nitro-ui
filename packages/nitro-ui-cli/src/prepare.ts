@@ -3,13 +3,14 @@ import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { readEnvFiles } from 'nitro-ui-bundler/env'
 import { writeEnvTypes, xcconfigEnvSettings } from './env'
-import { writeAppPackage } from './appPackage'
+import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
+import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations } from './widgets'
 
 /** Prepares the native projects. `envFile` is the file `--env-file` selected, or undefined for the app root's `.env` files. */
 export async function prepare(root: string, clean: boolean, envFile: string | undefined): Promise<void> {
@@ -24,7 +25,8 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
   const modules = await discoverModules(root, config.modules)
   await generateModules({ root: root, frameworkDirectory: frameworkDirectory, modules: modules, clean: clean })
   const ios = resolve(root, config.ios.project)
-  if (await directoryExists(ios)) {
+  // Xcode doesn't run on Windows, and the Swift package links include file links that need Developer Mode there.
+  if (process.platform !== 'win32' && await directoryExists(ios)) {
     const iosModules: NativeModule[] = []
     for (const module of modules) {
       const header = join(module.directory, 'nitrogen/generated/apple/c++/include', module.name, `${module.name}Autolinking.hpp`)
@@ -37,7 +39,19 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     const linkedProvider = join(nativeDirectory, 'layout-provider')
     await linkSwiftPackage(linkedProvider, provider, true)
     await linkIOSModules(root, iosModules)
-    await writeAppPackage(root, iosModules)
+    const widgetFiles = await findWidgetFiles(root, config.widgets)
+    const declarations = await readWidgetDeclarations(widgetFiles)
+    let widgets: AppWidgets | undefined
+    if (declarations.length === 0) {
+      widgets = undefined
+    } else {
+      if (iosModules.some((module) => module.name === 'NitroWidgets') === false) {
+        throw new Error('The app has *.widget.tsx files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
+      }
+      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, modules: iosModules })
+      widgets = { declarations: declarations, dependencies: dependencies }
+    }
+    await writeAppPackage(root, iosModules, widgets)
     const cli = join(frameworkDirectory, 'src/cli.ts')
     const settings = [
       `NITRO_PROJECT_ROOT = ${root}`,

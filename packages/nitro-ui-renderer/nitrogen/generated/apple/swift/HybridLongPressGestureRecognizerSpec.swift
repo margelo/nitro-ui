@@ -17,7 +17,8 @@ public protocol HybridLongPressGestureRecognizerSpec_protocol: HybridLongPressGe
   var allowableMovement: Double { get set }
   var numberOfTapsRequired: Double { get set }
   var numberOfTouchesRequired: Double { get set }
-  var onLongPress: (any Callback<(/* recognizer */ (any HybridLongPressGestureRecognizerSpec)), Void>)? { get set }
+  var gestureRecognizerShouldBegin: (any Callback<(/* recognizer */ (any HybridLongPressGestureRecognizerSpec), /* view */ (any HybridViewSpec)), Bool>)? { get set }
+  var onLongPress: (any Callback<(/* recognizer */ (any HybridLongPressGestureRecognizerSpec), /* view */ (any HybridViewSpec)), Void>)? { get set }
 
   // Methods
 

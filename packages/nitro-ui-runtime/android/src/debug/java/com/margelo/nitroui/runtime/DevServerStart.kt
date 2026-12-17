@@ -23,13 +23,13 @@ internal object DevServerStart {
     val result = finished
     if (result != null) {
       finished = null
+      activity.session.close()
       return open(activity, result)
     }
-    if (waiting != null) {
-      waiting = activity
-      return
-    }
-    DevSession.showLauncher(activity.cacheDir) { serverURL, useSavedBundle -> load(activity, serverURL, useSavedBundle) }
+    if (waiting != null) waiting = activity
+    else DevSession.showLauncher(activity.cacheDir) { serverURL, useSavedBundle -> load(activity, serverURL, useSavedBundle) }
+    // A reload's server opens right away, so the old runtime closes while the new scripts download.
+    activity.session.close()
   }
 
   private fun load(activity: NitroActivity, serverURL: String, useSavedBundle: Boolean) {

@@ -1,6 +1,7 @@
 import { docsOgImageUrl } from '@/components/og/docs-og'
 import { siteDescription, socialMetadata } from '@/components/site/site-config'
 import { DocsStructuredData } from '@/components/site/structured-data'
+import { markdownUrl } from '@/llms'
 import { source } from '@/source'
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page'
 import mdxComponents from 'fumadocs-ui/mdx'
@@ -26,7 +27,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: page.data.title,
     description: description,
-    alternates: { canonical: page.url },
+    alternates: { canonical: page.url, types: { 'text/markdown': markdownUrl(page) } },
     ...socialMetadata({
       title: page.data.title,
       description: description,

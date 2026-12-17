@@ -10,13 +10,14 @@ public import NitroModules
 /// See ``HybridListViewSpec``
 public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObject, HybridViewSpec_protocol {
   // Constructor
-  init() throws
+  init(queueMicrotask: any Callback<(/* apply */ any Callback<(), Void>), Void>) throws
 
   // Properties
   var showsVerticalScrollIndicator: Bool { get set }
   var showsHorizontalScrollIndicator: Bool { get set }
 
   // Methods
+  func setOnScroll(callback: (any Callback<(/* event */ ScrollEvent), Void>)?) throws -> Void
   func setHorizontal(horizontal: Bool) throws -> Void
   func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws -> Void
   func clearRefreshControl() throws -> Void

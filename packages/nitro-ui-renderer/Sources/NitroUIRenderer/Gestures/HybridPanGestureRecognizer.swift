@@ -10,16 +10,22 @@ internal import UIKit
 
 final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UIPanGestureRecognizer = UIPanGestureRecognizer()
-  weak var owner: (any View)?
-  var onPan: any Callback<any HybridPanGestureRecognizerSpec, Void>?
+  private lazy var recognitionDelegate = GestureRecognizerDelegate(self) { recognizer, view in
+    try recognizer.gestureRecognizerShouldBegin?.callSync((recognizer, view)) ?? true
+  }
+  weak var owner: (any HybridViewSpec)?
+  var gestureRecognizerShouldBegin: (any Callback<(any HybridPanGestureRecognizerSpec, any HybridViewSpec), Bool>)?
+  var onPan: any Callback<(any HybridPanGestureRecognizerSpec, any HybridViewSpec), Void>?
   
   override init() throws {
     try super.init()
+    gestureRecognizer.delegate = recognitionDelegate
     let action = #selector(handlePan(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }
 
   func dispose() {
+    gestureRecognizerShouldBegin = nil
     onPan = nil
     disposeGestureRecognizer()
   }
@@ -52,7 +58,8 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
     return Point(velocity)
   }
   
-  @objc private func handlePan(_ recognizer: UITapGestureRecognizer) throws {
-    try self.onPan?.callSync(self)
+  @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) throws {
+    guard let owner else { return }
+    try onPan?.callSync((self, owner))
   }
 }

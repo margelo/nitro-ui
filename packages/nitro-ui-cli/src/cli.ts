@@ -14,13 +14,16 @@ try {
       'asset-catalog': { type: 'string' },
       'android-assets-dir': { type: 'string' },
       'static-framework-output': { type: 'string' },
+      'sourcemap-output': { type: 'string' },
       device: { type: 'string' },
+      'list-devices': { type: 'boolean', default: false },
       abi: { type: 'string' },
       variant: { type: 'string' },
       platform: { type: 'string' },
       release: { type: 'boolean', default: false },
       clean: { type: 'boolean', default: false },
       xcode: { type: 'boolean', default: false },
+      widgets: { type: 'boolean', default: false },
       'build-only': { type: 'boolean', default: false },
       'launch-only': { type: 'boolean', default: false },
       'no-install': { type: 'boolean', default: false },
@@ -39,8 +42,9 @@ try {
   const envFileOption = values['env-file']
   const envFile = envFileOption === undefined ? undefined : resolve(root, envFileOption)
   const [command, name] = positionals
+  if (values['list-devices'] && values.device !== undefined) throw new Error('Use either --device or --list-devices.')
   if (values.help || command === undefined) {
-    console.log('nitro-ui start [--env-file <file>]\nnitro-ui prepare [--clean] [--env-file <file>]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]\nEvery command that builds or bundles accepts --env-file <file> in place of the app root\'s .env files.')
+    console.log('nitro-ui start [--env-file <file>]\nnitro-ui prepare [--clean] [--env-file <file>]\nnitro-ui ios --device <UDID> | --list-devices [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> | --list-devices [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c> [--sourcemap-output <file.map>]]\nnitro-ui bundle --widgets (--output <file> [--release] | --xcode)\nEvery command that builds or bundles accepts --env-file <file> in place of the app root\'s .env files.')
   } else {
     switch (command) {
       case 'start':
@@ -53,13 +57,22 @@ try {
         break
       case 'ios':
         const { buildIOS } = await import('./buildIOS')
-        await buildIOS({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], envFile: envFile })
+        const { selectIOSDevice } = await import('./selectDevice')
+        const iOSDevice = values['list-devices'] ? await selectIOSDevice(root) : values.device
+        await buildIOS({ root: root, release: values.release, device: iOSDevice, buildOnly: values['build-only'], envFile: envFile })
         break
       case 'android':
         const { buildAndroid } = await import('./buildAndroid')
-        await buildAndroid({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], launchOnly: values['launch-only'], abi: values.abi, variant: values.variant, envFile: envFile })
+        const { selectAndroidDevice } = await import('./selectDevice')
+        const androidDevice = values['list-devices'] ? await selectAndroidDevice(root) : values.device
+        await buildAndroid({ root: root, release: values.release, device: androidDevice, buildOnly: values['build-only'], launchOnly: values['launch-only'], abi: values.abi, variant: values.variant, envFile: envFile })
         break
       case 'bundle':
+        if (values.widgets) {
+          const { bundleWidgets } = await import('./widgets')
+          await bundleWidgets({ root: root, xcode: values.xcode, release: values.release, output: values.output, envFile: envFile })
+          break
+        }
         const { bundleApp } = await import('./bundleApp')
         await bundleApp({
           root: root,
@@ -69,6 +82,7 @@ try {
           assetCatalog: values['asset-catalog'],
           androidAssetsDirectory: values['android-assets-dir'],
           staticFrameworkOutput: values['static-framework-output'],
+          sourceMapOutput: values['sourcemap-output'],
           platform: values.platform,
           xcode: values.xcode,
           envFile: envFile,
