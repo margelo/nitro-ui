@@ -57,19 +57,6 @@ val apiUrl = BuildConfig.NITRO_PUBLIC_API_URL
 
 Gradle reads the `.env` files on every build, so an edit takes effect in the next build, including builds started from Android Studio. Those builds use the `--env-file` of the last command that prepared the native projects: `prepare`, `ios`, `android` or `test`.
 
-## Types
-
-`nitro-ui prepare` and `nitro-ui start` write `nitro-env.d.ts` to the app root. It types each public key on `process.env`: a key is a `string` when every build sets it, and optional otherwise. The file lists key names, never values, and ignores `.local` files, so you can commit it.
-
-The starter's `tsconfig.json` includes `nitro-env.d.ts`. In an app created before, add it to `include`:
-
-```json
-{
-  "extends": "nitro-ui-cli/tsconfig.json",
-  "include": ["src", "nitro-env.d.ts"]
-}
-```
-
 ## iOS
 
 `nitro-ui prepare` adds each public key to `.nitro/NitroUI.xcconfig`, the build settings of the starter's Xcode targets. The Debug configuration gets `development` values and every other configuration `production` values, matching the bundle each one ships. `Info.plist` and other build settings can use them:
@@ -84,3 +71,16 @@ Xcode reads build settings before a build starts. When a build started from Xcod
 An xcconfig file cannot hold `$`, line breaks or spaces at either end of a value, so a key with such a value is left out of the build settings with a warning. JavaScript still gets it.
 
 Builds started from Xcode use the `--env-file` of the last command that prepared the native projects: `prepare`, `ios`, `android` or `test`.
+
+## Types
+
+`nitro-ui prepare` and `nitro-ui start` write `nitro-env.d.ts` to the app root. It types each public key on `process.env`: a key is a `string` when every build sets it, and optional otherwise. The file lists key names, never values, and ignores `.local` files, so you can commit it.
+
+The starter's `tsconfig.json` includes `nitro-env.d.ts`. In an app created before, add it to `include`:
+
+```json
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  "include": ["src", "nitro-env.d.ts"]
+}
+```
