@@ -2,8 +2,6 @@ import { expect } from 'nitro-ui-harness'
 import { OTANative, type NativeOTAState } from 'nitro-ota'
 
 const iterations = 128
-const probePayload = 'nitro-ota-performance-probe'
-const expectedDigest = '68468b9240156750877bd59fa0c199c0e62ab524b852ff010be24425347bde11'
 const missingSha = '0'.repeat(64)
 
 export async function prepareOTANativeBridge() {
@@ -12,7 +10,6 @@ export async function prepareOTANativeBridge() {
   expect(initial.installId.length).toBeGreaterThan(0)
 
   let lastState: NativeOTAState | undefined
-  let lastDigest = ''
   let lastExists = true
 
   return {
@@ -20,7 +17,6 @@ export async function prepareOTANativeBridge() {
       for (let index = 0; index < iterations; index += 1) {
         lastState = OTANative.getState()
         lastExists = OTANative.hasObject(missingSha)
-        lastDigest = OTANative.sha256Hex(probePayload)
       }
     },
     verify() {
@@ -30,7 +26,6 @@ export async function prepareOTANativeBridge() {
         expect(lastState.hbcVersion).toBeGreaterThan(0)
       }
       expect(lastExists).toBe(false)
-      expect(lastDigest).toBe(expectedDigest)
     },
   }
 }

@@ -74,14 +74,6 @@ namespace margelo::nitro::ota {
       static double collectGarbage() {
         return ::margelo::nitro::ota::HybridOTA::collectGarbage();
       }
-
-      static bool verifyEd25519(const std::string& publicKeyBase64, const std::string& message, const std::string& signatureBase64) {
-        return ::margelo::nitro::ota::HybridOTA::verifyEd25519(std::forward<decltype(publicKeyBase64)>(publicKeyBase64), std::forward<decltype(message)>(message), std::forward<decltype(signatureBase64)>(signatureBase64));
-      }
-
-      static std::string sha256Hex(const std::string& message) {
-        return ::margelo::nitro::ota::HybridOTA::sha256Hex(std::forward<decltype(message)>(message));
-      }
     };
   }
 
@@ -101,8 +93,6 @@ namespace margelo::nitro::ota {
       clazz.registerStaticHybridMethod("getLastSeenCatalogVersion", &HybridOTANativeSpecBindings::getLastSeenCatalogVersion);
       clazz.registerStaticHybridMethod("updateLastSeenCatalogVersion", &HybridOTANativeSpecBindings::updateLastSeenCatalogVersion);
       clazz.registerStaticHybridMethod("collectGarbage", &HybridOTANativeSpecBindings::collectGarbage);
-      clazz.registerStaticHybridMethod("verifyEd25519", &HybridOTANativeSpecBindings::verifyEd25519);
-      clazz.registerStaticHybridMethod("sha256Hex", &HybridOTANativeSpecBindings::sha256Hex);
     });
     return hybridClass;
   }

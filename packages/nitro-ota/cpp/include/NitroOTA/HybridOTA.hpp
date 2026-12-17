@@ -31,11 +31,6 @@ public:
   static double getLastSeenCatalogVersion(const std::string& scopeKey);
   static void updateLastSeenCatalogVersion(const std::string& scopeKey, double version);
   static double collectGarbage();
-  static bool verifyEd25519(
-      const std::string& publicKeyBase64,
-      const std::string& message,
-      const std::string& signatureBase64);
-  static std::string sha256Hex(const std::string& message);
 };
 
 } // namespace margelo::nitro::ota

@@ -10,7 +10,6 @@ let generated = "nitrogen/generated"
 let publicHeaders = "\(generated)/apple/c++/include"
 let cxxSources = [
   "cpp/HybridOTA.cpp",
-  "cpp/OTAEd25519.cpp",
   "cpp/OTAHbcValidator.cpp",
   "cpp/OTAPatcher.cpp",
   "cpp/OTASha256.cpp",

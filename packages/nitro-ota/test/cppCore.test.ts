@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { generateKeyPairSync, sign } from 'node:crypto'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -10,7 +9,7 @@ import { compilerFlags, createBsdiffPatch, sha256Hex } from 'nitro-ui-bundler/re
 
 const cppDir = resolve(import.meta.dir, '../cpp')
 
-test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C++ patch + Ed25519 interop', async () => {
+test('C++ OTA core passes NIST SHA-256, rollback/GC, and TS->C++ patch interop', async () => {
   const workDir = await mkdtemp(join(tmpdir(), 'nitro-ota-cxx-test-'))
   try {
     const binaryPath = join(workDir, 'ota_core_tests')
@@ -25,7 +24,6 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
       '-Werror',
       `-I${join(cppDir, 'include')}`,
       join(cppDir, 'OTASha256.cpp'),
-      join(cppDir, 'OTAEd25519.cpp'),
       join(cppDir, 'OTAHbcValidator.cpp'),
       join(cppDir, 'OTAPatcher.cpp'),
       join(cppDir, 'OTAStore.cpp'),
@@ -43,14 +41,6 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
     if (compileStatus !== 0) {
       throw new Error(`clang++ failed (${compileStatus}):\n${compileOut}\n${compileErr}`)
     }
-
-    // Generate a real Ed25519 keypair and signature via node:crypto.
-    const { publicKey, privateKey } = generateKeyPairSync('ed25519')
-    const spkiDer = publicKey.export({ format: 'der', type: 'spki' })
-    // Raw 32-byte Ed25519 public key is the last 32 bytes of the 44-byte SPKI DER.
-    const rawPubKeyBase64 = Buffer.from(spkiDer).subarray(spkiDer.length - 32).toString('base64')
-    const message = '{"catalogVersion":42,"channel":"production"}'
-    const signatureBase64 = sign(null, Buffer.from(message, 'utf8'), privateKey).toString('base64')
 
     // Compile two real Hermes .hbc files with hermesc -base-bytecode and generate a NOTAPAT1 (zlib) patch.
     const { hermescPath } = await import('nitro-hermes')
@@ -76,9 +66,6 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
     const run = spawn([
       binaryPath,
       workDir,
-      rawPubKeyBase64,
-      message,
-      signatureBase64,
       baseHbc,
       patchPath,
       sha256Hex(nextBytes),
@@ -92,7 +79,6 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
     if (exitCode !== 0) {
       throw new Error(`OTACoreTests failed (${exitCode}):\n${stdout}\n${stderr}`)
     }
-    expect(stdout).toContain('[PASS] Cross-language Node/Bun Ed25519 -> C++ verification')
     expect(stdout).toContain('[PASS] Cross-language TS NOTAPAT1 patch -> C++ streaming patcher + HBC validation')
     expect(stdout).toContain('[PASS] Cross-language TS gzip -> C++ streaming decompressor')
   } finally {

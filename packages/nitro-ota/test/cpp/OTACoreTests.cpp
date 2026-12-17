@@ -1,4 +1,3 @@
-#include <NitroOTA/OTAEd25519.hpp>
 #include <NitroOTA/OTAHbcValidator.hpp>
 #include <NitroOTA/OTAPatcher.hpp>
 #include <NitroOTA/OTASha256.hpp>
@@ -39,57 +38,6 @@ static void testSha256NistVectors() {
   assert(Sha256::hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq") ==
          "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
   std::cout << "[PASS] SHA-256 NIST vectors\n";
-}
-
-static void testEd25519Rfc8032Vectors() {
-  // RFC 8032 Section 7.1 Test 1 (empty message)
-  const std::uint8_t pub1[32] = {
-      0xd7, 0x5a, 0x98, 0x01, 0x82, 0xb1, 0x0a, 0xb7, 0xd5, 0x4b, 0xfe, 0xd3, 0xc9, 0x64, 0x07, 0x3a,
-      0x0e, 0xe1, 0x72, 0xf3, 0xda, 0xa6, 0x23, 0x25, 0xaf, 0x02, 0x1a, 0x68, 0xf7, 0x07, 0x51, 0x1a,
-  };
-  const std::uint8_t sig1[64] = {
-      0xe5, 0x56, 0x43, 0x00, 0xc3, 0x60, 0xac, 0x72, 0x90, 0x86, 0xe2, 0xcc, 0x80, 0x6e, 0x82, 0x8a,
-      0x84, 0x87, 0x7f, 0x1e, 0xb8, 0xe5, 0xd9, 0x74, 0xd8, 0x73, 0xe0, 0x65, 0x22, 0x49, 0x01, 0x55,
-      0x5f, 0xb8, 0x82, 0x15, 0x90, 0xa3, 0x3b, 0xac, 0xc6, 0x1e, 0x39, 0x70, 0x1c, 0xf9, 0xb4, 0x6b,
-      0xd2, 0x5b, 0xf5, 0xf0, 0x59, 0x5b, 0xbe, 0x24, 0x65, 0x51, 0x41, 0x43, 0x8e, 0x7a, 0x10, 0x0b,
-  };
-  assert(verifyEd25519Raw(pub1, nullptr, 0, sig1));
-  std::uint8_t tampered[64];
-  std::memcpy(tampered, sig1, 64);
-  tampered[0] ^= 0x01;
-  assert(!verifyEd25519Raw(pub1, nullptr, 0, tampered));
-
-  // RFC 8032 Section 7.1 Test 2 (1-byte message 0x72)
-  const std::uint8_t pub2[32] = {
-      0x3d, 0x40, 0x17, 0xc3, 0xe8, 0x43, 0x89, 0x5a, 0x92, 0xb7, 0x0a, 0xa7, 0x4d, 0x1b, 0x7e, 0xbc,
-      0x9c, 0x98, 0x2c, 0xcf, 0x2e, 0xc4, 0x96, 0x8c, 0xc0, 0xcd, 0x55, 0xf1, 0x2a, 0xf4, 0x66, 0x0c,
-  };
-  const std::uint8_t msg2[1] = {0x72};
-  const std::uint8_t sig2[64] = {
-      0x92, 0xa0, 0x09, 0xa9, 0xf0, 0xd4, 0xca, 0xb8, 0x72, 0x0e, 0x82, 0x0b, 0x5f, 0x64, 0x25, 0x40,
-      0xa2, 0xb2, 0x7b, 0x54, 0x16, 0x50, 0x3f, 0x8f, 0xb3, 0x76, 0x22, 0x23, 0xeb, 0xdb, 0x69, 0xda,
-      0x08, 0x5a, 0xc1, 0xe4, 0x3e, 0x15, 0x99, 0x6e, 0x45, 0x8f, 0x36, 0x13, 0xd0, 0xf1, 0x1d, 0x8c,
-      0x38, 0x7b, 0x2e, 0xae, 0xb4, 0x30, 0x2a, 0xee, 0xb0, 0x0d, 0x29, 0x16, 0x12, 0xbb, 0x0c, 0x00,
-  };
-  assert(verifyEd25519Raw(pub2, msg2, 1, sig2));
-  const std::uint8_t wrongMsg[1] = {0x73};
-  assert(!verifyEd25519Raw(pub2, wrongMsg, 1, sig2));
-
-  // Small-order public key (identity point y=1, x=0) with R=identity, S=0 must be rejected.
-  std::uint8_t identityPub[32] = {0};
-  identityPub[0] = 1;
-  std::uint8_t zeroSig[64] = {0};
-  zeroSig[0] = 1;
-  assert(!verifyEd25519Raw(identityPub, msg2, 1, zeroSig));
-
-  // Strict RFC 4648 base64 checks.
-  std::vector<std::uint8_t> decoded;
-  assert(!decodeBase64("AAAA====", decoded)); // excess padding
-  assert(!decodeBase64("A", decoded));        // lone trailing char
-  assert(!decodeBase64("AB-/", decoded));     // mixed standard and URL-safe
-  assert(!decodeBase64("AB==", decoded));     // non-zero trailing bits
-  assert(decodeBase64("AA==", decoded) && decoded.size() == 1 && decoded[0] == 0);
-  std::cout << "[PASS] Ed25519 RFC 8032 vectors + strictness checks\n";
 }
 
 // A directory at the rename destination makes the atomic write fail even when CI runs as root.
@@ -334,31 +282,26 @@ int main(int argc, char** argv) {
   assert(argc >= 2);
   const std::string tempDir = argv[1];
   testSha256NistVectors();
-  testEd25519Rfc8032Vectors();
   testStateWriteFailures(tempDir);
   testStoreLifecycleRollbackAndGc(tempDir);
 
-  if (argc >= 9) {
-    assert(verifyEd25519Base64(argv[2], argv[3], argv[4]));
-    assert(!verifyEd25519Base64(argv[2], std::string(argv[3]) + "!", argv[4]));
-    std::cout << "[PASS] Cross-language Node/Bun Ed25519 -> C++ verification\n";
-
-    FileRandomAccessReader baseReader(argv[5]);
+  if (argc >= 6) {
+    FileRandomAccessReader baseReader(argv[2]);
     assert(baseReader.isOpen());
     std::string baseSha;
     assert(computeReaderSha256(baseReader, baseSha));
 
     const std::string patchedOut = tempDir + "/patched.hbc";
-    const auto patchRes = applyNotapat1Patch(baseReader, baseSha, argv[6], patchedOut, argv[7]);
+    const auto patchRes = applyNotapat1Patch(baseReader, baseSha, argv[3], patchedOut, argv[4]);
     assert(patchRes.ok);
-    assert(patchRes.sha256 == argv[7]);
+    assert(patchRes.sha256 == argv[4]);
     assert(validateHbcFile(patchedOut, 100).valid);
     std::cout << "[PASS] Cross-language TS NOTAPAT1 patch -> C++ streaming patcher + HBC validation\n";
 
     const std::string ungzipOut = tempDir + "/ungzipped.hbc";
-    const auto gzRes = decompressGzipFile(argv[8], ungzipOut);
+    const auto gzRes = decompressGzipFile(argv[5], ungzipOut);
     assert(gzRes.ok);
-    assert(gzRes.sha256 == argv[7]);
+    assert(gzRes.sha256 == argv[4]);
     assert(validateHbcFile(ungzipOut, 100).valid);
     std::cout << "[PASS] Cross-language TS gzip -> C++ streaming decompressor\n";
   }

@@ -108,10 +108,4 @@ export declare class OTANative extends HybridObject {
 
   /** Sweeps unreferenced CAS objects and manifests, returning the number of deleted files. */
   static collectGarbage(): number
-
-  /** Verifies an RFC 8032 Ed25519 signature using Base64-encoded public key and signature. */
-  static verifyEd25519(publicKeyBase64: string, message: string, signatureBase64: string): boolean
-
-  /** Computes the lowercase SHA-256 hex digest of a UTF-8 string. */
-  static sha256Hex(message: string): string
 }

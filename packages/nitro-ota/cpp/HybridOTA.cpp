@@ -1,7 +1,5 @@
 #include <NitroOTA/HybridOTA.hpp>
-#include <NitroOTA/OTAEd25519.hpp>
 #include <NitroOTA/OTAPlatform.hpp>
-#include <NitroOTA/OTASha256.hpp>
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
@@ -249,17 +247,6 @@ void HybridOTA::updateLastSeenCatalogVersion(const std::string& scopeKey, double
 
 double HybridOTA::collectGarbage() {
   return static_cast<double>(sharedOTAStore().collectGarbage());
-}
-
-bool HybridOTA::verifyEd25519(
-    const std::string& publicKeyBase64,
-    const std::string& message,
-    const std::string& signatureBase64) {
-  return verifyEd25519Base64(publicKeyBase64, message, signatureBase64);
-}
-
-std::string HybridOTA::sha256Hex(const std::string& message) {
-  return Sha256::hex(message);
 }
 
 } // namespace margelo::nitro::ota
