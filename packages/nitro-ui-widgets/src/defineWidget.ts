@@ -72,7 +72,7 @@ export function defineWidget<T>(definition: WidgetDefinition<T>): Widget {
       const entries = timeline.entries.map((entry) => {
         let url: string | undefined
         if (entry.url !== undefined) {
-          url = absoluteURL(entry.url, `The ${definition.kind} timeline`)
+          url = absoluteURL(entry.url, `The ${definition.kind} timeline`, 'entry URL')
         }
         return {
           date: entry.date.getTime(),
