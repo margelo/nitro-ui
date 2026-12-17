@@ -183,8 +183,11 @@ private func timelineEntries(kind: String, context: WidgetContext) async -> Time
       throw WidgetRenderError(description: "The \(kind) timeline has no entries.")
     }
     let entries = timeline.entries.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date)) }
-    // Later placeholder requests from other threads can then be answered without waiting.
-    _ = renderPlaceholder(kind: kind, context: context)
+    // Later placeholder requests from other threads can then be answered without waiting. This runs after
+    // WidgetKit has the timeline, so a reload doesn't wait for the extra render.
+    Task { @MainActor in
+      _ = renderPlaceholder(kind: kind, context: context)
+    }
     return Timeline(entries: entries, policy: TimelineReloadPolicy(timeline))
   } catch {
     // Ask again later rather than leaving a stale widget on screen.
