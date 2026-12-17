@@ -1,0 +1,8 @@
+{
+  "name": "nitro-ui-core",
+  "private": true,
+  "exports": {
+    "./esm": "./esm.ts",
+    "./cjs": "./cjs.cjs"
+  }
+}

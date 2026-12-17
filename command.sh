@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/otaDefaultExport.probe.test.ts > "$EVIDENCE_DIR/probe.log" 2>&1; status=$?; grep -E '(->|pass|fail|error|Expected|Received|✓|✗)' "$EVIDENCE_DIR/probe.log" | head -60; echo exit=$status
