@@ -1,10 +1,10 @@
 # Android Release OTA peak memory
 
-Use a disposable checkout, the example app's Android build environment and a low-memory Android phone. Set `SERIAL` to the phone's ADB serial. The runner needs reverse port 9875 and clears the data of `com.margelo.nitroui.example.candidate` before and after each measurement.
+Use a disposable checkout, the example app's Android build environment and a low-memory Android phone. Set `SERIAL` to the phone's ADB serial. The runner needs reverse port 9875 and clears the data of `com.margelo.nitroui.example.otamemory` before and after each measurement.
 
 ```sh
 git submodule update --init --recursive
-python3 scripts/performance/prepare.py . candidate --workload scripts/performance/ota-memory/workloads.tsx
+python3 scripts/performance/prepare.py . otamemory --workload scripts/performance/ota-memory/workloads.tsx
 bun install
 (cd apps/example && bun run android --release --build-only --abi arm64-v8a)
 apk=$(jq -er '.elements[0].outputFile' apps/example/.nitro/android/apks/release.json)
