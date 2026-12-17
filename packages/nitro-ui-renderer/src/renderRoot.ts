@@ -7,7 +7,7 @@ import { RootProviders } from "./RootProviders";
 
 /**
  * Renders a React element into a native view controller.
- * Pass the scene from Application.registerRoot to make it available through useWindowScene.
+ * @param scene The scene from Application.registerRoot, available to descendants via useWindowScene.
  * @returns A function that unmounts the element. Pass it to `Window.addOnClosedListener`.
  */
 export function renderRoot(

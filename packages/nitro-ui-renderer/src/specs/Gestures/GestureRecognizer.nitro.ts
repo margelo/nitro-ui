@@ -6,6 +6,13 @@ export * from "#nitro/GestureRecognizer";
 /** Called synchronously before recognition. Return false to fail this attempt. */
 export type GestureShouldBegin<T extends GestureRecognizer> = (recognizer: T, view: View) => boolean;
 
+/**
+ * Called synchronously with another gesture that touches the same view hierarchy, such as an ancestor's gesture or
+ * a scroll view's `panGestureRecognizer`. Matches the `UIGestureRecognizerDelegate` method of the
+ * same name. Compare `other` with `===`.
+ */
+export type GestureRelation<T extends GestureRecognizer> = (recognizer: T, other: GestureRecognizer) => boolean;
+
 // https://developer.apple.com/documentation/uikit/uigesturerecognizer/state-swift.property
 export enum GestureRecognizerState {
     Possible,

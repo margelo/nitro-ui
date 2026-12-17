@@ -6,6 +6,8 @@ public import UIKit
 
 public final class HybridWindowScene: HybridWindowSceneSpec {
   public let scene: UIWindowScene
+  public let initialURLs: [String]
+  private var urlListeners: [UUID: any Callback<String, Void>] = [:]
   public private(set) var activationState: SceneActivationState
   private var activationListeners: [UUID: any Callback<SceneActivationState, Void>] = [:]
 
@@ -13,8 +15,9 @@ public final class HybridWindowScene: HybridWindowSceneSpec {
     return scene.windows.map { HybridWindow(window: $0) }
   }
 
-  public init(scene: UIWindowScene) {
+  public init(scene: UIWindowScene, initialURLs: [String]) {
     self.scene = scene
+    self.initialURLs = initialURLs
     // A runtime reload can mount a new root in an already active scene.
     switch scene.activationState {
     case .unattached: activationState = .unattached
@@ -25,6 +28,26 @@ public final class HybridWindowScene: HybridWindowSceneSpec {
     }
     // The generated base initializer is empty. Wrapping this UIKit object cannot fail.
     try! super.init()
+  }
+
+  public func addOnOpenURLListener(listener: any Callback<String, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    urlListeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.urlListeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
+  public func receiveURL(_ url: String) {
+    let current = urlListeners.values
+    for listener in current {
+      do {
+        try listener.callSync(url)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
   }
 
   public func addOnActivationStateChangedListener(
@@ -53,6 +76,7 @@ public final class HybridWindowScene: HybridWindowSceneSpec {
   }
 
   public func dispose() {
+    urlListeners.removeAll()
     activationListeners.removeAll()
   }
 }

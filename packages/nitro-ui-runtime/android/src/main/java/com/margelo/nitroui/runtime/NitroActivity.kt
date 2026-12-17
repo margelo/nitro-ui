@@ -1,6 +1,7 @@
 package com.margelo.nitroui.runtime
 
 import android.content.ComponentCallbacks2
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -13,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import com.margelo.nitro.renderer.AndroidHost
-import com.margelo.nitro.renderer.HybridApplication
 import com.margelo.nitro.renderer.OTAAssetRegistry
 
 /** Hosts a JS application whose runtime survives Activity recreation. */
@@ -37,6 +37,10 @@ open class NitroActivity : AppCompatActivity() {
     // Library loads are serialized, so this starts after the initializers have loaded theirs.
     RuntimeLibrary.preload()
     session = ViewModelProvider(this)[NitroSession::class.java]
+    val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+    if (savedInstanceState == null && lastNonConfigurationInstance == null && !fromHistory) {
+      session.receiveIntent(intent)
+    }
     // With no bundle on the way, a Debug build shows the dev launcher or an error, and the splash screen would cover it.
     splashScreen.setKeepOnScreenCondition {
       val window = session.window
@@ -85,10 +89,9 @@ open class NitroActivity : AppCompatActivity() {
         } else {
           runtime.evaluateAsset(applicationContext.assets, bundleAsset, descriptor.sourceURL)
         }
-        HybridApplication.createWindow()
+        session.createWindow()
       }
     session.activeBundle = bundle
-    session.window = window
     window.makeKeyAndVisible()
     notifyForegroundLaunchIfNeeded()
   }
@@ -118,6 +121,11 @@ open class NitroActivity : AppCompatActivity() {
     }
     // Starting closes the old runtime, after a Debug app has started downloading its next scripts.
     start()
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    session.receiveIntent(intent)
   }
 
   override fun onDestroy() {

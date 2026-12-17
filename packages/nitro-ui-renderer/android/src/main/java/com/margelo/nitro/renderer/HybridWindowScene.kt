@@ -7,11 +7,13 @@ import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.core.callOnUI
 
-class HybridWindowScene : HybridWindowSceneSpec(), ActivityAttachment, AutoCloseable {
+class HybridWindowScene(override val initialURLs: Array<String> = emptyArray()) :
+  HybridWindowSceneSpec(), ActivityAttachment, AutoCloseable {
   val registeredWindows = mutableListOf<HybridWindowSpec>()
   override val windows
     get() = registeredWindows.toTypedArray()
 
+  private val urlListeners = mutableMapOf<Int, Callback<(String) -> Unit>>()
   private val activationListeners = mutableMapOf<Int, Callback<(SceneActivationState) -> Unit>>()
   private var nextListenerId = 0
   private var lifecycle: Lifecycle? = null
@@ -47,6 +49,21 @@ class HybridWindowScene : HybridWindowSceneSpec(), ActivityAttachment, AutoClose
     updateActivationState(SceneActivationState.UNATTACHED)
   }
 
+  override fun addOnOpenURLListener(listener: Callback<(String) -> Unit>): ListenerSubscription {
+    val id = nextListenerId++
+    urlListeners[id] = listener
+    val remove: Callback<() -> Unit> = Callback.native {
+      urlListeners.remove(id)
+      Unit
+    }
+    return ListenerSubscription(remove)
+  }
+
+  internal fun receiveURL(url: String) {
+    val current = urlListeners.values.toList()
+    for (listener in current) listener.callOnUI(url)
+  }
+
   override fun addOnActivationStateChangedListener(
     listener: Callback<(state: SceneActivationState) -> Unit>
   ): ListenerSubscription {
@@ -76,6 +93,7 @@ class HybridWindowScene : HybridWindowSceneSpec(), ActivityAttachment, AutoClose
     AndroidHost.unregister(this)
     lifecycle?.removeObserver(observer)
     lifecycle = null
+    urlListeners.clear()
     activationListeners.clear()
     super.dispose()
   }
