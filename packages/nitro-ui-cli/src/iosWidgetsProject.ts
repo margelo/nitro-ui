@@ -42,6 +42,22 @@ function resolveProjectFile(root: string, projectDirectory: string, file: string
   return resolve(projectDirectory, expanded)
 }
 
+/** The Info.plist files the project names. If `entry` must be in one that can't be resolved, this warns. */
+async function infoPlistPaths(root: string, config: AppConfig, entry: string | undefined): Promise<string[]> {
+  const project = await readFile(projectFile(root, config), 'utf8')
+  const projectDirectory = dirname(resolve(root, config.ios.project))
+  const paths: string[] = []
+  for (const file of buildSettingFiles(project, 'INFOPLIST_FILE')) {
+    const path = resolveProjectFile(root, projectDirectory, file)
+    if (path !== undefined) {
+      paths.push(path)
+    } else if (entry !== undefined) {
+      console.warn(`Could not resolve the Info.plist path ${file}. Add ${entry} by hand.`)
+    }
+  }
+  return paths
+}
+
 async function readOptionalFile(path: string): Promise<string | undefined> {
   try {
     return await readFile(path, 'utf8')
@@ -115,6 +131,51 @@ export function appGroupSettings(config: AppConfig): string[] {
   ]
 }
 
+const managedURLTypesBlock = `\t<key>CFBundleURLTypes</key>
+\t<array>
+\t\t<dict>
+\t\t\t<key>CFBundleURLSchemes</key>
+\t\t\t<array>
+\t\t\t\t<string>$(NITRO_URL_SCHEME)</string>
+\t\t\t</array>
+\t\t</dict>
+\t</array>
+`
+
+async function syncURLScheme(path: string, scheme: string | undefined): Promise<void> {
+  const plist = await readOptionalFile(path)
+  if (plist === undefined) return
+  // Extensions don't receive URLs.
+  if (plist.includes('<key>NSExtension</key>')) return
+  if (scheme === undefined) {
+    if (plist.includes(managedURLTypesBlock)) {
+      await writeFile(path, plist.replace(managedURLTypesBlock, ''))
+    }
+    return
+  }
+  if (plist.includes('<key>CFBundleURLTypes</key>')) {
+    if (plist.includes('<string>$(NITRO_URL_SCHEME)</string>') === false && plist.includes(`<string>${scheme}</string>`) === false) {
+      console.warn(`Warning: ${path} already defines CFBundleURLTypes without "${scheme}". Add "${scheme}" to CFBundleURLSchemes so iOS routes deep links to the app.`)
+    }
+    return
+  }
+  const end = plist.lastIndexOf('</dict>')
+  if (end === -1) throw new Error(`${path} has no top-level <dict>.`)
+  await writeFile(path, `${plist.slice(0, end)}${managedURLTypesBlock}${plist.slice(end)}`)
+}
+
+/** The URL scheme's build setting, for the xcconfig every target is based on. */
+export function urlSchemeSettings(config: AppConfig): string[] {
+  if (config.scheme === undefined) return []
+  return [`NITRO_URL_SCHEME = ${config.scheme}`]
+}
+
+/** Registers `scheme` from app.json as the iOS app's URL scheme. */
+export async function prepareURLScheme(root: string, config: AppConfig): Promise<void> {
+  const entry = config.scheme === undefined ? undefined : "$(NITRO_URL_SCHEME) to the app's CFBundleURLSchemes"
+  for (const path of await infoPlistPaths(root, config, entry)) await syncURLScheme(path, config.scheme)
+}
+
 /**
  * Sets up the App Group that the app and its widget extension share. Targets sign with generated entitlements,
  * except those that set CODE_SIGN_ENTITLEMENTS themselves, because a target's own setting overrides the xcconfig.
@@ -138,14 +199,8 @@ export async function prepareAppGroup(root: string, config: AppConfig): Promise<
       console.warn(`${file} does not list ${appGroup}. If its target shares widget data, add the group to com.apple.security.application-groups.`)
     }
   }
-  for (const file of buildSettingFiles(project, 'INFOPLIST_FILE')) {
-    const path = resolveProjectFile(root, projectDirectory, file)
-    if (path === undefined) {
-      console.warn(`Could not resolve the Info.plist path ${file}. Add ${appGroupKey} with the value $(NITRO_APP_GROUP) to it.`)
-    } else {
-      await addAppGroupKey(path)
-    }
-  }
+  const entry = `${appGroupKey} with the value $(NITRO_APP_GROUP)`
+  for (const path of await infoPlistPaths(root, config, entry)) await addAppGroupKey(path)
 }
 
 /**

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { appConfigSchema } from '../src/appConfig'
 import { initializeIOS } from '../src/initializeIOS'
-import { addWidgetExtension, prepareAppGroup } from '../src/iosWidgetsProject'
+import { addWidgetExtension, prepareAppGroup, prepareURLScheme } from '../src/iosWidgetsProject'
 
 const appGroup = 'group.com.example.app'
 const projectPath = 'ios/NitroUI.xcodeproj/project.pbxproj'
@@ -143,6 +143,19 @@ test('Info.plist paths can use the project directory', async () => {
   expect(await readFile(join(root, 'ios/NitroUI/Info.plist'), 'utf8')).toContain('<key>NitroUIAppGroup</key>')
   await edit(join(root, projectPath), (project) => project.replaceAll('$(SRCROOT)/NitroUI/', '$(CONFIGURATION)/'))
   expect(await prepare(root)).toEqual([expect.stringContaining('Could not resolve the Info.plist path')])
+})
+
+test('the URL scheme is added to the app, not its extensions, and removed again', async () => {
+  const { root } = await createApp()
+  await addWidgetExtension(root)
+  await edit(join(root, projectPath), (project) => project.replaceAll('INFOPLIST_FILE = "NitroUI/', 'INFOPLIST_FILE = "$(SRCROOT)/NitroUI/'))
+  const app = join(root, 'ios/NitroUI/Info.plist')
+  const before = await readFile(app, 'utf8')
+  await prepareURLScheme(root, appConfigSchema.parse({ name: 'App', scheme: 'myapp' }))
+  expect(await readFile(app, 'utf8')).toContain('<string>$(NITRO_URL_SCHEME)</string>')
+  expect(await readFile(join(root, 'ios/NitroUIWidgets/Info.plist'), 'utf8')).not.toContain('CFBundleURLTypes')
+  await prepareURLScheme(root, appConfigSchema.parse({ name: 'App' }))
+  expect(await readFile(app, 'utf8')).toBe(before)
 })
 
 test.each(['group.app', 'group.com.example.my-app'])('%s is a valid App Group', (group) => {

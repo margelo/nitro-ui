@@ -5,6 +5,7 @@ import type { SymbolSource } from 'nitro-ui-renderer/symbols'
 import {
   HStack,
   Image,
+  Link as SwiftUILink,
   Spacer as SwiftUISpacer,
   Text as SwiftUIText,
   VStack,
@@ -20,6 +21,7 @@ import {
   type SwiftUITextStyle,
   type TextChild,
 } from 'nitro-ui-swiftui'
+import { absoluteURL } from './urls'
 
 /** A view described for the current platform's widget system. */
 export type WidgetElement = SwiftUIElement
@@ -101,6 +103,16 @@ export interface IconProps extends LayoutProps {
   /** The point size. */
   size?: number
   color?: WidgetColor
+}
+
+export interface LinkProps extends LayoutProps {
+  /**
+   * The URL to open when the children are tapped: absolute, such as `myapp://events/42`, or a path
+   * such as `/events/42` when app.json sets `scheme`. Small widgets ignore links: give the timeline
+   * entry a `url` instead.
+   */
+  url: string
+  children?: WidgetChild
 }
 
 export interface SpacerProps {
@@ -235,6 +247,10 @@ export function Icon(props: IconProps): WidgetElement {
       foregroundStyle: props.color,
     })
   })
+}
+
+export function Link(props: LinkProps): WidgetElement {
+  return onIOS(() => SwiftUILink({ ...layout(props), destination: absoluteURL(props.url, 'A Link'), children: props.children }))
 }
 
 export function Spacer(props: SpacerProps): WidgetElement {

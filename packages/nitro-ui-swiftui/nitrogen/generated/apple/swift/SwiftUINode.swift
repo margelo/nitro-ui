@@ -9,7 +9,7 @@ internal import NitroModules
 
 /**
  * A Swift enum with associated values representing a Variant/Union type.
- * JS type: `struct | struct | struct | struct | struct`
+ * JS type: `struct | struct | struct | struct | struct | struct`
  */
 @frozen
 public enum SwiftUINode: Equatable, Hashable, Sendable {
@@ -18,6 +18,7 @@ public enum SwiftUINode: Equatable, Hashable, Sendable {
   case third(SwiftUIDateNode)
   case fourth(SwiftUIImageNode)
   case fifth(SwiftUISpacerNode)
+  case sixth(SwiftUIControlNode)
 }
 
 public extension SwiftUINode {
@@ -28,6 +29,7 @@ public extension SwiftUINode {
       case .third(let value): return value as? T
       case .fourth(let value): return value as? T
       case .fifth(let value): return value as? T
+      case .sixth(let value): return value as? T
     }
   }
   func isType<T>(_ type: T.Type = T.self) -> Bool {
@@ -51,6 +53,7 @@ public struct SwiftUINode_cxx: Equatable, Hashable, Sendable {
       case .third: return 2
       case .fourth: return 3
       case .fifth: return 4
+      case .sixth: return 5
     }
   }
 
@@ -106,6 +109,17 @@ public struct SwiftUINode_cxx: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getFifth() -> SwiftUISpacerNode {
     guard case .fifth(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
+
+  @_spi(NitroCxx)
+  public static func initializeSixth(_ payload: SwiftUIControlNode, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: SwiftUINode_cxx.self).initialize(to: Self(.sixth(payload)))
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getSixth() -> SwiftUIControlNode {
+    guard case .sixth(let payload) = value else { preconditionFailure("Invalid variant case") }
     return payload
   }
 }

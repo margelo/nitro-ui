@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
-import { TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { TapGestureRecognizer, Text, useColorScheme, useWindowScene, View } from 'nitro-ui-renderer'
 import { Widgets } from 'nitro-ui-widgets'
 
 const defaultFocus = 'Ship widgets'
@@ -13,7 +13,15 @@ export function App() {
   const colorScheme = useColorScheme()
   const [reloads, setReloads] = useState(0)
   const [focus, setFocus] = useState(0)
+  const scene = useWindowScene()
+  const [openedURL, setOpenedURL] = useState(() => scene.initialURLs[0])
   const focusIndex = useRef(0)
+
+  useLayoutEffect(() => {
+    const subscription = scene.addOnOpenURLListener(setOpenedURL)
+    return subscription.remove
+  }, [scene])
+
   const changeFocus = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
@@ -47,7 +55,7 @@ export function App() {
         Nitro Widgets
       </Text>
       <Text color={0x666666ff} layout={{ marginTop: 8 }}>
-        Add the Agenda widget from the home screen.
+        {openedURL === undefined ? 'Add the Agenda widget from the home screen.' : `Opened ${openedURL}`}
       </Text>
       <View style={{ cornerRadius: 22, background: 'rgba(120, 120, 128, 0.16)' }} layout={{ marginTop: 24, paddingVertical: 12, paddingHorizontal: 20 }} gestureRecognizers={reload}>
         <Text color={foreground}>Reload widgets</Text>

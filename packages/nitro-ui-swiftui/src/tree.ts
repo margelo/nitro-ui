@@ -1,9 +1,10 @@
 import { flattenChildren, type SwiftUIElement } from './components'
 import type { JSXElement } from './jsx-runtime'
-import { SwiftUITree, type SwiftUINode, type SwiftUIStackNode } from './specs/SwiftUITree.nitro'
+import { SwiftUITree, type SwiftUIControlNode, type SwiftUINode, type SwiftUIStackNode } from './specs/SwiftUITree.nitro'
 
-function isStackNode(node: SwiftUINode): node is SwiftUIStackNode {
-  return 'axis' in node
+/** Nodes that refer to their children by index. */
+function hasChildren(node: SwiftUINode): node is SwiftUIStackNode | SwiftUIControlNode {
+  return 'children' in node
 }
 
 function isElementArray(element: JSXElement): element is ReadonlyArray<SwiftUIElement> {
@@ -23,7 +24,7 @@ export function flattenTree(element: JSXElement): { nodes: SwiftUINode[]; root: 
   function append(current: SwiftUIElement): number {
     const children = current.children.map(append)
     let node: SwiftUINode
-    if (isStackNode(current.node)) {
+    if (hasChildren(current.node)) {
       node = { ...current.node, children: children }
     } else {
       node = current.node

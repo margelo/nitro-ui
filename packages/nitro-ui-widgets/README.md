@@ -112,10 +112,35 @@ export default defineWidget<{ title: string; start: Date }>({
 
 ## Opening the app at a URL
 
-Give an entry a `url` to open it when the widget is tapped while that entry shows. Without one, a tap opens the app. The URL must be absolute, with the app's scheme:
+Give an entry a `url` to open it when the widget is tapped while that entry shows. Without one, a tap opens the app. Medium and larger widgets can also wrap views in `Link`, so different parts open different URLs:
 
-```ts
-return { entries: [{ date: new Date(), data: event, url: `myapp://events/${event.id}` }], refresh: event.start }
+```tsx
+return { entries: [{ date: new Date(), data: event, url: `/events/${event.id}` }], refresh: event.start }
+
+<Link url={`/events/${event.id}`}>
+  <Text>{event.title}</Text>
+</Link>
+```
+
+Set `"scheme": "myapp"` in `app.json` and run `nitro-ui prepare` to register the scheme on iOS. The widget resolves `/events/42` to `myapp://events/42`. You can also pass an absolute URL directly.
+
+In the app, read the launch URL synchronously and listen for later taps on the same window scene. Each window receives its own links.
+
+```tsx
+import { useLayoutEffect, useState } from 'react'
+import { Text, useWindowScene } from 'nitro-ui-renderer'
+
+function App() {
+  const scene = useWindowScene()
+  const [url, setURL] = useState(() => scene.initialURLs[0])
+
+  useLayoutEffect(() => {
+    const subscription = scene.addOnOpenURLListener(setURL)
+    return subscription.remove
+  }, [scene])
+
+  return <Text>{url ?? 'Home'}</Text>
+}
 ```
 
 ## Views
@@ -129,6 +154,7 @@ return { entries: [{ date: new Date(), data: event, url: `myapp://events/${event
 | `DateText` | `date`, `format` relative, timer, time, date or offset, and the text props | `Text(date, style:)` | `Text` or `Chronometer` |
 | `Icon` | `image`, the same `{ sfSymbol }` or `{ materialSymbol }` source as `Image`; `size`, `color` | `Image(systemName:)` | A Material Symbol drawable |
 | `Spacer` | `size`, the smallest space it leaves | `Spacer` | `Spacer` |
+| `Link` | `url`; opens it when its children are tapped, in medium and larger widgets | `Link` | `actionStartActivity` |
 
 Every view except `Spacer` also takes `padding`, `width`, `height`, `fillWidth`, `fillHeight`, `background`, `cornerRadius` and `opacity`. `justify` matters when a stack fills more space than its content needs. Text `variant`s scale with the system text size; a fixed `size` doesn't.
 

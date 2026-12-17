@@ -5,6 +5,8 @@ import type { Widget } from './defineWidget'
 import { savedEntries, saveTimeline } from './savedTimeline'
 import { WidgetProvider } from './specs/WidgetProvider.nitro'
 
+export { configureURLScheme } from './urls'
+
 // Native code keeps each provider, and this keeps the JavaScript callbacks it calls.
 const providers: WidgetProvider[] = []
 
