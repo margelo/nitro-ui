@@ -35,10 +35,20 @@ class ViewState(
   internal var borderPixels = 0
     private set
   internal val clipsContent: Boolean get() = clipsToBounds
-  private val background = GradientDrawable()
+  private var background: GradientDrawable? = null
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
+
+  /**
+   * The frame an animation shows while it moves this view from its old layout frame to [layoutFrame], or null.
+   * Android lays a view out again when it requests a layout, for example when it gets its first background
+   * drawable. That pass keeps this frame, so the view does not jump to the end of the animation for a frame.
+   */
+  internal var animatedFrame: Frame? = null
+
+  /** The frame the view shows now: the animated frame during a frame animation, otherwise the layout frame. */
+  internal val shownFrame: Frame get() = animatedFrame ?: layoutFrame
 
   /**
    * Whether the renderer laid this view out before. Until then its layout request comes from being new.
@@ -52,7 +62,8 @@ class ViewState(
     AndroidHost.register(this)
     this.owner = owner
     view.tag = this
-    showBackground(background)
+    // A stock view such as an EditText comes with a themed background. A view shows only what its style sets.
+    if (view.background != null) showBackground(null)
   }
 
   /**
@@ -83,8 +94,17 @@ class ViewState(
     }
   }
 
+  /** Creates the solid background on first use, so a view that draws no color, border or corners carries none. */
+  private fun solidBackground(): GradientDrawable {
+    background?.let { return it }
+    val created = GradientDrawable()
+    background = created
+    if (gradientBackground == null) showBackground(created)
+    return created
+  }
+
   // A TextureView throws on any background drawable, so it shows no background color, gradient or border.
-  private fun showBackground(drawable: Drawable) {
+  private fun showBackground(drawable: Drawable?) {
     if (view !is TextureView) view.background = drawable
   }
 
@@ -231,11 +251,11 @@ class ViewState(
     }
     cornerPixels = radii
     val firstRadius = radii[0]
-    if (radii.all { it == firstRadius }) {
+    val solid = if (radii.any { it > 0f }) solidBackground() else background
+    if (solid != null) {
       // Android versions before 13 require a round-rect outline to clip rounded corners.
-      background.cornerRadius = firstRadius
-    } else {
-      background.cornerRadii = radii
+      if (radii.all { it == firstRadius }) solid.cornerRadius = firstRadius
+      else solid.cornerRadii = radii
     }
     gradientBackground?.setCorners(radii)
     view.invalidateOutline()
@@ -326,11 +346,14 @@ class ViewState(
     if (layoutFrame != frame) {
       HybridAnimator.record(this)
       layoutFrame = frame
+      // A new frame ends what an earlier animation showed. An animation capturing this change sets its start next.
+      animatedFrame = null
     }
-    val left = (frame.x * density).roundToInt()
-    val top = (frame.y * density).roundToInt()
-    val pixelWidth = (frame.width * density).roundToInt()
-    val pixelHeight = (frame.height * density).roundToInt()
+    val shown = shownFrame
+    val left = (shown.x * density).roundToInt()
+    val top = (shown.y * density).roundToInt()
+    val pixelWidth = (shown.width * density).roundToInt()
+    val pixelHeight = (shown.height * density).roundToInt()
     val width = pixelWidth.coerceAtLeast(0)
     val height = pixelHeight.coerceAtLeast(0)
     applyTextInsets()
@@ -465,15 +488,15 @@ class ViewState(
   }
 
   private fun updateSolidColor(color: Int?) {
-    if (color == null) background.setColor(null)
-    else background.setColor(color)
+    if (color == null) background?.setColor(null)
+    else solidBackground().setColor(color)
   }
 
   internal fun applyAnimatedBorder(color: Int, width: Double) {
     val pixels = (width * density).roundToInt()
     borderPixels = pixels.coerceAtLeast(0)
-    val border = gradientBackground?.border ?: background
-    border.setStroke(pixels, color)
+    val border = gradientBackground?.border ?: if (pixels > 0) solidBackground() else background
+    border?.setStroke(pixels, color)
   }
 
   internal fun applyAnimatedRadius(radius: Double) {

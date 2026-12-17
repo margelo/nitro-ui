@@ -41,6 +41,8 @@ internal data class AnimationSnapshot(
       val width = pixelWidth.coerceAtLeast(0)
       val height = pixelHeight.coerceAtLeast(0)
       view.layout(left, top, left + width, top + height)
+      // A layout pass during the animation, such as one a first background requests, keeps this frame.
+      state.animatedFrame = if (fraction == 1f) null else Frame(x, y, currentWidth, currentHeight)
     }
     if (backgroundColor != end.backgroundColor) {
       val background = when {
