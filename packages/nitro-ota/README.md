@@ -1,34 +1,20 @@
 # nitro-ota
 
-Native over-the-air (OTA) update engine and TypeScript SDK for NitroUI on iOS and Android.
+Ship Hermes bytecode, images and fonts to compatible NitroUI Release builds on iOS and Android. The Callstack driver checks signed catalogs. The native store verifies downloaded bytes, applies patches and tracks launch attempts until the app confirms startup.
 
-## Features
-
-- **Shared C++20 native core**: RFC 8032 Ed25519 signature verification, SHA-256/512 hashing, Hermes `.hbc` header validation, streaming `NOTAPAT1` (`bsdiff-zlib`) binary patching, gzip decompression (OS `-lz` only), and mmap-safe write-once content-addressed storage.
-- **Automatic crash recovery**: Persisted boot attempt counter (prevents native crash loops), bounded 2-step boot and mount fallback (`staged -> active -> previousHealthy -> embedded`), uncaught error interception, 12-second unconfirmed launch watchdog, and emergency revocation.
-- **Pluggable `UpdateDriver` seam**: Ships with `CallstackOTADriver` (for the Callstack OTA platform and CLI, with signed CDN-first `catalog.json`, `If-None-Match` / `304`, key rotation, per-scope replay protection, deterministic rollouts, and downgrade protection). Drivers for EAS Update (`expo-updates`) and Hot Updater (`gronxb/hot-updater`) are coming soon on top of the same `OTAClient` and native C++ store.
-
-## Installation
+Install `nitro-ota` at the same version as your NitroUI packages. For Callstack, run these commands from the app directory.
 
 ```sh
 bun add nitro-ota
+npx @callstack/cli login
+npx @callstack/cli ota init
+bunx nitro-ui prepare
 ```
 
-Enable full-surface static framework compilation and OTA artifact archiving in `app.json`:
+Rebuild the native app with `ota.enabled` set to `true` in `app.json`. The app needs the public values in `callstack.json`. Keep your CLI credential out of the bundle.
 
-```json
-{
-  "ota": {
-    "enabled": true
-  }
-}
-```
+See the [OTA guide](https://github.com/margelo/nitro-ui/blob/main/docs/content/docs/ota-updates.mdx) for client setup, publishing and custom driver responsibilities.
 
-Rebuild the native iOS and Android projects so `nitro-ota` is linked and `fingerprint.json` is embedded in release builds. See the full guide in [`docs/content/docs/ota-updates.mdx`](../../docs/content/docs/ota-updates.mdx).
+## Local tests
 
-## Tests
-
-```sh
-bun --cwd packages/nitro-ota test
-bun --cwd packages/nitro-ota run typecheck
-```
+From this package, run `bun run typecheck` and `bun test`. The host tests need the pinned Hermes compilers, a C++20 compiler, pkg-config, OpenSSL 3 and zlib. Device builds use the OpenSSL library shipped with Quick Crypto.

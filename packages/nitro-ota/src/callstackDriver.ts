@@ -11,8 +11,9 @@ import type {
 } from './types'
 
 export interface CallstackOTADriverConfig {
-  appId: string
-  /** Base URL hosting `/{appId}/{platform}/{channel}/{fingerprint}/catalog.json`. */
+  /** The project the app belongs to on the update server. */
+  projectId: string
+  /** Base URL hosting `/{projectId}/{platform}/{channel}/{fingerprint}/catalog.json`. */
   catalogBaseUrl: string
   /** Map of `keyId -> base64(32-byte Ed25519 public key)` for signature verification and key rotation. */
   publicKeys: Record<string, string>
@@ -34,7 +35,7 @@ const signedCatalogEnvelopeSchema = z.object({
 })
 
 const patchCandidateSchema = z.object({
-  algorithm: z.enum(['bsdiff-zlib', 'bsdiff-zstd', 'hdiff', 'bsdiff']),
+  algorithm: z.literal('bsdiff-zlib'),
   fromSha256: z.string().min(1),
   toSha256: z.string().min(1),
   url: z.string().min(1),
@@ -57,7 +58,6 @@ const assetPlanSchema = z.object({
   sha256: z.string().min(1),
   size: z.number().int().nonnegative(),
   url: z.string().min(1),
-  embedded: z.boolean().default(false),
 })
 
 const catalogReleaseSchema = z.object({
@@ -71,7 +71,7 @@ const catalogReleaseSchema = z.object({
 })
 
 const catalogPayloadSchema = z.object({
-  appId: z.string().min(1),
+  projectId: z.string().min(1),
   platform: z.enum(['ios', 'android']),
   channel: z.string().min(1),
   fingerprint: z.string().min(1),
@@ -97,9 +97,7 @@ function validateReleaseUrls(release: CatalogRelease, allowInsecureHttp: boolean
     assertAllowedUrl(patch.url, allowInsecureHttp)
   }
   for (const asset of release.assets) {
-    if (!asset.embedded) {
-      assertAllowedUrl(asset.url, allowInsecureHttp)
-    }
+    assertAllowedUrl(asset.url, allowInsecureHttp)
   }
 }
 
@@ -129,7 +127,6 @@ function toAssetPlans(raw: CatalogRelease['assets']): OTAAssetPlan[] {
     sha256: asset.sha256,
     size: asset.size,
     url: asset.url,
-    embedded: asset.embedded,
   }))
 }
 
@@ -161,7 +158,7 @@ function extractOrigin(url: string): string | undefined {
 
 /**
  * CDN-first Callstack OTA protocol driver:
- * - Fetches a signed edge-cacheable `catalog.json` keyed by `(appId, platform, channel, fingerprint)`
+ * - Fetches a signed edge-cacheable `catalog.json` keyed by `(projectId, platform, channel, fingerprint)`
  * - Supports conditional requests (`If-None-Match` / `304 Not Modified`)
  * - Verifies mandatory Ed25519 signature, multi-key rotation, per-scope monotonic `catalogVersion`, and `expiresAt`
  * - Prevents downgrading newer embedded builds or devices already on a paused/reduced rollout
@@ -170,7 +167,7 @@ function extractOrigin(url: string): string | undefined {
 export class CallstackOTADriver implements UpdateDriver {
   readonly name = 'callstack-ota'
   private readonly config: CallstackOTADriverConfig
-  private readonly etagByUrl = new Map<string, string>()
+  private readonly catalogs = new Map<string, { etag: string; envelope: z.infer<typeof signedCatalogEnvelopeSchema> }>()
 
   constructor(config: CallstackOTADriverConfig) {
     this.config = config
@@ -194,7 +191,7 @@ export class CallstackOTADriver implements UpdateDriver {
     }
 
     const base = this.config.catalogBaseUrl.replace(/\/+$/, '')
-    const url = `${base}/${encodeURIComponent(this.config.appId)}/${platform}/${encodeURIComponent(channel)}/${encodeURIComponent(state.fingerprint)}/catalog.json`
+    const url = `${base}/${encodeURIComponent(this.config.projectId)}/${platform}/${encodeURIComponent(channel)}/${encodeURIComponent(state.fingerprint)}/catalog.json`
     assertAllowedUrl(url, allowInsecureHttp)
     const catalogOrigin = extractOrigin(url)
 
@@ -202,26 +199,33 @@ export class CallstackOTADriver implements UpdateDriver {
       Accept: 'application/json',
       ...(context.headers ?? {}),
     }
-    const cachedEtag = this.etagByUrl.get(url)
-    if (cachedEtag !== undefined) {
-      requestHeaders['If-None-Match'] = cachedEtag
+    const cached = this.catalogs.get(url)
+    if (cached !== undefined) {
+      requestHeaders['If-None-Match'] = cached.etag
     }
 
     const response = await fetchFn(url, {
       method: 'GET',
       headers: requestHeaders,
     })
-    if (response.status === 304 || response.status === 404 || response.status === 204) {
+    if (response.status === 404 || response.status === 204) {
+      this.catalogs.delete(url)
       return { kind: 'noop' }
-    }
-    if (!response.ok) {
-      throw new Error(`OTA catalog request failed with HTTP ${response.status}.`)
     }
     if (response.url.length > 0) {
       assertAllowedUrl(response.url, allowInsecureHttp)
     }
 
-    const envelope = signedCatalogEnvelopeSchema.parse(await response.json())
+    // A 304 validates the catalog bytes. Expiry, eligibility and device state can still change.
+    let envelope: z.infer<typeof signedCatalogEnvelopeSchema>
+    if (response.status === 304) {
+      if (cached === undefined) throw new Error('Received HTTP 304 without a cached OTA catalog.')
+      envelope = cached.envelope
+    } else {
+      if (!response.ok) throw new Error(`OTA catalog request failed with HTTP ${response.status}.`)
+      const body = await response.json()
+      envelope = signedCatalogEnvelopeSchema.parse(body)
+    }
     if (!Object.hasOwn(this.config.publicKeys, envelope.keyId)) {
       throw new Error(`Unknown OTA signing keyId ${JSON.stringify(envelope.keyId)}.`)
     }
@@ -234,17 +238,18 @@ export class CallstackOTADriver implements UpdateDriver {
       throw new Error('OTA catalog Ed25519 signature verification failed.')
     }
 
-    const payload = catalogPayloadSchema.parse(JSON.parse(envelope.payload))
+    const signedPayload = JSON.parse(envelope.payload)
+    const payload = catalogPayloadSchema.parse(signedPayload)
     for (const release of payload.releases) {
       validateReleaseUrls(release, allowInsecureHttp)
     }
     if (
-      payload.appId !== this.config.appId ||
+      payload.projectId !== this.config.projectId ||
       payload.platform !== platform ||
       payload.channel !== channel ||
       payload.fingerprint !== state.fingerprint
     ) {
-      throw new Error('Signed OTA catalog scope does not match this app, platform, channel, or fingerprint.')
+      throw new Error('Signed OTA catalog scope does not match this project, platform, channel, or fingerprint.')
     }
     if (payload.frameworkId !== state.frameworkId) {
       throw new Error('Signed OTA catalog frameworkId does not match the running native binary.')
@@ -266,8 +271,12 @@ export class CallstackOTADriver implements UpdateDriver {
     }
 
     const responseEtag = response.headers.get('etag')
-    if (responseEtag !== null && responseEtag.length > 0) {
-      this.etagByUrl.set(url, responseEtag)
+    if (response.status !== 304) {
+      if (responseEtag !== null && responseEtag.length > 0) {
+        this.catalogs.set(url, { etag: responseEtag, envelope: envelope })
+      } else {
+        this.catalogs.delete(url)
+      }
     }
 
     const verificationMeta = {

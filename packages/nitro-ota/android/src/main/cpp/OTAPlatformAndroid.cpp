@@ -1,6 +1,7 @@
 #include <NitroOTA/OTAPlatform.hpp>
 #include <android/asset_manager.h>
 #include <android/asset_manager_jni.h>
+#include <cstring>
 #include <fbjni/fbjni.h>
 #include <jni.h>
 #include <mutex>
@@ -16,6 +17,10 @@ OTABinaryIdentity gBinaryIdentity;
 facebook::jni::global_ref<jobject> gAssetManagerObj;
 AAssetManager* gAssetManager = nullptr;
 std::string gEmbeddedAssetName = "main.js";
+
+std::string toString(jstring value) {
+  return facebook::jni::wrap_alias(value)->toStdString();
+}
 
 class AndroidAssetReader final : public RandomAccessReader {
 public:
@@ -87,7 +92,7 @@ using namespace margelo::nitro::ota;
 
 extern "C" {
 
-JNIEXPORT void JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeInitialize(
+JNIEXPORT jboolean JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeInitialize(
     JNIEnv* env,
     jobject /*thiz*/,
     jstring storageRoot,
@@ -97,17 +102,11 @@ JNIEXPORT void JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeInitialize(
     jstring fingerprint,
     jstring frameworkId,
     jint hbcVersion,
+    jstring channel,
+    jobjectArray embeddedAssetNames,
     jobject assetManager,
     jstring embeddedAssetName) {
   try {
-    auto toString = [env](jstring str) -> std::string {
-      if (str == nullptr) return "";
-      const char* chars = env->GetStringUTFChars(str, nullptr);
-      std::string out(chars != nullptr ? chars : "");
-      if (chars != nullptr) env->ReleaseStringUTFChars(str, chars);
-      return out;
-    };
-
     const std::string root = toString(storageRoot);
     OTABinaryIdentity identity{
         toString(embeddedBuildId),
@@ -116,7 +115,16 @@ JNIEXPORT void JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeInitialize(
         toString(fingerprint),
         toString(frameworkId),
         static_cast<std::uint32_t>(hbcVersion),
+        toString(channel),
+        {},
     };
+    const jsize count = env->GetArrayLength(embeddedAssetNames);
+    identity.embeddedAssetNames.reserve(count);
+    for (jsize i = 0; i < count; ++i) {
+      const auto name = facebook::jni::adopt_local(static_cast<jstring>(env->GetObjectArrayElement(embeddedAssetNames, i)));
+      if (!name) return JNI_FALSE;
+      identity.embeddedAssetNames.push_back(name->toStdString());
+    }
     const std::string asset = toString(embeddedAssetName);
 
     {
@@ -130,8 +138,9 @@ JNIEXPORT void JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeInitialize(
       }
     }
     initializeOTAStore(root, identity);
+    return JNI_TRUE;
   } catch (...) {
-    // Never terminate app launch on OTA store initialization failure; fall back to embedded.
+    return JNI_FALSE;
   }
 }
 
@@ -150,14 +159,13 @@ JNIEXPORT jobjectArray JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeResolv
 }
 
 JNIEXPORT jboolean JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeNotifyForegroundLaunch(
-    JNIEnv* env,
+    JNIEnv*,
     jobject,
     jstring releaseId) {
   if (releaseId == nullptr) return JNI_FALSE;
   try {
-    const char* chars = env->GetStringUTFChars(releaseId, nullptr);
-    const bool rollback = sharedOTAStore().notifyForegroundLaunch(chars != nullptr ? chars : "");
-    if (chars != nullptr) env->ReleaseStringUTFChars(releaseId, chars);
+    const auto text = toString(releaseId);
+    const bool rollback = sharedOTAStore().notifyForegroundLaunch(text);
     return rollback ? JNI_TRUE : JNI_FALSE;
   } catch (...) {
     return JNI_FALSE;
@@ -169,14 +177,7 @@ JNIEXPORT jobjectArray JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeRecord
     jobject,
     jstring releaseId) {
   try {
-    std::string id;
-    if (releaseId != nullptr) {
-      const char* chars = env->GetStringUTFChars(releaseId, nullptr);
-      if (chars != nullptr) {
-        id = chars;
-        env->ReleaseStringUTFChars(releaseId, chars);
-      }
-    }
+    const auto id = toString(releaseId);
     const auto fallback = sharedOTAStore().recordLaunchFailure(id);
     if (!fallback.isOTA) return nullptr;
     jclass stringClass = env->FindClass("java/lang/String");
@@ -190,15 +191,13 @@ JNIEXPORT jobjectArray JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeRecord
 }
 
 JNIEXPORT jboolean JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeIsLaunchUnconfirmed(
-    JNIEnv* env,
+    JNIEnv*,
     jobject,
     jstring releaseId) {
   if (releaseId == nullptr) return JNI_FALSE;
   try {
-    const char* chars = env->GetStringUTFChars(releaseId, nullptr);
-    const std::string id(chars != nullptr ? chars : "");
-    if (chars != nullptr) env->ReleaseStringUTFChars(releaseId, chars);
-    return sharedOTAStore().isLaunchUnconfirmed(id) ? JNI_TRUE : JNI_FALSE;
+    const auto text = toString(releaseId);
+    return sharedOTAStore().isLaunchUnconfirmed(text) ? JNI_TRUE : JNI_FALSE;
   } catch (...) {
     return JNI_FALSE;
   }
@@ -211,9 +210,8 @@ JNIEXPORT jobjectArray JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeResolv
     jint displayScale) {
   if (name == nullptr) return nullptr;
   try {
-    const char* chars = env->GetStringUTFChars(name, nullptr);
-    const auto found = sharedOTAStore().resolveRunningImage(chars != nullptr ? chars : "", displayScale);
-    if (chars != nullptr) env->ReleaseStringUTFChars(name, chars);
+    const auto text = toString(name);
+    const auto found = sharedOTAStore().resolveRunningImage(text, displayScale);
     if (!found.has_value()) return nullptr;
     jclass stringClass = env->FindClass("java/lang/String");
     jobjectArray arr = env->NewObjectArray(2, stringClass, nullptr);
@@ -226,14 +224,13 @@ JNIEXPORT jobjectArray JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeResolv
 }
 
 JNIEXPORT jboolean JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeHasRunningImage(
-    JNIEnv* env,
+    JNIEnv*,
     jobject,
     jstring name) {
   if (name == nullptr) return JNI_FALSE;
   try {
-    const char* chars = env->GetStringUTFChars(name, nullptr);
-    const bool has = sharedOTAStore().hasRunningImage(chars != nullptr ? chars : "");
-    if (chars != nullptr) env->ReleaseStringUTFChars(name, chars);
+    const auto text = toString(name);
+    const bool has = sharedOTAStore().hasRunningImage(text);
     return has ? JNI_TRUE : JNI_FALSE;
   } catch (...) {
     return JNI_FALSE;
@@ -246,9 +243,8 @@ JNIEXPORT jstring JNICALL Java_com_margelo_nitro_ota_OTAModule_nativeResolveRunn
     jstring name) {
   if (name == nullptr) return nullptr;
   try {
-    const char* chars = env->GetStringUTFChars(name, nullptr);
-    const auto found = sharedOTAStore().resolveRunningFont(chars != nullptr ? chars : "");
-    if (chars != nullptr) env->ReleaseStringUTFChars(name, chars);
+    const auto text = toString(name);
+    const auto found = sharedOTAStore().resolveRunningFont(text);
     if (!found.has_value()) return nullptr;
     return env->NewStringUTF(found->c_str());
   } catch (...) {

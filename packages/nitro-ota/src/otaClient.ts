@@ -72,7 +72,7 @@ async function fetchArrayBuffer(
 
 export class OTAClient {
   private config: OTAClientConfig | undefined
-  private inFlightDownload: Promise<OTAInstallResult> | null = null
+  private pending: { plan: UpdatePlan; result: Promise<OTAInstallResult> } | undefined
 
   configure(config: OTAClientConfig): void {
     this.config = config
@@ -153,19 +153,19 @@ export class OTAClient {
     }
   }
 
-  async downloadAndStage(plan: UpdatePlan): Promise<OTAInstallResult> {
-    if (this.inFlightDownload !== null) {
-      return this.inFlightDownload
+  downloadAndStage(plan: UpdatePlan): Promise<OTAInstallResult> {
+    const previous = this.pending
+    if (previous?.plan === plan) return previous.result
+
+    // Serialize writes to the native store. A rollback must run even if the previous download failed.
+    const stage = () => this.downloadAndStageExclusive(plan)
+    const result = previous === undefined ? stage() : previous.result.then(stage, stage)
+    this.pending = { plan: plan, result: result }
+    const clear = () => {
+      if (this.pending?.result === result) this.pending = undefined
     }
-    const run = this.downloadAndStageExclusive(plan)
-    this.inFlightDownload = run
-    try {
-      return await run
-    } finally {
-      if (this.inFlightDownload === run) {
-        this.inFlightDownload = null
-      }
-    }
+    void result.then(clear, clear)
+    return result
   }
 
   private async downloadAndStageExclusive(plan: UpdatePlan): Promise<OTAInstallResult> {
@@ -261,10 +261,11 @@ export class OTAClient {
         }
       }
 
-      // 2. Stage only non-embedded assets missing from local CAS.
+      // Builds with the same fingerprint can ship different images and fonts.
+      const embeddedNames = new Set(state.embeddedAssetNames)
       const nativeAssets: NativeOTAReleaseAssetInput[] = []
       for (const asset of plan.assets) {
-        if (asset.embedded) {
+        if (embeddedNames.has(asset.name)) {
           this.emit({ type: 'asset_reused', name: asset.name, sha256: asset.sha256 })
           reusedAssets += 1
           continue

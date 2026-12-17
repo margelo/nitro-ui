@@ -5,7 +5,9 @@
 #include <NitroOTA/OTAStore.hpp>
 #include <cassert>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
+#include <stdexcept>
 #include <iostream>
 #include <vector>
 
@@ -90,6 +92,111 @@ static void testEd25519Rfc8032Vectors() {
   std::cout << "[PASS] Ed25519 RFC 8032 vectors + strictness checks\n";
 }
 
+// A directory at the rename destination makes the atomic write fail even when CI runs as root.
+class BlockStateWrites {
+public:
+  explicit BlockStateWrites(const std::string& root) : path(root + "/state.ota"), saved(path + ".saved") {
+    std::filesystem::rename(path, saved);
+    std::filesystem::create_directory(path);
+  }
+
+  ~BlockStateWrites() {
+    std::filesystem::remove(path);
+    std::filesystem::rename(saved, path);
+  }
+
+private:
+  std::string path;
+  std::string saved;
+};
+
+static void expectPersistenceError(auto action) {
+  try {
+    action();
+    assert(false && "State write failure was ignored");
+  } catch (const std::runtime_error& error) {
+    assert(std::string(error.what()).find("persist") != std::string::npos);
+  }
+}
+
+static void testStateWriteFailures(const std::string& tempDir) {
+  const std::string root = tempDir + "/write-failures";
+  const OTABinaryIdentity identity{"build", "base", "2026-01-01T00:00:00Z", "fp", "fw", 100, "", {}};
+  const auto hbc = makeFakeHbc(100, 1);
+  const auto sha = Sha256::hex(hbc.data(), hbc.size());
+  const OTAReleaseRecord release{"candidate", "fp", "fw", sha, {{"icon", "bitmap", 1, sha}}};
+  {
+    OTAStore store(root);
+    auto missingVersion = identity;
+    missingVersion.hbcVersion = 0;
+    try {
+      store.configureBinary(missingVersion);
+      assert(false && "Accepted a binary without a bytecode version");
+    } catch (const std::invalid_argument&) {
+      assert(!store.getBinaryIdentity().isValid());
+    }
+    store.configureBinary(identity);
+    const auto tmp = store.makeTempPath("hbc");
+    writeBytes(tmp, hbc);
+    std::string error;
+    assert(store.stageRawObject(tmp, sha, error));
+    {
+      BlockStateWrites blocked(root);
+      assert(!store.commitStagedRelease(release, error));
+      assert(store.getState().stagedReleaseId.empty());
+    }
+    assert(store.commitStagedRelease(release, error));
+  }
+
+  for (int attempt = 0; attempt < 4; ++attempt) {
+    OTAStore store(root);
+    store.configureBinary(identity);
+    BlockStateWrites blocked(root);
+    assert(!store.resolveBootRelease().isOTA);
+    assert(store.getRunningReleaseId().empty());
+    assert(!store.hasRunningImage("icon"));
+    const auto state = store.getState();
+    assert(state.launchAttempts == 0 && state.stagedReleaseId == release.releaseId);
+  }
+  {
+    OTAStore store(root);
+    store.configureBinary(identity);
+    assert(store.resolveBootRelease(false).isOTA);
+    BlockStateWrites blocked(root);
+    assert(store.notifyForegroundLaunch(release.releaseId));
+    assert(store.getRunningReleaseId().empty());
+  }
+  {
+    OTAStore store(root);
+    store.configureBinary(identity);
+    assert(store.resolveBootRelease().isOTA);
+    BlockStateWrites blocked(root);
+    assert(!store.confirmLaunchReady(release.releaseId));
+    assert(store.isLaunchUnconfirmed(release.releaseId));
+    expectPersistenceError([&] { store.applyRevocations({release.releaseId}); });
+    expectPersistenceError([&] { store.updateLastSeenCatalogVersion("scope", 42); });
+    expectPersistenceError([&] { store.rollbackToEmbedded(); });
+    const auto state = store.getState();
+    assert(state.failedReleaseIds.empty() && state.stagedReleaseId == release.releaseId);
+    assert(state.launchAttempts == 1 && state.activeReleaseId.empty());
+    assert(store.getLastSeenCatalogVersion("scope") == 0);
+  }
+  {
+    OTAStore store(root);
+    store.configureBinary(identity);
+    assert(store.resolveBootRelease().isOTA);
+    assert(store.getState().launchAttempts == 2);
+    assert(store.applyRevocations({release.releaseId}));
+    assert(!store.confirmLaunchReady(release.releaseId));
+    store.updateLastSeenCatalogVersion("scope", 42);
+  }
+  OTAStore reopened(root);
+  reopened.configureBinary(identity);
+  assert(!reopened.resolveBootRelease().isOTA);
+  assert(reopened.getLastSeenCatalogVersion("scope") == 42);
+  std::cout << "[PASS] OTAStore rejects incomplete binary identity and unpersisted state transitions\n";
+}
+
 static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   // 1. Fail closed when binary identity is empty.
   {
@@ -115,7 +222,7 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   }
 
   OTAStore store(tempDir + "/store");
-  OTABinaryIdentity bin{"build-1", "base-sha-0", "2026-01-01T00:00:00Z", "fp-ios-1", "fw-1", 100};
+  OTABinaryIdentity bin{"build-1", "base-sha-0", "2026-01-01T00:00:00Z", "fp-ios-1", "fw-1", 100, "", {}};
   store.configureBinary(bin);
 
   // Initially boots embedded.
@@ -214,7 +321,7 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
   // 7. Cross-fingerprint catalogVersion reset (prevents lockout after native update).
   store.updateLastSeenCatalogVersion("production:fp-ios-1", 40);
   assert(store.getLastSeenCatalogVersion("production:fp-ios-1") == 40);
-  OTABinaryIdentity binNewFp{"build-2", "base-sha-2", "2026-02-01T00:00:00Z", "fp-ios-2", "fw-2", 100};
+  OTABinaryIdentity binNewFp{"build-2", "base-sha-2", "2026-02-01T00:00:00Z", "fp-ios-2", "fw-2", 100, "", {}};
   store.configureBinary(binNewFp);
   assert(store.getLastSeenCatalogVersion("production:fp-ios-2") == 0);
   assert(store.getState().lastSeenCatalogVersion == 0);
@@ -228,6 +335,7 @@ int main(int argc, char** argv) {
   const std::string tempDir = argv[1];
   testSha256NistVectors();
   testEd25519Rfc8032Vectors();
+  testStateWriteFailures(tempDir);
   testStoreLifecycleRollbackAndGc(tempDir);
 
   if (argc >= 9) {

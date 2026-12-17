@@ -76,8 +76,23 @@ OTABinaryIdentity platformReadBinaryIdentity() {
     if ([dict[@"frameworkId"] isKindOfClass:[NSString class]]) {
       identity.frameworkId = [dict[@"frameworkId"] UTF8String];
     }
-    if ([dict[@"hbcVersion"] isKindOfClass:[NSNumber class]]) {
-      identity.hbcVersion = [dict[@"hbcVersion"] unsignedIntValue];
+    if ([dict[@"channel"] isKindOfClass:[NSString class]]) {
+      identity.channel = [dict[@"channel"] UTF8String];
+    }
+    NSNumber* version = dict[@"hbcVersion"];
+    if (![version isKindOfClass:[NSNumber class]] || CFGetTypeID((__bridge CFTypeRef)version) == CFBooleanGetTypeID()) {
+      return {};
+    }
+    const double hbcVersion = version.doubleValue;
+    if (hbcVersion <= 0 || hbcVersion > INT32_MAX || hbcVersion != version.intValue) return {};
+    identity.hbcVersion = version.unsignedIntValue;
+
+    NSArray* names = dict[@"embeddedAssetNames"];
+    if (![names isKindOfClass:[NSArray class]]) return {};
+    identity.embeddedAssetNames.reserve(names.count);
+    for (NSString* name in names) {
+      if (![name isKindOfClass:[NSString class]]) return {};
+      identity.embeddedAssetNames.emplace_back(name.UTF8String);
     }
   }
   return identity;
@@ -113,7 +128,7 @@ void NitroOTA_InstallReloadCallback(void (*callback)(void)) {
 bool NitroOTA_HasBinaryIdentity(void) {
   try {
     const auto identity = margelo::nitro::ota::platformReadBinaryIdentity();
-    return !identity.fingerprint.empty() && !identity.frameworkId.empty();
+    return identity.isValid();
   } catch (...) {
     return false;
   }

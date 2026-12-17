@@ -7,6 +7,8 @@ import android.util.DisplayMetrics
 import android.view.View
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.navigation.ShadowLayoutNode
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], shadows = [ShadowLayoutNode::class])
 class OTAAssetProviderTest {
   private val controller = Robolectric.buildActivity(FragmentActivity::class.java)
   private val activity = controller.get()
@@ -28,11 +30,13 @@ class OTAAssetProviderTest {
 
   @Before
   fun setUp() {
+    activity.setTheme(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
     controller.setup()
     val host = FragmentContainerView(activity)
     host.id = View.generateViewId()
     activity.setContentView(host)
     AndroidHost.attach(activity) {}
+    RuntimeResources.setActive(true)
     tempDirectory = File(activity.noBackupFilesDir, "ota-asset-test").apply {
       deleteRecursively()
       mkdirs()
@@ -48,6 +52,7 @@ class OTAAssetProviderTest {
     controller.stop()
     controller.destroy()
     AndroidHost.detach(activity, preserve = false)
+    RuntimeResources.close()
   }
 
   private fun writePng(name: String, width: Int, height: Int): File {
@@ -127,10 +132,30 @@ class OTAAssetProviderTest {
   }
 
   @Test
+  fun fontCacheIsResetWhenTheReleaseChanges() {
+    val font = File(tempDirectory, "test.ttf")
+    font.writeBytes(byteArrayOf(0, 1, 0, 0))
+    val fontName = "nitro_font_ota"
+    OTAAssetRegistry.provider =
+      object : OTAAssetProvider {
+        override fun resolveImage(name: String, displayScale: Int): OTABitmapAsset? = null
+        override fun resolveFont(name: String): File? = if (name == fontName) font else null
+      }
+    assertTrue(AssetFonts.hasFont(fontName))
+    val label = HybridLabel.constructor(null)
+    val loaded = AssetFonts.load(fontName, label)
+    assertTrue(loaded != null)
+    OTAAssetRegistry.provider = null
+    OTAAssetRegistry.clearCaches()
+    assertFalse(AssetFonts.hasFont(fontName))
+  }
+
+  @Test
   fun missingFontThrowsWhenAbsentFromResourcesAndOTA() {
+    val label = HybridLabel.constructor(null)
     var caught: Throwable? = null
     try {
-      AssetFonts.load("nitro_font_missing")
+      AssetFonts.load("nitro_font_missing", label)
     } catch (error: Throwable) {
       caught = error
     }

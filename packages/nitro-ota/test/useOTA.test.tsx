@@ -68,6 +68,8 @@ function makeStubBridge(): { bridge: OTANativeBridge; confirmCalls: () => number
   let confirmCount = 0
   const state: NativeOTAState = {
     embeddedBuildId: 'build-1',
+    embeddedAssetNames: ['nitro_image_embedded'],
+    embeddedChannel: '',
     embeddedBaseSha256: 'a'.repeat(64),
     embeddedBuiltAt: '2026-01-01T00:00:00.000Z',
     fingerprint: 'fp-ios-1',
