@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun test tests/widgetSources.test.ts 2>&1 | tee "$EVIDENCE_DIR/widgetSources-test.log" | tail -60
