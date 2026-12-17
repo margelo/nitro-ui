@@ -1,0 +1,1 @@
+chmod +x apps/example/android/gradlew cc-fixture/run.sh && apps/example/android/gradlew --version > /tmp/gradle-version.log 2>&1; tail -n 12 /tmp/gradle-version.log
