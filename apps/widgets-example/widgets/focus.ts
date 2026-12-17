@@ -10,10 +10,11 @@ export function storedFocus(): string | null {
   return null
 }
 
-/** Stores the focus after the current one, which also reloads the Agenda widget. */
+/** Stores the focus after the current one, which also reloads the Agenda widget and the Next focus control. */
 export function nextFocus(): string {
   const current = storedFocus()
   const next = focuses[(focuses.indexOf(current ?? '') + 1) % focuses.length] ?? 'Ship widgets'
   Widgets.setData('agenda', { focus: next })
+  Widgets.reloadControls('next-focus')
   return next
 }

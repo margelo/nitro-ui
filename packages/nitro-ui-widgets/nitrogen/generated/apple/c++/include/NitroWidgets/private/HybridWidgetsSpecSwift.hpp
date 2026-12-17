@@ -60,6 +60,8 @@ namespace margelo::nitro::widgets {
     // Static methods
     static void reloadTimelines(const swift::String& kind);
     static void reloadAllTimelines();
+    static void reloadControls(const swift::String& kind);
+    static void reloadAllControls();
     static void saveTimeline(const swift::String& kind, ::NitroWidgets::WidgetFamily family, const swift::String& json);
     static swift::Optional<swift::String> getSavedTimeline(const swift::String& kind, ::NitroWidgets::WidgetFamily family);
     static swift::Optional<swift::String> getAppGroup();

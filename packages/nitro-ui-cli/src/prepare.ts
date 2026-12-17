@@ -12,7 +12,7 @@ import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { prepareAndroidWidgets } from './androidWidgets'
 import { upgradeStatus } from './upgrade'
-import { findActivityFiles, findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
+import { findActivityFiles, findControlFiles, findWidgetFiles, findWidgetNativeDependencies, readControlDeclarations, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
 import { writeXcodeSettings } from './xcodeSettings'
 
 /** Prepares the native projects. `envFile` is the file `--env-file` selected, or undefined for the app root's `.env` files. */
@@ -45,19 +45,21 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     const widgetFiles = await findWidgetFiles(root, config.widgets)
     const activityFiles = await findActivityFiles(root, config.widgets)
     const declarations = await readWidgetDeclarations(widgetFiles)
+    const controlFiles = await findControlFiles(root, config.widgets)
+    const controls = await readControlDeclarations(controlFiles, declarations)
     let widgets: AppWidgets | undefined
-    if (declarations.length === 0 && activityFiles.length === 0) {
+    if (declarations.length === 0 && activityFiles.length === 0 && controls.length === 0) {
       widgets = undefined
     } else {
       if (iosModules.some((module) => module.name === 'NitroWidgets') === false) {
-        throw new Error('The app has *.widget.tsx or *.activity.tsx files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
+        throw new Error('The app has *.widget.tsx, *.activity.tsx, or *.control.ts files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
       }
-      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, activityFiles: activityFiles, modules: iosModules, envFile: envFile })
+      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, activityFiles: activityFiles, controlFiles: controlFiles, modules: iosModules, envFile: envFile })
       widgets = { declarations: declarations, dependencies: dependencies }
       await writeLinkedWidgetModules(root, dependencies)
     }
     await writeAppPackage(root, iosModules, widgets)
-    if (widgets !== undefined) await writeWidgetBundle(root, config, widgets.declarations, activityFiles.length > 0)
+    if (widgets !== undefined) await writeWidgetBundle(root, config, widgets.declarations, activityFiles.length > 0, controls)
     await prepareLiveActivities(root, config, activityFiles.length > 0)
     await prepareWidgetFonts(root, config)
     await prepareAppGroup(root, config)

@@ -34,16 +34,18 @@
 #endif
 
 
-#include <NitroWidgets/private/HybridLiveActivityProviderSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/HybridControlProviderSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
-#include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
-#include <NitroWidgets/private/LiveActivityTrees-Swift.hpp>
+#include <NitroWidgets/private/ControlState-Swift.hpp>
+#include <NitroModules/Promise.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
+#include <NitroWidgets/private/HybridLiveActivityProviderSpec_cxx-Swift.hpp>
+#include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/LiveActivityTrees-Swift.hpp>
 #include <NitroWidgets/private/HybridLiveActivitiesSpec_cxx-Swift.hpp>
-#include <NitroModules/Promise.hpp>
 #include <NitroWidgets/private/LiveActivityStatus-Swift.hpp>
 #include <NitroWidgets/private/LiveActivityInfo-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftArray.hpp>

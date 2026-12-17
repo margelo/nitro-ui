@@ -41,7 +41,7 @@ export default defineWidget({
 }
 
 async function nativeDependencies(app: { root: string; files: string[] }, modules: NativeModule[] = []) {
-  return await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, activityFiles: [], modules: modules, envFile: undefined })
+  return await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, activityFiles: [], controlFiles: [], modules: modules, envFile: undefined })
 }
 
 test('widgets link networking only when they use fetch', async () => {
@@ -140,7 +140,7 @@ test('bundling checks the build type and env file that ship', async () => {
   await expect(bundleWidgets(bundle)).rejects.toThrow(`Widgets now use nitro-networking, which the widget extension doesn't link yet. Run nitro-ui prepare --env-file ${envFile}`)
   // The Debug build doesn't use it.
   await bundleWidgets({ ...bundle, release: false, output: join(app.root, 'widgets.js') })
-  const prepared = await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, activityFiles: [], modules: [], envFile: envFile })
+  const prepared = await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, activityFiles: [], controlFiles: [], modules: [], envFile: envFile })
   // Compiling the Release bundle needs hermesc, which CI installs without, so check what prepare links instead.
   expect(linkedModuleNames(prepared)).toContain('nitro-networking')
 }, 60000)

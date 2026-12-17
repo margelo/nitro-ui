@@ -74,6 +74,10 @@ export interface PlacedWidget {
 export declare class Widgets extends HybridObject {
   static reloadTimelines(kind: string): void
   static reloadAllTimelines(): void
+  /** Asks iOS 18 and later to read the control kind's state again. Does nothing before iOS 18. */
+  static reloadControls(kind: string): void
+  /** Asks iOS 18 and later to read every control's state again. */
+  static reloadAllControls(): void
   /** Keeps a timeline's JSON in the extension's caches, replacing the one for the same kind and family. */
   static saveTimeline(kind: string, family: WidgetFamily, json: string): void
   /** Reads the JSON `saveTimeline` kept. */
