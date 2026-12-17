@@ -4,6 +4,7 @@ import { isReferenceIdentifier, ScopeTracker, walk } from 'oxc-walker'
 import type { Plugin } from 'rolldown'
 import type { ESTree } from 'rolldown/utils'
 import { propertyName } from './propertyName'
+import { withoutTypes } from './withoutTypes'
 
 const guide = 'https://nitro-ui.com/docs/runtime#crypto'
 const maxListedSources = 5
@@ -138,20 +139,6 @@ function cryptoUsage(program: ESTree.Program) {
     },
   })
   return { read: read, provides: provides }
-}
-
-/** The value inside parentheses and TypeScript assertions, such as `globalThis` in `(globalThis as Polyfilled)`. */
-function withoutTypes(node: ESTree.Node): ESTree.Node {
-  switch (node.type) {
-    case 'ParenthesizedExpression':
-    case 'TSAsExpression':
-    case 'TSNonNullExpression':
-    case 'TSSatisfiesExpression':
-    case 'TSTypeAssertion':
-      return withoutTypes(node.expression)
-    default:
-      return node
-  }
 }
 
 /** A file in the app goes by its path from the app folder, and a package's file by its path from `node_modules`. */

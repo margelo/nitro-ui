@@ -38,6 +38,8 @@ export { defineWidget } from './defineWidget'
 export type { WidgetActionEvent } from './actions'
 export type { LocalizedString, Timeline, TimelineEntry, Widget, WidgetActionHandler, WidgetConfiguration, WidgetDefinition, WidgetParameter, WidgetRenderContext } from './defineWidget'
 export type { PlacedWidget, WidgetContext, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
+// Types of `fetch` and the other networking globals, which the bundler installs when a widget uses them.
+import type {} from 'nitro-networking/globals'
 import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import { Widgets as NativeWidgets, type PlacedWidget } from './specs/WidgetProvider.nitro'
