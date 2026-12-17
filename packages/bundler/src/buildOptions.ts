@@ -6,6 +6,7 @@ import { missingCrypto } from './missingCrypto'
 import { androidResources, nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
+import { publicEnvWrites } from './publicEnvWrites'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
 import { resolveOptions } from './resolveOptions'
@@ -41,7 +42,7 @@ export function buildOptions(entry: string, options: BundleOptions, appEnvironme
   const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode, options.target), missingCrypto(options.appPlugins?.root ?? process.cwd()), ...plugins, ...compiler, shareMemoCache(), removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, options.platform, mode, options.target), missingCrypto(options.appPlugins?.root ?? process.cwd()), ...(appEnvironment ? [publicEnvWrites()] : []), ...plugins, ...compiler, shareMemoCache(), removeRuntimeImports()],
     platform: 'neutral',
     resolve: resolveOptions(options.platform),
     transform: {
