@@ -73,7 +73,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     const hasWidgetsModule = modules.some((module) => module.name === 'NitroWidgets')
     const androidWidgetFiles = hasWidgetsModule ? await findWidgetFiles(root, config.widgets) : []
     const declarations = hasWidgetsModule ? await readWidgetDeclarations(androidWidgetFiles) : []
-    await prepareAndroidWidgets(root, config, envFile, declarations, androidWidgetFiles)
+    await prepareAndroidWidgets(root, config, declarations, androidWidgetFiles)
   }
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
