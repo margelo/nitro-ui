@@ -10,15 +10,32 @@ object UncaughtErrorReporter {
   @JvmStatic
   @Keep
   fun onNativeError(source: String, message: String) {
-    observer?.invoke(source, message)
+    notifyObserver(source, message)
+  }
+
+  private fun notifyObserver(source: String, message: String) {
+    try {
+      observer?.invoke(source, message)
+    } catch (_: Throwable) {
+      // An observer failure must not interrupt the dispatcher or hide the original error.
+    }
   }
 
   internal fun report(source: ErrorSource, error: Throwable) {
-    try {
-      observer?.invoke(source.name, error.message ?: error.toString())
-    } finally {
-      GlobalErrorHandler.reportError(source, error)
+    if (observer != null) {
+      // Match the source names used by the C++ reporter on both platforms.
+      val name = when (source) {
+        ErrorSource.JS_CALLBACK -> "JSCallback"
+        ErrorSource.NATIVE_CALLBACK -> "NativeCallback"
+        ErrorSource.MICROTASK -> "Microtask"
+        ErrorSource.TIMER -> "Timer"
+        ErrorSource.ANIMATION_FRAME -> "AnimationFrame"
+        ErrorSource.UI_CALLBACK -> "UICallback"
+      }
+      val message = error.message ?: error.toString()
+      notifyObserver(name, message)
     }
+    GlobalErrorHandler.reportError(source, error)
   }
 
   /** Asset requests can fail independently of application code, e.g. while offline. */
