@@ -1,6 +1,7 @@
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { bundle } from 'nitro-ui-bundler'
 import { bundleRelease, bundleStaticFramework } from 'nitro-ui-bundler/release'
+import { bundleAndroidWidgets } from './androidWidgets'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
 import { platformSchema } from './upgrade'
@@ -65,5 +66,8 @@ export async function bundleApp(options: {
     await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins, envFile)
   } else {
     await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins, envFile: envFile })
+  }  // Only Gradle packages Android assets.
+  if (platform === 'android' && androidAssetsPath !== undefined) {
+    await bundleAndroidWidgets({ root: root, config: config, assetsDirectory: dirname(destination), release: release, envFile: envFile })
   }
 }
