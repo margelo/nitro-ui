@@ -7,10 +7,15 @@ import {
   ScrollViewContent,
   TapGestureRecognizer,
   View,
+  type GestureRelation,
   type ScrollViewRef,
   type ViewRef,
 } from 'nitro-ui-renderer'
 import { Text } from './Text'
+
+function waitForTap(target: TapGestureRecognizer): GestureRelation<TapGestureRecognizer> {
+  return (_, other) => other === target
+}
 
 type Mode = 'timing' | 'spring'
 type Property = 'opacity' | 'scale' | 'translation' | 'rotation' | 'background' | 'cornerRadius' | 'borderColor'
@@ -124,7 +129,7 @@ export function AnimationsScreen() {
     reset.onTap = () => animate(all, () => false)
     // Without this, the first tap of a double tap would also scale the box.
     const scale = new TapGestureRecognizer()
-    scale.shouldRequireFailureOf = (_, other) => other === reset
+    scale.shouldRequireFailureOf = waitForTap(reset)
     scale.onTap = () => animate(['scale'], (property) => !changed.current[property])
     return [swipe, scale, reset]
   }, [animate])

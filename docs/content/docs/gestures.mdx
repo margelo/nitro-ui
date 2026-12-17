@@ -70,14 +70,22 @@ Gestures are exclusive, as in UIKit. When one recognizes, the gestures it compet
 | `shouldRequireFailureOf` | This gesture waits for `other` to fail before it recognizes. |
 | `shouldBeRequiredToFailBy` | `other` waits for this gesture to fail before it recognizes. |
 
-Compare `other` with `===`. This single tap waits until a double tap on the same view has failed, so a double tap does not also run the single tap's action:
+Keep these callbacks cheap and return the same answer throughout a gesture. Android reuses the result for each pair of recognizers during the attempt.
+
+Compare `other` with `===`. Here a single tap opens an item only after the double tap has failed. A double tap likes the item without opening it.
 
 ```ts
+function waitForTap(target: TapGestureRecognizer): GestureRelation<TapGestureRecognizer> {
+  return (_, other) => other === target
+}
+
 const like = new TapGestureRecognizer()
 like.numberOfTapsRequired = 2
 const open = new TapGestureRecognizer()
-open.shouldRequireFailureOf = (_, other) => other === like
+open.shouldRequireFailureOf = waitForTap(like)
 ```
+
+Declare the relationship on one side. The helper above captures only the target. If two recognizers capture each other in their callbacks, they can keep each other alive after unmount. Detaching a recognizer preserves its callbacks for reuse. Clear the relationship or call `dispose()` on recognizers you own when you are finished with them.
 
 A `ScrollView` exposes the gesture that scrolls it as `panGestureRecognizer`. Relate a gesture in its content to it. This pan keeps reporting while the page scrolls:
 
@@ -96,6 +104,6 @@ const pan = useMemo(() => {
 </ScrollView>
 ```
 
-Set `panGestureRecognizer.isEnabled` to `false` to stop drags from scrolling the view. It cannot be attached to another view.
+Set `panGestureRecognizer.isEnabled` to `false` to stop drags from scrolling the view. The scroll view owns this recognizer. Do not dispose it or attach it to another view. A `List` does not expose a `panGestureRecognizer`.
 
 On Android a scroll view has no gesture of its own, so `panGestureRecognizer` begins when the scroll view takes the drag from its content, and fails when the drag ends without scrolling or the content cannot scroll. A gesture that recognizes simultaneously with it also lets other scrolling ancestors, such as a `List`, take the drag.
