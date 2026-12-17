@@ -1,9 +1,10 @@
 import { SwiftUITree } from 'nitro-ui-swiftui'
-import { Widgets, type WidgetContext, type WidgetTimeline, type WidgetTimelineEntry } from './specs/WidgetProvider.nitro'
+import { Widgets, type WidgetContext, type WidgetEntryRelevance, type WidgetTimeline, type WidgetTimelineEntry } from './specs/WidgetProvider.nitro'
 
 interface SavedEntry {
   date: number
   url?: string
+  relevance?: WidgetEntryRelevance
   nodes: SwiftUITree['nodes']
   root: number
 }
@@ -19,11 +20,18 @@ const maxConfigurations = 4
 // JSON has no Infinity, which these frame fields use to fill the available space.
 const infiniteKeys = new Set(['maxWidth', 'maxHeight'])
 
+function isRelevance(value: unknown): value is WidgetEntryRelevance {
+  if (typeof value !== 'object' || value === null) return false
+  if ('duration' in value && typeof value.duration !== 'number') return false
+  return 'score' in value && typeof value.score === 'number'
+}
+
 function isSavedEntry(value: unknown): value is SavedEntry {
   if (typeof value !== 'object' || value === null) return false
   // The SwiftUITree constructor checks each node, so this only checks what surrounds them.
   if (!('date' in value) || typeof value.date !== 'number') return false
   if ('url' in value && typeof value.url !== 'string') return false
+  if ('relevance' in value && !isRelevance(value.relevance)) return false
   if (!('nodes' in value) || !Array.isArray(value.nodes)) return false
   return 'root' in value && typeof value.root === 'number'
 }
@@ -61,7 +69,7 @@ function otherTimelines(kind: string, context: WidgetContext, configuration: str
 export function saveTimeline(kind: string, context: WidgetContext, timeline: WidgetTimeline): void {
   if (context.isPreview || timeline.entries.length === 0) return
   try {
-    const entries: SavedEntry[] = timeline.entries.map((entry) => ({ date: entry.date, url: entry.url, nodes: entry.view.nodes, root: entry.view.root }))
+    const entries: SavedEntry[] = timeline.entries.map((entry) => ({ date: entry.date, url: entry.url, relevance: entry.relevance, nodes: entry.view.nodes, root: entry.view.root }))
     const configuration = configurationKey(context)
     const timelines = [{ configuration: configuration, entries: entries }, ...otherTimelines(kind, context, configuration)].slice(0, maxConfigurations)
     const json = JSON.stringify(timelines, (key, value: unknown) => (infiniteKeys.has(key) && value === Infinity ? 'Infinity' : value))
@@ -77,5 +85,5 @@ export function savedEntries(kind: string, context: WidgetContext): WidgetTimeli
   const configuration = configurationKey(context)
   const saved = readTimelines(kind, context).find((timeline) => timeline.configuration === configuration)
   if (saved === undefined) return []
-  return saved.entries.map((entry) => ({ date: entry.date, view: new SwiftUITree(entry.nodes, entry.root), url: entry.url }))
+  return saved.entries.map((entry) => ({ date: entry.date, view: new SwiftUITree(entry.nodes, entry.root), url: entry.url, relevance: entry.relevance }))
 }

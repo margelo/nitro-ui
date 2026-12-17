@@ -58,7 +58,7 @@ test.each(['/events/42', 'events/42', '', '//example.com', '1app://events'])('"%
 })
 
 test('a saved timeline comes back unchanged, including views that fill the space', async () => {
-  const timeline = await widget('saved', () => ({ entries: [{ date: date, data: 'Infinity', url: 'myapp://events/1' }, { date: date, data: 'No URL' }], refresh: 'never' })).timeline(context)
+  const timeline = await widget('saved', () => ({ entries: [{ date: date, data: 'Infinity', url: 'myapp://events/1', relevance: { score: 2, duration: 60 } }, { date: date, data: 'No URL' }], refresh: 'never' })).timeline(context)
   expect(timeline.entries[0]?.view.nodes.at(-1)).toMatchObject({ modifiers: { frame: { maxWidth: Infinity, maxHeight: Infinity } } })
   saveTimeline('saved', context, timeline)
   expect(savedEntries('saved', context)).toEqual(timeline.entries)

@@ -14,17 +14,21 @@ public struct WidgetContext: Equatable, Hashable, Sendable {
   public let size: WidgetSize
   public let isPreview: Bool
   public let configuration: Dictionary<String, String>
+  public let colorScheme: WidgetColorScheme?
+  public let locale: String?
 
-  public init(family: WidgetFamily, size: WidgetSize, isPreview: Bool, configuration: Dictionary<String, String>) {
+  public init(family: WidgetFamily, size: WidgetSize, isPreview: Bool, configuration: Dictionary<String, String>, colorScheme: WidgetColorScheme?, locale: String?) {
     self.family = family
     self.size = size
     self.isPreview = isPreview
     self.configuration = configuration
+    self.colorScheme = colorScheme
+    self.locale = locale
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ family: WidgetFamily, _ size: WidgetSize, _ isPreview: Bool, _ configuration: Record_swift__String_swift__String) -> Self {
-    return Self(family: family, size: size, isPreview: isPreview, configuration: configuration.dictionary)
+  public static func init_cxx(_ family: WidgetFamily, _ size: WidgetSize, _ isPreview: Bool, _ configuration: Record_swift__String_swift__String, _ colorScheme: WidgetColorScheme?, _ locale: String?) -> Self {
+    return Self(family: family, size: size, isPreview: isPreview, configuration: configuration.dictionary, colorScheme: colorScheme, locale: locale)
   }
 
   @_spi(NitroCxx)
@@ -45,5 +49,15 @@ public struct WidgetContext: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getConfiguration_cxx() -> Record_swift__String_swift__String {
     return Record_swift__String_swift__String(self.configuration)
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getColorScheme_cxx() -> WidgetColorScheme? {
+    return self.colorScheme
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getLocale_cxx() -> String? {
+    return self.locale
   }
 }
