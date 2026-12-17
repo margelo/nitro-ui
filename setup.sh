@@ -1,0 +1,1 @@
+bash .bench-url/setup.sh
