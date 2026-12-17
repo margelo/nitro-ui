@@ -83,10 +83,10 @@ let package = Package(
         .target(
             name: "NitroUIRuntime",
             dependencies: [
+                "NitroBundleStorage",
                 "NitroUIRuntimeCore",
                 "NitroUIRuntimeCxx",
                 "NitroUIRuntimeNetworking",
-                "NitroBundleStorage",
                 .product(name: "NitroModules", package: "nitro-core"),
                 .product(name: "NitroUIRenderer", package: "nitro-ui-renderer"),
             ],
