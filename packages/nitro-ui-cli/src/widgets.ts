@@ -8,9 +8,10 @@ import { readAppConfig } from './appConfig'
 import { directoryExists, isMissingFile, writeChanged } from './files'
 import { discoverModules, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
+import { updateXcodeSettings, xcodeEnvFile } from './xcodeSettings'
 
 // Widgets compile their JSX against nitro-ui-widgets, have no React to compile, and run the app's own bundler plugins.
-async function widgetBundleOptions(root: string) {
+async function widgetBundleOptions(root: string, envFile: string | undefined) {
   const config = await readAppConfig(root)
   return {
     target: 'widget',
@@ -18,6 +19,7 @@ async function widgetBundleOptions(root: string) {
     reactCompiler: false,
     jsxImportSource: 'nitro-ui-widgets',
     appPlugins: { root: root, entries: config.bundler.plugins },
+    envFile: envFile,
   } as const
 }
 
@@ -239,7 +241,8 @@ export async function findWidgetNativeDependencies(options: {
   modules: NativeModule[]
 }): Promise<WidgetNativeDependencies> {
   const entry = await writeWidgetsEntry(options.root, options.files)
-  const output = await bundle(entry, undefined, await widgetBundleOptions(options.root))
+  // Only the module graph is read here, so the default `.env` files are enough.
+  const output = await bundle(entry, undefined, await widgetBundleOptions(options.root, undefined))
   const moduleIds = output.output.flatMap((item) => {
     if (item.type === 'chunk') return item.moduleIds
     return []
@@ -333,7 +336,7 @@ async function checkLinkedWidgetModules(root: string, files: string[]): Promise<
 }
 
 /** Bundles the widgets for the extension: plain JavaScript in Debug, Hermes bytecode in Release. */
-export async function bundleWidgets(options: { root: string; xcode: boolean; release: boolean; output: string | undefined }): Promise<void> {
+export async function bundleWidgets(options: { root: string; xcode: boolean; release: boolean; output: string | undefined; envFile: string | undefined }): Promise<void> {
   const { root } = options
   const config = await readAppConfig(root)
   const files = await findWidgetFiles(root, config.widgets)
@@ -342,10 +345,13 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
   const entry = await writeWidgetsEntry(root, files)
   let release: boolean
   let destination: string
+  let envFile = options.envFile
   if (options.xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
     if (directory === undefined || resources === undefined) throw new Error('The --xcode option requires an Xcode build environment.')
+    envFile ??= xcodeEnvFile(process.env)
+    await updateXcodeSettings(root, envFile, process.env)
     release = process.env.CONFIGURATION !== 'Debug'
     destination = join(directory, resources, release ? 'widgets.hbc' : 'widgets.js')
   } else {
@@ -354,9 +360,9 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
     destination = resolve(root, options.output)
   }
   if (release) {
-    await bundleReleaseWithOptions(entry, destination, await widgetBundleOptions(root))
+    await bundleReleaseWithOptions(entry, destination, await widgetBundleOptions(root, envFile))
   } else {
-    await bundle(entry, destination, await widgetBundleOptions(root))
+    await bundle(entry, destination, await widgetBundleOptions(root, envFile))
   }
   if (options.xcode) await copyWidgetResources(root, dirname(destination))
 }

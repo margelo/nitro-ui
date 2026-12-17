@@ -11,8 +11,10 @@ import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
+import { resolveOptions } from './resolveOptions'
 import { devServerPort } from './config'
-import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
+import { envDefines } from './env'
+import type { BuildError, ConsoleLog, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { shareMemoCache } from './shareMemoCache'
@@ -22,13 +24,13 @@ import { SourceMaps } from './sourceMaps'
 
 type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
-type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
+type Client = { id: string; platform: BundlePlatform; bundle: PlatformBundle; ready: boolean; updates: Update[] }
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
-    root: { type: 'string' }, plugins: { type: 'string' },
+    root: { type: 'string' }, plugins: { type: 'string' }, 'env-file': { type: 'string' },
   },
 })
 const [entry] = positionals
@@ -37,6 +39,7 @@ const iosScheme = values['ios-scheme']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
+const envFile = values['env-file']
 if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
@@ -76,16 +79,14 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform, shareMemoCache(),
     ],
     platform: 'neutral',
-    resolve: {
-      conditionNames: ['nitro-ui'],
-      mainFields: ['module', 'main'],
-    },
+    resolve: resolveOptions(platform),
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
     },
     transform: {
-      define: devServerDefine,
+      // Read once at startup. Restart the dev server after editing a .env file.
+      define: { ...envDefines(entry, 'development', envFile), ...devServerDefine },
       jsx: { runtime: 'automatic', development: true },
     },
     preserveEntrySignatures: false,
@@ -190,7 +191,7 @@ const server = serve<Client>({
       const engine = await bundle.engine
       const id = crypto.randomUUID()
       await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, bundle, ready: false, updates: [] } }) === true) return
+      if (server.upgrade(request, { data: { id, platform, bundle, ready: false, updates: [] } }) === true) return
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
@@ -240,6 +241,11 @@ const server = serve<Client>({
       socket.send(payload)
     },
     async message(socket, message) {
+      // Console output arrives as JSON. The other messages are plain text.
+      if (typeof message === 'string' && message.startsWith('{')) {
+        const log: ConsoleLog = JSON.parse(message)
+        return console.log(`[JS ${socket.data.platform}] ${log.level}: ${log.message}`)
+      }
       const bundle = socket.data.bundle
       const engine = await bundle.engine
       if (message === 'ready:app' || message === 'ready:empty') {
