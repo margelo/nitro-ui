@@ -173,6 +173,8 @@ export async function buildFullSurfaceFramework(
   const baseInput = buildOptions(entryPath, frameworkOptions, false)
   const result = await build({
     ...baseInput,
+    // Rolldown's module comments are relative to cwd and contribute to the framework hash.
+    cwd: dirname(entryPath),
     input: { framework: surfaceId },
     preserveEntrySignatures: 'strict',
     plugins: [resolveSurface, baseInput.plugins],

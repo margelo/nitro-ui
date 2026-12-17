@@ -43,6 +43,23 @@ test('full-surface static framework lets an OTA app use framework exports unused
   }
 })
 
+test('Xcode and bundle-ota produce the same framework from different working directories', async () => {
+  const original = process.cwd()
+  const prefix = join(fixtureDir, '.ios-')
+  const ios = await mkdtemp(prefix)
+  try {
+    process.chdir(ios)
+    const native = await buildFullSurfaceFramework(fixtureEntry, { platform: 'ios' }, ['nitro-ui-core/fixture'])
+    process.chdir(fixtureDir)
+    const ota = await buildFullSurfaceFramework(fixtureEntry, { platform: 'ios' }, native.specifiers)
+    expect(ota.frameworkId).toBe(native.frameworkId)
+    expect(ota.framework).toBe(native.framework)
+  } finally {
+    process.chdir(original)
+    await rm(ios, { recursive: true, force: true })
+  }
+})
+
 test('OTA app build fails when importing a framework subpath outside the native framework contract', async () => {
   const scratchDir = await mkdtemp(join(fixtureDir, '.ota-bad-'))
   try {
