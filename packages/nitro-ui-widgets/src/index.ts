@@ -33,7 +33,7 @@ export type {
   WidgetElement,
 } from './components'
 export { defineWidget } from './defineWidget'
-export type { Timeline, TimelineEntry, Widget, WidgetDefinition } from './defineWidget'
+export type { LocalizedString, Timeline, TimelineEntry, Widget, WidgetConfiguration, WidgetDefinition, WidgetParameter, WidgetRenderContext } from './defineWidget'
 export type { PlacedWidget, WidgetContext, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
 // Types of `fetch` and the other networking globals, which the bundler installs when a widget uses them.
 import type {} from 'nitro-networking/globals'
@@ -98,6 +98,15 @@ export const Widgets = {
   removeImage(key: string): void {
     if (Platform.OS !== 'ios') return
     NativeWidgets.removeImage(key)
+  },
+  /**
+   * Sets the choices of a widget's `dynamic` parameter, such as the user's lists or teams, and reloads
+   * its timelines. Edit Widget lists them in this order, and the first is the default.
+   */
+  setParameterOptions(kind: string, parameter: string, options: ReadonlyArray<{ value: string; title: string }>): void {
+    if (Platform.OS !== 'ios') return
+    const json = JSON.stringify(options.map((option) => ({ value: option.value, title: option.title })))
+    NativeWidgets.setParameterOptions(kind, parameter, json)
   },
   /** The widgets the user placed, with their families. */
   async getPlacedWidgets(): Promise<PlacedWidget[]> {

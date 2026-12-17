@@ -32,6 +32,8 @@ namespace NitroWidgets { class WidgetTimeline; }
 namespace NitroWidgets { class WidgetFamily; }
 // Forward declaration of `WidgetSize` to properly resolve imports.
 namespace NitroWidgets { class WidgetSize; }
+// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
+namespace NitroWidgets { class Record_swift__String_swift__String; }
 // Forward declaration of `WidgetContext` to properly resolve imports.
 namespace NitroWidgets { class WidgetContext; }
 #include <NitroModules/Callback.hpp>
