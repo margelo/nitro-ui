@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-cli && bun test tests/androidPreview.test.ts 2>&1 | tee "$EVIDENCE_DIR/androidPreview.log" | tail -n 40
