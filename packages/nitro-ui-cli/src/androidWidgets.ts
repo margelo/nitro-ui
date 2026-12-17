@@ -136,6 +136,7 @@ function serializeParameterSchema(parameter: WidgetParameter) {
 export async function prepareAndroidWidgets(
   root: string,
   config: AppConfig,
+  envFile: string | undefined,
   declarations: WidgetDeclaration[],
   widgetFiles: ReadonlyArray<string> = []
 ): Promise<void> {
@@ -261,6 +262,7 @@ export async function prepareAndroidWidgets(
         jsxImportSource: 'nitro-ui-widgets',
         androidAssetsDirectory: join(directory, 'widget-assets'),
         appPlugins: { root: root, entries: config.bundler.plugins },
+        envFile: envFile,
       })
     }
   }
