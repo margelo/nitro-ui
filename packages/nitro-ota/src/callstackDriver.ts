@@ -1,3 +1,4 @@
+import { computeRolloutBucket, verifyCatalogSignature } from './catalogCrypto'
 import { z } from 'zod'
 import { OTANative } from './specs/OTANative.nitro'
 import type {
@@ -130,17 +131,6 @@ function toAssetPlans(raw: CatalogRelease['assets']): OTAAssetPlan[] {
   }))
 }
 
-/** Deterministic rollout bucket in `[0, 9999]` (0.01% granularity) per `(releaseId, installId)`. */
-export function computeRolloutBucket(
-  releaseId: string,
-  installId: string,
-  sha256Hex: (text: string) => string,
-): number {
-  const digest = sha256Hex(`${releaseId}:${installId}`)
-  const prefix = Number.parseInt(digest.slice(0, 8), 16)
-  return prefix % 10000
-}
-
 function parseTimestampMs(iso: string): number | undefined {
   if (iso.length === 0) return undefined
   const ms = Date.parse(iso)
@@ -233,7 +223,7 @@ export class CallstackOTADriver implements UpdateDriver {
     if (publicKey === undefined) {
       throw new Error(`Unknown OTA signing keyId ${JSON.stringify(envelope.keyId)}.`)
     }
-    const signatureValid = native.verifyEd25519(publicKey, envelope.payload, envelope.signature)
+    const signatureValid = verifyCatalogSignature(publicKey, envelope.payload, envelope.signature)
     if (!signatureValid) {
       throw new Error('OTA catalog Ed25519 signature verification failed.')
     }
@@ -323,7 +313,7 @@ export class CallstackOTADriver implements UpdateDriver {
       if (release.rolloutPercent <= 0) continue
       const threshold = Math.min(10000, Math.round(release.rolloutPercent * 100))
       if (threshold < 10000) {
-        const bucket = computeRolloutBucket(release.releaseId, state.installId, (text) => native.sha256Hex(text))
+        const bucket = computeRolloutBucket(release.releaseId, state.installId)
         if (bucket >= threshold) continue
       }
       selected = release

@@ -1,5 +1,6 @@
+import './hostCrypto'
 import { expect, mock, test } from 'bun:test'
-import { createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto'
+import { generateKeyPairSync, sign } from 'node:crypto'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { applyBsdiffPatch, createBsdiffPatch, sha256Hex } from 'nitro-ui-bundler/release'
 import type { NativeOTAReleaseInput, NativeOTAState } from '../src/specs/OTANative.nitro'
@@ -8,7 +9,8 @@ import type { OTANativeBridge, OTATelemetryEvent } from '../src/types'
 // Running in host Bun without native NitroModulesProxy installed; tests inject a fake nativeBridge.
 mock.module('../src/specs/OTANative.nitro', () => ({ OTANative: {} }))
 
-const { CallstackOTADriver, computeRolloutBucket } = await import('../src/callstackDriver')
+const { computeRolloutBucket } = await import('../src/catalogCrypto')
+const { CallstackOTADriver } = await import('../src/callstackDriver')
 const { OTAClient } = await import('../src/otaClient')
 
 function createKeyPair() {
@@ -16,13 +18,6 @@ function createKeyPair() {
   const spki = Buffer.from(publicKey.export({ format: 'der', type: 'spki' }))
   const rawPubBase64 = spki.subarray(spki.length - 32).toString('base64')
   return { rawPubBase64: rawPubBase64, privateKey: privateKey }
-}
-
-function spkiFromRawEd25519Base64(rawBase64: string) {
-  const raw = Buffer.from(rawBase64, 'base64')
-  // RFC 8410 Ed25519 SPKI prefix (12 bytes) + 32-byte raw key
-  const prefix = Buffer.from('302a300506032b6570032100', 'hex')
-  return createPublicKey({ key: Buffer.concat([prefix, raw]), format: 'der', type: 'spki' })
 }
 
 function makeFakeNativeBridge(embeddedBytes: Uint8Array, initialState: Partial<NativeOTAState> = {}) {
@@ -116,14 +111,6 @@ function makeFakeNativeBridge(embeddedBytes: Uint8Array, initialState: Partial<N
       if (version > state.lastSeenCatalogVersion) state.lastSeenCatalogVersion = version
     },
     collectGarbage: () => 0,
-    verifyEd25519: (pubBase64, message, sigBase64) => {
-      try {
-        return verify(null, Buffer.from(message, 'utf8'), spkiFromRawEd25519Base64(pubBase64), Buffer.from(sigBase64, 'base64'))
-      } catch {
-        return false
-      }
-    },
-    sha256Hex: (message) => sha256Hex(message),
   }
 
   return { bridge: bridge, objects: objects, releases: releases, state: state, catalogVersions: catalogVersions }
@@ -503,9 +490,9 @@ test('CallstackOTADriver + OTAClient stages patch, reuses embedded assets, handl
     ).rejects.toThrow('Rejected non-HTTPS OTA URL')
 
     // 10. Rollout bucketing is deterministic and varies across releases.
-    const b1 = computeRolloutBucket('rel_001', 'device-1', sha256Hex)
-    const b1Again = computeRolloutBucket('rel_001', 'device-1', sha256Hex)
-    const b2 = computeRolloutBucket('rel_002', 'device-1', sha256Hex)
+    const b1 = computeRolloutBucket('rel_001', 'device-1')
+    const b1Again = computeRolloutBucket('rel_001', 'device-1')
+    const b2 = computeRolloutBucket('rel_002', 'device-1')
     expect(b1).toBe(b1Again)
     expect(b1).not.toBe(b2)
   } finally {

@@ -112,6 +112,4 @@ export interface OTANativeBridge {
   getLastSeenCatalogVersion(scopeKey: string): number
   updateLastSeenCatalogVersion(scopeKey: string, version: number): void
   collectGarbage(): number
-  verifyEd25519(publicKeyBase64: string, message: string, signatureBase64: string): boolean
-  sha256Hex(message: string): string
 }

@@ -104,8 +104,6 @@ function makeStubBridge(): { bridge: OTANativeBridge; confirmCalls: () => number
     getLastSeenCatalogVersion: () => 0,
     updateLastSeenCatalogVersion: () => {},
     collectGarbage: () => 0,
-    verifyEd25519: () => true,
-    sha256Hex: () => '0'.repeat(64),
   }
   return { bridge: bridge, confirmCalls: () => confirmCount }
 }

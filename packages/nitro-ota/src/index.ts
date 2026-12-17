@@ -4,7 +4,8 @@ export {
   type NativeOTAReleaseInput,
   type NativeOTAState,
 } from './specs/OTANative.nitro'
-export { CallstackOTADriver, computeRolloutBucket, type CallstackOTADriverConfig } from './callstackDriver'
+export { computeRolloutBucket } from './catalogCrypto'
+export { CallstackOTADriver, type CallstackOTADriverConfig } from './callstackDriver'
 export { OTA, OTAClient, type OTAClientConfig } from './otaClient'
 export { useOTA, type OTAStatus, type UseOTAOptions, type UseOTAResult } from './useOTA'
 export type {

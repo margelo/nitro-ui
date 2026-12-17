@@ -1,17 +1,11 @@
-import { createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto'
+import './hostCrypto'
+import { generateKeyPairSync, sign } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { applyBsdiffPatch, sha256Hex, type OTAReleaseManifest } from 'nitro-ui-bundler/release'
 import type { NativeOTAReleaseInput, NativeOTAState } from '../src/specs/OTANative.nitro'
 import type { OTANativeBridge } from '../src/types'
-
-function spkiFromRawEd25519Base64(rawBase64: string) {
-  const raw = Buffer.from(rawBase64, 'base64')
-  const prefix = Buffer.from('302a300506032b6570032100', 'hex')
-  const key = Buffer.concat([prefix, raw])
-  return createPublicKey({ key: key, format: 'der', type: 'spki' })
-}
 
 export function makeSimulatedDevice(embeddedBytes: Uint8Array, fingerprint: string, frameworkId: string) {
   const objects = new Map<string, Uint8Array>()
@@ -103,13 +97,6 @@ export function makeSimulatedDevice(embeddedBytes: Uint8Array, fingerprint: stri
       if (v > state.lastSeenCatalogVersion) state.lastSeenCatalogVersion = v
     },
     collectGarbage: () => 0,
-    verifyEd25519: (pub, msg, sig) => {
-      const data = Buffer.from(msg, 'utf8')
-      const key = spkiFromRawEd25519Base64(pub)
-      const signature = Buffer.from(sig, 'base64')
-      return verify(null, data, key, signature)
-    },
-    sha256Hex: (msg) => sha256Hex(msg),
   }
 
   function simulateRebootIntoStaged() {
