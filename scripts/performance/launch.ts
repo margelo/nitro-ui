@@ -197,10 +197,13 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 
 const measuredScenarioNames = [
   'mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount',
-  'scroll-view-content-update', 'memoized-rerender',
+  'scroll-view-content-update', 'memoized-rerender', 'linkingCanOpenURL',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
-const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions, 'links'] as const
+// The comparison runs the same suite on both revisions. Only opt in when both have scene URL delivery.
+const sceneURLs = process.env.NITRO_BENCHMARK_SCENE_URLS === '1'
+const sceneActions: 'links'[] = sceneURLs ? ['links'] : []
+const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions, ...sceneActions] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
@@ -263,7 +266,7 @@ const receiver = Bun.serve({
   hostname: '127.0.0.1', port: 0, idleTimeout: 60, maxRequestBodySize: 8 * 1024 * 1024,
   async fetch(request) {
     const url = new URL(request.url)
-    if (url.pathname === '/config' && request.method === 'GET') return new Response(`${nonce} ${readPasses} ${mode}`)
+    if (url.pathname === '/config' && request.method === 'GET') return new Response(`${nonce} ${readPasses} ${mode} ${sceneURLs}`)
     if (request.method !== 'POST') return new Response(null, { status: 405 })
     if (url.pathname === '/api/v1/sessions') return new Response(null, { status: 201 })
     try {
@@ -319,7 +322,7 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'scroll', ...photoActions, 'links']) }).parse(json)
+          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'scroll', ...photoActions, ...sceneActions]) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)

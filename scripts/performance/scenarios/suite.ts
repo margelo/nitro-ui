@@ -1,5 +1,6 @@
 import { ThreadBenchmark } from '@callstack/nitro-performance-analytics'
 import { it } from 'nitro-ui-harness'
+import type { WindowScene } from 'nitro-ui-renderer'
 import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
@@ -7,6 +8,7 @@ import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
+import { prepareLinkingCanOpenURL } from './linking'
 import { prepareLinks } from './links'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMemoizedRerender } from './memoizedRerender'
@@ -14,7 +16,7 @@ import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
 
-export function registerSuite(nonce: string) {
+export function registerSuite(nonce: string, linkScene: WindowScene | undefined) {
   const measuredScenarios = [
     ['mount', prepareMount],
     ['update', prepareUpdate],
@@ -29,6 +31,7 @@ export function registerSuite(nonce: string) {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['linkingCanOpenURL', prepareLinkingCanOpenURL],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {
@@ -53,11 +56,17 @@ export function registerSuite(nonce: string) {
     ['scroll', prepareScroll],
     ['images', prepareImages],
     ['hardware-images', prepareHardwareImages],
-    ['links', prepareLinks],
   ] as const
   for (const [name, prepare] of interactions) {
     it(name, async () => {
       const scenario = await prepare(drive, verifyPhotos)
+      await scenario.run()
+      await scenario.verify()
+    })
+  }
+  if (linkScene !== undefined) {
+    it('links', async () => {
+      const scenario = await prepareLinks(drive, linkScene)
       await scenario.run()
       await scenario.verify()
     })

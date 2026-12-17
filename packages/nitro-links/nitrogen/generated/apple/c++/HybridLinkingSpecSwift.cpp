@@ -20,39 +20,7 @@ namespace margelo::nitro::links {
 
   // Methods
 
-  ::NitroLinks::ListenerSubscription HybridLinkingSpecSwift::addOnURLReceivedListener(const Callback<void(const swift::String&)>& listener) {
-    auto __result = ([&](const void* listener) {
-      return receiveSwiftResult<::NitroLinks::ListenerSubscription>([&](const void* __onResult) {
-        return _swiftPart.addOnURLReceivedListener(listener, __onResult);
-      });
-    })(std::addressof(listener));
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return std::move(__result.value());
-  }
-
-  // Constructor
-
-  ::NitroLinks::HybridLinkingSpec_cxx HybridLinkingSpecSwift::constructor() {
-    auto __result = ::NitroLinks::HybridLinkingSpec_cxx::constructor();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return ::NitroLinks::HybridLinkingSpec_cxx::fromUnsafe(__result.value());
-  }
-
   // Static methods
-
-  Promise<swift::Optional<swift::String>> HybridLinkingSpecSwift::getInitialURL() {
-    auto __result = withCxxResult<Promise<swift::Optional<swift::String>>>([&](void* __outResult) {
-      return ::NitroLinks::HybridLinkingSpec_cxx::getInitialURL(__outResult);
-    });
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return std::move(__result.value());
-  }
 
   Promise<bool> HybridLinkingSpecSwift::canOpenURL(const swift::String& url) {
     auto __result = withCxxResult<Promise<bool>>([&](void* __outResult) {
@@ -86,9 +54,6 @@ namespace margelo::nitro::links {
 
   const std::shared_ptr<const HybridClass>& HybridLinkingSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("addOnURLReceivedListener", &HybridLinkingSpecSwift::addOnURLReceivedListener);
-      clazz.registerHybridConstructor(&HybridLinkingSpecSwift::constructor);
-      clazz.registerStaticHybridMethod("getInitialURL", &HybridLinkingSpecSwift::getInitialURL);
       clazz.registerStaticHybridMethod("canOpenURL", &HybridLinkingSpecSwift::canOpenURL);
       clazz.registerStaticHybridMethod("openSettings", &HybridLinkingSpecSwift::openSettings);
       clazz.registerStaticHybridMethod("openURL", &HybridLinkingSpecSwift::openURL);

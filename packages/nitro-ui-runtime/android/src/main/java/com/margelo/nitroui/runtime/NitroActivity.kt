@@ -18,11 +18,6 @@ import com.margelo.nitro.renderer.AndroidHost
 /** Hosts a JS application whose runtime survives Activity recreation. */
 open class NitroActivity : AppCompatActivity() {
   internal lateinit var session: NitroSession
-
-  /** Whether Android is restoring this Activity without its JavaScript runtime, such as after killing the app's process. */
-  var isRestoredWithoutRuntime = false
-    private set
-
   protected open val bundleAsset = "main.js"
   private val reloadOnStart = LifecycleEventObserver { _, event ->
     if (event == Lifecycle.Event.ON_START) reload()
@@ -33,8 +28,6 @@ open class NitroActivity : AppCompatActivity() {
     // The retained JS session owns controllers and rebuilds their Fragment hosts.
     // After process death there is no runtime, so JS reconstructs the application.
     super.onCreate(null)
-    // A configuration change hands the runtime on as a non-configuration instance.
-    isRestoredWithoutRuntime = savedInstanceState != null && lastNonConfigurationInstance == null
     enableEdgeToEdge()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
@@ -99,11 +92,9 @@ open class NitroActivity : AppCompatActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     session.receiveIntent(intent)
-    for (initializer in activityInitializers) initializer.onNewIntent(this, intent)
   }
 
   override fun onDestroy() {
-    for (initializer in activityInitializers) initializer.onDestroy(this)
     session.runtime?.setActive(false)
     super.onDestroy()
     AndroidHost.detach(this, isChangingConfigurations)

@@ -51,7 +51,7 @@ if (await Linking.canOpenURL(url)) {
 }
 ```
 
-`canOpenURL()` returns `false` for apps your app hasn't declared. On iOS, list custom schemes in `LSApplicationQueriesSchemes`. On Android 11 and later, declare the intents or packages in the manifest's `<queries>` element. `openURL()` rejects if no app can open the URL.
+`canOpenURL()` can return `false` if the system restricts which apps you can query. On iOS, list custom schemes in `LSApplicationQueriesSchemes`. On Android 11 and later, declare the intents or packages in the manifest's `<queries>` element. `openURL()` rejects if no app can open the URL.
 
 ## Open app settings
 

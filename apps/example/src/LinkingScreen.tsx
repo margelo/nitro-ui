@@ -11,7 +11,15 @@ export function LinkingScreen() {
   const [settingsError, setSettingsError] = useState<string>()
   const settings = useMemo(() => {
     const gesture = new TapGestureRecognizer()
-    gesture.onTap = () => { Linking.openSettings().catch((error: unknown) => setSettingsError(String(error))) }
+    gesture.onTap = async () => {
+      try {
+        await Linking.openSettings()
+        setSettingsError(undefined)
+      } catch (error) {
+        const message = String(error)
+        setSettingsError(message)
+      }
+    }
     return gesture
   }, [])
 
@@ -22,10 +30,9 @@ export function LinkingScreen() {
 
   useEffect(() => {
     let active = true
-    void Promise.all([
-      Linking.canOpenURL('https://nitro-ui.com'),
-      Linking.canOpenURL('nitroui-example-unhandled://items/42'),
-    ]).then(([canOpenHTTPS, canOpenUnhandled]) => {
+    const https = Linking.canOpenURL('https://nitro-ui.com')
+    const unhandled = Linking.canOpenURL('nitroui-example-unhandled://items/42')
+    void Promise.all([https, unhandled]).then(([canOpenHTTPS, canOpenUnhandled]) => {
       if (active) setChecks({ canOpenHTTPS: canOpenHTTPS, canOpenUnhandled: canOpenUnhandled })
     })
     return () => {
