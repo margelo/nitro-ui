@@ -2,6 +2,7 @@ import { transform, type OxcError } from 'oxc-transform-react'
 import type { Plugin } from 'rolldown'
 import { parseSync } from 'rolldown/utils'
 import { reactSourceFilter, stripQuery, wrapRefreshOutput } from './refreshPlugin'
+import { widgetSourcePattern } from './widgetSources'
 
 export interface ReactCompilerOptions {
   /** Selects React's development JSX runtime (`react/jsx-dev-runtime`). Defaults to false. */
@@ -17,7 +18,7 @@ function formatDiagnostic(error: OxcError): string {
   return error.message
 }
 
-/** Runs the React Compiler on the app's own code. It skips files in node_modules. */
+/** Runs the React Compiler on the app's own code. It skips files in node_modules, and widgets, which aren't React. */
 export function reactCompiler(options: ReactCompilerOptions = {}): Plugin {
   const development = options.development ?? false
   const refresh = options.refresh ?? false
@@ -33,7 +34,8 @@ export function reactCompiler(options: ReactCompilerOptions = {}): Plugin {
             development: development,
             refresh: refresh,
           },
-          reactCompiler: true,
+          // Widgets still need this pass for their JSX and Fast Refresh.
+          reactCompiler: widgetSourcePattern.test(filepath) === false,
           sourcemap: true,
         })
         if (result.fatal) {

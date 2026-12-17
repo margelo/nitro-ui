@@ -2,7 +2,7 @@ import { readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { directoryExists, writeChanged } from './files'
 import type { NativeModule } from './nativeModules'
-import { runtimeModule } from './runtimeModule'
+import { runtimeModule, type RuntimeModuleSource } from './runtimeModule'
 import type { WidgetDeclaration, WidgetNativeDependencies } from './widgets'
 
 // The extension's generated entry point imports this product, which links the widget runtime and its modules.
@@ -29,7 +29,7 @@ export interface AppWidgets {
   dependencies: WidgetNativeDependencies
 }
 
-function createRuntimeModules(modules: NativeModule[]) {
+function createRuntimeModules(modules: RuntimeModuleSource[]) {
   const names = new Map<string, string>()
   return modules.map((module) => {
     const generated = runtimeModule(module)
@@ -72,11 +72,16 @@ export async function writeAppPackage(root: string, modules: NativeModule[], wid
     { wrapper: 'nitro-networking', product: 'NitroUINetworking' },
     { wrapper: 'nitro-ui-dev', product: 'NitroUIDev' },
   ]
+  // In-app widget previews create SwiftUI trees in the app, so the app needs their HybridObject too.
+  const appModules: RuntimeModuleSource[] = [...modules]
+  if (modules.some((module) => module.name === 'NitroWidgetPreview') && modules.some((module) => module.name === 'NitroUISwiftUI') === false) {
+    appModules.push({ name: 'NitroUISwiftUI', wrapper: 'nitro-ui-swiftui', namespace: 'swiftui' })
+  }
   const widgetModules = widgets === undefined ? undefined : createWidgetModules(modules, widgets.dependencies)
-  const wrappers = [...packages, ...modules].map((item) => item.wrapper)
-  if (widgetModules !== undefined) wrappers.push(...widgetModules.wrappers)
-  const dependencies = wrappers.map((wrapper) => `    .package(path: "../native/${wrapper}")`)
-  const runtimeModules = createRuntimeModules(modules)
+  const wrappers = new Set([...packages, ...appModules].map((item) => item.wrapper))
+  for (const wrapper of widgetModules?.wrappers ?? []) wrappers.add(wrapper)
+  const dependencies = Array.from(wrappers, (wrapper) => `    .package(path: "../native/${wrapper}")`)
+  const runtimeModules = createRuntimeModules(appModules)
   const products = [
     ...packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`),
     ...runtimeModules.map((module) => `        "${module.target}",\n        "${module.cxxTarget}"`),
@@ -87,7 +92,7 @@ export async function writeAppPackage(root: string, modules: NativeModule[], wid
   const targets: string[] = []
   if (widgetModules !== undefined) {
     appProducts.push('NitroUIAppWidgets')
-    generatedModules.push(...widgetModules.generated)
+    generatedModules.push(...widgetModules.generated.filter((module) => runtimeModules.some((other) => other.target === module.target) === false))
     const widgetDependencies = widgetModules.linked.map((module) => `        ${module.dependency}`)
     widgetDependencies.push(`        .product(name: "NitroWidgetsExtension", package: "${widgetModules.package}")`)
     targets.push(`

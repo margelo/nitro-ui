@@ -10,8 +10,11 @@ export function runtimeModuleProperty(name: string): string {
   return reservedNamespaces.has(property) || frameworkProperties.has(property) ? `${property}Module` : property
 }
 
+/** What a generated runtime module needs to know about a native module. */
+export type RuntimeModuleSource = Pick<NativeModule, 'name' | 'wrapper' | 'namespace'>
+
 /** Generates the Swift package targets that make a native module available to a `JSRuntime`. */
-export function runtimeModule(module: Pick<NativeModule, 'name' | 'wrapper' | 'namespace'>) {
+export function runtimeModule(module: RuntimeModuleSource) {
   const target = `${module.name}RuntimeModule`
   const cxxTarget = `${target}Cxx`
   const property = runtimeModuleProperty(module.name)

@@ -4,7 +4,7 @@ import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'nitro-
 import { WebSocket } from 'nitro-networking'
 import { Application } from 'nitro-ui-renderer/hybrids'
 import { addConsoleOutputListener } from 'nitro-ui-runtime/internal'
-import type { ConsoleLog, Connected, DevMenuCommand, Update } from '../protocol'
+import type { ConsoleLog, Connected, DevMenuCommand, Update, WidgetsUpdated } from '../protocol'
 import { installErrors } from './errors'
 import { createHMR } from './hmr'
 
@@ -97,6 +97,12 @@ function hideLauncher() {
   bundles.hideLauncher()
 }
 
+// nitro-ui-widgets installs the hook when the app imports it, which may be after this message arrives.
+function installWidgets(url: string) {
+  globalThis.__nitroUIWidgetsDevBundle = url
+  globalThis.__nitroUIWidgetsInstallDevBundle?.(url)
+}
+
 function connect(reconnecting = false) {
   reconnectTimer = undefined
   const socket = new WebSocket(`${serverURL.replace(/^http/, 'ws')}/hmr?platform=${Platform.OS}`)
@@ -135,8 +141,9 @@ function connect(reconnecting = false) {
   function receive(data: string | ArrayBuffer) {
     if (active === false || reloading) return
     if (typeof data !== 'string') throw new Error('Expected a text dev server update.')
-    const update: Update | Connected | DevMenuCommand = JSON.parse(data)
+    const update: Update | Connected | DevMenuCommand | WidgetsUpdated = JSON.parse(data)
     if (update.type === 'ToggleDevMenu') return menu.toggle()
+    if (update.type === 'WidgetsUpdated') return installWidgets(`${serverURL}/widgets.js?version=${update.version}`)
     if (switchingServer) return void held.push(update)
     deliver(update)
   }

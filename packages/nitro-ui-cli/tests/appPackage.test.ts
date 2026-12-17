@@ -80,6 +80,20 @@ test('removing a native module removes its generated sources', async () => {
   expect(await readFile(join(root, '.nitro/app/Package.swift'), 'utf8')).not.toContain('RuntimeModule')
 })
 
+test('an app with widget previews shares the SwiftUI module with its widgets', async () => {
+  const root = await createRoot()
+  const widgets = { directory: '/widgets', name: 'NitroWidgets', wrapper: 'nitro-ui-widgets', namespace: 'widgets', androidLibrary: 'NitroWidgets' }
+  const preview = { directory: '/preview', name: 'NitroWidgetPreview', wrapper: 'nitro-ui-widget-preview', namespace: 'widgetpreview', androidLibrary: 'NitroWidgetPreview' }
+  const declaration = { kind: 'agenda', displayName: 'Agenda', description: 'Your day', families: ['small' as const] }
+  const swiftUI = { packageName: 'nitro-ui-swiftui', name: 'NitroUISwiftUI', namespace: 'swiftui' } as const
+  await writeAppPackage(root, [widgets, preview], { declarations: [declaration], dependencies: { modules: [], frameworkModules: [swiftUI] } })
+  expect(await readFile(join(root, '.nitro/app/Sources/NitroUIApp.swift'), 'utf8')).toContain('return [.nitroWidgets, .nitroWidgetPreview, .nitroUISwiftUI]')
+  // Swift Package Manager rejects a manifest that names a package or target twice.
+  const manifest = await readFile(join(root, '.nitro/app/Package.swift'), 'utf8')
+  expect(manifest.match(/\.package\(path: "\.\.\/native\/nitro-ui-swiftui"\)/g)).toHaveLength(1)
+  expect(manifest.match(/name: "NitroUISwiftUIRuntimeModule",\n/g)).toHaveLength(1)
+})
+
 test('the widget extension links only the modules its widgets import', async () => {
   const root = await createRoot()
   const widgets = { directory: '/widgets', name: 'NitroWidgets', wrapper: 'nitro-ui-widgets', namespace: 'widgets', androidLibrary: 'NitroWidgets' }

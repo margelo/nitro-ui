@@ -22,5 +22,9 @@ declare global {
 
   var __rolldown_runtime__: DevRuntime
   var __reactRefresh: typeof Refresh
+  /** The latest widgets bundle on the dev server, for nitro-ui-widgets to install. */
+  var __nitroUIWidgetsDevBundle: string | undefined
+  /** Installed by nitro-ui-widgets in development. */
+  var __nitroUIWidgetsInstallDevBundle: ((url: string) => void) | undefined
   var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }

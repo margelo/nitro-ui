@@ -309,7 +309,7 @@ private final class DeadlineState: @unchecked Sendable {
 }
 
 /// Placeholders JavaScript rendered, by kind and family. Read from any thread.
-private final class PlaceholderCache: @unchecked Sendable {
+final class PlaceholderCache: @unchecked Sendable {
   static let shared = PlaceholderCache()
 
   private struct Key: Hashable {
@@ -326,6 +326,10 @@ private final class PlaceholderCache: @unchecked Sendable {
 
   func store(_ tree: any HybridSwiftUITreeSpec, kind: String, family: NitroWidgets.WidgetFamily) {
     lock.withLock { trees[Key(kind: kind, family: family)] = tree }
+  }
+
+  func removeAll() {
+    lock.withLock { trees.removeAll() }
   }
 }
 

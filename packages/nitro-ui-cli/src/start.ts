@@ -2,6 +2,7 @@ import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { writeEnvTypes } from './env'
 import { packageDirectory } from './packageDirectory'
+import { widgetsDevServerArguments } from './widgets'
 
 const stopSignals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const
 
@@ -16,6 +17,7 @@ export async function start(root: string, envFile: string | undefined): Promise<
     '--react-compiler', String(config.reactCompiler),
     '--root', root,
     '--plugins', JSON.stringify(config.bundler.plugins),
+    ...(await widgetsDevServerArguments(root, envFile)),
   ]
   if (envFile !== undefined) command.push('--env-file', envFile)
   const server = Bun.spawn(command, { cwd: root, stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' })
