@@ -298,7 +298,7 @@ export async function widgetsDevServerArguments(root: string): Promise<string[]>
  */
 const appExtensionSchema = z.object({
   name: z.string().min(1).optional(),
-  nitroUIAppExtension: z.union([z.literal(false), z.object({ product: z.string().min(1), namespace: z.string().min(1) })]).optional(),
+  nitroUIAppExtension: z.union([z.boolean(), z.object({ product: z.string().min(1), namespace: z.string().min(1) })]).optional(),
 })
 
 async function appExtensionManifest(directory: string) {
@@ -375,7 +375,7 @@ export async function findWidgetNativeDependencies(options: {
     if (directory === undefined || reaches(directory) === false) continue
     const support = (await appExtensionManifest(directory)).nitroUIAppExtension
     if (support === false) unavailable.push(packageName)
-    else if (support !== undefined) frameworkModules.push({ packageName: packageName, name: support.product, namespace: support.namespace })
+    else if (typeof support === 'object') frameworkModules.push({ packageName: packageName, name: support.product, namespace: support.namespace })
   }
   const reachedModules: NativeModule[] = []
   for (const module of options.modules) {
