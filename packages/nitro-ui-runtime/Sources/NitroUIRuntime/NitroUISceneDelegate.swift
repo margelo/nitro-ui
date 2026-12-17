@@ -44,7 +44,12 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
   }
 
+  open func sceneWillEnterForeground(_ scene: UIScene) {
+    rootScene?.updateActivationState(.foregroundInactive)
+  }
+
   open func sceneDidBecomeActive(_ scene: UIScene) {
+    rootScene?.updateActivationState(.foregroundActive)
     guard let windowScene = scene as? UIWindowScene else { return }
     NitroUIAppDelegate.devLoader?.bind(to: windowScene)
     if let appDelegate = UIApplication.shared.delegate as? NitroUIAppDelegate {
@@ -52,8 +57,17 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
   }
 
+  open func sceneWillResignActive(_ scene: UIScene) {
+    rootScene?.updateActivationState(.foregroundInactive)
+  }
+
+  open func sceneDidEnterBackground(_ scene: UIScene) {
+    rootScene?.updateActivationState(.background)
+  }
+
   open func sceneDidDisconnect(_ scene: UIScene) {
     guard let windowScene = scene as? UIWindowScene else { return }
+    rootScene?.updateActivationState(.unattached)
     rootScene?.dispose()
     rootScene = nil
     pendingURLs.removeAll()
@@ -74,7 +88,13 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   internal func mountRootThrowing(in scene: UIWindowScene) throws {
     let root = HybridWindowScene(scene: scene, initialURLs: pendingURLs)
-    let window = try RegisterRootCallback.onSceneCreated(root)
+    let window: UIWindow
+    do {
+      window = try RegisterRootCallback.onSceneCreated(root)
+    } catch {
+      root.dispose()
+      throw error
+    }
     rootScene?.dispose()
     rootScene = root
     pendingURLs.removeAll()

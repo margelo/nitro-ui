@@ -138,11 +138,28 @@ public final class HybridWindowSceneSpec_cxx {
     return value
   }
 
+  public final func getActivationState() -> SceneActivationState {
+    let value = __implementation.activationState
+    return value
+  }
+
   // Methods
 
   public final func addOnOpenURLListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnOpenURLListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void_swift__String.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func addOnActivationStateChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnActivationStateChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__SceneActivationState.self))
       withUnsafePointer(to: value) { pointer in
         margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
       }

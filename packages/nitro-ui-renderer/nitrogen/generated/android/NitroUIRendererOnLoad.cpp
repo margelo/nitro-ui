@@ -54,6 +54,7 @@
 #include <NitroUIRenderer/private/JCallback_void_EdgeInsets.hpp>
 #include <NitroUIRenderer/private/JCallback_void_Size.hpp>
 #include <NitroUIRenderer/private/JCallback_void_std__string.hpp>
+#include <NitroUIRenderer/private/JCallback_void_SceneActivationState.hpp>
 
 namespace margelo::nitro::renderer {
   void registerAllNatives() {
@@ -104,6 +105,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JCallback_void_EdgeInsets::registerNatives();
     margelo::nitro::renderer::JCallback_void_Size::registerNatives();
     margelo::nitro::renderer::JCallback_void_std__string::registerNatives();
+    margelo::nitro::renderer::JCallback_void_SceneActivationState::registerNatives();
 
     HybridClassRegistry::registerHybridClass("renderer.Animator", JHybridAnimatorSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Appearance", JHybridAppearanceSpec::Class::get());

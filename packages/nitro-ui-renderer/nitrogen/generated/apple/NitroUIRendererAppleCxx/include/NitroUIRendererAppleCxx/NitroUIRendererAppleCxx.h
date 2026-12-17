@@ -150,6 +150,8 @@ namespace NitroUIRenderer { class TextInputChange; }
 namespace NitroUIRenderer { class HybridViewControllerSpec_cxx; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace NitroUIRenderer { class ModifierKey; }
+// Forward declaration of `SceneActivationState` to properly resolve imports.
+namespace NitroUIRenderer { class SceneActivationState; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridAnimatorSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridAnimatorSpecSwift; }
@@ -539,4 +541,9 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
   Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
+  using Callback_void___NitroUIRenderer__SceneActivationState = Callback<void(::NitroUIRenderer::SceneActivationState)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__SceneActivationState(const Callback_void___NitroUIRenderer__SceneActivationState& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroUIRenderer__SceneActivationState(const Callback_void___NitroUIRenderer__SceneActivationState& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroUIRenderer__SceneActivationState(const Callback_void___NitroUIRenderer__SceneActivationState& callback, const void* NON_NULL param0);
+  Callback_void___NitroUIRenderer__SceneActivationState create_Callback_void___NitroUIRenderer__SceneActivationState(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
 } // namespace margelo::nitro::renderer::swift_bridge

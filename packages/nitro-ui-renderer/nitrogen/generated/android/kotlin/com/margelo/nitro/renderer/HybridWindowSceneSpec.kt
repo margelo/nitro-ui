@@ -36,10 +36,18 @@ abstract class HybridWindowSceneSpec: HybridObject() {
   @get:Keep
   abstract val initialURLs: Array<String>
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val activationState: SceneActivationState
+
   // Methods
   @DoNotStrip
   @Keep
   abstract fun addOnOpenURLListener(listener: Callback<(url: String) -> Unit>): ListenerSubscription
+
+  @DoNotStrip
+  @Keep
+  abstract fun addOnActivationStateChangedListener(listener: Callback<(state: SceneActivationState) -> Unit>): ListenerSubscription
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

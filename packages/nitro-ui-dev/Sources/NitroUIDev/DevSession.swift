@@ -75,6 +75,10 @@ public final class DevSession {
           return
         }
         guard Task.isCancelled == false, generation == loadGeneration else { return }
+        // A build error replaces the runtime without calling onAppLoaded.
+        if runtime != nil {
+          NitroUIAppDelegate.detachRoots()
+        }
         runtime = next
         switch load {
         case .ready(_, let app, _):

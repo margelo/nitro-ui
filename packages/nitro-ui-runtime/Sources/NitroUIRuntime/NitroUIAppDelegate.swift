@@ -111,15 +111,20 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
     }
   }
 
-  private func teardownRuntime() {
+  /// Unmount all roots while the outgoing runtime can still run their cleanup callbacks.
+  public static func detachRoots() {
     autoreleasepool {
       for scene in UIApplication.shared.connectedScenes {
         guard let delegate = scene.delegate as? NitroUISceneDelegate else { continue }
         delegate.detachRoot()
       }
       RegisterRootCallback.clear()
-      OTAAssetRegistry.clearCaches()
     }
+  }
+
+  private func teardownRuntime() {
+    Self.detachRoots()
+    OTAAssetRegistry.clearCaches()
     // Release the previous VM and its memory-mapped bundle before allocating the next one.
     runtime = nil
     activeBundle = nil

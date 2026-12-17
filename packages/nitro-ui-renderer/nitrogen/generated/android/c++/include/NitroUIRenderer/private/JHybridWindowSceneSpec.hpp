@@ -19,9 +19,11 @@
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroUIRenderer/private/JSceneActivationState.hpp>
 #include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JCallback_void_std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JCallback_void_SceneActivationState.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -69,10 +71,12 @@ namespace margelo::nitro::renderer {
     // Properties
     jni::local_ref<jni::JArrayClass<JHybridWindowSpecJavaPart>> getWindows();
     jni::local_ref<jni::JArrayClass<jni::JString>> getInitialURLs();
+    jni::local_ref<JSceneActivationState> getActivationState();
 
   public:
     // Methods
     jni::local_ref<JListenerSubscription> addOnOpenURLListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>& listener);
+    jni::local_ref<JListenerSubscription> addOnActivationStateChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_SceneActivationState::JavaPart>>& listener);
 
   public:
     // Constructor and static members
