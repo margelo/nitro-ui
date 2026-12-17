@@ -31,7 +31,7 @@ export function widgetNetworking(): Plugin {
       handler: () => `import ${JSON.stringify(networkingEntry)}\nexport function useNetworking() {}\n`,
     },
     transform: {
-      filter: { code: /\b(?:fetch|Headers|AbortController|AbortSignal|ReadableStream)\b/, moduleType: [...languages] },
+      filter: { code: new RegExp(`\\b(?:${[...networkingGlobals].join('|')})\\b`), moduleType: [...languages] },
       handler(code, _id, meta) {
         const lang = languages.find((language) => language === meta.moduleType)
         if (lang === undefined) return null
