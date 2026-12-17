@@ -8,8 +8,11 @@ final class HybridAppState: HybridAppStateSpec {
   private var nextListenerId = 0
   private var observers: [any NSObjectProtocol] = []
   private var lastState = AppStateStatus.background
+  private var isEmitting = false
 
   var currentState: AppStateStatus {
+    // UIKit posts the "will" notifications before updating applicationState.
+    if isEmitting { return lastState }
     return AppStateStatus(UIApplication.shared.applicationState)
   }
 
@@ -43,6 +46,9 @@ final class HybridAppState: HybridAppStateSpec {
     lastState = currentState
     let center = NotificationCenter.default
     observers = [
+      center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil) { [weak self] _ in
+        self?.emit(.inactive)
+      },
       center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil) { [weak self] _ in
         self?.emit(.active)
       },
@@ -66,6 +72,8 @@ final class HybridAppState: HybridAppStateSpec {
   private func emit(_ state: AppStateStatus) {
     guard state != lastState else { return }
     lastState = state
+    isEmitting = true
+    defer { isEmitting = false }
     // A listener may unsubscribe while it runs. Iterating a copy shares storage unless that happens.
     let current = listeners
     for listener in current {

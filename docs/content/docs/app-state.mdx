@@ -23,7 +23,9 @@ if (AppState.currentState === 'active') refresh()
 
 ## Listen for changes
 
-`addOnStateChangedListener` calls the listener each time the state changes. Remove the subscription when you no longer need it.
+`addOnStateChangedListener` reports changes after you subscribe. When the app returns from the background, the listener receives `'inactive'` before `'active'`. During the callback, `AppState.currentState` matches the state passed to the listener.
+
+Remove the subscription when you no longer need it.
 
 ```tsx
 import { useEffect } from 'react'

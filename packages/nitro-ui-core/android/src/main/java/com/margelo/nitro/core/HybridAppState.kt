@@ -14,17 +14,19 @@ class HybridAppState : HybridAppStateSpec(), AutoCloseable {
   private val listeners = ArrayList<Callback<(AppStateStatus) -> Unit>>()
   private var lastState = AppStateStatus.BACKGROUND
   private var isObserving = false
-  private val observer = LifecycleEventObserver { _, event ->
-    when (event) {
-      Lifecycle.Event.ON_RESUME -> emit(AppStateStatus.ACTIVE)
-      Lifecycle.Event.ON_PAUSE -> emit(AppStateStatus.INACTIVE)
-      Lifecycle.Event.ON_STOP -> emit(AppStateStatus.BACKGROUND)
-      else -> Unit
-    }
+  private var isEmitting = false
+  private val observer = LifecycleEventObserver { _, _ ->
+    // Registration replays earlier events. The owner already holds its current state.
+    val state = currentState
+    RuntimeResources.whenActive { emit(state) }
   }
 
   override val currentState: AppStateStatus
-    get() = appState(lifecycle.currentState)
+    get() {
+      // The process may have moved on while the runtime was detached.
+      if (isEmitting) return lastState
+      return appState(lifecycle.currentState)
+    }
 
   override fun addOnStateChangedListener(
     listener: Callback<(state: AppStateStatus) -> Unit>
@@ -43,7 +45,6 @@ class HybridAppState : HybridAppStateSpec(), AutoCloseable {
   private fun startObserving() {
     isObserving = true
     lastState = currentState
-    // Adding the observer replays the events up to the current state, which emit deduplicates.
     lifecycle.addObserver(observer)
   }
 
@@ -56,8 +57,13 @@ class HybridAppState : HybridAppStateSpec(), AutoCloseable {
   private fun emit(state: AppStateStatus) {
     if (state == lastState) return
     lastState = state
-    // A listener may unsubscribe while it runs.
-    for (listener in listeners.toTypedArray()) listener.callOnUI(state)
+    isEmitting = true
+    try {
+      // A listener may unsubscribe while it runs.
+      for (listener in listeners.toTypedArray()) listener.callOnUI(state)
+    } finally {
+      isEmitting = false
+    }
   }
 
   override fun close() = dispose()
