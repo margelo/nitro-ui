@@ -1,21 +1,10 @@
-// Console, timers and URL. Networking globals are not installed: widgets that fetch import
-// `nitro-ui-widgets/fetch`, so the extension links nitro-networking only when a widget uses it.
+// Console, timers and URL. The bundler adds the networking globals when a widget uses one, such as `fetch`,
+// so the extension links nitro-networking only then.
 import 'nitro-ui-runtime/core'
 import type { Widget } from './defineWidget'
 import { savedEntries, saveTimeline } from './savedTimeline'
 import { WidgetProvider } from './specs/WidgetProvider.nitro'
 import { configureURLScheme } from './urls'
-
-// Without this, a widget that calls fetch would fail with "fetch is not a function".
-if (typeof Reflect.get(globalThis, 'fetch') !== 'function') {
-  Object.defineProperty(globalThis, 'fetch', {
-    value: () => {
-      throw new Error("Widgets don't get fetch by default. Add `import 'nitro-ui-widgets/fetch'` to the widget file that fetches, then run nitro-ui prepare.")
-    },
-    writable: true,
-    configurable: true,
-  })
-}
 
 // Native code keeps each provider, and this keeps the JavaScript callbacks it calls.
 const providers: WidgetProvider[] = []
