@@ -10,6 +10,17 @@ export interface AndroidPlacedWidget {
   height: number
 }
 
+export type AndroidLiveActivityStatus = 'active' | 'ended' | 'dismissed' | 'stale'
+
+/** A running or ended Android Live Update notification representing a Live Activity. */
+export interface AndroidLiveActivityRecord {
+  id: string
+  kind: string
+  status: AndroidLiveActivityStatus
+  attributes: string
+  state: string
+}
+
 /**
  * Android widgets, drawn with Jetpack Glance. The app's runtime renders timelines, because Android
  * widgets live in the app's process, and native code draws the entry for the current time.
@@ -44,4 +55,43 @@ export declare class AndroidWidgets extends HybridObject {
   static requestPin(kind: string): Promise<boolean>
   /** Pushes a live rendered Glance preview into Android 15+'s widget picker (`AppWidgetManager.setWidgetPreview`). */
   static updatePreview(kind: string): Promise<boolean>
+  /** Stores rendered Quick Settings Tile state JSON for a control and refreshes its TileService. */
+  static setControlState(kind: string, json: string): void
+  /** Reads the saved parameter configuration JSON for a configurable Quick Settings Tile, if any. */
+  static getControlConfiguration(kind: string): string | undefined
+  /** Calls `listener` when Android's Quick Settings TileService requests fresh state for `kind`. */
+  static setOnControlRequest(listener: (kind: string) => void): void
+  /** Calls `listener` when the user taps an Android Quick Settings Tile (`{ kind, value }`). */
+  static setOnControlPerform(listener: (json: string) => void): void
+  /** Whether app notifications (required for Android Live Updates) are currently enabled. */
+  static areLiveActivitiesEnabled(): boolean
+  /** Starts an ongoing progress notification (Android 16 ProgressStyle when available) for a Live Activity. */
+  static startLiveActivity(
+    kind: string,
+    title: string,
+    subtitle: string,
+    progress: number,
+    maxProgress: number,
+    accentColor: string | undefined,
+    url: string | undefined,
+    actionsJson: string | undefined,
+    attributesJson: string,
+    stateJson: string
+  ): string
+  /** Updates an existing Android Live Update notification. */
+  static updateLiveActivity(
+    id: string,
+    title: string,
+    subtitle: string,
+    progress: number,
+    maxProgress: number,
+    actionsJson: string | undefined,
+    stateJson: string,
+    alertTitle: string | undefined,
+    alertBody: string | undefined
+  ): void
+  /** Ends an Android Live Update notification, dismissing immediately or leaving as swipeable. */
+  static endLiveActivity(id: string, stateJson: string | undefined, immediate: boolean): void
+  /** Lists active and recently ended Android Live Update records. */
+  static listLiveActivities(): AndroidLiveActivityRecord[]
 }

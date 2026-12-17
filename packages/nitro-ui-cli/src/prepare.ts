@@ -69,11 +69,14 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
   const android = resolve(root, config.android.project)
   if (await directoryExists(android)) {
     await prepareAndroid(root, frameworkDirectory, modules, provider, envFile)
-    // Receivers subclass a class from nitro-ui-widgets, so they exist only when the app depends on it.
+    // Receivers and Quick Settings Tile services subclass classes from nitro-ui-widgets, so they exist only when the app depends on it.
     const hasWidgetsModule = modules.some((module) => module.name === 'NitroWidgets')
     const androidWidgetFiles = hasWidgetsModule ? await findWidgetFiles(root, config.widgets) : []
     const declarations = hasWidgetsModule ? await readWidgetDeclarations(androidWidgetFiles) : []
-    await prepareAndroidWidgets(root, config, declarations, androidWidgetFiles)
+    const androidControlFiles = hasWidgetsModule ? await findControlFiles(root, config.widgets) : []
+    const androidControls = hasWidgetsModule ? await readControlDeclarations(androidControlFiles, declarations) : []
+    const androidActivityFiles = hasWidgetsModule ? await findActivityFiles(root, config.widgets) : []
+    await prepareAndroidWidgets(root, config, declarations, androidWidgetFiles, androidControls, androidControlFiles, androidActivityFiles)
   }
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')

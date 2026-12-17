@@ -18,10 +18,13 @@ import org.json.JSONObject
 internal object NitroWidgetStore {
   private const val PREFERENCES = "nitro-ui.widgets"
   private const val ACTIONS = "nitro-ui.widgets.actions"
+  private const val CONTROL_PERFORMS = "nitro-ui.widgets.controlPerforms"
   private const val MAX_QUEUED_ACTIONS = 50
 
   private var onUpdateRequest: Callback<(kind: String) -> Unit>? = null
   private var onAction: Callback<(json: String) -> Unit>? = null
+  private var onControlRequest: Callback<(kind: String) -> Unit>? = null
+  private var onControlPerform: Callback<(json: String) -> Unit>? = null
 
   private val lock = Any()
   private val timelines = HashMap<String, NitroTimelines>()
@@ -48,6 +51,10 @@ internal object NitroWidgetStore {
   private fun optionsKey(kind: String, parameter: String) = "options.$kind.$parameter"
 
   private fun configKey(kind: String, widgetId: Int) = "config.$kind.$widgetId"
+
+  private fun controlStateKey(kind: String) = "control.$kind"
+
+  private fun controlConfigKey(kind: String) = "control_config.$kind"
 
   private fun widgetCacheKey(kind: String, widgetId: Int) = "$kind#$widgetId"
 
@@ -130,11 +137,92 @@ internal object NitroWidgetStore {
     timelineFile(context, kind, widgetId).delete()
   }
 
-  fun hasActiveRuntime(): Boolean = synchronized(lock) { onUpdateRequest != null || onAction != null }
+  fun hasActiveRuntime(): Boolean = synchronized(lock) {
+    onUpdateRequest != null || onAction != null || onControlRequest != null || onControlPerform != null
+  }
 
   fun hasPendingActions(context: Context): Boolean = synchronized(lock) {
-    val queue = JSONArray(preferences(context).getString(ACTIONS, "[]"))
-    queue.length() > 0
+    val actions = JSONArray(preferences(context).getString(ACTIONS, "[]"))
+    val controls = JSONArray(preferences(context).getString(CONTROL_PERFORMS, "[]"))
+    actions.length() > 0 || controls.length() > 0
+  }
+
+  fun setControlState(context: Context, kind: String, json: String) {
+    preferences(context).edit().putString(controlStateKey(kind), json).apply()
+    bumpRevision()
+  }
+
+  fun getControlState(context: Context, kind: String): String? =
+    preferences(context).getString(controlStateKey(kind), null)
+
+  fun setControlConfiguration(context: Context, kind: String, json: String) {
+    preferences(context).edit().putString(controlConfigKey(kind), json).apply()
+  }
+
+  fun getControlConfiguration(context: Context, kind: String): String? =
+    preferences(context).getString(controlConfigKey(kind), null)
+
+  fun setOnControlRequest(listener: Callback<(kind: String) -> Unit>?) {
+    synchronized(lock) { onControlRequest = listener }
+  }
+
+  fun setOnControlPerformAndDrain(context: Context, listener: Callback<(json: String) -> Unit>?): List<String> {
+    synchronized(lock) {
+      onControlPerform = listener
+      if (listener == null) return emptyList()
+      return drainControlPerformsLocked(context)
+    }
+  }
+
+  fun requestControlUpdate(context: Context, kind: String) {
+    val listener = synchronized(lock) { onControlRequest }
+    if (listener == null) {
+      NitroWidgetWorker.enqueue(context, kind)
+      return
+    }
+    if (runCatching { listener(kind) }.isFailure) {
+      synchronized(lock) {
+        if (onControlRequest === listener) onControlRequest = null
+      }
+      NitroWidgetWorker.enqueue(context, kind)
+    }
+  }
+
+  fun recordControlPerform(context: Context, kind: String, value: Boolean?) {
+    val event = JSONObject().put("kind", kind).put("value", value ?: JSONObject.NULL).toString()
+    val listener = synchronized(lock) {
+      val current = onControlPerform
+      if (current == null) {
+        enqueueControlPerformLocked(context, event)
+      }
+      current
+    }
+    if (listener == null) {
+      NitroWidgetWorker.enqueue(context, kind)
+      return
+    }
+    if (runCatching { listener(event) }.isFailure) {
+      synchronized(lock) {
+        if (onControlPerform === listener) onControlPerform = null
+        enqueueControlPerformLocked(context, event)
+      }
+      NitroWidgetWorker.enqueue(context, kind)
+    }
+  }
+
+  private fun enqueueControlPerformLocked(context: Context, event: String) {
+    val preferences = preferences(context)
+    val queue = JSONArray(preferences.getString(CONTROL_PERFORMS, "[]"))
+    queue.put(event)
+    while (queue.length() > MAX_QUEUED_ACTIONS) queue.remove(0)
+    preferences.edit().putString(CONTROL_PERFORMS, queue.toString()).apply()
+  }
+
+  private fun drainControlPerformsLocked(context: Context): List<String> {
+    val preferences = preferences(context)
+    val queue = JSONArray(preferences.getString(CONTROL_PERFORMS, "[]"))
+    preferences.edit().remove(CONTROL_PERFORMS).apply()
+    return List(queue.length()) { queue.getString(it) }
   }
 
   fun setOnUpdateRequest(listener: Callback<(kind: String) -> Unit>?) {

@@ -56,6 +56,8 @@ export interface LiveActivityDefinition<Attributes, State> {
 export interface LiveActivity {
   kind: string
   render(attributes: string, state: string, isStale: boolean, family: LiveActivityFamily, isLuminanceReduced: boolean): LiveActivityTrees
+  /** Describes the Live Activity as JSX views before platform conversion. Android Live Updates use this. */
+  describe(attributes: string, state: string, isStale: boolean): LiveActivityViews
   perform(action: string, value: boolean | undefined): Promise<void>
 }
 
@@ -75,6 +77,14 @@ export function defineLiveActivity<Attributes, State>(definition: LiveActivityDe
       const handler = definition.actions?.[action.name]
       if (handler === undefined) return
       await handler({ payload: action.payload, value: value })
+    },
+    describe(attributesJSON, stateJSON, isStale) {
+      const data = definition.parse({ attributes: JSON.parse(attributesJSON), state: JSON.parse(stateJSON) })
+      return definition.render(data.attributes, data.state, {
+        isStale: isStale,
+        family: 'medium',
+        isLuminanceReduced: false,
+      })
     },
     render(attributesJSON, stateJSON, isStale, family, isLuminanceReduced) {
       const data = definition.parse({ attributes: JSON.parse(attributesJSON), state: JSON.parse(stateJSON) })

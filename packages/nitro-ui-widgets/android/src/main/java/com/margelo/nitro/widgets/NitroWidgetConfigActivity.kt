@@ -2,10 +2,13 @@ package com.margelo.nitro.widgets
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
+import android.service.quicksettings.TileService
 import android.text.InputType
 import android.util.TypedValue
 import android.view.ViewGroup
@@ -22,12 +25,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Configuration activity launched when the user adds or reconfigures a parameterized Android widget.
- * Reads the widget's generated schema from `assets/NitroWidgetSchemas/<kind>.json`, lets the user
- * edit each parameter, saves per-appWidgetId configuration in [NitroWidgetStore], and triggers a redraw.
+ * Configuration activity launched when the user adds/reconfigures a parameterized Android widget
+ * (`ACTION_APPWIDGET_CONFIGURE`) or long-presses a configurable Quick Settings Tile
+ * (`ACTION_QS_TILE_PREFERENCES`). Reads the generated schema from `assets/NitroWidgetSchemas/<kind>.json`,
+ * lets the user edit each parameter, saves values in [NitroWidgetStore], and triggers a live refresh.
  */
 class NitroWidgetConfigActivity : Activity() {
   private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+  private var isTilePreferences: Boolean = false
   private var widgetKind: String? = null
   private val fieldReaders = mutableListOf<Pair<String, () -> String>>()
 
@@ -36,14 +41,21 @@ class NitroWidgetConfigActivity : Activity() {
     HybridAndroidWidgets.initialize(this)
     setResult(RESULT_CANCELED)
 
-    appWidgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-      ?: AppWidgetManager.INVALID_APPWIDGET_ID
-    if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
-      finish()
-      return
-    }
+    val action = intent?.action
+    isTilePreferences = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && action == TileService.ACTION_QS_TILE_PREFERENCES
 
-    val kind = resolveKind(appWidgetId)
+    val kind: String?
+    if (isTilePreferences) {
+      kind = resolveTileKind(intent)
+    } else {
+      appWidgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        ?: AppWidgetManager.INVALID_APPWIDGET_ID
+      if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+        finish()
+        return
+      }
+      kind = resolveKind(appWidgetId)
+    }
     if (kind == null) {
       finish()
       return
@@ -56,9 +68,12 @@ class NitroWidgetConfigActivity : Activity() {
       return
     }
 
-    val saved = NitroWidgetStore.getWidgetConfiguration(this, kind, appWidgetId)
-      ?.let { runCatching { JSONObject(it) }.getOrNull() }
-      ?: JSONObject()
+    val rawSaved = if (isTilePreferences) {
+      NitroWidgetStore.getControlConfiguration(this, kind)
+    } else {
+      NitroWidgetStore.getWidgetConfiguration(this, kind, appWidgetId)
+    }
+    val saved = rawSaved?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
 
     val dp = resources.displayMetrics.density
     fun px(value: Int) = (value * dp).toInt()
@@ -252,13 +267,17 @@ class NitroWidgetConfigActivity : Activity() {
     }
 
     val saveButton = Button(this).apply {
-      text = "Save Widget"
+      text = if (isTilePreferences) "Save Tile" else "Save Widget"
       setOnClickListener {
         val result = JSONObject()
         for ((name, read) in fieldReaders) {
           result.put(name, read())
         }
-        NitroWidgetStore.setWidgetConfiguration(this@NitroWidgetConfigActivity, kind, appWidgetId, result.toString())
+        if (isTilePreferences) {
+          NitroWidgetStore.setControlConfiguration(this@NitroWidgetConfigActivity, kind, result.toString())
+        } else {
+          NitroWidgetStore.setWidgetConfiguration(this@NitroWidgetConfigActivity, kind, appWidgetId, result.toString())
+        }
         finishWithSuccess(kind)
       }
     }
@@ -271,10 +290,31 @@ class NitroWidgetConfigActivity : Activity() {
   }
 
   private fun finishWithSuccess(kind: String) {
+    if (isTilePreferences) {
+      NitroWidgetStore.requestControlUpdate(this, kind)
+      setResult(RESULT_OK)
+      finish()
+      return
+    }
     NitroWidgetStore.requestUpdate(this, kind)
     val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
     setResult(RESULT_OK, resultIntent)
     finish()
+  }
+
+  private fun resolveTileKind(launchIntent: Intent?): String? {
+    if (launchIntent == null) return null
+    val component = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      launchIntent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)
+    } else {
+      @Suppress("DEPRECATION")
+      launchIntent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME)
+    }
+    if (component != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+      val service = runCatching { Class.forName(component.className).getDeclaredConstructor().newInstance() }.getOrNull()
+      if (service is NitroTileService) return service.kind
+    }
+    return launchIntent.getStringExtra("nitro.control.kind")
   }
 
   private fun resolveKind(widgetId: Int): String? {

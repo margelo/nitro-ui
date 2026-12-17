@@ -13,6 +13,8 @@ target_include_directories(NitroWidgets PRIVATE
 )
 target_sources(NitroWidgets PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroWidgetsOnLoad.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidLiveActivityRecord.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidLiveActivityStatus.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidPlacedWidget.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__string.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAndroidWidgetsSpec.cpp"
