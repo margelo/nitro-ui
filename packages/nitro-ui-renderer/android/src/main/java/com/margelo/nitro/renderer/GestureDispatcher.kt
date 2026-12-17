@@ -42,6 +42,8 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
       recognizer
     }
 
+  private val hasPan = handlers.any { it is HybridPanGestureRecognizer }
+
   init {
     if (view is GestureHost) view.observeTouch = { event -> onDispatched(event) }
     else view.setOnTouchListener(this)
@@ -71,14 +73,23 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
   private fun onDispatched(event: MotionEvent) {
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
-        arbiter?.leave(this)
-        arbiter = TouchArbiter.of(view)?.also { it.join(this) }
+        if (hasPan) {
+          arbiter?.leave(this)
+          arbiter = TouchArbiter.of(view)
+          arbiter?.join(this)
+        }
         receive(event)
       }
       MotionEvent.ACTION_MOVE -> {
         val current = arbiter
         val delivered = current != null && current.deliveredEarly && current.contains(this)
-        if (!delivered) receive(event)
+        if (delivered) {
+          // A pan that began already blocked interception. Android can deliver the remaining moves itself.
+          val pending = handlers.any { it is HybridPanGestureRecognizer && it.state == GestureRecognizerState.POSSIBLE }
+          if (!pending) leaveTouch()
+        } else {
+          receive(event)
+        }
       }
       // An ancestor that takes the touch sends ACTION_CANCEL through normal dispatch.
       MotionEvent.ACTION_UP,

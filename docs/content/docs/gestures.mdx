@@ -40,12 +40,22 @@ For a press effect that returns to its starting scale on both release and cancel
 
 Set `gestureRecognizerShouldBegin` on a tap, pan, or long press to decide whether to recognize it. It runs synchronously once the recognizer meets its requirements: on the final tap, when a drag crosses the movement threshold, or when a press reaches its minimum duration. Returning `false` fails that attempt and skips the gesture's event callback. Omit the predicate to accept gestures normally.
 
-A pan inside a `ScrollView` or `List` takes every drag it begins on, along the scroll axis too. The Animations example accepts a drag on the box only when it starts horizontally, so vertical drags scroll the surrounding view.
+## Handle drags inside scrolling content
+
+A pan on a child of a `ScrollView` or `List` takes the drag once it begins, even along the scroll axis. On Android this changes how one-finger drags work. Previously, a vertical scroll could take the touch before the child's pan had a chance to begin.
+
+For a **reorder handle**, attach the pan to the handle alone. Dragging the handle moves the item if your `onPan` updates its position. Dragging the rest of the row scrolls the list.
+
+For a **swipe action** on a whole row in a vertical list, accept only drags that start mostly horizontally. The recognizer checks the direction when the drag first crosses the movement threshold. Returning `false` leaves the vertical drag to the list. Changing direction later doesn't transfer an active pan to the list.
 
 ```ts
+import { PanGestureRecognizer } from 'nitro-ui-renderer'
+
 const pan = new PanGestureRecognizer()
 pan.gestureRecognizerShouldBegin = (recognizer, view) => {
   const { x, y } = recognizer.translation(view)
-  return Math.abs(x) > Math.abs(y)
+  const horizontal = Math.abs(x)
+  const vertical = Math.abs(y)
+  return horizontal > vertical
 }
 ```
