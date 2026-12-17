@@ -1,6 +1,4 @@
 export { AnimationFrameScheduler } from './specs/AnimationFrameScheduler.nitro'
-export { AppState, type AppStateStatus } from './AppState'
-export type { ListenerSubscription } from './ListenerSubscription'
 export { Logger } from './specs/Logger.nitro'
 export { Platform } from './Platform'
 export { Performance } from './specs/Performance.nitro'

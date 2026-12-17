@@ -15,20 +15,6 @@
         "language": "swift"
       }
     },
-    "AppState": {
-      "android": {
-        "implementation": {
-          "className": "HybridAppState"
-        },
-        "language": "kotlin"
-      },
-      "apple": {
-        "implementation": {
-          "className": "HybridAppState"
-        },
-        "language": "swift"
-      }
-    },
     "Logger": {
       "android": {
         "implementation": {
