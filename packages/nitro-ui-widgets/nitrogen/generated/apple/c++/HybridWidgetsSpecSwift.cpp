@@ -36,6 +36,23 @@ namespace margelo::nitro::widgets {
     }
   }
 
+  void HybridWidgetsSpecSwift::saveTimeline(const swift::String& kind, ::NitroWidgets::WidgetFamily family, const swift::String& json) {
+    auto __result = ::NitroWidgets::HybridWidgetsSpec_cxx::saveTimeline(kind, family, json);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  swift::Optional<swift::String> HybridWidgetsSpecSwift::getSavedTimeline(const swift::String& kind, ::NitroWidgets::WidgetFamily family) {
+    auto __result = receiveSwiftResult<swift::Optional<swift::String>>([&](const void* __onResult) {
+      return ::NitroWidgets::HybridWidgetsSpec_cxx::getSavedTimeline(kind, family, __onResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   swift::Optional<swift::String> HybridWidgetsSpecSwift::getAppGroup() {
     auto __result = receiveSwiftResult<swift::Optional<swift::String>>([&](const void* __onResult) {
       return ::NitroWidgets::HybridWidgetsSpec_cxx::getAppGroup(__onResult);
@@ -125,6 +142,8 @@ namespace margelo::nitro::widgets {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("reloadTimelines", &HybridWidgetsSpecSwift::reloadTimelines);
       clazz.registerStaticHybridMethod("reloadAllTimelines", &HybridWidgetsSpecSwift::reloadAllTimelines);
+      clazz.registerStaticHybridMethod("saveTimeline", &HybridWidgetsSpecSwift::saveTimeline);
+      clazz.registerStaticHybridMethod("getSavedTimeline", &HybridWidgetsSpecSwift::getSavedTimeline);
       clazz.registerStaticHybridMethod("getAppGroup", &HybridWidgetsSpecSwift::getAppGroup);
       clazz.registerStaticHybridMethod("setData", &HybridWidgetsSpecSwift::setData);
       clazz.registerStaticHybridMethod("getData", &HybridWidgetsSpecSwift::getData);

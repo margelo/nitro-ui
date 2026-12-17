@@ -30,8 +30,10 @@ function upcomingEvents(): Event[] {
   ]
 }
 
-function laterLimit(family: WidgetFamily): number {
-  return family === 'small' ? 1 : 3
+function laterLimit(family: WidgetFamily, focus: string | null): number {
+  if (family === 'small') return 1
+  // The focus takes the space of one event.
+  return focus === null ? 3 : 2
 }
 
 function EventRow(props: { event: Event }) {
@@ -111,7 +113,7 @@ export default defineWidget<Agenda>({
         </Button>
         <DateText date={agenda.next.start} format="relative" variant="subheadline" color="secondary" />
         <Spacer />
-        {agenda.later.slice(0, laterLimit(context.family)).map((event) => (
+        {agenda.later.slice(0, laterLimit(context.family, agenda.focus)).map((event) => (
           <EventRow event={event} />
         ))}
       </Column>
