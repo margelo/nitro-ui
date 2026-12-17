@@ -24,12 +24,12 @@ PRIMARY = (*TIMINGS, JANK, *COUNTERS, IMAGE_CPU)
 PAINT = ("startupFcpMs", "startupLcpMs", "themeFirstDrawMs", "themeReadyMs")
 MARGIN = 5
 # A green check also needs an upper bound within the margin, but only where 64 pairs can give one. For unchanged code
-# on ADC the interval of these metrics reaches more than half the margin to either side, so their bound crosses it by
-# chance. Like the paint timings they fail the check only on a confirmed regression.
-# README: "Which metrics must rule out a regression".
+# the interval of these metrics reaches more than half the margin to either side, at least on some ADC devices, so their
+# bound crosses it by chance. Like the paint timings they fail the check only on a confirmed regression. MMKV work stays
+# bounded by its instruction count. README: "Which metrics must rule out a regression".
 REGRESSION_ONLY = (
-    "mountElapsedMs", "updateElapsedMs", "imageCacheRebindElapsedMs",
-    *(case + "Cycles" for case in CPU_CASES if case != "mmkv"), IMAGE_CPU,
+    "mountElapsedMs", "updateElapsedMs", "imageCacheRebindElapsedMs", "imagesElapsedMs",
+    *(case + "Cycles" for case in CPU_CASES), IMAGE_CPU,
 )
 BOUNDED = tuple(name for name in PRIMARY if name not in REGRESSION_ONLY)
 FRAME_SUFFIXES = ("TotalFrames", "JankyFrames", "DroppedReports", "TotalFrameTimeMs", "DeadlineOverrunMs")

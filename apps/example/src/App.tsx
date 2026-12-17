@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useLayoutEffect, useMemo, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -34,9 +34,6 @@ import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
-import homeIcon from './assets/icons/home.svg';
-import sidebarIcon from './assets/icons/sidebar.svg';
-import textIcon from './assets/icons/text.svg';
 
 type Routes = {
   Home: undefined
@@ -149,7 +146,10 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   );
 }
 
+const TabColorsContext = createContext({ custom: false, toggle: () => {} });
+
 function HomeScreen() {
+  const tabColors = useContext(TabColorsContext);
   const [restoreReady, setRestoreReady] = useState(false);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
@@ -169,6 +169,7 @@ function HomeScreen() {
             flexGrow: 1,
           }}
         >
+          <Item text={tabColors.custom ? 'Requested tab colors: custom' : 'Requested tab colors: system'} onTap={tabColors.toggle} />
           <Item text={restoreReady ? 'Ready: restart app' : 'Restore sheet on next launch'} onTap={() => {
             restoreSheetOnNextLaunch();
             setRestoreReady(true);
@@ -206,6 +207,14 @@ function TypographyTab() {
 
 export function App({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
+  const [customTabColors, setCustomTabColors] = useState(false);
+  const tabColors = customTabColors ? {
+    tabBarActiveTintColor: '#f97316',
+    tabBarInactiveTintColor: '#d1d5db',
+    tabBarBackgroundColor: '#132238',
+    tabBarActiveIndicatorColor: '#334155',
+  } : {};
+  const splitColors = customTabColors ? { tabBarActiveTintColor: '#22c55e' } : {};
   const [initialState] = useState(() => consumeInitialSheet() ? {
     index: 0,
     routes: [{ name: 'Examples', state: {
@@ -215,15 +224,17 @@ export function App({ onReady }: { onReady: () => void }) {
   } : undefined);
 
   return (
+    <TabColorsContext.Provider value={{ custom: customTabColors, toggle: () => setCustomTabColors((value) => !value) }}>
     <BundledImagesProvider>
       <NavigationContainer initialState={initialState}>
-        <Tab.Navigator>
-          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
-          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
-          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
+        <Tab.Navigator screenOptions={tabColors}>
+          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: { materialSymbol: 'home' } }) }} />
+          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: { materialSymbol: 'text_fields' } }), tabBarBadge: 'cool' }} />
+          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', ...splitColors, tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: { materialSymbol: 'side_navigation' } }) }} />
         </Tab.Navigator>
       </NavigationContainer>
     </BundledImagesProvider>
+    </TabColorsContext.Provider>
   );
 }
 

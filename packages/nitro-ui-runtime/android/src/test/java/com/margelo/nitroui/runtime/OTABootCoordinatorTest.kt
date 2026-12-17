@@ -1,7 +1,9 @@
 package com.margelo.nitroui.runtime
 
 import android.os.Looper
-import com.margelo.nitro.renderer.UIErrorObserver
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.UncaughtErrorReporter
+import com.margelo.nitro.renderer.ShadowGlobalErrorHandler
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,12 +17,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], shadows = [ShadowGlobalErrorHandler::class])
 @LooperMode(LooperMode.Mode.PAUSED)
 class OTABootCoordinatorTest {
   @After
   fun clearProvider() {
     OTABootCoordinator.provider = null
+    ShadowGlobalErrorHandler.errors.clear()
   }
 
   @Test
@@ -158,7 +161,7 @@ class OTABootCoordinatorTest {
   }
 
   @Test
-  fun reportUncaughtErrorAndUIObserverDeliverToProviderOnMainLooper() {
+  fun onlyUncaughtErrorsReachTheProviderOnTheMainLooper() {
     val reported = mutableListOf<Pair<String, String>>()
     OTABootCoordinator.provider =
       object : OTABundleProvider {
@@ -169,12 +172,15 @@ class OTABootCoordinatorTest {
         }
       }
 
-    OTABootCoordinator.reportUncaughtError("ReactRenderer", "boom")
-    UIErrorObserver.notifyObserver(IllegalStateException("ui boom"))
+    UncaughtErrorReporter.onNativeError("ReactRenderer", "boom")
+    val callbackError = IllegalStateException("ui boom")
+    UncaughtErrorReporter.report(ErrorSource.UI_CALLBACK, callbackError)
+    val missingImage = IllegalStateException("image unavailable")
+    UncaughtErrorReporter.reportAssetFailure(missingImage)
 
     assertTrue(reported.isEmpty())
     shadowOf(Looper.getMainLooper()).idle()
 
-    assertEquals(listOf("ReactRenderer" to "boom", "UICallback" to "ui boom"), reported)
+    assertEquals(listOf("ReactRenderer" to "boom", "UI_CALLBACK" to "ui boom"), reported)
   }
 }
