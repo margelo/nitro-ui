@@ -86,6 +86,10 @@ target_sources(NitroUICore PRIVATE
 )
 target_include_directories(NitroUICore PUBLIC "${NITRO_UI_CORE}/android/src/main/cpp/include")
 
+set(BUNDLE_STORAGE "${NITRO_UI_RUNTIME}/Sources/NitroBundleStorage")
+add_library(NitroBundleStorage STATIC "${BUNDLE_STORAGE}/BundleStorage.cpp")
+target_include_directories(NitroBundleStorage PUBLIC "${BUNDLE_STORAGE}/include")
+
 add_library(NitroUIRuntime SHARED
   src/main/cpp/OnLoad.cpp
   src/main/cpp/AndroidRuntime.cpp

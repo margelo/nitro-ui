@@ -1,9 +1,9 @@
 #include <NitroOTA/OTAStore.hpp>
+#include <NitroBundleStorage/BundleStorage.h>
 #include <NitroOTA/OTAHbcValidator.hpp>
 #include <NitroOTA/OTASha256.hpp>
 #include <algorithm>
 #include <atomic>
-#include <cerrno>
 #include <chrono>
 #include <cstring>
 #include <dirent.h>
@@ -13,7 +13,6 @@
 #include <set>
 #include <sstream>
 #include <stdexcept>
-#include <sys/stat.h>
 #include <unistd.h>
 
 namespace margelo::nitro::ota {
@@ -57,57 +56,6 @@ bool isSafeId(const std::string& value) {
   return value != "." && value != ".." && value.find("..") == std::string::npos;
 }
 
-void mkdirRecursive(const std::string& path) {
-  std::string current;
-  for (std::size_t i = 0; i < path.size(); ++i) {
-    current.push_back(path[i]);
-    if (path[i] == '/' && current.size() > 1) {
-      ::mkdir(current.c_str(), 0755);
-    }
-  }
-  ::mkdir(path.c_str(), 0755);
-}
-
-void fsyncDirectory(const std::string& dirPath) {
-  const int dirFd = ::open(dirPath.c_str(), O_RDONLY);
-  if (dirFd >= 0) {
-    ::fsync(dirFd);
-    ::close(dirFd);
-  }
-}
-
-bool atomicWriteFile(const std::string& dirPath, const std::string& finalPath, const std::string& contents) {
-  static std::atomic<std::uint64_t> counter{0};
-  const std::string tempPath = finalPath + ".tmp." + std::to_string(::getpid()) + "." + std::to_string(++counter);
-  const int fd = ::open(tempPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-  if (fd < 0) return false;
-
-  std::size_t written = 0;
-  while (written < contents.size()) {
-    const ssize_t n = ::write(fd, contents.data() + written, contents.size() - written);
-    if (n < 0 && errno == EINTR) continue;
-    if (n <= 0) {
-      ::close(fd);
-      ::unlink(tempPath.c_str());
-      return false;
-    }
-    written += static_cast<std::size_t>(n);
-  }
-  if (::fsync(fd) != 0) {
-    ::close(fd);
-    ::unlink(tempPath.c_str());
-    return false;
-  }
-  ::close(fd);
-
-  if (::rename(tempPath.c_str(), finalPath.c_str()) != 0) {
-    ::unlink(tempPath.c_str());
-    return false;
-  }
-  fsyncDirectory(dirPath);
-  return true;
-}
-
 std::string generateInstallId() {
   std::random_device rd;
   std::array<std::uint8_t, 16> bytes{};
@@ -121,11 +69,6 @@ std::string generateInstallId() {
     out[i * 2 + 1] = kHex[bytes[i] & 0x0f];
   }
   return out;
-}
-
-bool fileExists(const std::string& path) {
-  struct stat st{};
-  return ::stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
 }
 
 std::string escapeLineField(const std::string& value) {
@@ -159,32 +102,18 @@ OTALaunchState launchStateFromString(const std::string& value) {
 
 OTAStore::OTAStore(std::string rootDirectory) : _rootDir(std::move(rootDirectory)) {
   std::lock_guard<std::mutex> lock(_mutex);
-  ensureDirectoriesLocked();
-  sweepTempDirectoryLocked();
+  for (const char* subdirectory : {"/objects", "/releases", "/tmp"}) {
+    const auto path = _rootDir + subdirectory;
+    if (!nitroBundleCreateDirectory(path.c_str())) {
+      throw std::runtime_error("Could not create OTA store directory: " + path);
+    }
+  }
+  nitroBundleClearStaging((_rootDir + "/tmp").c_str());
   loadStateLocked();
   if (_state.installId.empty()) {
     auto next = _state;
     next.installId = generateInstallId();
     commitStateLocked(std::move(next));
-  }
-}
-
-void OTAStore::ensureDirectoriesLocked() const {
-  mkdirRecursive(_rootDir);
-  mkdirRecursive(_rootDir + "/objects");
-  mkdirRecursive(_rootDir + "/releases");
-  mkdirRecursive(_rootDir + "/tmp");
-}
-
-void OTAStore::sweepTempDirectoryLocked() const {
-  const std::string tmpDir = _rootDir + "/tmp";
-  if (DIR* dir = ::opendir(tmpDir.c_str())) {
-    while (struct dirent* entry = ::readdir(dir)) {
-      const std::string name = entry->d_name;
-      if (name == "." || name == "..") continue;
-      ::unlink((tmpDir + "/" + name).c_str());
-    }
-    ::closedir(dir);
   }
 }
 
@@ -194,7 +123,7 @@ std::string OTAStore::objectPath(const std::string& sha256) const {
 
 bool OTAStore::hasObject(const std::string& sha256) const {
   if (!isValidHexSha256(sha256)) return false;
-  return fileExists(objectPath(sha256));
+  return nitroBundleIsFile(objectPath(sha256).c_str());
 }
 
 std::string OTAStore::makeTempPath(const std::string& prefix) const {
@@ -286,7 +215,7 @@ void OTAStore::activateAssetSnapshotLocked(const std::optional<OTAReleaseRecord>
   for (const auto& asset : release->assets) {
     if (!isValidHexSha256(asset.sha256)) continue;
     const std::string path = objectPath(asset.sha256);
-    if (!fileExists(path)) continue;
+    if (!nitroBundleIsFile(path.c_str())) continue;
     if (asset.kind == "font") {
       _runningFonts[asset.name] = path;
     } else if (asset.kind == "bitmap" && asset.scale >= 1 && asset.scale <= 3) {
@@ -313,7 +242,7 @@ bool OTAStore::verifyReleaseObjectsLocked(const OTAReleaseRecord& release, std::
     error = "Release static frameworkId does not match the running binary.";
     return false;
   }
-  if (!isValidHexSha256(release.launchAssetSha256) || !fileExists(objectPath(release.launchAssetSha256))) {
+  if (!isValidHexSha256(release.launchAssetSha256) || !nitroBundleIsFile(objectPath(release.launchAssetSha256).c_str())) {
     error = "Release launch asset object is missing from CAS.";
     return false;
   }
@@ -336,7 +265,7 @@ bool OTAStore::verifyReleaseObjectsLocked(const OTAReleaseRecord& release, std::
       error = "Release asset " + asset.name + " has unsupported kind: " + asset.kind + ".";
       return false;
     }
-    if (!isValidHexSha256(asset.sha256) || !fileExists(objectPath(asset.sha256))) {
+    if (!isValidHexSha256(asset.sha256) || !nitroBundleIsFile(objectPath(asset.sha256).c_str())) {
       error = "Release asset " + asset.name + " is missing from CAS.";
       return false;
     }
@@ -610,17 +539,16 @@ bool OTAStore::commitTempToObjectLocked(const std::string& tempPath, const std::
   }
   const std::string destination = objectPath(sha256);
   // Strictly write-once: never overwrite an existing object because Hermes may have it mmap'd.
-  if (fileExists(destination)) {
+  if (nitroBundleIsFile(destination.c_str())) {
     ::unlink(tempPath.c_str());
     _sessionPinnedObjects.insert(sha256);
     return true;
   }
-  if (::rename(tempPath.c_str(), destination.c_str()) != 0) {
+  if (!nitroBundlePublish(tempPath.c_str(), destination.c_str())) {
     ::unlink(tempPath.c_str());
     error = "Failed to atomically commit CAS object.";
     return false;
   }
-  fsyncDirectory(_rootDir + "/objects");
   _sessionPinnedObjects.insert(sha256);
   return true;
 }
@@ -857,7 +785,8 @@ bool OTAStore::saveReleaseRecordLocked(const OTAReleaseRecord& release, std::str
         << asset.scale << "\t" << escapeLineField(asset.sha256) << "\n";
   }
   const std::string path = _rootDir + "/releases/" + release.releaseId + ".ota";
-  if (!atomicWriteFile(_rootDir + "/releases", path, out.str())) {
+  const auto contents = out.view();
+  if (!nitroBundleWrite(path.c_str(), contents.data(), contents.size())) {
     error = "Failed to persist release record.";
     return false;
   }
@@ -957,7 +886,9 @@ bool OTAStore::tryCommitStateLocked(OTAStoreState&& next) {
   for (const auto& failed : next.failedReleaseIds) {
     out << "failed\t" << escapeLineField(failed) << "\n";
   }
-  if (!atomicWriteFile(_rootDir, _rootDir + "/state.ota", out.str())) return false;
+  const auto path = _rootDir + "/state.ota";
+  const auto contents = out.view();
+  if (!nitroBundleWrite(path.c_str(), contents.data(), contents.size())) return false;
   _state = std::move(next);
   return true;
 }

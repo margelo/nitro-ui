@@ -32,6 +32,23 @@ static std::vector<std::uint8_t> makeFakeHbc(std::uint32_t version, std::uint32_
   return buf;
 }
 
+static void testStorageIsolation(const std::string& tempDir) {
+  namespace fs = std::filesystem;
+  const auto debug = fs::path(tempDir) / "NitroUIDev/Store";
+  const auto root = fs::path(tempDir) / "NitroOTA";
+  fs::create_directories(debug / "Staging");
+  fs::create_directories(root / "tmp");
+  writeBytes(debug / "current", {1});
+  writeBytes(debug / "Staging/app.js", {2});
+  writeBytes(root / "tmp/abandoned", {3});
+  OTAStore store(root);
+  store.collectGarbage();
+  assert(!fs::exists(root / "tmp/abandoned"));
+  assert(fs::exists(root / "state.ota"));
+  assert(fs::exists(debug / "current"));
+  assert(fs::exists(debug / "Staging/app.js"));
+}
+
 static void testSha256NistVectors() {
   assert(Sha256::hex("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
   assert(Sha256::hex("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
@@ -281,6 +298,7 @@ static void testStoreLifecycleRollbackAndGc(const std::string& tempDir) {
 int main(int argc, char** argv) {
   assert(argc >= 2);
   const std::string tempDir = argv[1];
+  testStorageIsolation(tempDir);
   testSha256NistVectors();
   testStateWriteFailures(tempDir);
   testStoreLifecycleRollbackAndGc(tempDir);

@@ -1,50 +1,17 @@
 import { expect, test } from 'bun:test'
-import { execFileSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { spawn } from 'bun'
 import { compilerFlags, createBsdiffPatch, sha256Hex } from 'nitro-ui-bundler/release'
-
-const cppDir = resolve(import.meta.dir, '../cpp')
+import { compileCore } from './compileCore'
 
 test('C++ OTA core passes NIST SHA-256, rollback/GC, and TS->C++ patch interop', async () => {
   const workDir = await mkdtemp(join(tmpdir(), 'nitro-ota-cxx-test-'))
   try {
     const binaryPath = join(workDir, 'ota_core_tests')
-    const nativeHash = resolve(import.meta.dir, '../node_modules/react-native-quick-crypto/native')
-    const includes = join(nativeHash, 'include')
-    const source = join(nativeHash, 'Sha256.cpp')
-    const flags = execFileSync('pkg-config', ['--cflags', '--libs', 'libcrypto'], { encoding: 'utf8' })
-    const cryptoFlags = flags.trim().split(/\s+/)
-    const compile = spawn([
-      'clang++',
-      '-std=c++20',
-      '-Wall',
-      '-Wextra',
-      '-Werror',
-      `-I${join(cppDir, 'include')}`,
-      `-I${includes}`,
-      source,
-      join(cppDir, 'OTASha256.cpp'),
-      join(cppDir, 'OTAHbcValidator.cpp'),
-      join(cppDir, 'OTAPatcher.cpp'),
-      join(cppDir, 'OTAStore.cpp'),
-      resolve(import.meta.dir, 'cpp/OTACoreTests.cpp'),
-      ...cryptoFlags,
-      '-lz',
-      '-o',
-      binaryPath,
-    ], { stdout: 'pipe', stderr: 'pipe' })
-    const [compileOut, compileErr, compileStatus] = await Promise.all([
-      new Response(compile.stdout).text(),
-      new Response(compile.stderr).text(),
-      compile.exited,
-    ])
-    if (compileStatus !== 0) {
-      throw new Error(`clang++ failed (${compileStatus}):\n${compileOut}\n${compileErr}`)
-    }
+    await compileCore(binaryPath, 'OTACoreTests.cpp')
 
     // Compile two real Hermes .hbc files with hermesc -base-bytecode and generate a NOTAPAT1 (zlib) patch.
     const { hermescPath } = await import('nitro-hermes')

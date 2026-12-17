@@ -40,6 +40,7 @@ let package = Package(
       name: name,
       dependencies: [
         .target(name: "\(name)Bridge"),
+        .product(name: "NitroBundleStorage", package: "nitro-ui-runtime"),
         .product(name: "QuickCryptoHash", package: "app-quickcrypto"),
         .product(name: "NitroModules", package: "nitro-core"),
       ],
