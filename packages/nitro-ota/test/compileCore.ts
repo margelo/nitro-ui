@@ -3,6 +3,9 @@ import { join, resolve } from 'node:path'
 import { spawn } from 'bun'
 
 const cppDir = resolve(import.meta.dir, '../cpp')
+const storageDir = resolve(import.meta.dir, '../../nitro-ui-runtime/Sources/NitroBundleStorage')
+const storageHeaders = join(storageDir, 'include')
+const storageSource = join(storageDir, 'BundleStorage.cpp')
 
 export async function compileCore(binaryPath: string, source: string) {
   // The host test links libcrypto directly. Device builds link Quick Crypto's prefixed copy.
@@ -14,6 +17,8 @@ export async function compileCore(binaryPath: string, source: string) {
     '-Wall',
     '-Wextra',
     '-Werror',
+    `-I${storageHeaders}`,
+    storageSource,
     `-I${join(cppDir, 'include')}`,
     join(cppDir, 'OTASha256.cpp'),
     join(cppDir, 'OTAHbcValidator.cpp'),

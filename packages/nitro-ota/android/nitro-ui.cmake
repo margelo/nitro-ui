@@ -5,4 +5,4 @@ target_include_directories(NitroOTA PRIVATE
   $<TARGET_PROPERTY:opensslstatic::crypto,INTERFACE_INCLUDE_DIRECTORIES>
 )
 target_compile_options(NitroOTA PRIVATE -include quickcrypto_openssl_prefix.h)
-target_link_libraries(NitroOTA QuickCrypto z android)
+target_link_libraries(NitroOTA NitroBundleStorage QuickCrypto z android)

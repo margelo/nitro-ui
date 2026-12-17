@@ -171,8 +171,6 @@ public:
   std::string makeTempPath(const std::string& prefix) const;
 
 private:
-  void ensureDirectoriesLocked() const;
-  void sweepTempDirectoryLocked() const;
   void loadStateLocked();
   [[nodiscard]] bool tryCommitStateLocked(OTAStoreState&& next);
   void commitStateLocked(OTAStoreState&& next);
