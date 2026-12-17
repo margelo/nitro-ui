@@ -1,6 +1,6 @@
 import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
 import type { WidgetColor } from './components'
-import type {} from 'nitro-ui-runtime/headless'
+import type {} from 'nitro-ui-runtime/core'
 import type { JSXElement } from './jsx-runtime'
 import { decodeAction } from './actions'
 import { absoluteURL } from './urls'
@@ -184,7 +184,7 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
       const entries = timeline.entries.map((entry) => {
         let url: string | undefined
         if (entry.url !== undefined) {
-          url = absoluteURL(entry.url, `The ${definition.kind} timeline`)
+          url = absoluteURL(entry.url, `The ${definition.kind} timeline`, 'entry URL')
         }
         return {
           date: entry.date.getTime(),

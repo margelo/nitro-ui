@@ -24,7 +24,7 @@ let package = Package(
   platforms: [.iOS(.v16)],
   products: [
     .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"]),
-    // The widget extension links this. It hosts the JavaScript in a headless runtime.
+    // The widget extension links this. It hosts the JavaScript in a runtime without the UI.
     .library(name: "\(name)Extension", targets: ["\(name)Extension"]),
   ],
   dependencies: [

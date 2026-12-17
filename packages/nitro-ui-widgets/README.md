@@ -4,7 +4,7 @@ Use `nitro-ui-widgets` to write home screen widgets in TypeScript and JSX. A wid
 
 The views are platform neutral. On iOS they render through `nitro-ui-swiftui`, because WidgetKit only draws SwiftUI. Android will render the same views with Glance. Until then, rendering a widget on Android throws.
 
-The widget extension runs your widgets in a headless Hermes runtime without the renderer or layout engine.
+The widget extension runs your widgets in a Hermes runtime without the renderer or layout engine.
 
 ## Setup
 
@@ -51,6 +51,8 @@ Set an App Group in app.json to share data between the app and its widgets:
 
 `nitro-ui prepare` then writes entitlements with the group for every target, signs each target with them through `.nitro/NitroUI.xcconfig`, and adds the group to each Info.plist as `NitroUIAppGroup`. With automatic signing, Xcode registers the group the first time it builds.
 
+If a target needs other entitlements too, such as push notifications, give it its own file. Copy `.nitro/ios/<Target>.entitlements` into your `ios` directory, set the target's `CODE_SIGN_ENTITLEMENTS` build setting to the copy, and add your entitlements there. `nitro-ui prepare` never changes that file, and warns when the group is missing from it.
+
 The app stores data for a widget kind, which also reloads that kind's timelines. The widget reads it in `timeline()`:
 
 ```ts
@@ -93,7 +95,7 @@ export default defineWidget<{ title: string; start: Date }>({
 
 `timeline()` returns every entry up front, and each entry is rendered before WidgetKit gets the timeline. `DateText` with the `relative` or `timer` format keeps counting on screen without new entries.
 
-`timeline()` has 10 seconds to return, and 2 seconds when `context.isPreview` is true. The widget gallery shows the first entry of the timeline when it returns in time, and the placeholder otherwise. When a timeline throws or runs out of time, debug builds show the error on the widget, and release builds log it and show the placeholder redacted. WidgetKit asks again 15 minutes later.
+`timeline()` has 10 seconds to return, and 2 seconds when `context.isPreview` is true. The widget gallery shows the first entry of the timeline when it returns in time, and the placeholder otherwise. When a timeline throws or runs out of time, debug builds show the error on the widget, and release builds log it and keep showing the last timeline that succeeded, or the redacted placeholder if there is none. WidgetKit asks again 15 minutes later.
 
 ## Letting users edit a widget
 
