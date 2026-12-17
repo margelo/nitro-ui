@@ -1,4 +1,5 @@
 public import SwiftUI
+public import NitroUIRuntimeCore
 internal import NitroUISwiftUI
 internal import NitroWidgets
 
@@ -17,8 +18,8 @@ public enum NitroWidgetActions {
   /// Installs the views that wrap a control's label in `Button(intent:)` and `Toggle(isOn:intent:)`.
   /// Before iOS 17 nothing is installed, and controls draw only their labels.
   @MainActor
-  public static func install(registerModules: @escaping () -> Void, button: @escaping ButtonView, toggle: @escaping ToggleView) {
-    WidgetHost.shared.configure(registerModules: registerModules)
+  public static func install(modules: [RuntimeModule], button: @escaping ButtonView, toggle: @escaping ToggleView) {
+    WidgetHost.shared.configure(modules: modules)
     views = (button: button, toggle: toggle)
   }
 
