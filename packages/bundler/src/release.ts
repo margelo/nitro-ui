@@ -6,19 +6,12 @@ import { SourceMapConsumer, SourceMapGenerator } from 'source-map-js'
 import { bundle, type BundleOptions } from './bundle'
 import type { BundlePlatform } from './inlinePlatform'
 import type { NativeAsset } from './NativeAsset'
-import { buildEmbeddedManifest, readHermesBytecodeVersion, sha256Hex, type EmbeddedManifest } from './otaManifest'
+import { buildEmbeddedManifest, readHermesBytecodeVersion, type EmbeddedManifest } from './otaManifest'
 import type { AppPlugins } from './plugins'
 import { splitStaticFramework } from './staticFramework'
 
 export { buildFullSurfaceFramework, bundleAppForStaticFramework, defaultFrameworkSpecifiers, type FullSurfaceFrameworkResult, type StaticFrameworkContract } from './staticFramework'
 export { buildEmbeddedManifest, readHermesBytecodeVersion, sha256Hex, toEmbeddedAssetEntries, validateOTAAssetsAgainstEmbedded, type EmbeddedAssetEntry, type EmbeddedAssetVariant, type EmbeddedManifest } from './otaManifest'
-
-export interface StaticFrameworkReleaseOptions {
-  /** Compile an app-independent full-surface static framework for OTA compatibility. */
-  fullSurfaceFramework?: boolean
-  /** Optional directory where `embedded-manifest.json` and `embedded.hbc` are archived. */
-  otaArtifactsDirectory?: string
-}
 
 export interface StaticFrameworkReleaseResult {
   frameworkId: string
@@ -32,8 +25,13 @@ export interface StaticFrameworkReleaseResult {
 export const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
 
 /** Build a single optimized Hermes bytecode bundle with the matching compiler. */
-export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, reactCompiler?: boolean, appPlugins?: AppPlugins) {
-  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins })
+export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, reactCompiler?: boolean, appPlugins?: AppPlugins, envFile?: string) {
+  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins, envFile: envFile })
+}
+
+/** Like {@linkcode bundleRelease}, for bundles that need other build options, such as a JSX import source. */
+export function bundleReleaseWithOptions(entry: string, file: string, options: Omit<BundleOptions, 'mode'>) {
+  return buildRelease(entry, file, { ...options, mode: 'production' })
 }
 
 /** Emit application bytecode and its matching native framework for a Release build. */
@@ -46,19 +44,18 @@ export async function bundleStaticFramework(
   reactCompiler?: boolean,
   appPlugins?: AppPlugins,
   sourceMapOutput?: string,
-  releaseOptions?: StaticFrameworkReleaseOptions,
-): Promise<StaticFrameworkReleaseResult> {
+  envFile?: string,
+  otaArtifactsDirectory?: string,
+): Promise<StaticFrameworkReleaseResult | undefined> {
   const assets = platform === 'ios' ? { assetCatalog: assetsDirectory } : { androidAssetsDirectory: assetsDirectory }
-  const result = await buildRelease(
+  return buildRelease(
     entry,
     file,
-    { ...assets, mode: 'production', platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins },
+    { ...assets, mode: 'production', platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins, envFile: envFile },
     frameworkSource,
     sourceMapOutput,
-    releaseOptions,
+    otaArtifactsDirectory,
   )
-  if (result === undefined) throw new Error('Expected static framework metadata from release build.')
-  return result
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {
@@ -77,7 +74,7 @@ async function buildRelease(
   options: BundleOptions,
   frameworkSource?: string,
   sourceMapOutput?: string,
-  releaseOptions?: StaticFrameworkReleaseOptions,
+  otaArtifactsDirectory?: string,
 ): Promise<StaticFrameworkReleaseResult | undefined> {
   if (sourceMapOutput !== undefined && (resolve(sourceMapOutput) === resolve(file) || (frameworkSource !== undefined && resolve(sourceMapOutput) === resolve(frameworkSource)))) {
     throw new Error('The source map must have a different output path from the bytecode and native framework.')
@@ -95,12 +92,12 @@ async function buildRelease(
     let frameworkId = ''
     let frameworkSpecifiers: string[] = []
     let collectedAssets: ReadonlyArray<NativeAsset> = []
-    const bundleOptions: BundleOptions = {
-      ...options,
-      onAssets: (assets) => {
+    const bundleOptions = { ...options }
+    if (otaArtifactsDirectory !== undefined) {
+      bundleOptions.onAssets = (assets) => {
         collectedAssets = assets
         options.onAssets?.(assets)
-      },
+      }
     }
     if (frameworkSource === undefined) {
       await bundle(entry, source, bundleOptions)
@@ -109,7 +106,7 @@ async function buildRelease(
         entry,
         bundleOptions,
         sourceMapOutput !== undefined,
-        releaseOptions?.fullSurfaceFramework === true,
+        otaArtifactsDirectory !== undefined,
       )
       appMaps = split.appMaps
       frameworkId = split.frameworkId
@@ -133,11 +130,12 @@ __attribute__((constructor)) static void registerNitroUIFramework(void) {
     await compile(hermescPath, ['-emit-binary', ...mapFlags, '-out', 'main.hbc', 'main.js'], directory)
     if (sourceMapOutput !== undefined) await writeSourceMap(join(directory, 'main.hbc.map'), appMaps, sourceMapOutput, basename(file))
     if (frameworkSource !== undefined) await publishFrameworkSource(unit, frameworkSource)
-    const bytecodeBytes = await readFile(bytecode)
     await rename(bytecode, file)
 
-    if (frameworkSource === undefined) return undefined
-    const nitroHermesPackage = dirname(Bun.resolveSync('nitro-hermes/package.json', import.meta.dir))
+    if (otaArtifactsDirectory === undefined) return undefined
+    const bytecodeBytes = await readFile(file)
+    const packagePath = Bun.resolveSync('nitro-hermes/package.json', import.meta.dir)
+    const nitroHermesPackage = dirname(packagePath)
     const hbcVersion = await readHermesBytecodeVersion(nitroHermesPackage)
     const platform = options.platform ?? 'ios'
     const embeddedManifest = buildEmbeddedManifest({
@@ -148,19 +146,17 @@ __attribute__((constructor)) static void registerNitroUIFramework(void) {
       bytecode: bytecodeBytes,
       assets: collectedAssets,
     })
-    if (releaseOptions?.otaArtifactsDirectory !== undefined) {
-      await mkdir(releaseOptions.otaArtifactsDirectory, { recursive: true })
-      await writeFile(join(releaseOptions.otaArtifactsDirectory, 'embedded.hbc'), bytecodeBytes)
-      await writeFile(
-        join(releaseOptions.otaArtifactsDirectory, 'embedded-manifest.json'),
-        `${JSON.stringify(embeddedManifest, undefined, 2)}\n`,
-      )
-    }
+    await mkdir(otaArtifactsDirectory, { recursive: true })
+    const archivePath = join(otaArtifactsDirectory, 'embedded.hbc')
+    const manifestPath = join(otaArtifactsDirectory, 'embedded-manifest.json')
+    const manifest = JSON.stringify(embeddedManifest, undefined, 2)
+    await writeFile(archivePath, bytecodeBytes)
+    await writeFile(manifestPath, `${manifest}\n`)
     return {
       frameworkId: frameworkId,
       frameworkSpecifiers: frameworkSpecifiers,
       hbcVersion: hbcVersion,
-      launchAssetSha256: sha256Hex(bytecodeBytes),
+      launchAssetSha256: embeddedManifest.launchAsset.sha256,
       embeddedManifest: embeddedManifest,
     }
   } finally {

@@ -70,8 +70,10 @@ class HybridImageFactory : HybridImageFactorySpec() {
       return ImageDecoding.hasResource(context, name)
     }
 
-    override fun loadFromSymbol(symbolName: String): HybridImageSpec =
-      throw UnsupportedOperationException("SF Symbols are only available on iOS.")
+    override fun loadFromSymbol(symbolName: String, options: SymbolOptions?): HybridImageSpec =
+      throw UnsupportedOperationException(
+        "SF Symbols are only available on iOS. Use Platform.select to pass an Android image instead of \"$symbolName\".",
+      )
 
     override fun loadFromRawPixelData(data: RawPixelData, allowGpu: Boolean?): HybridImageSpec {
       val bitmap = ImagePixels.decode(data)

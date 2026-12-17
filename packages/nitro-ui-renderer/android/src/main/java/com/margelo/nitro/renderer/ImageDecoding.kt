@@ -164,7 +164,8 @@ internal object ImageDecoding {
       val drawable = resources.getDrawable(id, context.theme)
       return HybridImage.fromResource(drawable, resources)
     }
-    val asset = OTAAssetRegistry.provider?.resolveImage(name, displayScale(context))
+    val scale = displayScale(context)
+    val asset = OTAAssetRegistry.provider?.resolveImage(name, scale)
     requireNotNull(asset) { "No Android drawable named $name exists." }
     val bitmap = decode(target = target, sourceDensityDpi = asset.densityDpi) { asset.file.inputStream() }
     return HybridImage(bitmap)
@@ -175,7 +176,8 @@ internal object ImageDecoding {
     if (id != 0) {
       return context.resources.getDrawable(id, context.theme)
     }
-    val asset = OTAAssetRegistry.provider?.resolveImage(name, displayScale(context))
+    val scale = displayScale(context)
+    val asset = OTAAssetRegistry.provider?.resolveImage(name, scale)
     requireNotNull(asset) { "No Android drawable named $name exists." }
     val bitmap = decode(sourceDensityDpi = asset.densityDpi) { asset.file.inputStream() }
     return BitmapDrawable(context.resources, bitmap)

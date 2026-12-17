@@ -1,5 +1,4 @@
 public import Foundation
-public import UIKit
 
 /// Resolved bitmap file on disk from an active OTA release.
 public struct OTABitmapAsset: Equatable, Sendable {
@@ -54,18 +53,5 @@ public enum OTAAssetRegistry {
   @MainActor
   public static func clearCaches() {
     AssetFonts.clearCache()
-  }
-
-  @MainActor
-  public static func detachWindow(_ window: UIWindow?) {
-    guard let window else { return }
-    if let splash = window as? SplashScreenWindow {
-      splash.hideSplashScreen()
-    }
-    if let root = window.rootViewController, root.presentedViewController != nil {
-      root.dismiss(animated: false)
-    }
-    window.isHidden = true
-    window.rootViewController = nil
   }
 }

@@ -72,7 +72,10 @@ open class NitroActivity : AppCompatActivity() {
       OTABootCoordinator.bootWithFallback(
         embeddedAssetName = bundleAsset,
         isDebug = BuildConfig.DEBUG,
-        cleanupFailedAttempt = { session.close() },
+        cleanupFailedAttempt = {
+          session.close()
+          OTAAssetRegistry.clearCaches()
+        },
       ) { descriptor ->
         val runtime = JSRuntime(this)
         session.runtime = runtime

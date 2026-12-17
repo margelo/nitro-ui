@@ -1,14 +1,21 @@
 internal import Foundation
 public import NitroUIRenderer
-internal import NitroUIRuntimeCxx
+internal import NitroUIErrors
 public import UIKit
 
 /// Runs the app's JavaScript and reloads it in a new runtime.
 open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor RuntimeReloadableAppDelegate {
   public static var devLoader: (any DevLoader)?
+
+  /// The native code the app's JavaScript can use. Override it to add your own:
+  /// `.app + .installed` has NitroUI's modules and every native library the CLI found.
+  open var runtimeModules: [RuntimeModule] {
+    return .app
+  }
+
   public static var otaBundleProvider: (any OTABundleProvider)? {
     didSet {
-      updateErrorObservers(installed: otaBundleProvider != nil)
+      updateErrorObserver(installed: otaBundleProvider != nil)
     }
   }
 
@@ -21,7 +28,7 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     if let devLoader = Self.devLoader {
-      devLoader.showLauncher { [weak self] in self?.mountRoots() }
+      devLoader.showLauncher(modules: runtimeModules) { [weak self] in self?.mountRoots() }
     } else {
       runJavaScript()
     }
@@ -49,7 +56,7 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
     DispatchQueue.main.async { [weak self] in
       guard let self else { return }
       if let devLoader = Self.devLoader {
-        devLoader.showLauncher { [weak self] in self?.mountRoots() }
+        devLoader.showLauncher(modules: self.runtimeModules) { [weak self] in self?.mountRoots() }
         return
       }
       self.teardownRuntime()
@@ -72,25 +79,22 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
     do {
       try delegate.mountRootThrowing(in: windowScene)
     } catch {
-      recoverFromMountFailure(error)
+      recoverFromLaunchFailure(error, mountScenes: true)
     }
   }
 
-  private func recoverFromMountFailure(_ error: any Error) {
+  private func recoverFromLaunchFailure(_ error: any Error, mountScenes: Bool) {
     guard let firstFailed = activeBundle, firstFailed.isOTA else {
-      fatalError("Could not mount NitroUI: \(error)")
+      fatalError("Could not start NitroUI: \(error)")
     }
     let embedded = embeddedBundleDescriptor()
     teardownRuntime()
     let candidate = Self.otaBundleProvider?.handleLaunchFailure(bundle: firstFailed, error: error)
 
-    // Bounded 2-step fallback matching Android's OTABootCoordinator:
-    // 1) Try secondary OTA candidate (evaluate + mount all scenes).
+    // Try one other release at most before returning to the embedded bundle.
     if let candidate, candidate.isOTA, candidate != firstFailed {
       do {
-        try evaluateBundle(candidate)
-        try mountConnectedScenesThrowing()
-        notifyActiveForegroundSceneIfNeeded()
+        try startBundle(candidate, mountScenes: mountScenes)
         return
       } catch {
         teardownRuntime()
@@ -98,13 +102,10 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
       }
     }
 
-    // 2) Fall back to the embedded bundle (evaluate + mount all scenes).
     do {
-      try evaluateBundle(embedded)
-      try mountConnectedScenesThrowing()
-      notifyActiveForegroundSceneIfNeeded()
+      try startBundle(embedded, mountScenes: mountScenes)
     } catch {
-      fatalError("Could not mount embedded NitroUI bundle after OTA fallback: \(error)")
+      fatalError("Could not start embedded NitroUI bundle: \(error)")
     }
   }
 
@@ -127,7 +128,7 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
     do {
       try mountConnectedScenesThrowing()
     } catch {
-      recoverFromMountFailure(error)
+      recoverFromLaunchFailure(error, mountScenes: true)
     }
   }
 
@@ -162,71 +163,43 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
   }
 
   private func runJavaScript() {
-    let embedded = embeddedBundleDescriptor()
-    let selected = Self.otaBundleProvider?.resolveBundle(embeddedFileURL: embedded.fileURL) ?? embedded
     do {
-      try evaluateBundle(selected)
+      try startBundle(nil, mountScenes: false)
     } catch {
-      guard selected.isOTA else {
-        fatalError("Could not start NitroUI: \(error)")
-      }
-      RegisterRootCallback.clear()
-      runtime = nil
-      activeBundle = nil
-      let fallback = Self.otaBundleProvider?.handleLaunchFailure(bundle: selected, error: error)
-      bootFallback(after: selected, candidate: fallback, embedded: embedded)
+      recoverFromLaunchFailure(error, mountScenes: false)
     }
   }
 
-  private func bootFallback(
-    after failedBundle: OTABundleDescriptor,
-    candidate: OTABundleDescriptor?,
-    embedded: OTABundleDescriptor
-  ) {
-    if let candidate, candidate.isOTA, candidate != failedBundle {
-      do {
-        try evaluateBundle(candidate)
-        return
-      } catch {
-        RegisterRootCallback.clear()
-        runtime = nil
-        activeBundle = nil
-        _ = Self.otaBundleProvider?.handleLaunchFailure(bundle: candidate, error: error)
-      }
-    }
-    do {
-      try evaluateBundle(embedded)
-    } catch {
-      fatalError("Could not start NitroUI: \(error)")
-    }
-  }
-
-  private func evaluateBundle(_ bundle: OTABundleDescriptor) throws {
-    let nextRuntime = JSRuntime()
+  private func startBundle(_ requested: OTABundleDescriptor?, mountScenes: Bool) throws {
+    // Creating the runtime registers app modules, including the OTA provider.
+    let nextRuntime = JSRuntime(modules: runtimeModules)
     runtime = nextRuntime
+    let bundle: OTABundleDescriptor
+    if let requested {
+      bundle = requested
+    } else {
+      let embedded = embeddedBundleDescriptor()
+      bundle = Self.otaBundleProvider?.resolveBundle(embeddedFileURL: embedded.fileURL) ?? embedded
+    }
     activeBundle = bundle
-    hasNotifiedForegroundLaunch = false
     _ = try nextRuntime.runJavaScript(fromFileURL: bundle.fileURL, sourceURL: bundle.sourceURL)
+    if mountScenes {
+      try mountConnectedScenesThrowing()
+      notifyActiveForegroundSceneIfNeeded()
+    }
   }
 
-  private static func updateErrorObservers(installed: Bool) {
+  private nonisolated static func updateErrorObserver(installed: Bool) {
     if installed {
-      margelo.nitro.runtime.setRuntimeErrorCallback { sourcePtr, messagePtr in
+      nitroui.UncaughtErrorReporter.setObserver { sourcePtr, messagePtr in
         let source = sourcePtr.map { String(cString: $0) } ?? "Runtime"
         let message = messagePtr.map { String(cString: $0) } ?? "Unknown error"
         Task { @MainActor in
           NitroUIAppDelegate.otaBundleProvider?.reportUncaughtError(source: source, message: message)
         }
       }
-      UIErrorHandler.setObserver { error in
-        let message = String(describing: error)
-        Task { @MainActor in
-          NitroUIAppDelegate.otaBundleProvider?.reportUncaughtError(source: "UICallback", message: message)
-        }
-      }
     } else {
-      margelo.nitro.runtime.setRuntimeErrorCallback(nil)
-      UIErrorHandler.setObserver(nil)
+      nitroui.UncaughtErrorReporter.setObserver(nil)
     }
   }
 }

@@ -1,4 +1,6 @@
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 /// The layout passes that native views asked for with ``View/invalidateLayout()``. Main thread only.
@@ -101,7 +103,7 @@ final class LayoutRequests {
         + "Call invalidateLayout() only when the content's size changed, not every time the view receives a frame "
         + "in setFrame or layoutSubviews."
       let error = RuntimeError(message)
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
     #endif
   }
 
