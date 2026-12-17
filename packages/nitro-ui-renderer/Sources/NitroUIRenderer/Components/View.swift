@@ -8,6 +8,9 @@
 public import UIKit
 internal import NitroModules
 
+// Decomposes and edits a view's transform with Core Animation's transform key paths. Main thread only.
+private let transformLayer = CALayer()
+
 public protocol View: AnyObject {
   associatedtype ViewType: UIView
   associatedtype AllowedChildrenType
@@ -27,6 +30,22 @@ public extension View {
 
   var parent: (any HybridViewSpec)? {
     return parentReference
+  }
+
+  /// Discards the measured size and lays the view's tree out again before the next frame is drawn, so the new frames
+  /// reach the screen with the content that caused them.
+  ///
+  /// Call it on the main thread when the content's size changes outside a React update, such as when the user types.
+  /// The pass runs in the next turn of the run loop, or in the layout phase of the commit that draws the frame if
+  /// that comes first. A request made during that layout phase, such as from `layoutSubviews`, is laid out in the
+  /// same commit.
+  /// Call it only when the content's size changed, not every time the view receives a frame in `setFrame` or
+  /// `layoutSubviews`. A view that asks for layout again after every pass is put off to the next turn of the run
+  /// loop, and Debug builds report it.
+  /// In a prop setter ``LayoutNode/markDirty()`` is enough, because the renderer runs layout at the end of the update.
+  func invalidateLayout() {
+    layoutNode.markDirty()
+    LayoutRequests.shared.add(self)
   }
 
   //MARK: Props
@@ -146,8 +165,10 @@ public extension View {
     }
   }
 
+  // Transforms go through the view, not its layer. A glass effect view resets its layer's transform when its alpha
+  // comes back from 0, but keeps drawing the view's transform.
   var translation: Point3D {
-    let transform = view.layer.transform
+    let transform = view.transform3D
     let x = Double(transform.m41)
     let y = Double(transform.m42)
     let z = Double(transform.m43)
@@ -158,21 +179,22 @@ public extension View {
     guard x.isFinite && y.isFinite && z.isFinite else {
       throw RuntimeError("Invalid translation (\(x), \(y), \(z)): expected finite numbers.")
     }
-    var transform = view.layer.transform
+    var transform = view.transform3D
     transform.m41 = CGFloat(x)
     transform.m42 = CGFloat(y)
     transform.m43 = CGFloat(z)
-    let isUnchanged = CATransform3DEqualToTransform(view.layer.transform, transform)
+    let isUnchanged = CATransform3DEqualToTransform(view.transform3D, transform)
     if isUnchanged {
       return
     }
-    view.layer.transform = transform
+    view.transform3D = transform
   }
 
   // Scale and rotation share the transform's upper 3x3 matrix, so they go through Core Animation's transform key
   // paths, which decompose the matrix and keep the other component.
   private func transformComponent(_ keyPath: String) -> Double {
-    (view.layer.value(forKeyPath: keyPath) as? NSNumber)?.doubleValue ?? 0
+    transformLayer.transform = view.transform3D
+    return (transformLayer.value(forKeyPath: keyPath) as? NSNumber)?.doubleValue ?? 0
   }
 
   var scale: Point3D {
@@ -197,18 +219,19 @@ public extension View {
     if current.x == next.x && current.y == next.y && current.z == next.z {
       return
     }
-    var transform = view.layer.transform
+    var transform = view.transform3D
     if transformComponent("transform.rotation.z") == 0 {
       transform.m11 = CGFloat(next.x)
       transform.m22 = CGFloat(next.y)
       transform.m33 = CGFloat(next.z)
-      view.layer.transform = transform
+      view.transform3D = transform
       return
     }
-    let layer = view.layer
-    layer.setValue(next.x, forKeyPath: "transform.scale.x")
-    layer.setValue(next.y, forKeyPath: "transform.scale.y")
-    layer.setValue(next.z, forKeyPath: "transform.scale.z")
+    transformLayer.transform = view.transform3D
+    transformLayer.setValue(next.x, forKeyPath: "transform.scale.x")
+    transformLayer.setValue(next.y, forKeyPath: "transform.scale.y")
+    transformLayer.setValue(next.z, forKeyPath: "transform.scale.z")
+    view.transform3D = transformLayer.transform
   }
 
   var rotation: Double {
@@ -223,7 +246,9 @@ public extension View {
     if abs(transformComponent("transform.rotation.z") - atan2(sin(radians), cos(radians))) < 1e-9 {
       return
     }
-    view.layer.setValue(radians, forKeyPath: "transform.rotation.z")
+    transformLayer.transform = view.transform3D
+    transformLayer.setValue(radians, forKeyPath: "transform.rotation.z")
+    view.transform3D = transformLayer.transform
   }
 
   func getFrame() -> Frame {

@@ -61,6 +61,7 @@ namespace margelo::nitro::renderer {
     bool getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
     // Methods
+    void setOnScroll(const swift::Optional<Callback<void(const ::NitroUIRenderer::ScrollEvent&)>>& callback);
     void setHorizontal(bool horizontal);
     void setRefreshControl(const Callback<void()>& onRefresh, bool refreshing, double offset, const swift::Optional<double>& tint);
     void clearRefreshControl();

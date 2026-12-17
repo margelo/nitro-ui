@@ -20,7 +20,6 @@ export type ScaleStyleProps = {
   scale?: number;
   scaleX?: number;
   scaleY?: number;
-  scaleZ?: number;
 };
 
 export type RotationStyleProps = {
@@ -57,6 +56,8 @@ export type BoxShadow = Pick<BoxShadowOptions, "offsetX" | "offsetY"> &
 export type StyleProps<Background = ColorValue | LinearGradientBackground> = SharedStyleProps<Background> & {
   /** Shadows ordered front to back. Requires Android API 31 or later. */
   boxShadow?: readonly BoxShadow[];
+  /** Use the previous renderer for outset box shadows on this view on Android. Omit to use shared shadow masks. */
+  androidBoxShadowRenderer?: 'renderEffect';
 };
 
 export type ViewProps<Background = ColorValue | LinearGradientBackground> =

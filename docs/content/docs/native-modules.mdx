@@ -128,6 +128,67 @@ Set `nitroUI.android.activityInitializer` in the **module’s** `package.json` t
 
 Run `bun run nitro-ui prepare` from the app directory and rebuild Android. Preparation adds the object to the initializer list used by `NitroActivity`. If you host Hermes outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` yourself before evaluating JavaScript. [MMKV initializer](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-mmkv/android/src/main/java/com/margelo/nitro/storage/StorageModule.kt) · [Local storage guide](/docs/storage)
 
+## Measure a native view
+
+A module can also add a native view that React mounts with `registerView`. NitroUI's navigation views are built this way, outside the renderer package. [SharedElement on iOS](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-navigation/Sources/NitroUINavigation/HybridNavigationSharedElement.swift) · [SharedElement on Android](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-navigation/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationSharedElement.kt)
+
+A native view gets its frame from the [layout prop](/docs/layout). A view whose content has a size of its own, such as a system control or a label, can report that size to the layout engine. The engine uses it for each dimension that `layout` leaves open. A segmented control with no `width` or `height` then takes the size UIKit or Android gives it.
+
+### iOS
+
+Create the view's `LayoutNode` with a measure function. It receives the space available for the content in points, with a constraint for each dimension, and returns the content size. `NLMeasureExactly` fixes a dimension, `NLMeasureAtMost` limits it, and `NLMeasureUndefined` leaves it open.
+
+```swift title="Modules/Controls/ios/HybridSegments.swift"
+internal import NitroLayout
+internal import NitroUIRenderer
+internal import UIKit
+
+final class HybridSegments: HybridSegmentsSpec {
+  typealias AllowedChildrenType = Never
+
+  let view: UISegmentedControl
+  let layoutNode: LayoutNode
+  var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+
+  override init() throws {
+    let control = UISegmentedControl()
+    view = control
+    layoutNode = LayoutNode(measure: { width, widthMode, height, heightMode in
+      let size = control.sizeThatFits(.zero)
+      let measuredWidth = widthMode == NLMeasureExactly ? width : Float(size.width)
+      let measuredHeight = heightMode == NLMeasureExactly ? height : Float(size.height)
+      return NLSize(width: measuredWidth, height: measuredHeight)
+    })
+    try super.init()
+  }
+}
+```
+
+The node keeps the measure function for as long as it lives. Capture the UIKit view in it, as above, and not the hybrid view that owns the node. The space passed in excludes the node's padding and border. To place content inside the padding, read `layoutNode.contentInsets` in `setFrame`.
+
+### Android
+
+Pass a `LayoutNode.Measure` to the view's `ViewState`. The sizes are in points, so divide Android's pixel sizes by the display density. Return the result with `LayoutNode.measuredSize`.
+
+```kotlin title="Modules/Controls/android/src/main/java/com/margelo/nitro/app/controls/HybridSegments.kt"
+val measure = LayoutNode.Measure { width, widthMode, height, heightMode ->
+  val density = control.resources.displayMetrics.density
+  val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+  control.measure(unspecified, unspecified)
+  val measuredWidth = if (widthMode == LayoutNode.MEASURE_EXACTLY) width else control.measuredWidth / density
+  val measuredHeight = if (heightMode == LayoutNode.MEASURE_EXACTLY) height else control.measuredHeight / density
+  LayoutNode.measuredSize(measuredWidth, measuredHeight)
+}
+val state = ViewState(control, measure)
+```
+
+### When the content size changes
+
+The layout engine keeps a measured size until the view marks its node dirty. Call `layoutNode.markDirty()` in Swift, or `nativeState.layoutNode.markDirty()` in Kotlin, in each prop setter that changes the content's size. The renderer runs layout at the end of the React update, which measures the view again.
+
+Some content changes size without a React update, such as text the user types. There, call `invalidateLayout()` on the view in Swift, or `nativeState.invalidateLayout()` in Kotlin. It marks the node dirty and lays out the view's tree again ahead of the next draw: at the latest in the layout phase of the Core Animation commit that draws the frame on iOS, and in the next frame's callbacks on Android. On Android a request made while those callbacks are running is laid out one frame later. Call it only when the content's size changed. A view that calls it every time it receives a frame, such as in `setFrame`, lays its tree out over and over.
+
 ## Change the API
 
 Edit the TypeScript spec when you add a method or change its signature. Run `bun run nitro-ui prepare` to regenerate bindings, update the Swift and Kotlin implementations, and rebuild. The CLI's `ios` and `android` commands also prepare the app. When building directly in Xcode or Android Studio, run preparation yourself after a spec or configuration change.

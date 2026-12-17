@@ -90,6 +90,7 @@ target_include_directories(NitroBundleStorage PUBLIC "${BUNDLE_STORAGE}/include"
 add_library(NitroUIRuntime SHARED
   src/main/cpp/OnLoad.cpp
   src/main/cpp/AndroidRuntime.cpp
+  src/main/cpp/AssetBuffer.cpp
   src/main/cpp/AndroidDispatcher.cpp
   src/main/cpp/LayoutNode.cpp
   "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/MappedFileBuffer.cpp"
@@ -116,7 +117,7 @@ endif()
 
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
 target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp")
-target_link_libraries(NitroUIRuntime PRIVATE jnigraphics)
+target_link_libraries(NitroUIRuntime PRIVATE jnigraphics android)
 
 include("${NITRO_UI_CONFIG_DIRECTORY}/modules.cmake")
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}/NitroUIAppOnLoad.cpp")

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Action, Choices, ComponentExample } from './component-example'
+import { Action, Choices, ComponentExample, SplitExample, type SplitColumn } from './component-example'
+import { PostureChoices, type DuoPosture } from './duo-frame'
 import styles from './component-example.module.css'
 
 export function NavigationContainerExample() {
@@ -118,57 +119,113 @@ export function StackGroupExample() {
   )
 }
 
+const splitNotes = [
+  { title: 'River walk', place: 'Riverside · 3.2 km', text: 'Mist on the weir before eight. Two herons by the mill race.' },
+  { title: 'Old mill', place: 'Mill lane · 1.8 km', text: 'The wheel turns again. Flour dust on the steps.' },
+  { title: 'Willow bridge', place: 'Wetlands · 4.1 km', text: 'Water high after the rain. Path closed past the second gate.' },
+] as const
+type SplitNote = typeof splitNotes[number]
+
+function NoteList({ selected, open }: { selected?: SplitNote; open: (note: SplitNote) => void }) {
+  return (
+    <ul className={styles.notes}>
+      {splitNotes.map(note => (
+        <li key={note.title}>
+          <button type="button" className={styles.noteRow} aria-current={note === selected} onClick={() => open(note)}>
+            <span className={styles.notebook} aria-hidden="true" />
+            <span>
+              <strong>{note.title}</strong>
+              <small>{note.place}</small>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function SplitNavigatorExample() {
-  const [width, setWidth] = useState<'Narrow' | 'Wide'>('Narrow')
-  const [note, setNote] = useState<string>()
-  const wide = width === 'Wide'
-  const code = `<Split.Navigator>
+  const [posture, setPosture] = useState<DuoPosture>('closed')
+  const [note, setNote] = useState<SplitNote>()
+  const code = `<Split.Navigator
+  placeholder={<Empty />}>
   <Split.Screen name="Notes"
     component={Notes} />
   <Split.Screen name="Note"
     component={Note} />
 </Split.Navigator>`
-  const detail = note ?? 'Select a note'
+
+  let detail: SplitColumn | undefined
+  if (note !== undefined) {
+    const back = posture === 'closed' ? { title: 'Notes', onPress: () => setNote(undefined) } : undefined
+    detail = { title: note.title, back, children: <div className={styles.card}><small>{note.place}</small><p>{note.text}</p></div> }
+  }
+
+  let highlight: string
+  if (posture === 'open' && note === undefined) {
+    highlight = 'placeholder'
+  } else if (note === undefined) {
+    highlight = 'name="Notes"'
+  } else {
+    highlight = 'name="Note"'
+  }
+
   return (
-    <ComponentExample
+    <SplitExample
       name="Split.Navigator"
-      title={wide || note === undefined ? 'Notes' : note}
-      caption="Open a note, then change the width. A wide window keeps the notes beside it. A narrow one shows one screen at a time."
+      caption="Open a note, then open the iPhone Duo. Open, the notes stay beside the note. Closed, one screen shows at a time."
       code={code}
-      highlight={`name="${note === undefined ? 'Notes' : 'Note'}"`}
-    >
-      <Choices label="Window width" options={['Narrow', 'Wide']} value={width} onChange={setWidth} />
-      <div className={styles.card}>
-        <small>{wide ? 'Sidebar and detail' : 'One stack'}</small>
-        <strong>{wide ? `Notes | ${detail}` : note === undefined ? 'Notes' : `Notes → ${note}`}</strong>
-      </div>
-      {note === undefined
-        ? <Action onClick={() => setNote('River walk')}>Open River walk</Action>
-        : <Action onClick={() => setNote(undefined)}>{wide ? 'Close the note' : 'Back'}</Action>}
-    </ComponentExample>
+      highlight={highlight}
+      posture={posture}
+      controls={<PostureChoices value={posture} onChange={setPosture} />}
+      sidebar={{ title: 'Notes', children: <NoteList selected={note} open={setNote} /> }}
+      detail={detail}
+      placeholder="Select a note"
+    />
   )
 }
 
 export function SplitScreenExample() {
-  const [detail, setDetail] = useState<readonly string[]>([])
-  const code = `navigation.showDetail('Note', {
-  title: 'River walk',
-})
+  const [note, setNote] = useState<SplitNote>()
+  const [info, setInfo] = useState(false)
+  const code = `navigation.showDetail(
+  'Note',
+  { title: 'River walk' },
+)
 navigation.push('Info')`
-  const last = detail[detail.length - 1]
+
+  function show(next: SplitNote) {
+    setNote(next)
+    setInfo(false)
+  }
+
+  let detail: SplitColumn | undefined
+  if (note !== undefined && info) {
+    const back = { title: note.title, onPress: () => setInfo(false) }
+    detail = { title: 'Info', back, children: <div className={styles.card}><small>Detail stack</small><strong>{note.title} → Info</strong></div> }
+  } else if (note !== undefined) {
+    detail = {
+      title: note.title,
+      children: (
+        <>
+          <div className={styles.card}><small>{note.place}</small><p>{note.text}</p></div>
+          <Action onClick={() => setInfo(true)}>Push its info</Action>
+        </>
+      ),
+    }
+  }
+
   return (
-    <ComponentExample
+    <SplitExample
       name="Split.Screen"
-      title={last ?? 'Notes'}
-      caption="Open a note, push its info, then open the other note. Showing a detail closes what was open beside the sidebar."
+      caption="Open a note, push its info, then open another note. Showing a detail closes what was open beside the sidebar."
       code={code}
-      highlight={last === 'Info' ? 'push' : 'showDetail'}
-    >
-      <div className={styles.card}><small>Beside the sidebar</small><strong>{detail.length === 0 ? 'Nothing open' : detail.join(' → ')}</strong></div>
-      <Action onClick={() => setDetail(['River walk'])}>Show River walk</Action>
-      <Action onClick={() => setDetail(['Old mill'])}>Show Old mill</Action>
-      {detail.length === 1 && <Action onClick={() => setDetail([...detail, 'Info'])}>Push its info</Action>}
-    </ComponentExample>
+      highlight={info ? 'push' : 'showDetail'}
+      posture="open"
+      sidebar={{ title: 'Notes', children: <NoteList selected={note} open={show} /> }}
+      detail={detail}
+      placeholder="Select a note"
+    />
   )
 }
 

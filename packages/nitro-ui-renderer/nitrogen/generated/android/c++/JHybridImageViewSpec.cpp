@@ -15,13 +15,13 @@
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JResizeMode.hpp>
 #include <NitroUIRenderer/private/JImageDecodeSize.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JDropShadowOptions.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -39,6 +39,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("image", &JHybridImageViewSpec::getImage, &JHybridImageViewSpec::setImage);
       clazz.registerHybridProperty("resizeMode", &JHybridImageViewSpec::getResizeMode, &JHybridImageViewSpec::setResizeMode);
       clazz.registerHybridProperty("decodeSize", &JHybridImageViewSpec::getDecodeSize, &JHybridImageViewSpec::setDecodeSize);
+      clazz.registerHybridProperty("androidEnableHardwareBitmap", &JHybridImageViewSpec::getAndroidEnableHardwareBitmap, &JHybridImageViewSpec::setAndroidEnableHardwareBitmap);
       clazz.registerHybridProperty("recyclingKey", &JHybridImageViewSpec::getRecyclingKey, &JHybridImageViewSpec::setRecyclingKey);
       clazz.registerHybridMethod("setDropShadows", &JHybridImageViewSpec::setDropShadows);
       clazz.registerHybridMethod("setTintColor", &JHybridImageViewSpec::setTintColor);
@@ -107,6 +108,15 @@ namespace margelo::nitro::renderer {
   void JHybridImageViewSpec::setDecodeSize(const jni::local_ref<JOptional<JImageDecodeSize>>& decodeSize) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JImageDecodeSize>> /* decodeSize */)>("setDecodeSize");
     __method(_javaPart, CxxPart::getClass(), decodeSize);
+  }
+  jni::local_ref<JOptional<jni::JBoolean>> JHybridImageViewSpec::getAndroidEnableHardwareBitmap() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("getAndroidEnableHardwareBitmap");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridImageViewSpec::setAndroidEnableHardwareBitmap(const jni::local_ref<JOptional<jni::JBoolean>>& androidEnableHardwareBitmap) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* androidEnableHardwareBitmap */)>("setAndroidEnableHardwareBitmap");
+    __method(_javaPart, CxxPart::getClass(), androidEnableHardwareBitmap);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridImageViewSpec::getRecyclingKey() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getRecyclingKey");

@@ -1,7 +1,11 @@
 package com.margelo.nitro.renderer
 
-class HybridScrollView private constructor(override val nativeState: ViewState) :
-  HybridScrollViewSpec(), NativeView, ViewOperations by nativeState {
+import com.margelo.nitro.core.Callback
+
+class HybridScrollView private constructor(
+  private val scrollView: NitroScrollView,
+  override val nativeState: ViewState,
+) : HybridScrollViewSpec(), NativeView, ViewOperations by nativeState {
   init {
     nativeState.bind(this)
   }
@@ -23,6 +27,13 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
       nativeState.view.isNestedScrollingEnabled = value == true
     }
 
+  override fun setOnScroll(callback: Callback<(ScrollEvent) -> Unit>?) {
+    // The scroll view keeps its horizontal offset on an inner scroller, so it reports both axes itself.
+    scrollView.onContentOffsetChange = callback?.let {
+      { x: Int, y: Int -> it.reportScroll(x.toLong(), y.toLong(), nativeState.density) }
+    }
+  }
+
   override fun appendChild(child: HybridViewSpec) {
     require(child is HybridScrollViewContent) { "ScrollView only accepts ScrollViewContent." }
     nativeState.appendChild(child)
@@ -39,7 +50,7 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
       view.clipChildren = false
       view.clipToPadding = false
       val state = ViewState(view)
-      return HybridScrollView(state)
+      return HybridScrollView(view, state)
     }
   }
 }

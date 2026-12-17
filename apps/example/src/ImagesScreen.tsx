@@ -64,11 +64,12 @@ const resizeModes: { mode: NonNullable<ImageProps['resizeMode']>; description: s
   { mode: 'center', description: 'Centers the image at its native size' },
 ]
 
-function ImageExample({ title, description, image, resizeMode = 'contain', imageId, onTap }: {
+function ImageExample({ title, description, image, resizeMode = 'contain', androidEnableHardwareBitmap = false, imageId, onTap }: {
   title: string
   description: string
   image: LoadedImage | ImageLoader
   resizeMode?: ImageProps['resizeMode']
+  androidEnableHardwareBitmap?: boolean
   imageId?: BundledImageId
   onTap?: () => void
 }) {
@@ -82,6 +83,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
     <Image
       image={image}
       resizeMode={resizeMode}
+      androidEnableHardwareBitmap={androidEnableHardwareBitmap}
       layout={{ width: 128, height: 128, overflow: 'hidden' }}
       style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
     />
@@ -190,7 +192,16 @@ export function ImagesScreen() {
             <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48 }} style={{ tintColor: '#007aff' }} />
           </View>
 
-          <Text layout={{ marginBottom: 12 }}>Remote image</Text>
+          <Text layout={{ marginBottom: 12 }}>Hardware bitmap</Text>
+          <ImageExample
+            title="Graphics memory"
+            description="Android keeps this decode in graphics memory instead of on the heap"
+            image={portraitJpeg}
+            resizeMode="cover"
+            androidEnableHardwareBitmap
+          />
+
+          <Text layout={{ marginTop: 12, marginBottom: 12 }}>Remote image</Text>
           <ImageExample title="Remote PNG" description="Loaded over HTTPS" image={remoteImage} />
         </ScrollViewContent>
       </ScrollView>

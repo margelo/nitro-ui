@@ -365,6 +365,10 @@ final class ErrorViewController: UIViewController {
 
   @objc private func copyError() {
     UIPasteboard.general.string = shownReport.displayMessage
+    copyButton.configuration?.image = UIImage(systemName: "checkmark")
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
+      self?.copyButton.configuration?.image = UIImage(systemName: "doc.on.doc")
+    }
   }
 
   @objc private func toggleSize() {

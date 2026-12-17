@@ -50,7 +50,7 @@ function xcodebuildArguments(root: string, config: AppConfig, release: boolean, 
   return [
     'xcodebuild', '-project', resolve(root, config.ios.project), '-scheme', config.ios.scheme,
     '-configuration', release ? 'Release' : 'Debug', '-destination', destination,
-    '-derivedDataPath', join(root, '.nitro/build'), 'CODE_SIGNING_ALLOWED=NO',
+    '-derivedDataPath', join(root, '.nitro/build'),
   ]
 }
 

@@ -46,12 +46,21 @@ public final class DevSession {
     loadTask?.cancel()
     loadGeneration += 1
     let generation = loadGeneration
+    // The request starts now instead of once the main actor is free, so it overlaps the app's launch work.
+    let download = Task.detached(priority: .userInitiated) { try await DevBundleLoader.load(from: serverURL) }
     DevLauncher.hide()
     DevLauncher.showLoading()
     loadTask = Task { [weak self] in
-      guard let self else { return }
+      guard let self else {
+        download.cancel()
+        return
+      }
       do {
-        let load = try await DevBundleLoader.load(from: serverURL)
+        let load = try await withTaskCancellationHandler {
+          try await download.value
+        } onCancel: {
+          download.cancel()
+        }
         guard Task.isCancelled == false, generation == self.loadGeneration else { return }
         guard let base = URL(string: serverURL) else { throw URLError(.badURL) }
         let next = JSRuntime()

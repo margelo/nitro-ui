@@ -19,7 +19,7 @@ extension StoredBundle {
 }
 
 /// The scripts a Debug runtime runs, from the server or from the bundle stored for it.
-public enum DevBundleLoad {
+public enum DevBundleLoad: Sendable {
   case ready(client: URL, app: URL, origin: DevBundleOrigin)
   case buildError(client: URL, title: String, message: String)
 
@@ -48,7 +48,7 @@ public enum DevBundleLoad {
 }
 
 /// Where a ready bundle's scripts came from.
-public enum DevBundleOrigin {
+public enum DevBundleOrigin: Sendable {
   /// The stored bundle, which the server confirmed is current.
   case stored(StoredBundle)
   /// The stored bundle, because the server didn't answer.
