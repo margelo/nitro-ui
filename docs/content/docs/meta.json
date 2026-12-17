@@ -25,6 +25,7 @@
     "storage",
     "environment-variables",
     "builds",
+    "ota-updates",
     "bundler-plugins"
   ]
 }
