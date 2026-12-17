@@ -11,6 +11,7 @@ import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
 import { resolveOptions } from './resolveOptions'
 import { shareMemoCache } from './shareMemoCache'
+import { widgetNetworking } from './widgetNetworking'
 import { widgetSources } from './widgetSources'
 
 // Selects React's development or production build.
@@ -45,7 +46,7 @@ export function buildOptions(entry: string, options: BundleOptions, appEnvironme
   const resources = androidResources(options.androidAssetsDirectory)
   const plugins = options.platform === undefined ? [assets, resources, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, resources, optimizeNitroReexports()]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler({ development: development })]
-  const widgets = options.target === 'widget' ? [] : [widgetSources()]
+  const widgets = options.target === 'widget' ? [widgetNetworking()] : [widgetSources()]
   const extra = options.extraPlugins ?? []
   return {
     input: entry,
