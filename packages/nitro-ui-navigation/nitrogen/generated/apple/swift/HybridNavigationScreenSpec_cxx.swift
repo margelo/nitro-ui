@@ -157,6 +157,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.presentation = presentation
   }
 
+  public final func getAnimation() -> ScreenAnimation {
+    let value = __implementation.animation
+    return value
+  }
+
+  public final func setAnimation(animation: ScreenAnimation) -> Void {
+    __implementation.animation = animation
+  }
+
   public final func getOnAndroidBackPress() -> (margelo.nitro.navigation.swift_bridge.Callback_void)? {
     let value = __implementation.onAndroidBackPress
     return value.map { $0.toCpp() }

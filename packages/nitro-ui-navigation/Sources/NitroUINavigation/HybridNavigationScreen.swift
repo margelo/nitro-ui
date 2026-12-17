@@ -40,6 +40,9 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   var presentation: ScreenPresentation = .card
 
+  // UINavigationController plays its own push for every value; only Android reads this.
+  var animation: ScreenAnimation = .default
+
   var title: String? {
     get { return viewController.viewController.title }
     set { viewController.viewController.title = newValue }

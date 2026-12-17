@@ -12,6 +12,7 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUINavigation/private/JScreenPresentation.hpp>
+#include <NitroUINavigation/private/JScreenAnimation.hpp>
 #include <NitroUINavigation/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -43,6 +44,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("viewController", &JHybridNavigationScreenSpec::getViewController);
       clazz.registerHybridProperty("headerShown", &JHybridNavigationScreenSpec::getHeaderShown, &JHybridNavigationScreenSpec::setHeaderShown);
       clazz.registerHybridProperty("presentation", &JHybridNavigationScreenSpec::getPresentation, &JHybridNavigationScreenSpec::setPresentation);
+      clazz.registerHybridProperty("animation", &JHybridNavigationScreenSpec::getAnimation, &JHybridNavigationScreenSpec::setAnimation);
       clazz.registerHybridProperty("onAndroidBackPress", &JHybridNavigationScreenSpec::getOnAndroidBackPress, &JHybridNavigationScreenSpec::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &JHybridNavigationScreenSpec::getAndroidBackTransition, &JHybridNavigationScreenSpec::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
@@ -116,6 +118,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setPresentation(const jni::local_ref<JScreenPresentation>& presentation) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JScreenPresentation> /* presentation */)>("setPresentation");
     __method(_javaPart, CxxPart::getClass(), presentation);
+  }
+  jni::local_ref<JScreenAnimation> JHybridNavigationScreenSpec::getAnimation() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JScreenAnimation>()>("getAnimation");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setAnimation(const jni::local_ref<JScreenAnimation>& animation) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JScreenAnimation> /* animation */)>("setAnimation");
+    __method(_javaPart, CxxPart::getClass(), animation);
   }
   jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>> JHybridNavigationScreenSpec::getOnAndroidBackPress() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>()>("getOnAndroidBackPress");

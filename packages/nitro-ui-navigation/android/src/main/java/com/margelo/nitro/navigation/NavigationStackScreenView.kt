@@ -7,6 +7,9 @@ import android.text.style.ForegroundColorSpan
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AlphaAnimation
+import android.view.animation.Animation
+import android.view.animation.AnimationSet
 import android.widget.LinearLayout
 import android.widget.Toolbar
 import androidx.core.graphics.Insets
@@ -21,6 +24,7 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     MaterialColors.getColor(context, android.R.attr.colorBackground, "NavigationStackScreen")
   private var navigationIconTint: Int? = null
   private var systemInsets = Insets.NONE
+  private var ownsAnimationLayer = false
 
   init {
     orientation = VERTICAL
@@ -81,4 +85,47 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     return isEnabled && super.dispatchTouchEvent(event)
   }
+
+  // A fading screen draws through a hardware layer, so each frame blends one cached texture instead of
+  // drawing the whole screen into a new offscreen buffer. Slides need no layer: they only move the screen.
+  // FragmentManager can replace a running animation without clearing it, so every start decides again.
+  override fun onAnimationStart() {
+    super.onAnimationStart()
+    if (animation?.fades() == true) acquireAnimationLayer() else releaseAnimationLayer()
+  }
+
+  override fun onAnimationEnd() {
+    super.onAnimationEnd()
+    releaseAnimationLayer()
+  }
+
+  // FragmentManager clears the animation when it cancels or finishes a transition, which does not always call onAnimationEnd.
+  override fun clearAnimation() {
+    super.clearAnimation()
+    releaseAnimationLayer()
+  }
+
+  override fun onDetachedFromWindow() {
+    super.onDetachedFromWindow()
+    releaseAnimationLayer()
+  }
+
+  private fun acquireAnimationLayer() {
+    if (ownsAnimationLayer || layerType != LAYER_TYPE_NONE) return
+    ownsAnimationLayer = true
+    setLayerType(LAYER_TYPE_HARDWARE, null)
+  }
+
+  private fun releaseAnimationLayer() {
+    if (!ownsAnimationLayer) return
+    ownsAnimationLayer = false
+    setLayerType(LAYER_TYPE_NONE, null)
+  }
 }
+
+private fun Animation.fades(): Boolean =
+  when (this) {
+    is AlphaAnimation -> true
+    is AnimationSet -> animations.any { it.fades() }
+    else -> false
+  }

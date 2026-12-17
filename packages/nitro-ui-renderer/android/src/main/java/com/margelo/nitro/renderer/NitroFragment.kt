@@ -25,10 +25,17 @@ class NitroFragment : Fragment() {
     return wrapContent?.invoke(inflater.context, root) ?: root
   }
 
+  // An animation built in code for the next transaction, used in place of a resource from setCustomAnimations.
+  internal var nextAnimation: Animation? = null
+
   override fun onCreateAnimation(transit: Int, enter: Boolean, nextAnim: Int): Animation? {
-    if (nextAnim == 0) return null
-    val context = requireContext()
-    val animation = AnimationUtils.loadAnimation(context, nextAnim)
+    val preset = nextAnimation
+    nextAnimation = null
+    val animation = when {
+      preset != null -> preset
+      nextAnim != 0 -> AnimationUtils.loadAnimation(requireContext(), nextAnim)
+      else -> return null
+    }
     animation.setAnimationListener(
       object : Animation.AnimationListener {
         override fun onAnimationStart(animation: Animation) {}

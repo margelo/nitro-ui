@@ -3,7 +3,7 @@ import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
-import { NavigationScreen, type ScreenPresentation, type TabBarImage } from './specs/NavigationScreen.nitro'
+import { NavigationScreen, type ScreenAnimation, type ScreenPresentation, type TabBarImage } from './specs/NavigationScreen.nitro'
 
 export function StackScreen({
   children,
@@ -11,6 +11,7 @@ export function StackScreen({
   headerShown,
   headerTintColor,
   presentation,
+  animation,
   onAndroidBackPress,
   androidBackTransition,
   sharedElementId,
@@ -27,6 +28,7 @@ export function StackScreen({
   headerShown: boolean
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
+  animation: ScreenAnimation
   onAndroidBackPress?: () => void
   androidBackTransition?: AndroidBackTransition
   sharedElementId: string | undefined
@@ -58,6 +60,7 @@ export function StackScreen({
         headerShown={headerShown}
         headerTintColor={headerTintColor}
         presentation={presentation}
+        animation={animation}
         sharedElementId={sharedElementId}
         sheetAllowedDetents={sheetAllowedDetents}
         sheetInitialDetentIndex={sheetInitialDetentIndex}
