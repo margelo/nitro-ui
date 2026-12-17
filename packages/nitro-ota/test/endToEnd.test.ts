@@ -111,11 +111,12 @@ test('a device updates through bundled releases: patch from the embedded build, 
 
     // 3. Publish R1 to the channel the device reads.
     const fingerprint = 'fp-ios-e2e'
-    const cdn = createTestCDN({ projectId: 'com.callstack.demo', channel: 'production', fingerprint: fingerprint })
+    const cdn = createTestCDN({ projectId: 'com.callstack.demo', channel: 'staging', fingerprint: fingerprint })
     await cdn.publish(r1Dir, r1.manifest, '2026-02-01T00:00:00.000Z')
 
     // 4. The device stages R1 with a compact bsdiff patch from its embedded bytecode.
     const device = makeSimulatedDevice(r0Bytes, fingerprint, r0Split.frameworkId)
+    device.state.embeddedChannel = 'staging'
     const localAssets = embeddedManifest.assets.filter((asset) => asset.kind !== 'vector')
     device.state.embeddedAssetNames = localAssets.map((asset) => asset.name)
     const events: OTATelemetryEvent[] = []
@@ -129,7 +130,6 @@ test('a device updates through bundled releases: patch from the embedded build, 
         nativeBridge: device.bridge,
       }),
       platform: 'ios',
-      channel: 'production',
       fetchImpl: cdn.fetch,
       nativeBridge: device.bridge,
       onEvent: (event) => events.push(event),

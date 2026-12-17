@@ -12,6 +12,10 @@ import type {
 export interface OTAClientConfig {
   driver: UpdateDriver
   platform: OTAPlatform
+  /**
+   * The channel to read updates from. Defaults to the one the build embedded (`ota.channels` in
+   * app.json, or `NITRO_OTA_CHANNEL`), then `production`. Set it only to switch channels at runtime.
+   */
   channel?: string
   headers?: Record<string, string>
   allowInsecureHttp?: boolean
@@ -19,6 +23,13 @@ export interface OTAClientConfig {
   fetchImpl?: typeof fetch
   reloadRuntime?: () => void
   nativeBridge?: OTANativeBridge
+}
+
+/** The configured channel, else the one the build embedded, else `production`. */
+function resolveChannel(cfg: OTAClientConfig, state: NativeOTAState): string {
+  if (cfg.channel !== undefined) return cfg.channel
+  const embedded = state.embeddedChannel
+  return embedded === '' ? 'production' : embedded
 }
 
 function assertUrlAllowed(url: string, allowInsecureHttp: boolean): void {
@@ -115,10 +126,10 @@ export class OTAClient {
   async checkForUpdate(): Promise<UpdatePlan> {
     const cfg = this.requireConfig()
     const native = this.native()
-    const channel = cfg.channel ?? 'production'
+    const state = native.getState()
+    const channel = resolveChannel(cfg, state)
     this.emit({ type: 'check_start', driver: cfg.driver.name, channel: channel })
     try {
-      const state = native.getState()
       const plan = await cfg.driver.checkForUpdate({
         state: state,
         platform: cfg.platform,
@@ -173,7 +184,8 @@ export class OTAClient {
     const native = this.native()
     const fetchFn = cfg.fetchImpl ?? fetch
     const allowInsecureHttp = cfg.allowInsecureHttp === true
-    const channel = cfg.channel ?? 'production'
+    const state = native.getState()
+    const channel = resolveChannel(cfg, state)
 
     if (plan.kind === 'noop') {
       return { applied: false, kind: 'noop', usedPatch: false, downloadedBytes: 0, reusedAssets: 0 }
@@ -189,7 +201,6 @@ export class OTAClient {
         }
       }
       if (plan.catalogVersion !== undefined) {
-        const state = native.getState()
         const scopeKey = plan.catalogScopeKey ?? `${channel}:${state.fingerprint}`
         native.updateLastSeenCatalogVersion(scopeKey, plan.catalogVersion)
       }
@@ -202,7 +213,6 @@ export class OTAClient {
     let reusedAssets = 0
 
     try {
-      const state = native.getState()
       // 1. Stage the launch asset: reuse CAS if present, else try smallest eligible bsdiff-zlib patch, else full gzip.
       const { launchAsset } = plan
       if (native.hasObject(launchAsset.sha256)) {
