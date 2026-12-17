@@ -29,6 +29,13 @@ namespace margelo::nitro::dev {
     }
   }
 
+  void HybridDevMenuSpecSwift::setOnOpenWidgetPreview(const swift::Optional<Callback<void()>>& onOpenWidgetPreview) {
+    auto __result = ::NitroUIDev::HybridDevMenuSpec_cxx::setOnOpenWidgetPreview(onOpenWidgetPreview);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridDevMenuSpecSwift::setConnected(bool isConnected) {
     auto __result = ::NitroUIDev::HybridDevMenuSpec_cxx::setConnected(isConnected);
     if (__result.hasError()) [[unlikely]] {
@@ -53,6 +60,7 @@ namespace margelo::nitro::dev {
   const std::shared_ptr<const HybridClass>& HybridDevMenuSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("setOnSwitchServer", &HybridDevMenuSpecSwift::setOnSwitchServer);
+      clazz.registerStaticHybridMethod("setOnOpenWidgetPreview", &HybridDevMenuSpecSwift::setOnOpenWidgetPreview);
       clazz.registerStaticHybridMethod("setConnected", &HybridDevMenuSpecSwift::setConnected);
       clazz.registerStaticHybridMethod("toggle", &HybridDevMenuSpecSwift::toggle);
       clazz.registerStaticHybridMethod("hide", &HybridDevMenuSpecSwift::hide);

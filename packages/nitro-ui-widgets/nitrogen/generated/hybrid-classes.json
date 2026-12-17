@@ -1,6 +1,14 @@
 {
   "version": 2,
   "classes": {
+    "AndroidWidgetPreview": {
+      "android": {
+        "implementation": {
+          "className": "HybridAndroidWidgetPreview"
+        },
+        "language": "kotlin"
+      }
+    },
     "AndroidWidgets": {
       "android": {
         "implementation": {
@@ -13,6 +21,14 @@
       "apple": {
         "implementation": {
           "className": "HybridControlProvider"
+        },
+        "language": "swift"
+      }
+    },
+    "IOSWidgetPreview": {
+      "apple": {
+        "implementation": {
+          "className": "HybridIOSWidgetPreview"
         },
         "language": "swift"
       }

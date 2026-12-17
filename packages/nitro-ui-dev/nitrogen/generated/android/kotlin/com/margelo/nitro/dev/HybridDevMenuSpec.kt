@@ -64,6 +64,8 @@ abstract class HybridDevMenuSpec: HybridObject() {
     // Static Methods
     fun setOnSwitchServer(onSwitchServer: Callback<() -> Unit>?): Unit
 
+    fun setOnOpenWidgetPreview(onOpenWidgetPreview: Callback<() -> Unit>?): Unit
+
     fun setConnected(isConnected: Boolean): Unit
 
     fun toggle(): Unit
@@ -83,6 +85,13 @@ abstract class HybridDevMenuSpec: HybridObject() {
     @Keep
     private fun setOnSwitchServer_cxx(onSwitchServer: Callback<() -> Unit>?): Unit {
       HybridDevMenu.setOnSwitchServer(onSwitchServer)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun setOnOpenWidgetPreview_cxx(onOpenWidgetPreview: Callback<() -> Unit>?): Unit {
+      HybridDevMenu.setOnOpenWidgetPreview(onOpenWidgetPreview)
     }
 
     @JvmStatic

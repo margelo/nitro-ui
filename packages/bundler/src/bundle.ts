@@ -1,7 +1,8 @@
 import { resolve } from 'node:path'
-import { build, type InputOptions } from 'rolldown'
+import { build, type InputOptions, type Plugin } from 'rolldown'
 import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
+import type { DevServerAssets } from './nativeAssets'
 import type { AppPlugins } from './plugins'
 
 export type { AppPlugins, BundlerPluginContext, BundlerPluginFactory, PluginEntry } from './plugins'
@@ -29,6 +30,10 @@ export interface BundleOptions {
   jsxImportSource?: string
   /** Reads the public environment from this file instead of the `.env` files in the app root. */
   envFile?: string
+  /** Additional Rolldown plugins prepended to the bundle pipeline. */
+  extraPlugins?: Plugin[]
+  /** When set, native asset imports register with the dev server instead of writing a native catalog. */
+  devServerAssets?: DevServerAssets
 }
 
 // The dev server sends this before the app bundle.

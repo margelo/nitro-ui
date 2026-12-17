@@ -9,10 +9,18 @@ final class DevMenu: NSObject, UISheetPresentationControllerDelegate {
   private weak var previousKeyWindow: UIWindow?
   private var content: DevMenuViewController?
   var onSwitchServer: (() -> Void)?
+  var onOpenWidgetPreview: (() -> Void)?
   var isConnected = false {
     didSet { content?.isConnected = isConnected }
   }
   var isVisible: Bool { window != nil }
+
+  func openWidgetPreview() {
+    guard let onOpenWidgetPreview, Launcher.shared.isVisible == false,
+          DevSession.shared.isReloading == false else { return }
+    if isVisible { hide() }
+    onOpenWidgetPreview()
+  }
 
   func toggle() {
     if isVisible { return hide() }
@@ -21,6 +29,13 @@ final class DevMenu: NSObject, UISheetPresentationControllerDelegate {
           let session = DevSession.shared.session,
           let scene = DevTools.scene, scene.activationState == .foregroundActive else { return }
 
+    let widgetPreviewAction: (() -> Void)? = onOpenWidgetPreview.map { _ in
+      { [weak self] in
+        guard let self else { return }
+        self.hide()
+        self.onOpenWidgetPreview?()
+      }
+    }
     let content = DevMenuViewController(
       serverURL: session.serverURL, fromCache: session.fromCache, isConnected: isConnected,
       onReload: { [weak self] in
@@ -32,6 +47,7 @@ final class DevMenu: NSObject, UISheetPresentationControllerDelegate {
         self.hide()
         self.onSwitchServer?()
       },
+      onOpenWidgetPreview: widgetPreviewAction,
       onClose: { [weak self] in self?.hide() }
     )
     let sheet = UINavigationController(rootViewController: content)

@@ -17,8 +17,8 @@ namespace margelo::nitro {
   ::NitroWidgets::WidgetFamily JSIConverter<::NitroWidgets::WidgetFamily>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("medium"): return ::NitroWidgets::WidgetFamily::fromRawValue(0);
-      case hashString("small"): return ::NitroWidgets::WidgetFamily::fromRawValue(1);
+      case hashString("small"): return ::NitroWidgets::WidgetFamily::fromRawValue(0);
+      case hashString("medium"): return ::NitroWidgets::WidgetFamily::fromRawValue(1);
       case hashString("large"): return ::NitroWidgets::WidgetFamily::fromRawValue(2);
       case hashString("extraLarge"): return ::NitroWidgets::WidgetFamily::fromRawValue(3);
       case hashString("accessoryCircular"): return ::NitroWidgets::WidgetFamily::fromRawValue(4);
@@ -31,8 +31,8 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<::NitroWidgets::WidgetFamily>::toJSI(jsi::Runtime& runtime, const ::NitroWidgets::WidgetFamily& value) {
     switch (value.getRawValue()) {
-      case 0: return createJSIString<"medium">(runtime);
-      case 1: return createJSIString<"small">(runtime);
+      case 0: return createJSIString<"small">(runtime);
+      case 1: return createJSIString<"medium">(runtime);
       case 2: return createJSIString<"large">(runtime);
       case 3: return createJSIString<"extraLarge">(runtime);
       case 4: return createJSIString<"accessoryCircular">(runtime);
@@ -47,8 +47,8 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("medium"): return true;
       case hashString("small"): return true;
+      case hashString("medium"): return true;
       case hashString("large"): return true;
       case hashString("extraLarge"): return true;
       case hashString("accessoryCircular"): return true;

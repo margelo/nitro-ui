@@ -6,6 +6,7 @@ final class DevMenuViewController: UIViewController {
   private let fromCache: Bool
   private let onReload: () -> Void
   private let onSwitchServer: () -> Void
+  private let onOpenWidgetPreview: (() -> Void)?
   private let onClose: () -> Void
   private let connectionRow: DevMenuRowView
   var isConnected: Bool {
@@ -13,12 +14,13 @@ final class DevMenuViewController: UIViewController {
   }
 
   init(serverURL: String, fromCache: Bool, isConnected: Bool, onReload: @escaping () -> Void,
-       onSwitchServer: @escaping () -> Void, onClose: @escaping () -> Void) {
+       onSwitchServer: @escaping () -> Void, onOpenWidgetPreview: (() -> Void)?, onClose: @escaping () -> Void) {
     self.serverURL = serverURL
     self.fromCache = fromCache
     self.isConnected = isConnected
     self.onReload = onReload
     self.onSwitchServer = onSwitchServer
+    self.onOpenWidgetPreview = onOpenWidgetPreview
     self.onClose = onClose
     connectionRow = DevMenuRowView(title: serverURL, symbol: "wifi")
     super.init(nibName: nil, bundle: nil)
@@ -42,14 +44,22 @@ final class DevMenuViewController: UIViewController {
       UIPasteboard.general.string = serverURL
     })
     let footer = UILabel()
-    footer.text = "Press M in the terminal or ⌘M here to toggle this menu."
+    footer.text = onOpenWidgetPreview != nil
+      ? "Press M or ⌘M for this menu · W or ⌘⇧W for widget preview."
+      : "Press M in the terminal or ⌘M here to toggle this menu."
     footer.font = .preferredFont(forTextStyle: .footnote)
     footer.adjustsFontForContentSizeCategory = true
     footer.textColor = .secondaryLabel
     footer.textAlignment = .center
     footer.numberOfLines = 0
 
-    let content = UIStackView(arrangedSubviews: [header, connectionRow, actions, copy, footer])
+    var rows: [UIView] = [header, connectionRow, actions]
+    if let onOpenWidgetPreview {
+      rows.append(DevMenuRowView(title: "Open Widget Preview", symbol: "square.grid.2x2", onPress: onOpenWidgetPreview))
+    }
+    rows.append(contentsOf: [copy, footer])
+
+    let content = UIStackView(arrangedSubviews: rows)
     content.axis = .vertical
     content.spacing = 12
     content.setCustomSpacing(24, after: header)

@@ -17,8 +17,8 @@ namespace margelo::nitro {
   ::NitroWidgets::LiveActivityFamily JSIConverter<::NitroWidgets::LiveActivityFamily>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("medium"): return ::NitroWidgets::LiveActivityFamily::fromRawValue(0);
-      case hashString("small"): return ::NitroWidgets::LiveActivityFamily::fromRawValue(1);
+      case hashString("small"): return ::NitroWidgets::LiveActivityFamily::fromRawValue(0);
+      case hashString("medium"): return ::NitroWidgets::LiveActivityFamily::fromRawValue(1);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum LiveActivityFamily - invalid value!");
     }
@@ -26,8 +26,8 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<::NitroWidgets::LiveActivityFamily>::toJSI(jsi::Runtime& runtime, const ::NitroWidgets::LiveActivityFamily& value) {
     switch (value.getRawValue()) {
-      case 0: return createJSIString<"medium">(runtime);
-      case 1: return createJSIString<"small">(runtime);
+      case 0: return createJSIString<"small">(runtime);
+      case 1: return createJSIString<"medium">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert LiveActivityFamily to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -37,8 +37,8 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("medium"): return true;
       case hashString("small"): return true;
+      case hashString("medium"): return true;
       default: return false;
     }
   }

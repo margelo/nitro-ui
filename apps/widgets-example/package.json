@@ -12,7 +12,6 @@
     "nitro-ui-core": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
-    "nitro-ui-widget-preview": "workspace:*",
     "nitro-ui-widgets": "workspace:*",
     "react": "^19.3.0"
   },

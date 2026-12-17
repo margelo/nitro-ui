@@ -72,9 +72,9 @@ export async function writeAppPackage(root: string, modules: NativeModule[], wid
     { wrapper: 'nitro-networking', product: 'NitroUINetworking' },
     { wrapper: 'nitro-ui-dev', product: 'NitroUIDev' },
   ]
-  // In-app widget previews create SwiftUI trees in the app, so the app needs their HybridObject too.
+  // Dev menu widget previews create SwiftUI trees in the app, so the app needs their HybridObject too.
   const appModules: RuntimeModuleSource[] = [...modules]
-  if (modules.some((module) => module.name === 'NitroWidgetPreview') && modules.some((module) => module.name === 'NitroUISwiftUI') === false) {
+  if (modules.some((module) => module.name === 'NitroWidgets') && modules.some((module) => module.name === 'NitroUISwiftUI') === false) {
     appModules.push({ name: 'NitroUISwiftUI', wrapper: 'nitro-ui-swiftui', namespace: 'swiftui' })
   }
   const widgetModules = widgets === undefined ? undefined : createWidgetModules(modules, widgets.dependencies)

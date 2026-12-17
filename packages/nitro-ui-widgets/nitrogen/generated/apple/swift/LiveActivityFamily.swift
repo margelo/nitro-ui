@@ -12,8 +12,8 @@
  */
 @_expose(Cxx)
 public enum LiveActivityFamily: Int32, CaseIterable, Sendable, CustomStringConvertible {
-  case `medium` = 0
-  case `small` = 1
+  case `small` = 0
+  case `medium` = 1
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -27,10 +27,10 @@ public extension LiveActivityFamily {
    */
   init?(fromString string: String) {
     switch string {
-      case "medium":
-        self = .medium
       case "small":
         self = .small
+      case "medium":
+        self = .medium
       default:
         return nil
     }
@@ -41,10 +41,10 @@ public extension LiveActivityFamily {
    */
   var stringValue: String {
     switch self {
-      case .medium:
-        return "medium"
       case .small:
         return "small"
+      case .medium:
+        return "medium"
     }
   }
 

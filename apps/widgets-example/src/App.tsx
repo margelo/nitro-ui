@@ -2,10 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Linking } from 'nitro-links'
 import { TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
 import { LiveActivities, Widgets } from 'nitro-ui-widgets'
-import { WidgetPreview } from 'nitro-ui-widget-preview'
 import { focuses, nextFocus, storedFocus } from '../widgets/focus'
-// The app can import widgets to preview them. Their JSX compiles with the widgets runtime.
-import week from '../widgets/Week.widget'
 
 const defaultFocus = focuses[0] ?? 'Ship widgets'
 
@@ -72,9 +69,8 @@ export function App() {
       <Text fontSize={28} fontWeight="bold" color={foreground}>
         Nitro Widgets
       </Text>
-      <WidgetPreview widget={week} family="medium" configuration={{ theme: 'forest' }} layout={{ marginTop: 24 }} />
-      <Text color={0x666666ff} layout={{ marginTop: 8 }}>
-        {openedURL === undefined ? 'Add the Agenda widget from the home screen.' : `Opened ${openedURL}`}
+      <Text color={0x666666ff} layout={{ marginTop: 12 }}>
+        {openedURL === undefined ? 'Press W in the terminal or open the dev menu to preview widgets.' : `Opened ${openedURL}`}
       </Text>
       <View style={{ cornerRadius: 22, background: 'rgba(120, 120, 128, 0.16)' }} layout={{ marginTop: 24, paddingVertical: 12, paddingHorizontal: 20 }} gestureRecognizers={reload}>
         <Text color={foreground}>Reload widgets</Text>

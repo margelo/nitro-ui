@@ -11,6 +11,10 @@ class HybridDevMenu : HybridDevMenuSpec() {
       if (onSwitchServer == null) DevMenu.hide()
     }
 
+    override fun setOnOpenWidgetPreview(onOpenWidgetPreview: Callback<() -> Unit>?) {
+      DevMenu.onOpenWidgetPreview = onOpenWidgetPreview?.let { callback -> { callback.callAndForget() } }
+    }
+
     override fun setConnected(isConnected: Boolean) {
       DevMenu.isConnected = isConnected
     }

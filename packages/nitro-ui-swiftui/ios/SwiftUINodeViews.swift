@@ -133,8 +133,21 @@ struct SwiftUIBitmapView: View {
     case .bundle:
       let base = Bundle.main.bundleURL.standardizedFileURL
       let target = base.appendingPathComponent(node.path).standardizedFileURL
-      guard target.path.hasPrefix(base.path + "/") else { return nil }
-      return UIImage(contentsOfFile: target.path)
+      if target.path.hasPrefix(base.path + "/"), let image = UIImage(contentsOfFile: target.path) {
+        return image
+      }
+      // In-app widget previews run inside the host app, while widget bundle assets live in embedded .appex extensions.
+      if let plugInsURL = Bundle.main.builtInPlugInsURL,
+        let entries = try? FileManager.default.contentsOfDirectory(at: plugInsURL, includingPropertiesForKeys: nil) {
+        for entry in entries where entry.pathExtension == "appex" {
+          let extBase = entry.standardizedFileURL
+          let extTarget = extBase.appendingPathComponent(node.path).standardizedFileURL
+          if extTarget.path.hasPrefix(extBase.path + "/"), let image = UIImage(contentsOfFile: extTarget.path) {
+            return image
+          }
+        }
+      }
+      return nil
     case .file:
       return UIImage(contentsOfFile: node.path)
     }

@@ -23,6 +23,7 @@ public protocol HybridDevMenuSpec_protocol: HybridDevMenuSpec_base, HybridObject
 
   // Static Methods
   static func setOnSwitchServer(onSwitchServer: (any Callback<(), Void>)?) throws -> Void
+  static func setOnOpenWidgetPreview(onOpenWidgetPreview: (any Callback<(), Void>)?) throws -> Void
   static func setConnected(isConnected: Bool) throws -> Void
   static func toggle() throws -> Void
   static func hide() throws -> Void

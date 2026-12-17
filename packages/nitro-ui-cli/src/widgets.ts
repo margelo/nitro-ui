@@ -388,11 +388,13 @@ export async function widgetsDevServerArguments(root: string, envFile: string | 
   const controlFiles = await findControlFiles(root, config.widgets)
   if (files.length === 0 && activityFiles.length === 0 && controlFiles.length === 0) return []
   const entry = await writeWidgetsEntry(root, files, activityFiles, controlFiles)
-  return [
+  const args = [
     '--widgets-entry', entry,
     '--widgets-directory', resolve(root, config.widgets),
     '--widgets-options', JSON.stringify(await widgetBundleOptions(root, envFile)),
   ]
+  if (config.scheme !== undefined) args.push('--widgets-scheme', config.scheme)
+  return args
 }
 
 /**

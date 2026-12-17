@@ -12,8 +12,8 @@
  */
 @_expose(Cxx)
 public enum WidgetFamily: Int32, CaseIterable, Sendable, CustomStringConvertible {
-  case `medium` = 0
-  case `small` = 1
+  case `small` = 0
+  case `medium` = 1
   case `large` = 2
   case `extralarge` = 3
   case `accessorycircular` = 4
@@ -32,10 +32,10 @@ public extension WidgetFamily {
    */
   init?(fromString string: String) {
     switch string {
-      case "medium":
-        self = .medium
       case "small":
         self = .small
+      case "medium":
+        self = .medium
       case "large":
         self = .large
       case "extraLarge":
@@ -56,10 +56,10 @@ public extension WidgetFamily {
    */
   var stringValue: String {
     switch self {
-      case .medium:
-        return "medium"
       case .small:
         return "small"
+      case .medium:
+        return "medium"
       case .large:
         return "large"
       case .extralarge:

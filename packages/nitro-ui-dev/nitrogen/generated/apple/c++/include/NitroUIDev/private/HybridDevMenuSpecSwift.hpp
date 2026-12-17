@@ -59,6 +59,7 @@ namespace margelo::nitro::dev {
     // Methods
     // Static methods
     static void setOnSwitchServer(const swift::Optional<Callback<void()>>& onSwitchServer);
+    static void setOnOpenWidgetPreview(const swift::Optional<Callback<void()>>& onOpenWidgetPreview);
     static void setConnected(bool isConnected);
     static void toggle();
     static void hide();

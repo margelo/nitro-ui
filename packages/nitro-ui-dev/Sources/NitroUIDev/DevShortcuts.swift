@@ -8,9 +8,16 @@ final class DevShortcuts: NSObject {
   private let commands: [UIKeyCommand] = {
     let menu = UIKeyCommand(input: "m", modifierFlags: .command, action: #selector(UIViewController.nitroUIDevMenu))
     menu.wantsPriorityOverSystemBehavior = true
+    let widgetPreview = UIKeyCommand(
+      input: "w",
+      modifierFlags: [.command, .shift],
+      action: #selector(UIViewController.nitroUIDevWidgetPreview)
+    )
+    widgetPreview.wantsPriorityOverSystemBehavior = true
     return [
       UIKeyCommand(input: "r", modifierFlags: .command, action: #selector(UIViewController.nitroUIDevReload)),
       menu,
+      widgetPreview,
     ]
   }()
 
