@@ -21,14 +21,34 @@ export function nativeTargetNames(project: string): string[] {
   return [...new Set(names)].sort()
 }
 
-/** The Info.plist files the project's build configurations name, relative to the project's directory. */
-export function infoPlistFiles(project: string): string[] {
+/** The files that the project's build configurations name in a build setting, as the project spells them. */
+function buildSettingFiles(project: string, setting: string): string[] {
   const files: string[] = []
-  for (const match of project.matchAll(/\bINFOPLIST_FILE = ("?)([^";\n]+)\1;/g)) {
+  // A setting can be limited to an SDK, as in "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]".
+  const pattern = new RegExp(`(?<![A-Z_])${setting}(?:\\[[^\\]]*\\])?"? = ("?)([^";\\n]+)\\1;`, 'g')
+  for (const match of project.matchAll(pattern)) {
     const file = match[2]
     if (file !== undefined) files.push(file)
   }
   return [...new Set(files)].sort()
+}
+
+/** The absolute path of a file from a build setting, or undefined if it uses a variable only Xcode knows. */
+function resolveProjectFile(root: string, projectDirectory: string, file: string): string | undefined {
+  const expanded = file
+    .replace(/\$[({](?:SRCROOT|SOURCE_ROOT|PROJECT_DIR)[)}]/g, () => projectDirectory)
+    .replace(/\$[({]NITRO_PROJECT_ROOT[)}]/g, () => root)
+  if (expanded.includes('$')) return undefined
+  return resolve(projectDirectory, expanded)
+}
+
+async function readOptionalFile(path: string): Promise<string | undefined> {
+  try {
+    return await readFile(path, 'utf8')
+  } catch (error) {
+    if (isMissingFile(error)) return undefined
+    throw error
+  }
 }
 
 function appBundleIdentifier(project: string): string {
@@ -54,15 +74,30 @@ function entitlements(appGroup: string): string {
 `
 }
 
+/** Whether an entitlements file lists the group, either by name or through the generated build setting. */
+function listsAppGroup(contents: string, appGroup: string): boolean {
+  const groups = /<key>com\.apple\.security\.application-groups<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(contents)?.[1]
+  if (groups === undefined) return false
+  return groups.includes(`<string>${appGroup}</string>`) || /<string>\$[({]NITRO_APP_GROUP[)}]<\/string>/.test(groups)
+}
+
+/** Writes a target's generated entitlements, unless someone edited them, for example with Xcode's "+ Capability" button. */
+async function writeGeneratedEntitlements(path: string, target: string, appGroup: string): Promise<void> {
+  const previous = await readOptionalFile(path)
+  if (previous !== undefined) {
+    // The group may have changed in app.json since the file was generated.
+    const unchanged = previous.replace(/<string>group\.[^<]*<\/string>/, () => `<string>${appGroup}</string>`)
+    if (unchanged !== entitlements(appGroup)) {
+      throw new Error(`${path} is generated, but has been edited. Move it into your ios directory, for example to ios/${target}.entitlements, and set CODE_SIGN_ENTITLEMENTS to it in the build settings of ${target}. nitro-ui prepare then leaves it alone.`)
+    }
+  }
+  await writeChanged(path, entitlements(appGroup))
+}
+
 // The key's value is a build setting, so the plist stays the same when the group changes.
 async function addAppGroupKey(path: string): Promise<void> {
-  let plist: string
-  try {
-    plist = await readFile(path, 'utf8')
-  } catch (error) {
-    if (isMissingFile(error)) return
-    throw error
-  }
+  const plist = await readOptionalFile(path)
+  if (plist === undefined) return
   if (plist.includes(`<key>${appGroupKey}</key>`)) return
   const end = plist.lastIndexOf('</dict>')
   if (end === -1) throw new Error(`${path} has no top-level <dict>.`)
@@ -80,21 +115,37 @@ export function appGroupSettings(config: AppConfig): string[] {
   ]
 }
 
-/** Writes the files for the App Group that the app and its widget extension share. Each target signs with its own generated entitlements. */
+/**
+ * Sets up the App Group that the app and its widget extension share. Targets sign with generated entitlements,
+ * except those that set CODE_SIGN_ENTITLEMENTS themselves, because a target's own setting overrides the xcconfig.
+ */
 export async function prepareAppGroup(root: string, config: AppConfig): Promise<void> {
   const appGroup = config.ios.appGroup
   if (appGroup === undefined) return
-  const path = projectFile(root, config)
-  const project = await readFile(path, 'utf8')
-  if (/CODE_SIGN_ENTITLEMENTS\s*=/.test(project)) {
-    throw new Error(`The Xcode project already sets CODE_SIGN_ENTITLEMENTS, which would override nitro-ui's generated App Group entitlements. Add "${appGroup}" to com.apple.security.application-groups in your existing entitlements files, or remove CODE_SIGN_ENTITLEMENTS from ${config.ios.project}.`)
-  }
+  const project = await readFile(projectFile(root, config), 'utf8')
   const directory = join(root, '.nitro/ios')
   for (const target of nativeTargetNames(project)) {
-    await writeChanged(join(directory, `${target}.entitlements`), entitlements(appGroup))
+    await writeGeneratedEntitlements(join(directory, `${target}.entitlements`), target, appGroup)
   }
   const projectDirectory = dirname(resolve(root, config.ios.project))
-  for (const file of infoPlistFiles(project)) await addAppGroupKey(resolve(projectDirectory, file))
+  for (const file of buildSettingFiles(project, 'CODE_SIGN_ENTITLEMENTS')) {
+    const path = resolveProjectFile(root, projectDirectory, file)
+    const contents = path === undefined ? undefined : await readOptionalFile(path)
+    // Only a warning, because a target that does not share data, such as a notification service, does not need the group.
+    if (contents === undefined) {
+      console.warn(`Could not read the entitlements ${file} that the Xcode project names. Targets that share widget data need ${appGroup} in com.apple.security.application-groups.`)
+    } else if (listsAppGroup(contents, appGroup) === false) {
+      console.warn(`${file} does not list ${appGroup}. If its target shares widget data, add the group to com.apple.security.application-groups.`)
+    }
+  }
+  for (const file of buildSettingFiles(project, 'INFOPLIST_FILE')) {
+    const path = resolveProjectFile(root, projectDirectory, file)
+    if (path === undefined) {
+      console.warn(`Could not resolve the Info.plist path ${file}. Add ${appGroupKey} with the value $(NITRO_APP_GROUP) to it.`)
+    } else {
+      await addAppGroupKey(path)
+    }
+  }
 }
 
 /**
