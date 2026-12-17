@@ -3,8 +3,6 @@ package com.margelo.nitroui.runtime
 import android.content.Context
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 import org.json.JSONObject
 
@@ -68,6 +66,7 @@ class BundleStore(val root: File, val currentAppBuild: String) {
    * downloaded because an earlier bundle has them, which are linked into the new one.
    */
   fun install(staging: File, id: String, source: String, versions: Map<String, String>, reused: Map<String, File> = emptyMap()) {
+    require(validID(id) && staging.parentFile == stagingFolders)
     val folder = sourceFolder(source)
     val target = folder.resolve(id)
     val stored = bundle(target)
@@ -77,19 +76,16 @@ class BundleStore(val root: File, val currentAppBuild: String) {
       staging.deleteRecursively()
       markRunsOnThisBuild(stored)
     } else {
-      for ((name, file) in reused) link(file, staging.resolve(name))
+      for ((name, file) in reused) {
+        require(validID(name))
+        val destination = staging.resolve(name)
+        file.copyTo(destination)
+      }
       writeManifest(staging, id, source, currentAppBuild, versions, System.currentTimeMillis())
-      folder.mkdirs()
-      target.deleteRecursively()
-      Files.move(staging.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
     }
-    val previous = currentName(folder)
-    // Readers see the previous bundle until this rename completes.
-    replaceAtomically(folder.resolve("current"), id)
-    // A runtime may still map the previous bundle's files, so only older bundles are removed.
-    for (old in folder.listFiles { file -> file.isDirectory }.orEmpty()) {
-      if (old.name != id && old.name != previous) old.deleteRecursively()
-    }
+    val incoming = if (stored == null) staging.path else null
+    val activated = BundleFiles.activate(folder.path, id, incoming)
+    if (!activated) throw IOException("Could not activate bundle $id.")
   }
 
   /**
@@ -112,7 +108,15 @@ class BundleStore(val root: File, val currentAppBuild: String) {
       },
     )
 
-  private fun currentName(folder: File): String? = folder.resolve("current").takeIf { it.isFile }?.readText()
+  private fun validID(id: String): Boolean =
+    id.isNotEmpty() && id != "." && id != ".." && id != "current" && '/' !in id && '\u0000' !in id
+
+  private fun currentName(folder: File): String? {
+    val pointer = folder.resolve("current")
+    if (!pointer.isFile) return null
+    val name = pointer.readText()
+    return name.takeIf(::validID)
+  }
 
   private fun currentBundle(folder: File): StoredBundle? = currentName(folder)?.let { name -> bundle(folder.resolve(name)) }
 
@@ -120,6 +124,7 @@ class BundleStore(val root: File, val currentAppBuild: String) {
     val manifest = directory.resolve("manifest.json").takeIf { it.isFile } ?: return null
     return runCatching {
       val json = JSONObject(manifest.readText())
+      if (json.getString("id") != directory.name) return null
       val versions = json.getJSONObject("versions")
       StoredBundle(
         json.getString("id"), json.getString("source"), json.getString("appBuild"),
@@ -135,22 +140,20 @@ class BundleStore(val root: File, val currentAppBuild: String) {
       .put("appBuild", appBuild)
       .put("versions", JSONObject(versions))
       .put("createdAt", createdAt)
-    replaceAtomically(directory.resolve("manifest.json"), manifest.toString())
+    val file = directory.resolve("manifest.json")
+    val bytes = manifest.toString().toByteArray()
+    val written = BundleFiles.write(file.path, bytes)
+    if (!written) throw IOException("Could not write $file.")
+  }
+}
+
+// Load only when saving after execution. Lookup and the first manifest request
+// can still run before Hermes has loaded.
+private object BundleFiles {
+  init {
+    RuntimeLibrary.load()
   }
 
-  // Readers see the old contents until the rename completes.
-  private fun replaceAtomically(file: File, contents: String) {
-    val part = file.resolveSibling("${file.name}.part")
-    part.writeText(contents)
-    Files.move(part.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-  }
-
-  /** Hard links the file, which needs no copy, or copies it where links aren't allowed, as in Android app data. */
-  private fun link(file: File, target: File) {
-    try {
-      Files.createLink(target.toPath(), file.toPath())
-    } catch (error: Exception) {
-      file.copyTo(target)
-    }
-  }
+  external fun write(file: String, contents: ByteArray): Boolean
+  external fun activate(folder: String, id: String, staging: String?): Boolean
 }

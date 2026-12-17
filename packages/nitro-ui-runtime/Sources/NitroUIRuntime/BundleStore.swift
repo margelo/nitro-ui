@@ -1,5 +1,6 @@
 public import Foundation
 import MachO
+import NitroBundleStorage
 
 /// A bundle in a ``BundleStore``.
 public struct StoredBundle: Sendable {
@@ -85,7 +86,7 @@ public struct BundleStore: Sendable {
 
   /// Removes downloads that were never installed. Call it before any runtime maps staged files, as at launch.
   public func removeStagingFolders() {
-    try? FileManager.default.removeItem(at: stagingFolders)
+    nitroBundleClearStaging(stagingFolders.path)
   }
 
   /// Moves a staged bundle into place and makes it the source's current bundle. `reused` names files that weren't
@@ -93,6 +94,9 @@ public struct BundleStore: Sendable {
   public func install(
     _ staging: URL, as id: String, from source: String, versions: [String: String], linking reused: [String: URL] = [:]
   ) throws {
+    guard validID(id), staging.deletingLastPathComponent().standardizedFileURL == stagingFolders.standardizedFileURL else {
+      throw CocoaError(.fileWriteInvalidFileName)
+    }
     let fileManager = FileManager.default
     let folder = sourceFolder(source)
     let target = folder.appendingPathComponent(id, isDirectory: true)
@@ -101,23 +105,16 @@ public struct BundleStore: Sendable {
       // this build.
       try? fileManager.removeItem(at: staging)
       try markRunsOnThisBuild(stored)
+      guard nitroBundleActivate(folder.path, id, nil) else { throw CocoaError(.fileWriteUnknown) }
     } else {
       for (name, file) in reused {
-        try link(file, to: staging.appendingPathComponent(name))
+        guard validID(name) else { throw CocoaError(.fileWriteInvalidFileName) }
+        let target = staging.appendingPathComponent(name)
+        try fileManager.linkItem(at: file, to: target)
       }
       let manifest = Manifest(id: id, source: source, appBuild: Self.currentAppBuild, versions: versions, createdAt: Date())
       try write(manifest, to: staging)
-      try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
-      try? fileManager.removeItem(at: target)
-      try fileManager.moveItem(at: staging, to: target)
-    }
-    let previous = currentName(in: folder)
-    // Readers see the previous bundle until this write completes.
-    try Data(id.utf8).write(to: folder.appendingPathComponent("current"), options: .atomic)
-    // A runtime may still map the previous bundle's files, so only older bundles are removed.
-    let bundles = (try? fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-    for old in bundles where old.hasDirectoryPath && old.lastPathComponent != id && old.lastPathComponent != previous {
-      try? fileManager.removeItem(at: old)
+      guard nitroBundleActivate(folder.path, id, staging.path) else { throw CocoaError(.fileWriteUnknown) }
     }
   }
 
@@ -137,17 +134,21 @@ public struct BundleStore: Sendable {
     return root.appendingPathComponent(name, isDirectory: true)
   }
 
-  private func currentName(in folder: URL) -> String? {
-    (try? Data(contentsOf: folder.appendingPathComponent("current"))).flatMap { String(data: $0, encoding: .utf8) }
+  private func validID(_ id: String) -> Bool {
+    id != "current" && !id.utf8.contains(0) && nitroBundleValidName(id)
   }
 
   private func currentBundle(in folder: URL) -> StoredBundle? {
-    currentName(in: folder).flatMap { name in bundle(in: folder.appendingPathComponent(name, isDirectory: true)) }
+    let pointer = folder.appendingPathComponent("current")
+    guard let name = try? String(contentsOf: pointer, encoding: .utf8), validID(name) else { return nil }
+    let directory = folder.appendingPathComponent(name, isDirectory: true)
+    return bundle(in: directory)
   }
 
   private func bundle(in directory: URL) -> StoredBundle? {
     guard let data = try? Data(contentsOf: directory.appendingPathComponent("manifest.json")),
-          let manifest = try? JSONDecoder().decode(Manifest.self, from: data) else { return nil }
+          let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
+          manifest.id == directory.lastPathComponent else { return nil }
     return StoredBundle(
       id: manifest.id, source: manifest.source, appBuild: manifest.appBuild, versions: manifest.versions,
       createdAt: manifest.createdAt, directory: directory
@@ -155,16 +156,13 @@ public struct BundleStore: Sendable {
   }
 
   private func write(_ manifest: Manifest, to directory: URL) throws {
-    try JSONEncoder().encode(manifest).write(to: directory.appendingPathComponent("manifest.json"), options: .atomic)
-  }
-
-  /// Hard links the file, which needs no copy, or copies it where links aren't allowed.
-  private func link(_ file: URL, to target: URL) throws {
-    do {
-      try FileManager.default.linkItem(at: file, to: target)
-    } catch {
-      try FileManager.default.copyItem(at: file, to: target)
+    let encoder = JSONEncoder()
+    let data = try encoder.encode(manifest)
+    let file = directory.appendingPathComponent("manifest.json")
+    let written = data.withUnsafeBytes { bytes in
+      nitroBundleWrite(file.path, bytes.baseAddress, bytes.count)
     }
+    guard written else { throw CocoaError(.fileWriteUnknown) }
   }
 
   private static func imageUUID(_ header: UnsafePointer<mach_header>) -> String? {

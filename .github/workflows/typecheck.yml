@@ -29,6 +29,7 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run typecheck
+      - run: packages/nitro-ui-runtime/tests/storage/run.sh
 
   docs:
     name: Typecheck docs
