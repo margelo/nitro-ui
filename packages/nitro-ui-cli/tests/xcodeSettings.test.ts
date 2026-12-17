@@ -94,14 +94,15 @@ test('a build phase updates stale settings and fails the build', async () => {
   await updateXcodeSettings(root, undefined, await xcodeEnvironment(root))
 })
 
-test('settings updated by a build phase keep the App Group', async () => {
-  const root = await createRoot({ 'app.json': '{ "name": "App", "ios": { "appGroup": "group.com.example.app" } }', '.env': 'NITRO_PUBLIC_A=1' })
+test('settings updated by a build phase keep the App Group and URL scheme', async () => {
+  const root = await createRoot({ 'app.json': '{ "name": "App", "scheme": "myapp", "ios": { "appGroup": "group.com.example.app" } }', '.env': 'NITRO_PUBLIC_A=1' })
   await writeXcodeSettings(root, undefined)
   const environment = await xcodeEnvironment(root)
   await writeFile(join(root, '.env'), 'NITRO_PUBLIC_A=2')
   await expect(updateXcodeSettings(root, undefined, environment)).rejects.toThrow('build again')
   const settings = await readFile(join(root, xcodeSettingsFile), 'utf8')
   expect(settings).toContain('NITRO_APP_GROUP = group.com.example.app\n')
+  expect(settings).toContain('NITRO_URL_SCHEME = myapp\n')
   expect(settings).toContain('CODE_SIGN_ENTITLEMENTS = $(NITRO_PROJECT_ROOT)/.nitro/ios/$(TARGET_NAME).entitlements\n')
 })
 

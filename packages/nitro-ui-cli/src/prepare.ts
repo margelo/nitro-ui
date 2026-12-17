@@ -5,7 +5,7 @@ import { readEnvFiles } from 'nitro-ui-bundler/env'
 import { writeEnvTypes } from './env'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
-import { prepareAppGroup } from './iosWidgetsProject'
+import { prepareAppGroup, prepareURLScheme } from './iosWidgetsProject'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
@@ -56,6 +56,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     }
     await writeAppPackage(root, iosModules, widgets)
     await prepareAppGroup(root, config)
+    await prepareURLScheme(root, config)
     await writeXcodeSettings(root, envFile)
   }
   const android = resolve(root, config.android.project)

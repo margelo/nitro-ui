@@ -86,6 +86,12 @@ export interface ImageProps extends ModifierProps {
   imageScale?: SwiftUIImageScale
 }
 
+export interface LinkProps extends ModifierProps {
+  /** An absolute URL, such as `myapp://events/42`. */
+  destination: string
+  children?: SwiftUIChild
+}
+
 export interface SpacerProps {
   minLength?: number
 }
@@ -153,6 +159,11 @@ export function Text(props: TextProps): SwiftUIElement {
 
 export function Image(props: ImageProps): SwiftUIElement {
   return leaf({ systemName: props.systemName, font: props.font ?? {}, imageScale: props.imageScale, modifiers: modifiers(props) })
+}
+
+/** `Link(destination:)`: opens the URL when its children are tapped. */
+export function Link(props: LinkProps): SwiftUIElement {
+  return { node: { control: 'link', url: props.destination, children: [], modifiers: modifiers(props) }, children: flattenChildren(props.children) }
 }
 
 export function Spacer(props: SpacerProps): SwiftUIElement {

@@ -10,6 +10,10 @@
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroLinks/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 
 namespace margelo::nitro::links {
 
@@ -21,9 +25,15 @@ namespace margelo::nitro::links {
     return __result;
   }
 
+  void JHybridLinkingSpec::setOnURL(const jni::local_ref<JOptional<JCallback<margelo::nitro::links::JCallback_void_std__string::JavaPart>>>& onURL) {
+    static const auto __method = JHybridLinkingSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::links::JCallback_void_std__string::JavaPart>>> /* onURL */)>("setOnURL_cxx");
+    __method(JHybridLinkingSpec::JavaPart::javaClassStatic(), onURL);
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridLinkingSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("openURL", &JHybridLinkingSpec::openURL);
+      clazz.registerStaticHybridMethod("setOnURL", &JHybridLinkingSpec::setOnURL);
     });
     return hybridClass;
   }

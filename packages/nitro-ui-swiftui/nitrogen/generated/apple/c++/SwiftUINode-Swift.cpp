@@ -41,7 +41,13 @@ namespace margelo::nitro {
         ::NitroUISwiftUI::SwiftUINode_cxx::initializeFifth(payload, result);
       });
     }
-    throw std::runtime_error("Cannot convert \"" + value.toString(runtime).utf8(runtime) + "\" to any type in variant<margelo::nitro::swiftui::SwiftUIStackNode, margelo::nitro::swiftui::SwiftUITextNode, margelo::nitro::swiftui::SwiftUIDateNode, margelo::nitro::swiftui::SwiftUIImageNode, margelo::nitro::swiftui::SwiftUISpacerNode>!");
+    if (JSIConverter<::NitroUISwiftUI::SwiftUIControlNode>::canConvert(runtime, value)) {
+      auto payload = JSIConverter<::NitroUISwiftUI::SwiftUIControlNode>::fromJSI(runtime, value);
+      return NitroModules::makeSwiftValue<::NitroUISwiftUI::SwiftUINode_cxx>([&](void* result) {
+        ::NitroUISwiftUI::SwiftUINode_cxx::initializeSixth(payload, result);
+      });
+    }
+    throw std::runtime_error("Cannot convert \"" + value.toString(runtime).utf8(runtime) + "\" to any type in variant<margelo::nitro::swiftui::SwiftUIStackNode, margelo::nitro::swiftui::SwiftUITextNode, margelo::nitro::swiftui::SwiftUIDateNode, margelo::nitro::swiftui::SwiftUIImageNode, margelo::nitro::swiftui::SwiftUISpacerNode, margelo::nitro::swiftui::SwiftUIControlNode>!");
   }
 
   jsi::Value JSIConverter<::NitroUISwiftUI::SwiftUINode_cxx>::toJSI(jsi::Runtime& runtime, const ::NitroUISwiftUI::SwiftUINode_cxx& value) {
@@ -51,12 +57,13 @@ namespace margelo::nitro {
       case 2: return JSIConverter<::NitroUISwiftUI::SwiftUIDateNode>::toJSI(runtime, value.getThird());
       case 3: return JSIConverter<::NitroUISwiftUI::SwiftUIImageNode>::toJSI(runtime, value.getFourth());
       case 4: return JSIConverter<::NitroUISwiftUI::SwiftUISpacerNode>::toJSI(runtime, value.getFifth());
+      case 5: return JSIConverter<::NitroUISwiftUI::SwiftUIControlNode>::toJSI(runtime, value.getSixth());
       default: throw std::invalid_argument("Invalid variant index");
     }
   }
 
   bool JSIConverter<::NitroUISwiftUI::SwiftUINode_cxx>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    return JSIConverter<::NitroUISwiftUI::SwiftUIStackNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUITextNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUIDateNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUIImageNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUISpacerNode>::canConvert(runtime, value);
+    return JSIConverter<::NitroUISwiftUI::SwiftUIStackNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUITextNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUIDateNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUIImageNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUISpacerNode>::canConvert(runtime, value) || JSIConverter<::NitroUISwiftUI::SwiftUIControlNode>::canConvert(runtime, value);
   }
 
 } // namespace margelo::nitro

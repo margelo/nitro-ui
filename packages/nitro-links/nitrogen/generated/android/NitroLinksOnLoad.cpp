@@ -8,10 +8,12 @@
 #include <NitroLinks/private/NitroLinksOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroLinks/private/JHybridLinkingSpec.hpp>
+#include <NitroLinks/private/JCallback_void_std__string.hpp>
 
 namespace margelo::nitro::links {
   void registerAllNatives() {
     margelo::nitro::links::JHybridLinkingSpec::CxxPart::registerNatives();
+    margelo::nitro::links::JCallback_void_std__string::registerNatives();
 
     HybridClassRegistry::registerHybridClass("links.Linking", JHybridLinkingSpec::Class::get());
   }

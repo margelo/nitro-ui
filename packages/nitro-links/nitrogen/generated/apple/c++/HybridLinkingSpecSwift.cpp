@@ -32,9 +32,17 @@ namespace margelo::nitro::links {
     return std::move(__result.value());
   }
 
+  void HybridLinkingSpecSwift::setOnURL(const swift::Optional<Callback<void(const swift::String&)>>& onURL) {
+    auto __result = ::NitroLinks::HybridLinkingSpec_cxx::setOnURL(onURL);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   const std::shared_ptr<const HybridClass>& HybridLinkingSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("openURL", &HybridLinkingSpecSwift::openURL);
+      clazz.registerStaticHybridMethod("setOnURL", &HybridLinkingSpecSwift::setOnURL);
     });
     return hybridClass;
   }

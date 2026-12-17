@@ -16,6 +16,10 @@
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroLinks/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroLinks/private/JHybridLinkingSpec.hpp>
 
 namespace margelo::nitro::links {
@@ -71,6 +75,7 @@ namespace margelo::nitro::links {
   public:
     // Constructor and static members
     static jni::local_ref<JTypedPromise<void>> openURL(const jni::local_ref<jni::JString>& url);
+    static void setOnURL(const jni::local_ref<JOptional<JCallback<margelo::nitro::links::JCallback_void_std__string::JavaPart>>>& onURL);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {
