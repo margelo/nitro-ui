@@ -46,9 +46,9 @@ export async function localHostName(root: string): Promise<string> {
 /**
  * Builds the app for a simulator or an iPhone, or with `build: false` only locates the last build, and returns its bundle.
  */
-export async function buildIOSApp(options: { root: string; release: boolean; device: IOSDevice; build: boolean }): Promise<IOSApp> {
-  const { root, release, device, build } = options
-  if (build) await prepare(root, false)
+export async function buildIOSApp(options: { root: string; release: boolean; device: IOSDevice; build: boolean; envFile: string | undefined }): Promise<IOSApp> {
+  const { root, release, device, build, envFile } = options
+  if (build) await prepare(root, false, envFile)
   const config = await readAppConfig(root)
   const destination = device.physical ? `platform=iOS,id=${device.udid}` : `platform=iOS Simulator,id=${device.udid}`
   const arguments_ = xcodebuildArguments(root, config, release, destination)
@@ -89,17 +89,18 @@ export async function buildIOS(options: {
   release: boolean
   device: string | undefined
   buildOnly: boolean
+  envFile: string | undefined
 }): Promise<void> {
-  const { root, release, device, buildOnly } = options
+  const { root, release, device, buildOnly, envFile } = options
   if (buildOnly === false && device === undefined) throw new Error('Specify --device <simulator or iPhone UDID>, or use --build-only.')
   if (device === undefined) {
-    await prepare(root, false)
+    await prepare(root, false, envFile)
     const config = await readAppConfig(root)
     await run([...xcodebuildArguments(root, config, release, 'generic/platform=iOS Simulator'), 'build'], root)
     return
   }
   const target = await findIOSDevice(device, root)
-  const app = await buildIOSApp({ root: root, release: release, device: target, build: true })
+  const app = await buildIOSApp({ root: root, release: release, device: target, build: true, envFile: envFile })
   if (buildOnly) return
   if (target.physical) {
     await run(['xcrun', 'devicectl', 'device', 'install', 'app', '--device', device, app.path], root)

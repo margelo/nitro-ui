@@ -70,13 +70,20 @@ async function addAppGroupKey(path: string): Promise<void> {
   await writeFile(path, `${plist.slice(0, end)}${entry}${plist.slice(end)}`)
 }
 
-/**
- * Build settings and files for the App Group that the app and its widget extension share. The settings go
- * into the xcconfig every target is based on, and each target signs with its own generated entitlements.
- */
-export async function prepareAppGroup(root: string, config: AppConfig): Promise<string[]> {
+/** The App Group's build settings, for the xcconfig every target is based on. */
+export function appGroupSettings(config: AppConfig): string[] {
   const appGroup = config.ios.appGroup
   if (appGroup === undefined) return []
+  return [
+    `NITRO_APP_GROUP = ${appGroup}`,
+    'CODE_SIGN_ENTITLEMENTS = $(NITRO_PROJECT_ROOT)/.nitro/ios/$(TARGET_NAME).entitlements',
+  ]
+}
+
+/** Writes the files for the App Group that the app and its widget extension share. Each target signs with its own generated entitlements. */
+export async function prepareAppGroup(root: string, config: AppConfig): Promise<void> {
+  const appGroup = config.ios.appGroup
+  if (appGroup === undefined) return
   const path = projectFile(root, config)
   const project = await readFile(path, 'utf8')
   if (/CODE_SIGN_ENTITLEMENTS\s*=/.test(project)) {
@@ -88,10 +95,6 @@ export async function prepareAppGroup(root: string, config: AppConfig): Promise<
   }
   const projectDirectory = dirname(resolve(root, config.ios.project))
   for (const file of infoPlistFiles(project)) await addAppGroupKey(resolve(projectDirectory, file))
-  return [
-    `NITRO_APP_GROUP = ${appGroup}`,
-    'CODE_SIGN_ENTITLEMENTS = $(NITRO_PROJECT_ROOT)/.nitro/ios/$(TARGET_NAME).entitlements',
-  ]
 }
 
 /**

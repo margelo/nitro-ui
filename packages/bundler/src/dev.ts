@@ -13,6 +13,7 @@ import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { resolveOptions } from './resolveOptions'
 import { devServerPort } from './config'
+import { envDefines } from './env'
 import type { BuildError, ConsoleLog, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
@@ -29,7 +30,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
-    root: { type: 'string' }, plugins: { type: 'string' },
+    root: { type: 'string' }, plugins: { type: 'string' }, 'env-file': { type: 'string' },
   },
 })
 const [entry] = positionals
@@ -38,6 +39,7 @@ const iosScheme = values['ios-scheme']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
+const envFile = values['env-file']
 if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
@@ -83,7 +85,8 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
     },
     transform: {
-      define: devServerDefine,
+      // Read once at startup. Restart the dev server after editing a .env file.
+      define: { ...envDefines(entry, 'development', envFile), ...devServerDefine },
       jsx: { runtime: 'automatic', development: true },
     },
     preserveEntrySignatures: false,

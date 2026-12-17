@@ -1,5 +1,6 @@
 import type { InputOptions } from 'rolldown'
 import type { BundleMode, BundleOptions } from './bundle'
+import { envDefines } from './env'
 import { inlinePlatform } from './inlinePlatform'
 import { missingCrypto } from './missingCrypto'
 import { androidResources, nativeAssets } from './nativeAssets'
@@ -30,7 +31,8 @@ export const devServerDefine = {
   'import.meta': '{}',
 }
 
-export function buildOptions(entry: string, options: BundleOptions): InputOptions {
+/** `appEnvironment: false` leaves out the app's `.env` values, for framework bundles such as the dev client. */
+export function buildOptions(entry: string, options: BundleOptions, appEnvironment = true): InputOptions {
   const mode = options.mode ?? 'development'
   const development = mode === 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
@@ -43,7 +45,8 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
     platform: 'neutral',
     resolve: resolveOptions(options.platform),
     transform: {
-      define: define(mode),
+      // Also inlines the app's public environment.
+      define: { ...(appEnvironment ? envDefines(entry, mode, options.envFile) : {}), ...define(mode) },
       jsx: { runtime: 'automatic', development: development, importSource: options.jsxImportSource },
     },
     onLog(level, log, handler) {

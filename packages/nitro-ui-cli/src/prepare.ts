@@ -1,6 +1,8 @@
 import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
+import { readEnvFiles } from 'nitro-ui-bundler/env'
+import { writeEnvTypes } from './env'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { prepareAppGroup } from './iosWidgetsProject'
@@ -10,9 +12,14 @@ import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
 import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations } from './widgets'
+import { writeXcodeSettings } from './xcodeSettings'
 
-export async function prepare(root: string, clean: boolean): Promise<void> {
+/** Prepares the native projects. `envFile` is the file `--env-file` selected, or undefined for the app root's `.env` files. */
+export async function prepare(root: string, clean: boolean, envFile: string | undefined): Promise<void> {
   const config = await readAppConfig(root)
+  // A missing or malformed env file fails here, before any native build starts.
+  if (envFile !== undefined) readEnvFiles(root, 'development', envFile)
+  await writeEnvTypes(root)
   const frameworkDirectory = resolve(import.meta.dir, '..')
   const providerName = config.layoutEngine ?? 'nitro-ui-layout-starlight'
   const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root
@@ -47,19 +54,11 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
       widgets = { declarations: declarations, dependencies: dependencies }
     }
     await writeAppPackage(root, iosModules, widgets)
-    const cli = join(frameworkDirectory, 'src/cli.ts')
-    const settings = [
-      `NITRO_PROJECT_ROOT = ${root}`,
-      `NITRO_CLI_PATH = ${cli}`,
-      `NITRO_BUN_BINARY = ${process.execPath}`,
-      ...(await prepareAppGroup(root, config)),
-    ]
-    const configuration = settings.join('\n')
-    const configurationPath = join(root, '.nitro/NitroUI.xcconfig')
-    await writeChanged(configurationPath, `${configuration}\n`)
+    await prepareAppGroup(root, config)
+    await writeXcodeSettings(root, envFile)
   }
   const android = resolve(root, config.android.project)
-  if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider)
+  if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider, envFile)
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
   const contents = JSON.stringify(status, undefined, 2)
