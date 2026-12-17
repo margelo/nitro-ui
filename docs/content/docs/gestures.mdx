@@ -42,7 +42,7 @@ Set `gestureRecognizerShouldBegin` on a tap, pan, or long press to decide whethe
 
 ## Handle drags inside scrolling content
 
-A pan on a child of a `ScrollView` or `List` takes the drag once it begins, even along the scroll axis. On Android this changes how one-finger drags work. Previously, a vertical scroll could take the touch before the child's pan had a chance to begin.
+By default, a pan on a child of a `ScrollView` or `List` takes the drag once it begins, even along the scroll axis. On Android this changes how one-finger drags work. Previously, a vertical scroll could take the touch before the child's pan had a chance to begin.
 
 For a **reorder handle**, attach the pan to the handle alone. Dragging the handle moves the item if your `onPan` updates its position. Dragging the rest of the row scrolls the list.
 
@@ -75,6 +75,8 @@ Keep these callbacks cheap and return the same answer throughout a gesture. Andr
 Compare `other` with `===`. Here a single tap opens an item only after the double tap has failed. A double tap likes the item without opening it.
 
 ```ts
+import { TapGestureRecognizer, type GestureRelation } from 'nitro-ui-renderer'
+
 function waitForTap(target: TapGestureRecognizer): GestureRelation<TapGestureRecognizer> {
   return (_, other) => other === target
 }

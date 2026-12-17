@@ -2,7 +2,7 @@ package com.margelo.nitro.renderer
 
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
-import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.UncaughtErrorReporter
 import com.margelo.nitro.core.callSync
 
 /** The `UIGestureRecognizerDelegate` relations a gesture answers for itself. */
@@ -59,7 +59,7 @@ internal fun <G : HybridGestureRecognizerSpec> G.relate(
   return try {
     callback.callSync(this, other)
   } catch (error: Throwable) {
-    GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+    UncaughtErrorReporter.report(ErrorSource.UI_CALLBACK, error)
     false
   }
 }

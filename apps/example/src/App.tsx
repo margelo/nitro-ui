@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useLayoutEffect, useMemo, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -26,6 +26,7 @@ import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
 import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
+import { AppStateScreen } from './AppStateScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
@@ -34,9 +35,6 @@ import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
-import homeIcon from './assets/icons/home.svg';
-import sidebarIcon from './assets/icons/sidebar.svg';
-import textIcon from './assets/icons/text.svg';
 
 type Routes = {
   Home: undefined
@@ -49,6 +47,7 @@ type Routes = {
   LinearGradient: undefined
   Colors: undefined
   Appearance: undefined
+  AppState: undefined
   Shadows: undefined
   MaskedView: undefined
   RestoredSheet: undefined
@@ -149,7 +148,10 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   );
 }
 
+const TabColorsContext = createContext({ custom: false, toggle: () => {} });
+
 function HomeScreen() {
+  const tabColors = useContext(TabColorsContext);
   const [restoreReady, setRestoreReady] = useState(false);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
@@ -169,6 +171,7 @@ function HomeScreen() {
             flexGrow: 1,
           }}
         >
+          <Item text={tabColors.custom ? 'Requested tab colors: custom' : 'Requested tab colors: system'} onTap={tabColors.toggle} />
           <Item text={restoreReady ? 'Ready: restart app' : 'Restore sheet on next launch'} onTap={() => {
             restoreSheetOnNextLaunch();
             setRestoreReady(true);
@@ -182,6 +185,7 @@ function HomeScreen() {
           {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
+          <Item text="App state" onTap={() => navigation.push('AppState')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
@@ -206,6 +210,14 @@ function TypographyTab() {
 
 export function App({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
+  const [customTabColors, setCustomTabColors] = useState(false);
+  const tabColors = customTabColors ? {
+    tabBarActiveTintColor: '#f97316',
+    tabBarInactiveTintColor: '#d1d5db',
+    tabBarBackgroundColor: '#132238',
+    tabBarActiveIndicatorColor: '#334155',
+  } : {};
+  const splitColors = customTabColors ? { tabBarActiveTintColor: '#22c55e' } : {};
   const [initialState] = useState(() => consumeInitialSheet() ? {
     index: 0,
     routes: [{ name: 'Examples', state: {
@@ -215,15 +227,17 @@ export function App({ onReady }: { onReady: () => void }) {
   } : undefined);
 
   return (
+    <TabColorsContext.Provider value={{ custom: customTabColors, toggle: () => setCustomTabColors((value) => !value) }}>
     <BundledImagesProvider>
       <NavigationContainer initialState={initialState}>
-        <Tab.Navigator>
-          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
-          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
-          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
+        <Tab.Navigator screenOptions={tabColors}>
+          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: { materialSymbol: 'home' } }) }} />
+          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: { materialSymbol: 'text_fields' } }), tabBarBadge: 'cool' }} />
+          <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', ...splitColors, tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: { materialSymbol: 'side_navigation' } }) }} />
         </Tab.Navigator>
       </NavigationContainer>
     </BundledImagesProvider>
+    </TabColorsContext.Provider>
   );
 }
 
@@ -244,6 +258,7 @@ function ExamplesTab() {
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
+          <Stack.Screen name="AppState" component={AppStateScreen} options={{ title: 'App state' }} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="ScrollContentOffset" component={ScrollContentOffsetScreen} options={{ title: 'Scroll content offsets' }} />
