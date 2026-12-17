@@ -43,10 +43,10 @@ async function nativeDependencies(app: { root: string; files: string[] }, module
   return await findWidgetNativeDependencies({ root: app.root, frameworkDirectory: resolve(import.meta.dir, '..'), files: app.files, activityFiles: [], controlFiles: [], modules: modules })
 }
 
-test('widgets link networking only when they import fetch', async () => {
+test('widgets link networking only when they use fetch', async () => {
   const plain = await nativeDependencies(await createApp([]))
   expect(plain.frameworkModules.map((module) => module.packageName)).toEqual(['nitro-ui-swiftui'])
-  const fetching = await nativeDependencies(await createApp(["import 'nitro-ui-widgets/fetch'"]))
+  const fetching = await nativeDependencies(await createApp(["export const load = () => fetch('https://example.com')"]))
   expect(fetching.frameworkModules.map((module) => module.packageName)).toEqual(['nitro-networking', 'nitro-ui-swiftui'])
 })
 
@@ -59,12 +59,12 @@ test("widgets can't import a package that doesn't run in an app extension", asyn
   await expect(nativeDependencies(app, [links])).rejects.toThrow("Widgets import nitro-links, which can't run in an app extension")
 })
 
-test("bundling fails when widgets import native code that prepare didn't link", async () => {
-  const app = await createApp(["import 'nitro-ui-widgets/fetch'"])
+test("bundling fails when widgets use native code that prepare didn't link", async () => {
+  const app = await createApp(["export const load = () => fetch('https://example.com')"])
   const bundle = { root: app.root, xcode: false, release: false, output: join(app.root, 'widgets.js'), envFile: undefined }
   await expect(bundleWidgets(bundle)).rejects.toThrow('Run nitro-ui prepare before bundling widgets.')
   await writeLinkedWidgetModules(app.root, { modules: [], frameworkModules: [] })
-  await expect(bundleWidgets(bundle)).rejects.toThrow("Widgets now import nitro-networking, nitro-ui-swiftui, which the widget extension doesn't link yet")
+  await expect(bundleWidgets(bundle)).rejects.toThrow("Widgets now use nitro-networking, nitro-ui-swiftui, which the widget extension doesn't link yet")
   await writeLinkedWidgetModules(app.root, await nativeDependencies(app))
   await bundleWidgets(bundle)
   expect(await Bun.file(bundle.output).exists()).toBe(true)
