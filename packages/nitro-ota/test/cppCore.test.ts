@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test'
+import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { spawn } from 'bun'
-import { compilerFlags, createBsdiffZstdPatch, sha256Hex } from 'nitro-ui-bundler/release'
+import { compilerFlags, createBsdiffPatch, sha256Hex } from 'nitro-ui-bundler/release'
 
 const cppDir = resolve(import.meta.dir, '../cpp')
 
@@ -13,6 +14,9 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
   const workDir = await mkdtemp(join(tmpdir(), 'nitro-ota-cxx-test-'))
   try {
     const binaryPath = join(workDir, 'ota_core_tests')
+    // The host test links libcrypto directly. Device builds link Quick Crypto's prefixed copy.
+    const flags = execFileSync('pkg-config', ['--cflags', '--libs', 'libcrypto'], { encoding: 'utf8' })
+    const cryptoFlags = flags.trim().split(/\s+/)
     const compile = spawn([
       'clang++',
       '-std=c++20',
@@ -26,6 +30,7 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
       join(cppDir, 'OTAPatcher.cpp'),
       join(cppDir, 'OTAStore.cpp'),
       resolve(import.meta.dir, 'cpp/OTACoreTests.cpp'),
+      ...cryptoFlags,
       '-lz',
       '-o',
       binaryPath,
@@ -61,7 +66,7 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
 
     const baseBytes = await readFile(baseHbc)
     const nextBytes = await readFile(nextHbc)
-    const patchBytes = createBsdiffZstdPatch(baseBytes, nextBytes, 'zlib')
+    const patchBytes = createBsdiffPatch(baseBytes, nextBytes)
     const gzipBytes = gzipSync(nextBytes, { level: 9 })
     const patchPath = join(workDir, 'r0_r1.notapat1')
     const gzipPath = join(workDir, 'r1.hbc.gz')
@@ -93,4 +98,4 @@ test('C++ OTA core passes NIST SHA-256, RFC 8032 Ed25519, rollback/GC, and TS->C
   } finally {
     await rm(workDir, { recursive: true, force: true })
   }
-})
+}, 60_000)

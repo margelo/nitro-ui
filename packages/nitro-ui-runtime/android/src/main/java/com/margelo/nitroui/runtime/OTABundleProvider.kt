@@ -2,7 +2,7 @@ package com.margelo.nitroui.runtime
 
 import android.os.Handler
 import android.os.Looper
-import com.margelo.nitro.renderer.UIErrorObserver
+import com.margelo.nitro.core.UncaughtErrorReporter
 
 /** Describes a local JavaScript or Hermes bytecode bundle selected for startup. */
 data class OTABundleDescriptor(
@@ -40,14 +40,7 @@ internal object OTABootCoordinator {
   var provider: OTABundleProvider? = null
     set(value) {
       field = value
-      val installed = value != null
-      UIErrorObserver.setObserver(
-        if (installed) { error -> reportUncaughtError("UICallback", error.message ?: error.toString()) }
-        else null
-      )
-      if (RuntimeLibrary.isLoaded()) {
-        JSRuntime.syncErrorObserver(installed)
-      }
+      UncaughtErrorReporter.observer = if (value != null) ::reportUncaughtError else null
     }
 
   fun embeddedDescriptor(assetName: String, isDebug: Boolean): OTABundleDescriptor {
@@ -91,10 +84,10 @@ internal object OTABootCoordinator {
     }
   }
 
-  fun reportUncaughtError(source: String, message: String) {
-    if (provider == null) return
+  private fun reportUncaughtError(source: String, message: String) {
+    val current = provider ?: return
     mainHandler.post {
-      provider?.reportUncaughtError(source, message)
+      if (provider === current) current.reportUncaughtError(source, message)
     }
   }
 }

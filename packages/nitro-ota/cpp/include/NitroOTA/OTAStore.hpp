@@ -24,7 +24,14 @@ struct OTABinaryIdentity {
   std::string embeddedBuiltAt;
   std::string fingerprint;
   std::string frameworkId;
-  std::uint32_t hbcVersion = 100;
+  std::uint32_t hbcVersion = 0;
+  std::string channel;
+  std::vector<std::string> embeddedAssetNames;
+
+  bool isValid() const {
+    return !embeddedBuildId.empty() && !embeddedBaseSha256.empty() && !embeddedBuiltAt.empty() &&
+           !fingerprint.empty() && !frameworkId.empty() && hbcVersion > 0;
+  }
 };
 
 struct OTAReleaseAssetRecord {
@@ -55,6 +62,10 @@ struct OTAStoreState {
   OTALaunchState launchState = OTALaunchState::Embedded;
   std::uint32_t launchAttempts = 0;
   std::vector<std::string> failedReleaseIds;
+
+  bool isFailed(const std::string& releaseId) const;
+  void markFailed(const std::string& releaseId);
+  void removeRelease(const std::string& releaseId);
 };
 
 struct OTABootSelection {
@@ -94,7 +105,7 @@ public:
   OTABootSelection resolveBootRelease(bool countAttempt = true);
 
   /// Called once per foreground launch (skipped during iOS prewarming / background-only wakes).
-  /// Returns true if the release exceeded the crash budget and was rolled back (caller should reload).
+  /// Returns true if the attempt could not be saved or exceeded the crash budget (caller should reload).
   bool notifyForegroundLaunch(const std::string& releaseId);
 
   /// Marks the currently running OTA release as healthy, promoting it to active.
@@ -163,9 +174,8 @@ private:
   void ensureDirectoriesLocked() const;
   void sweepTempDirectoryLocked() const;
   void loadStateLocked();
-  bool persistStateLocked() const;
-  bool isFailedLocked(const std::string& releaseId) const;
-  void markFailedLocked(const std::string& releaseId);
+  [[nodiscard]] bool tryCommitStateLocked(OTAStoreState&& next);
+  void commitStateLocked(OTAStoreState&& next);
   bool commitTempToObjectLocked(const std::string& tempPath, const std::string& sha256, std::string& error);
   void activateAssetSnapshotLocked(const std::optional<OTAReleaseRecord>& release);
   bool verifyReleaseObjectsLocked(const OTAReleaseRecord& release, std::string& error) const;

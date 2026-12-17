@@ -7,6 +7,9 @@ export interface NativeOTAState {
   embeddedBuildId: string
   embeddedBaseSha256: string
   embeddedBuiltAt: string
+  embeddedChannel: string
+  /** Content-derived image and font names packaged in the installed binary. */
+  embeddedAssetNames: string[]
   fingerprint: string
   frameworkId: string
   hbcVersion: number
