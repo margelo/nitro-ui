@@ -1,0 +1,1 @@
+xcrun --sdk macosx swiftc --version
