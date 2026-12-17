@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test tests/xcconfigSlashes.test.ts 2>&1 | tee "$EVIDENCE_DIR/slashes.log" | tail -n 40
