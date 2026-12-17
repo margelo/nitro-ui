@@ -32,6 +32,8 @@ export interface RequestOptions {
   bodyFormData?: FormDataPart[]
   /** Additional request headers. */
   headers?: Record<string, string>
+  /** Used to explicitly set httpShouldSetCookies to false */
+  handleCookies?: boolean
 }
 
 /**

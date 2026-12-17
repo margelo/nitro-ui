@@ -1,6 +1,7 @@
 package com.margelo.nitroui.runtime
 
 import android.content.ComponentCallbacks2
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -13,6 +14,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.HybridApplication
+import com.margelo.nitro.renderer.OTAAssetRegistry
 
 /** Hosts a JS application whose runtime survives Activity recreation. */
 open class NitroActivity : AppCompatActivity() {
@@ -28,6 +30,9 @@ open class NitroActivity : AppCompatActivity() {
     // After process death there is no runtime, so JS reconstructs the application.
     super.onCreate(null)
     enableEdgeToEdge()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
+    }
     for (initializer in activityInitializers) initializer.onCreate(this)
     // Library loads are serialized, so this starts after the initializers have loaded theirs.
     RuntimeLibrary.preload()
@@ -52,22 +57,49 @@ open class NitroActivity : AppCompatActivity() {
     }
   }
 
+  override fun onStart() {
+    super.onStart()
+    notifyForegroundLaunchIfNeeded()
+  }
+
   private fun start() {
     if (BuildConfig.DEBUG) DevServerStart.start(this) else startBundled()
   }
 
   private fun startBundled() {
     session.close()
-    val source = filesDir.resolve(bundleAsset)
-    assets.open(bundleAsset).use { input ->
-      source.outputStream().use { output -> input.copyTo(output) }
-    }
-    val runtime = JSRuntime(this)
-    session.runtime = runtime
-    runtime.evaluateFile(source.absolutePath)
-    val window = HybridApplication.createWindow()
+    val (bundle, window) =
+      OTABootCoordinator.bootWithFallback(
+        embeddedAssetName = bundleAsset,
+        isDebug = BuildConfig.DEBUG,
+        cleanupFailedAttempt = {
+          session.close()
+          OTAAssetRegistry.clearCaches()
+        },
+      ) { descriptor ->
+        val runtime = JSRuntime(this)
+        session.runtime = runtime
+        val filePath = descriptor.filePath
+        if (filePath != null) {
+          runtime.evaluateFile(filePath, descriptor.sourceURL)
+        } else {
+          runtime.evaluateAsset(applicationContext.assets, bundleAsset, descriptor.sourceURL)
+        }
+        HybridApplication.createWindow()
+      }
+    session.activeBundle = bundle
     session.window = window
     window.makeKeyAndVisible()
+    notifyForegroundLaunchIfNeeded()
+  }
+
+  private fun notifyForegroundLaunchIfNeeded() {
+    if (BuildConfig.DEBUG) return
+    if (!::session.isInitialized || session.notifiedForegroundLaunch) return
+    val bundle = session.activeBundle ?: return
+    if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+    session.notifiedForegroundLaunch = true
+    OTABootCoordinator.provider?.notifyForegroundLaunch(bundle)
   }
 
   private fun reload() {
@@ -78,6 +110,7 @@ open class NitroActivity : AppCompatActivity() {
     }
     lifecycle.removeObserver(reloadOnStart)
     session.runtime?.setActive(false)
+    OTAAssetRegistry.clearCaches()
     for (fragment in supportFragmentManager.fragments) {
       val transaction = supportFragmentManager.beginTransaction()
       transaction.remove(fragment)
@@ -102,5 +135,13 @@ open class NitroActivity : AppCompatActivity() {
   override fun onLowMemory() {
     super.onLowMemory()
     session.runtime?.handleMemoryPressure()
+  }
+
+  companion object {
+    var otaBundleProvider: OTABundleProvider?
+      get() = OTABootCoordinator.provider
+      set(value) {
+        OTABootCoordinator.provider = value
+      }
   }
 }

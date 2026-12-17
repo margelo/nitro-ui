@@ -5,6 +5,7 @@
     "index",
     "installation",
     "first-screen",
+    "migrate-from-react-native",
     "---Components---",
     "...components",
     "---User interface---",
@@ -13,6 +14,7 @@
     "safe-areas",
     "gestures",
     "animations",
+    "drawing",
     "---Keyboard---",
     "...keyboard",
     "---Navigation---",
@@ -22,6 +24,9 @@
     "runtime",
     "networking",
     "storage",
-    "builds"
+    "environment-variables",
+    "builds",
+    "ota-updates",
+    "bundler-plugins"
   ]
 }

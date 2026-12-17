@@ -17,7 +17,8 @@ struct DevSessionState {
 public final class DevSession {
   public static let shared = DevSession()
 
-  private var runtime = JSRuntime()
+  private var runtime: JSRuntime?
+  private var modules: [RuntimeModule] = []
   private var loadTask: Task<Void, Never>?
   private var loadGeneration = 0
   private var onAppLoaded: (() -> Void)?
@@ -30,10 +31,11 @@ public final class DevSession {
   private init() {}
 
   public func handleMemoryPressure() {
-    runtime.handleMemoryPressure()
+    runtime?.handleMemoryPressure()
   }
 
-  public func showLauncher(onAppLoaded: @escaping () -> Void) {
+  public func showLauncher(modules: [RuntimeModule], onAppLoaded: @escaping () -> Void) {
+    self.modules = modules
     self.onAppLoaded = onAppLoaded
     loadTask?.cancel()
     loadGeneration += 1
@@ -54,13 +56,13 @@ public final class DevSession {
         let load = try await DevBundleLoader.load(from: serverURL)
         guard Task.isCancelled == false, generation == self.loadGeneration else { return }
         guard let base = URL(string: serverURL) else { throw URLError(.badURL) }
-        let next = JSRuntime()
+        let next = JSRuntime(modules: modules)
         DevLauncher.prepareSession(serverURL: serverURL, bundleID: load.bundleID, isOffline: load.isOffline)
         do {
           _ = try next.runJavaScript(fromFileURL: load.client, sourceURL: base.appendingPathComponent("client.js"))
         } catch {
           ErrorSheet.shared.showLoadError(error.localizedDescription, title: "Dev Client Error")
-          showLauncher(onAppLoaded: onAppLoaded ?? {})
+          showLauncher(modules: modules, onAppLoaded: onAppLoaded ?? {})
           return
         }
         guard Task.isCancelled == false, generation == loadGeneration else { return }
@@ -88,7 +90,7 @@ public final class DevSession {
       } catch {
         guard Task.isCancelled == false, generation == self.loadGeneration else { return }
         ErrorSheet.shared.showLoadError(error.localizedDescription, title: "Dev Server Error")
-        showLauncher(onAppLoaded: onAppLoaded ?? {})
+        showLauncher(modules: modules, onAppLoaded: onAppLoaded ?? {})
       }
     }
   }

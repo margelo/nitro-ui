@@ -1,0 +1,206 @@
+name: Claude Code
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened]
+
+jobs:
+  claude:
+    # Only org members and invited collaborators can trigger Claude. PR and issue authors without repo access show up as CONTRIBUTOR, FIRST_TIME_CONTRIBUTOR, FIRST_TIMER or NONE.
+    # PR comments that mention a conflict go to the resolve-conflicts job instead.
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && !(github.event.issue.pull_request && contains(github.event.comment.body, 'conflict')) && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')) && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      # Leave GITHUB_TOKEN out of git config so Claude pushes with the Claude app's token.
+      # Pushes made with GITHUB_TOKEN don't start CI on the pull request.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Commit through the GitHub API instead of git in the shell. Claude tends to
+          # write commit messages with $(...), which the shell allow rules reject.
+          use_commit_signing: true
+          # claude[bot] is already the author, so drop Claude Code's own co-author trailer
+          # and "Generated with Claude Code" line.
+          settings: '{"attribution": {"commit": "", "pr": ""}}'
+
+  # The @claude mode above is told it can't merge or rebase. Here the workflow merges
+  # the base branch itself and commits the result locally, conflict markers included.
+  # Claude only resolves the markers, amends that commit, and pushes it.
+  resolve-conflicts:
+    if: |
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request &&
+      contains(github.event.comment.body, '@claude') &&
+      contains(github.event.comment.body, 'conflict') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: claude-conflicts-${{ github.event.issue.number }}
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - name: React to the comment
+        env:
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null
+
+      - name: Look up the pull request
+        id: pr
+        run: |
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefName,headRefOid,baseRefName,isCrossRepository)
+          if [ "$(jq -r .isCrossRepository <<< "$pr")" = true ]; then
+            echo "::error::Pull requests from forks are not supported."
+            exit 1
+          fi
+          # The branch name goes into Claude's push rule below.
+          if ! jq -r .headRefName <<< "$pr" | grep -qxE '[A-Za-z0-9._/-]+'; then
+            echo "::error::Unsupported characters in the branch name."
+            exit 1
+          fi
+          {
+            echo "head=$(jq -r .headRefName <<< "$pr")"
+            echo "head_sha=$(jq -r .headRefOid <<< "$pr")"
+            echo "base=$(jq -r .baseRefName <<< "$pr")"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.head }}
+          fetch-depth: 0
+          # Claude has to push with the Claude app's token. This job's GITHUB_TOKEN can't push.
+          persist-credentials: false
+
+      - name: Merge the base branch
+        id: merge
+        env:
+          BASE: ${{ steps.pr.outputs.base }}
+        run: |
+          git config user.name "claude[bot]"
+          git config user.email "41898282+claude[bot]@users.noreply.github.com"
+          if git merge-base --is-ancestor "origin/$BASE" HEAD; then
+            echo "status=up-to-date" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git merge --no-ff --no-commit "origin/$BASE"; then
+            git merge --abort
+            echo "status=clean" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          conflicts=$(git diff --name-only --diff-filter=U)
+          if [ -z "$conflicts" ]; then
+            echo "::error::git merge failed without leaving conflicted files."
+            exit 1
+          fi
+          # claude-code-action replaces these with the base branch's copies before Claude
+          # starts, so Claude can't resolve conflicts in them.
+          while read -r file; do
+            case "$file" in
+              .claude|.claude/*|.mcp.json|.claude.json|.gitmodules|.ripgreprc|CLAUDE.md|CLAUDE.local.md|AGENTS.md|.husky|.husky/*)
+                echo "status=protected" >> "$GITHUB_OUTPUT"
+                {
+                  echo "conflicts<<EOF"
+                  echo "$conflicts"
+                  echo "EOF"
+                } >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+            esac
+          done <<< "$conflicts"
+          git add -u
+          git commit --no-edit --quiet
+          echo "status=conflicts" >> "$GITHUB_OUTPUT"
+          {
+            echo "conflicts<<EOF"
+            echo "$conflicts"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Resolve the conflicts
+        id: claude
+        if: steps.merge.outputs.status == 'conflicts'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          base_branch: ${{ steps.pr.outputs.base }}
+          prompt: |
+            You're resolving merge conflicts on pull request #${{ github.event.issue.number }}.
+
+            The workflow merged origin/${{ steps.pr.outputs.base }} into ${{ steps.pr.outputs.head }} and committed the result locally with the conflict markers still in it. That merge commit is not pushed yet. HEAD^1 is the PR branch and HEAD^2 is ${{ steps.pr.outputs.base }}.
+
+            These files have conflict markers:
+
+            ${{ steps.merge.outputs.conflicts }}
+
+            1. For each conflict, work out what each side changed and why (`git log`, `git show`, `git diff HEAD^1...HEAD^2 -- <file>`). Resolve it so both sides' intent survives. Only edit inside the conflicted hunks.
+            2. Check that no markers are left: `grep -nE '^(<<<<<<< |=======$|>>>>>>> )' <files>`.
+            3. Stage only the files listed above with `git add <file>`, then run `git commit --amend --no-edit`. Don't stage anything else. The action replaced AGENTS.md, CLAUDE.md and .claude with the base branch's copies, and those changes must not be committed.
+            4. Push with exactly `git push origin HEAD:refs/heads/${{ steps.pr.outputs.head }}`. That is the only push command you're allowed to run.
+
+            If you can't resolve a conflict with confidence, stop without committing or pushing. End with a short explanation of what blocked you, since the workflow posts your final message on the pull request.
+          claude_args: >-
+            --permission-mode acceptEdits
+            --allowedTools "Bash(grep:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit --amend --no-edit),Bash(git push origin HEAD:refs/heads/${{ steps.pr.outputs.head }})"
+
+      - name: Report the result
+        if: always()
+        env:
+          STATUS: ${{ steps.merge.outputs.status }}
+          CONFLICTS: ${{ steps.merge.outputs.conflicts }}
+          HEAD_REF: ${{ steps.pr.outputs.head }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+          BASE: ${{ steps.pr.outputs.base }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          files=$(while read -r f; do printf -- "- \`%s\`\n" "$f"; done <<< "$CONFLICTS")
+          case "$STATUS" in
+            up-to-date)
+              body="\`$HEAD_REF\` already contains \`$BASE\`, so there's nothing to merge." ;;
+            clean)
+              body="\`$BASE\` merges into \`$HEAD_REF\` without conflicts. Use **Update branch** to bring it in." ;;
+            protected)
+              body=$(printf "These conflicts touch files Claude is not allowed to edit here, so nothing was changed. Merge \`%s\` locally to resolve them.\n\n%s" "$BASE" "$files") ;;
+            conflicts)
+              after=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha)
+              if [ "$after" != "$HEAD_SHA" ]; then
+                body=$(printf "Merged \`%s\` into \`%s\` and resolved conflicts in:\n\n%s\n\nCommit: %s" "$BASE" "$HEAD_REF" "$files" "$after")
+              else
+                body="Claude couldn't resolve the conflicts, so nothing was pushed. See the [run]($RUN_URL) for details."
+                if [ -f "$EXECUTION_FILE" ]; then
+                  summary=$(jq -r '[.[] | select(.type == "result")] | last | .result // empty' "$EXECUTION_FILE" | head -c 3000)
+                  denials=$(jq -r '[.[] | select(.type == "result")] | last | .permission_denials // [] | map("- `" + .tool_name + "`: `" + ((.tool_input.command // (.tool_input | tostring)) | .[0:200]) + "`") | join("\n")' "$EXECUTION_FILE")
+                  [ -n "$summary" ] && body=$(printf '%s\n\n> %s' "$body" "${summary//$'\n'/$'\n'> }")
+                  [ -n "$denials" ] && body=$(printf '%s\n\nDenied tool calls:\n%s' "$body" "$denials")
+                fi
+              fi ;;
+            *)
+              body="Resolving conflicts failed before Claude started. See the [run]($RUN_URL)." ;;
+          esac
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body"

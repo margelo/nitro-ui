@@ -6,6 +6,8 @@
 //
 
 internal import NitroModules
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
@@ -31,14 +33,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func setTintColor(color: Double?) throws {
-    guard let color else {
-      imageView.tint = nil
-      return
-    }
-    guard let rgba = UInt32(exactly: color) else {
-      throw RuntimeError("Invalid tint color \(color): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
-    }
-    imageView.tint = UIColor(rgba: rgba)
+    imageView.tint = try color.map(UIColor.init(rgba:))
   }
 
   var image: Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_? {
@@ -66,6 +61,9 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     }
   }
 
+  /// Android only. A displayed image is already held once on iOS.
+  var androidEnableHardwareBitmap: Bool?
+
   var resizeMode: ResizeMode? {
     didSet {
       let mode = resizeMode ?? .cover
@@ -89,22 +87,30 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   private func updateImage() throws {
-    if let previousLoader = imageLoader {
-      imageLoader = nil
+    let previousLoader = imageLoader
+    imageLoader = nil
+    if let nativeLoader = previousLoader as? HybridImageLoader {
+      nativeLoader.cancelRequest(forView: self)
+    } else if let previousLoader {
       try previousLoader.dropImage(forView: self)
     }
-    if resetImageBeforeLoad {
-      view.image = nil
-      resetImageBeforeLoad = false
-    }
+    let clearOnMiss = previousLoader != nil || resetImageBeforeLoad
+    resetImageBeforeLoad = false
 
     switch image {
     case .first(let image):
       view.image = image.uiImage
     case .second(let loader):
       imageLoader = loader
+      if let loader = loader as? HybridImageLoader, view.window != nil {
+        loader.requestImage(forView: self, clearOnMiss: clearOnMiss)
+        return
+      }
+      if clearOnMiss { view.image = nil }
       if view.window != nil {
         try loader.requestImage(forView: self)
+      } else {
+        imageView.invalidateKeptContent()
       }
     case nil:
       view.image = nil
@@ -129,15 +135,26 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func dispose() {
+    // A deleted view can still be on screen while its screen animates out. It keeps its bitmap
+    // until it leaves the window.
+    let isOnScreen = view.window != nil
     do {
-      try willHide()
+      if isOnScreen, let loader = imageLoader as? HybridImageLoader {
+        loader.cancelRequest(forView: self)
+      } else if !isOnScreen {
+        try willHide()
+      }
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
     }
     imageLoader = nil
     image = nil
     needsImageUpdate = false
     resetImageBeforeLoad = false
-    view.image = nil
+    if isOnScreen {
+      imageView.releasesContentWhenHidden = true
+    } else {
+      view.image = nil
+    }
   }
 }

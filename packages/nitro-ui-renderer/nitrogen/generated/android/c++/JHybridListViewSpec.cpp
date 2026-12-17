@@ -8,10 +8,12 @@
 #include <NitroUIRenderer/private/JHybridListViewSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroUIRenderer/private/JCallback_void.hpp>
+#include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JEdgeInsets.hpp>
@@ -39,6 +41,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridListViewSpec::getShowsVerticalScrollIndicator, &JHybridListViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridListViewSpec::getShowsHorizontalScrollIndicator, &JHybridListViewSpec::setShowsHorizontalScrollIndicator);
+      clazz.registerHybridMethod("setOnScroll", &JHybridListViewSpec::setOnScroll);
       clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
       clazz.registerHybridMethod("setRefreshControl", &JHybridListViewSpec::setRefreshControl);
       clazz.registerHybridMethod("clearRefreshControl", &JHybridListViewSpec::clearRefreshControl);
@@ -106,6 +109,10 @@ namespace margelo::nitro::renderer {
   }
 
   // Methods
+  void JHybridListViewSpec::setOnScroll(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_ScrollEvent::JavaPart>>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_ScrollEvent::JavaPart>>> /* callback */)>("setOnScroll");
+    __method(_javaPart, CxxPart::getClass(), callback);
+  }
   void JHybridListViewSpec::setHorizontal(jboolean horizontal) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* horizontal */)>("setHorizontal");
     __method(_javaPart, CxxPart::getClass(), horizontal);

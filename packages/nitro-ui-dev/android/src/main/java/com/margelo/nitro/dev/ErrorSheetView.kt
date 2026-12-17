@@ -55,8 +55,10 @@ internal class ErrorSheetView(
   private val nextButton = pageButton(DevIcon.CHEVRON_RIGHT, "Next error") { actions.showNext() }
   private val hideButton = actionButton(DevIcon.HIDE, "Hide errors") { actions.hideErrors() }
   private val deleteButton = actionButton(DevIcon.DELETE, "Delete error") { actions.deleteError() }
+  private val copyButton = actionButton(DevIcon.COPY, "Copy error") { copyError() }
   var isExpanded = false
     private set
+  private var subtitleIsWholeMessage = false
 
   init {
     orientation = VERTICAL
@@ -88,7 +90,7 @@ internal class ErrorSheetView(
     for (label in listOf(titleLabel, subtitleLabel)) {
       label.isSingleLine = true
       label.ellipsize = TextUtils.TruncateAt.END
-      titles.addView(label)
+      titles.addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
     val titleParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
     titleParams.marginStart = style.px(60f)
@@ -136,14 +138,25 @@ internal class ErrorSheetView(
     addView(toolbar, LayoutParams(LayoutParams.MATCH_PARENT, style.px(56f)))
   }
 
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    // Show the message in the card only when the subtitle doesn't already show all of it.
+    val showsMessage = subtitleIsWholeMessage == false || subtitleLabel.layout.getEllipsisCount(0) > 0
+    if (card.showsMessage == showsMessage) return
+    card.showsMessage = showsMessage
+    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+  }
+
   fun update(report: ErrorReport, buildError: Boolean, index: Int, count: Int) {
     val accent = report.accentColor(style)
     sheetBackground.accent = accent
     val textColor = style.textColor(accent)
     titleLabel.text = report.title
     titleLabel.setTextColor(textColor)
-    subtitleLabel.text = report.summary.lines().first()
+    val lines = report.summary.lines()
+    subtitleLabel.text = if (lines.size == 1) lines[0] else lines[0] + "…"
     subtitleLabel.setTextColor(textColor)
+    subtitleIsWholeMessage = lines.size == 1
     card.update(report)
     stack.update(report.frames)
     details.scrollTo(0, 0)
@@ -221,6 +234,12 @@ internal class ErrorSheetView(
     return button
   }
 
+  private fun copyError() {
+    actions.copyError()
+    copyButton.setImageDrawable(DevIcon.CHECK.drawable(style.px(18f), style.secondaryLabel))
+    copyButton.postDelayed({ copyButton.setImageDrawable(DevIcon.COPY.drawable(style.px(18f), style.secondaryLabel)) }, 1600)
+  }
+
   private fun actionGroup(): View {
     // The visible buttons size the group, so hidden ones leave no gap.
     val group = LinearLayout(context)
@@ -228,7 +247,6 @@ internal class ErrorSheetView(
     group.background = style.rounded(style.glass, 18f, style.glassBorder)
     group.setPadding(style.px(8f), 0, style.px(8f), 0)
     val reloadButton = actionButton(DevIcon.RELOAD, "Reload") { actions.reload() }
-    val copyButton = actionButton(DevIcon.COPY, "Copy error") { actions.copyError() }
     for (button in listOf(reloadButton, hideButton, deleteButton, copyButton)) {
       group.addView(button, LayoutParams(style.px(36f), LayoutParams.MATCH_PARENT))
     }

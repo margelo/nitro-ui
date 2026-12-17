@@ -85,6 +85,9 @@ jobs:
         with:
           version: v0.20.1
 
+      - name: Use Google's Maven Central mirror
+        run: bash scripts/android/setup-maven-mirror.sh
+
       - name: Build Debug APK
         working-directory: apps/example
         env:
@@ -184,6 +187,9 @@ jobs:
         with:
           version: v0.20.1
 
+      - name: Use Google's Maven Central mirror
+        run: bash scripts/android/setup-maven-mirror.sh
+
       - name: Build Debug APK
         working-directory: ${{ env.APP }}
         env:
@@ -268,6 +274,9 @@ jobs:
           key: hermes-compilers-win32-x64-${{ steps.compilers.outputs.version }}
 
       - run: bun run prepare-native
+
+      - name: Use Google's Maven Central mirror
+        run: bash scripts/android/setup-maven-mirror.sh
 
       # One ABI keeps the two Hermes builds within the time limit.
       - name: Build the example Debug APK

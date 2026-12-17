@@ -21,18 +21,39 @@ open class NitroUISceneDelegate: UIResponder, UIWindowSceneDelegate {
   open func sceneDidBecomeActive(_ scene: UIScene) {
     guard let windowScene = scene as? UIWindowScene else { return }
     NitroUIAppDelegate.devLoader?.bind(to: windowScene)
+    if let appDelegate = UIApplication.shared.delegate as? NitroUIAppDelegate {
+      appDelegate.notifyForegroundLaunchIfNeeded(for: windowScene)
+    }
   }
 
   open func sceneDidDisconnect(_ scene: UIScene) {
     guard let windowScene = scene as? UIWindowScene else { return }
     NitroUIAppDelegate.devLoader?.unbind(from: windowScene)
+    // The runtime outlives the scene, and a scene that connects again mounts a new window.
+    if let window {
+      RegisterRootCallback.onSceneDisconnected(window)
+    }
+    window = nil
+  }
+
+  internal func detachRoot() {
+    if let window { RegisterRootCallback.detachWindow(window) }
+    window = nil
+  }
+
+  internal func mountRootThrowing(in scene: UIWindowScene) throws {
+    let window = try RegisterRootCallback.onSceneCreated(scene)
+    window.makeKeyAndVisible()
+    self.window = window
   }
 
   func mountRoot(in scene: UIWindowScene) {
+    if let appDelegate = UIApplication.shared.delegate as? NitroUIAppDelegate {
+      appDelegate.mountScene(scene, delegate: self)
+      return
+    }
     do {
-      let window = try RegisterRootCallback.onSceneCreated(scene)
-      window.makeKeyAndVisible()
-      self.window = window
+      try mountRootThrowing(in: scene)
     } catch {
       fatalError("Could not mount NitroUI: \(error)")
     }

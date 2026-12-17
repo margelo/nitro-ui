@@ -117,7 +117,7 @@ export declare class View extends HybridObject {
   insertBefore(child: View, beforeChild: View): void;
   removeChild(child: View): void; 
   /**
-   * Called right after updating props.
+   * Called after initial setup and after a React update runs a registered prop setter.
    */
   afterUpdate(): void
 
