@@ -1,5 +1,5 @@
-// Console, timers and URL. Networking globals are not installed: widgets that fetch import
-// `nitro-networking`, so the extension links it only when a widget uses it.
+// Console, timers and URL. The bundler adds the networking globals when a widget uses one, such as `fetch`,
+// so the extension links nitro-networking only then.
 import 'nitro-ui-runtime/core'
 import type { Widget } from './defineWidget'
 import { savedEntries, saveTimeline } from './savedTimeline'

@@ -3,6 +3,7 @@
   "version": "0.6.1",
   "dependencies": {
     "nitro-core": "catalog:",
+    "nitro-networking": "workspace:*",
     "nitro-ui-core": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",

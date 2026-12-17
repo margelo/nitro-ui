@@ -23,3 +23,6 @@ Object.defineProperty(globalThis, 'NitroModulesProxy', {
     },
   },
 })
+
+// The bundler defines this in apps.
+Object.defineProperty(globalThis, '__DEV__', { value: true })
