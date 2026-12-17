@@ -1,0 +1,110 @@
+---
+title: Buttons, toggles, and deep links
+description: Handle in-place widget actions without opening the app, and route taps with deep links.
+---
+
+import { WidgetInteractivityFigure } from '@/components/figures/widget-examples'
+
+<WidgetInteractivityFigure />
+
+Widgets support two kinds of interaction on both iOS and Android: opening a specific route in your app, and running interactive actions right on the Home Screen or Lock Screen.
+
+## Deep links
+
+Give any timeline entry a `url` so tapping the widget opens that destination in your app. On medium and larger widgets, wrap individual sections in `<Link>` to expose multiple tap targets:
+
+```tsx
+// Whole-widget tap target in timeline()
+return {
+  entries: [{ date: new Date(), url: `/events/${event.id}`, data: event }],
+  refresh: 'never',
+}
+
+// Per-region tap targets in render()
+<Row spacing={8} fillWidth>
+  <Link url="/widgets/link/alpha" padding={8} background="#3B2720" cornerRadius={8} fillWidth>
+    <Text variant="footnote" color="#FBF3EA">Open Alpha</Text>
+  </Link>
+  <Link url="/widgets/link/beta" padding={8} background="#3B2720" cornerRadius={8} fillWidth>
+    <Text variant="footnote" color="#FBF3EA">Open Beta</Text>
+  </Link>
+</Row>
+```
+
+Pass either an absolute URL (`myapp://events/42`) or a path (`/events/42`) when `scheme` is set in `app.json`. Listen for incoming links in your app with `Linking.addURLListener` from `nitro-links`:
+
+```ts
+import { Linking } from 'nitro-links'
+
+const stop = Linking.addURLListener((url) => {
+  console.log('Opened from widget:', url)
+})
+```
+
+## Interactive buttons and toggles
+
+Use `<Button>` and `<Toggle>` to mutate shared state and redraw the widget in place without bringing the app to the foreground (iOS 17+ via App Intents, and Android via Jetpack Glance `ActionCallback` and headless WorkManager):
+
+```tsx title="widgets/Todos.widget.tsx"
+import { Button, Column, defineWidget, Text, Toggle, Widgets } from 'nitro-ui-widgets'
+
+export default defineWidget({
+  kind: 'todos',
+  displayName: 'Todos',
+  description: 'Check off tasks from your Home Screen.',
+  families: ['medium', 'large'],
+  placeholder: { items: [{ id: '1', title: 'Ship widgets', done: false }] },
+  timeline() {
+    const saved = readTodos()
+    return { entries: [{ date: new Date(), data: saved }], refresh: 'never' }
+  },
+  actions: {
+    toggleItem({ payload, value }) {
+      if (typeof payload !== 'string') return
+      const next = updateTodo(payload, value === true)
+      Widgets.setData('todos', next)
+    },
+    addQuickTask() {
+      const next = appendQuickTask()
+      Widgets.setData('todos', next)
+    },
+  },
+  render(data) {
+    return (
+      <Column alignment="start" spacing={6} fillWidth fillHeight>
+        {data.items.map((item) => (
+          <Toggle key={item.id} action="toggleItem" payload={item.id} isOn={item.done} style="checkbox">
+            <Text variant="footnote">{item.title}</Text>
+          </Toggle>
+        ))}
+        <Button action="addQuickTask" padding={8} background="#B8410C" cornerRadius={8}>
+          <Text variant="caption" weight="semibold" color="#FFFFFF">Add task</Text>
+        </Button>
+      </Column>
+    )
+  },
+})
+```
+
+### Action details
+
+- **`payload`:** Serialized as JSON inside the native intent or Glance callback. Keep payloads small (for example an ID or `{ step: 1 }`).
+- **`value`:** Passed to toggle actions as the new boolean state (`true` or `false`). Undefined for button actions.
+- **Toggle `style`:** Defaults to `'switch'` (renders a native Glance `Switch` on Android). Set `style="checkbox"` to render a Glance `CheckBox` on Android while keeping SwiftUI `Toggle` on iOS.
+- **Deadlines and cold starts:** On iOS, each action runs in the widget extension with a 10-second deadline and reloads the widget when it resolves. On Android, actions run immediately if the app process is alive, or wake `NitroWidgetWorker` via WorkManager to boot Hermes, run the action, and redraw the widget even after the app was force-stopped.
+- **iOS 16 fallback:** Buttons and toggles draw their children as static content on iOS 16.
+
+## Observing actions in the app
+
+Register an app-level listener with `Widgets.addActionListener` to react to widget buttons, toggles, Live Activity action buttons, and Control Center / Quick Settings taps:
+
+```ts
+import { Widgets, type WidgetActionEvent } from 'nitro-ui-widgets'
+
+const stop = Widgets.addActionListener((event: WidgetActionEvent) => {
+  // event: { kind, name, payload, value }
+  console.log(`[${event.kind}] ${event.name}`, event.payload, event.value)
+})
+```
+
+The widget's own `actions[name]` handler runs first, followed by app listeners. Actions triggered while the app is closed are queued natively (up to 50 events) and drained when a listener attaches or the app becomes active. An action name with no handler in `defineWidget` still forwards to `addActionListener`.

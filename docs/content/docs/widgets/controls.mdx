@@ -1,0 +1,132 @@
+---
+title: Controls and Quick Settings Tiles
+description: Build interactive iOS Control Center controls and Android Quick Settings Tiles from a single definition.
+---
+
+import { ControlsTileFigure } from '@/components/figures/widget-examples'
+
+<ControlsTileFigure />
+
+Declare each system control in a `*.control.ts` file inside `widgets/` using `defineControl`. The same definition powers both platforms:
+
+- **iOS 18+:** Control Center controls, Lock Screen controls, and Action button shortcuts via WidgetKit `ControlWidget`.
+- **Android (API 24+):** Quick Settings Tiles via generated `NitroTileService` subclasses that update live in the Quick Settings shade and run headlessly after process death.
+
+## Defining a button or toggle control
+
+```ts title="widgets/QuietMode.control.ts"
+import { defineControl, Widgets } from 'nitro-ui-widgets'
+
+export default defineControl({
+  kind: 'example-quiet-mode',
+  type: 'toggle',
+  displayName: { en: 'Quiet Mode', de: 'Ruhemodus' },
+  description: 'Toggles quiet mode from Control Center or Quick Settings.',
+  icon: 'moon.fill',
+  tint: 'purple',
+  state() {
+    const quiet = Widgets.getData('example-quiet-mode') === true
+    return {
+      isOn: quiet,
+      title: 'Quiet Mode',
+      icon: quiet ? 'moon.fill' : 'sun.max.fill',
+      tint: quiet ? 'purple' : 'orange',
+      status: quiet ? 'Silenced' : 'Active',
+    }
+  },
+  perform(isOn) {
+    Widgets.setData('example-quiet-mode', isOn)
+  },
+})
+```
+
+Write `kind`, `displayName`, `description`, `type`, `icon`, `tint`, `parameters`, `promptsForUserConfiguration`, and `push` as literals so `nitro-ui prepare` can generate the native Swift `ControlWidget` and Android `NitroTileService` classes without executing the file.
+
+- A **`button`** control calls `perform(context)` on each tap.
+- A **`toggle`** control calls `perform(isOn, context)` with the new boolean state.
+- Every tap also notifies `Widgets.addActionListener` in your app with `name: 'perform'`.
+
+## Configurable controls
+
+Controls accept the same `parameters` array as widgets. Set `promptsForUserConfiguration: true` on iOS 18+ to present the configuration sheet immediately when the user adds the control to Control Center:
+
+```ts title="widgets/Pulse.control.ts"
+import { defineControl, Widgets } from 'nitro-ui-widgets'
+
+export default defineControl({
+  kind: 'example-pulse',
+  type: 'button',
+  displayName: 'Nitro Pulse',
+  description: 'Increments a shared counter by a configurable step.',
+  icon: 'bolt.fill',
+  tint: '#D94A00',
+  promptsForUserConfiguration: true,
+  push: true,
+  parameters: [
+    { name: 'step', title: 'Increment Step', type: 'number', default: 1 },
+  ] as const,
+  state(context) {
+    const count = readPulseCount()
+    return {
+      title: `Pulse (${count})`,
+      status: `+${context.configuration.step}`,
+      icon: 'bolt.fill',
+    }
+  },
+  perform(context) {
+    writePulseCount(readPulseCount() + context.configuration.step)
+  },
+})
+```
+
+On Android, whenever a control declares `parameters`, `nitro-ui prepare` writes its parameter schema to `NitroWidgetSchemas/<kind>.json` and registers `ACTION_QS_TILE_PREFERENCES` on `NitroWidgetConfigActivity`. Long-pressing the Quick Settings Tile opens the configuration sheet, saves the control's configuration in `NitroWidgetStore`, passes it into `state(context)` and `perform(..., context)`, and refreshes the live tile immediately.
+
+## Reloading controls
+
+When your app changes data displayed by a control, trigger a refresh:
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+
+Widgets.reloadControls('example-pulse')
+Widgets.reloadAllControls()
+```
+
+`Widgets.setData(kind, data)` and `Widgets.removeData(kind)` automatically reload any control sharing the same `kind`. On Android, active Quick Settings Tiles update immediately even while the Quick Settings shade remains open.
+
+## Control Center push tokens (iOS 18+)
+
+Enable `push: true` on a control to generate a native `ControlPushHandler` on iOS 18+. Listen for per-control push token updates in your app:
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+
+const stop = Widgets.addControlPushTokenListener((event) => {
+  for (const control of event.controls) {
+    console.log(control.id, control.kind, control.token)
+  }
+})
+```
+
+Token updates delivered while the app was closed are queued in the App Group and drained as soon as a listener attaches or the app becomes active.
+
+## Android registration
+
+Include your controls when calling `Widgets.register` in your Android entry point, and run `nitro-ui prepare` so the `NitroTileService` subclasses and manifest `<service>` entries are generated:
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+import pulseControl from '../widgets/Pulse.control'
+import quietModeControl from '../widgets/QuietMode.control'
+
+Widgets.register(exampleWidgets, {
+  scheme: 'myapp',
+  controls: [pulseControl, quietModeControl],
+})
+```
+
+To add a tile directly during development on an Android emulator or device:
+
+```sh
+adb shell cmd statusbar add-tile com.example.myapp/com.margelo.nitroui.widgets.ExamplePulseTileService
+```
