@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm'
 
 const modules: Record<string, string> = {
   'nitro-ui-runtime': '',
+  'nitro-ui-runtime/internal': 'export const addConsoleOutputListener = globalThis.clientTest.addConsoleOutputListener',
   'nitro-ui-core': "export const Platform = { OS: 'ios' }",
   'nitro-ui-dev': 'export const { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } = globalThis.clientTest.hybrids',
   'nitro-networking': 'export const WebSocket = globalThis.clientTest.WebSocket',
@@ -91,12 +92,17 @@ function launch({ serverURL = server, offline = false, hasAppBundle = true, bund
       hide() { ui.menuOpen = false },
     },
   }
+  let output: ((level: string, message: string) => void) | undefined
   runInNewContext(client, {
     clientTest: {
       hybrids,
       WebSocket: function () { const socket = createSocket(); sockets.push(socket); return socket },
       Application: { reloadRuntime() { ui.reloads++ } },
       installErrors: () => () => {},
+      addConsoleOutputListener(listener: (level: string, message: string) => void) {
+        output = listener
+        return () => {}
+      },
       createHMR: () => (update: { seq: number }) => { ui.patchSequences.push(update.seq); return true },
     },
     __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot() {} },
@@ -107,6 +113,7 @@ function launch({ serverURL = server, offline = false, hasAppBundle = true, bund
   })
   return {
     ui, sockets,
+    log(level: string, message: string) { output!(level, message) },
     open(url: string) { ui.onOpen!(url) },
     closeLauncher() {
       const close = ui.onClose!
@@ -125,8 +132,10 @@ function launch({ serverURL = server, offline = false, hasAppBundle = true, bund
 function createSocket() {
   const messages = new Set<(message: string) => void>()
   const closed = new Set<() => void>()
+  const sent: string[] = []
   return {
-    send: async () => {},
+    sent,
+    send: async (data: string) => { sent.push(data) },
     close() {},
     addOnMessageReceivedListener(listener: (message: string) => void) {
       messages.add(listener)
@@ -305,4 +314,16 @@ test('keeps HMR sequence numbers across a menu command', () => {
 
   expect(app.ui.patchSequences).toEqual([1, 2])
   expect(app.ui.reloads).toBe(0)
+})
+
+test('sends console output to the dev server in order', async () => {
+  const app = launch()
+  app.log('log', 'first')
+  app.log('warn', 'second')
+  await Bun.sleep(0)
+
+  expect(app.sockets[0]!.sent).toEqual([
+    JSON.stringify({ level: 'log', message: 'first' }),
+    JSON.stringify({ level: 'warn', message: 'second' }),
+  ])
 })

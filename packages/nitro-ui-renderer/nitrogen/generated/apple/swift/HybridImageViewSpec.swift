@@ -16,6 +16,7 @@ public protocol HybridImageViewSpec_protocol: HybridImageViewSpec_base, HybridOb
   var image: Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_? { get set }
   var resizeMode: ResizeMode? { get set }
   var decodeSize: ImageDecodeSize? { get set }
+  var androidEnableHardwareBitmap: Bool? { get set }
   var recyclingKey: String? { get set }
 
   // Methods

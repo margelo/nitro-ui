@@ -21,7 +21,13 @@ export function HomeStructuredData() {
       data={{
         '@context': 'https://schema.org',
         '@graph': [
-          { '@type': 'WebSite', name: siteName, url: `${siteUrl}/`, description: siteDescription },
+          {
+            '@type': 'WebSite',
+            name: siteName,
+            alternateName: ['Nitro UI', 'nitro-ui'],
+            url: `${siteUrl}/`,
+            description: siteDescription,
+          },
           {
             '@type': 'SoftwareSourceCode',
             name: siteName,

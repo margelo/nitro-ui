@@ -5,14 +5,17 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ColorSpace
 import android.graphics.Matrix
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.InputStream
 import java.nio.ByteBuffer
+import kotlin.math.ceil
 
-internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean)
+/** The view an image is decoded for. With [hardware] the decode ends up in a graphics buffer where it can. */
+internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean, val hardware: Boolean)
 
 internal object ImageDecoding {
   fun encoded(buffer: ByteBuffer, target: ImageDecodeTarget? = null): Bitmap = decode(target) {
@@ -25,7 +28,27 @@ internal object ImageDecoding {
     return decode { file.inputStream() }
   }
 
-  private fun decode(target: ImageDecodeTarget? = null, open: () -> InputStream): Bitmap {
+  /**
+   * Decodes at the source size, or at [target]'s size for display. A view only draws its image, so a view that
+   * enabled hardware bitmaps gets its decode in a graphics buffer where that is possible. JS reads pixels from
+   * source-sized decodes, which stay on the heap.
+   */
+  private fun decode(
+    target: ImageDecodeTarget? = null,
+    sourceDensityDpi: Int? = null,
+    open: () -> InputStream,
+  ): Bitmap {
+    val bitmap = decodePixels(target, open)
+    if (sourceDensityDpi != null && target == null) {
+      bitmap.density = sourceDensityDpi
+    }
+    if (target == null || !target.hardware) return bitmap
+    val buffered = ImagePixels.inGraphicsBuffer(bitmap) ?: return bitmap
+    ScratchBitmaps.put(bitmap)
+    return buffered
+  }
+
+  private fun decodePixels(target: ImageDecodeTarget?, open: () -> InputStream): Bitmap {
     val options = BitmapFactory.Options()
     options.inPreferredConfig = Bitmap.Config.ARGB_8888
     options.inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
@@ -36,8 +59,16 @@ internal object ImageDecoding {
       open().use { BitmapFactory.decodeStream(it, null, options) }
       require(options.outWidth > 0 && options.outHeight > 0) { "Invalid encoded image dimensions." }
       orientation = orientation(options.outMimeType, open)
-      configureSampling(options, orientation, target)
+      val scale = configureSampling(options, orientation, target)
       options.inJustDecodeBounds = false
+      // The decoder rounds the scaled size, so leave room for one more pixel on each axis.
+      val width = ceil(options.outWidth * scale).toInt() + 1
+      val height = ceil(options.outHeight * scale).toInt() + 1
+      if (target.hardware && ImagePixels.fitsGraphicsBuffer(width.toLong(), height.toLong())) {
+        // These pixels only pass through the heap, so they can land in a bitmap an earlier decode left behind.
+        options.inMutable = true
+        options.inBitmap = ScratchBitmaps.take(width, height)
+      }
       bitmap = decodeBitmap(options, open)
     } else {
       bitmap = decodeBitmap(options, open)
@@ -64,10 +95,25 @@ internal object ImageDecoding {
       }
       ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(270f)
     }
-    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    if (options.inMutable) ScratchBitmaps.put(bitmap)
+    return rotated
   }
 
   private fun decodeBitmap(options: BitmapFactory.Options, open: () -> InputStream): Bitmap {
+    val scratch = options.inBitmap
+    if (scratch != null) {
+      try {
+        val reused = open().use { BitmapFactory.decodeStream(it, null, options) }
+        if (reused != null) return reused
+      } catch (error: IllegalArgumentException) {
+        // The decoder reports every failure to reuse a bitmap this way. A 16-bit image, for one, decodes to twice
+        // the bytes per pixel and no longer fits.
+      }
+      options.inBitmap = null
+      options.inMutable = false
+      ScratchBitmaps.put(scratch)
+    }
     val bitmap = open().use { BitmapFactory.decodeStream(it, null, options) }
     return requireNotNull(bitmap) { "The image bytes could not be decoded." }
   }
@@ -83,7 +129,8 @@ internal object ImageDecoding {
     }
   }
 
-  private fun configureSampling(options: BitmapFactory.Options, orientation: Int, target: ImageDecodeTarget) {
+  /** Returns the factor the decode scales the source by. */
+  private fun configureSampling(options: BitmapFactory.Options, orientation: Int, target: ImageDecodeTarget): Double {
     val swapsAxes = orientation in ExifInterface.ORIENTATION_TRANSPOSE..ExifInterface.ORIENTATION_ROTATE_270
     val width = if (swapsAxes) options.outHeight else options.outWidth
     val height = if (swapsAxes) options.outWidth else options.outHeight
@@ -91,7 +138,7 @@ internal object ImageDecoding {
     val useWidth = widthRatioIsSmaller == target.contain
     val source = if (useWidth) width else height
     val destination = if (useWidth) target.width else target.height
-    if (destination >= source) return
+    if (destination >= source) return 1.0
 
     // Sample in the codec first, then scale the remaining fraction in the same decode.
     val sample = Integer.highestOneBit(source / destination)
@@ -99,32 +146,58 @@ internal object ImageDecoding {
     options.inScaled = true
     options.inDensity = source
     options.inTargetDensity = destination * sample
+    return destination.toDouble() / source
   }
 
   fun resourceImage(context: Context, name: String, target: ImageDecodeTarget?): HybridImage {
     val resources = context.resources
-    val id = resourceId(context, name)
-    val value = TypedValue()
-    resources.getValue(id, value, true)
-    val path = value.string?.toString().orEmpty()
-    val png = path.endsWith(".png") && !path.endsWith(".9.png")
-    if (png || path.endsWith(".jpg") || path.endsWith(".jpeg") || path.endsWith(".webp")) {
-      val bitmap = decode(target) { resources.openRawResource(id) }
-      return HybridImage(bitmap)
+    val id = embeddedResourceId(context, name)
+    if (id != 0) {
+      val value = TypedValue()
+      resources.getValue(id, value, true)
+      val path = value.string?.toString().orEmpty()
+      val png = path.endsWith(".png") && !path.endsWith(".9.png")
+      if (png || path.endsWith(".jpg") || path.endsWith(".jpeg") || path.endsWith(".webp")) {
+        val bitmap = decode(target = target) { resources.openRawResource(id) }
+        return HybridImage(bitmap)
+      }
+      val drawable = resources.getDrawable(id, context.theme)
+      return HybridImage.fromResource(drawable, resources)
     }
-    val drawable = resources.getDrawable(id, context.theme)
-    return HybridImage.fromResource(drawable, resources)
+    val scale = displayScale(context)
+    val asset = OTAAssetRegistry.provider?.resolveImage(name, scale)
+    requireNotNull(asset) { "No Android drawable named $name exists." }
+    val bitmap = decode(target = target, sourceDensityDpi = asset.densityDpi) { asset.file.inputStream() }
+    return HybridImage(bitmap)
   }
 
   fun resource(context: Context, name: String): Drawable {
-    val id = resourceId(context, name)
-    return context.resources.getDrawable(id, context.theme)
+    val id = embeddedResourceId(context, name)
+    if (id != 0) {
+      return context.resources.getDrawable(id, context.theme)
+    }
+    val scale = displayScale(context)
+    val asset = OTAAssetRegistry.provider?.resolveImage(name, scale)
+    requireNotNull(asset) { "No Android drawable named $name exists." }
+    val bitmap = decode(sourceDensityDpi = asset.densityDpi) { asset.file.inputStream() }
+    return BitmapDrawable(context.resources, bitmap)
   }
 
-  private fun resourceId(context: Context, name: String): Int {
-    val id = context.resources.getIdentifier(name, "drawable", context.packageName)
-    require(id != 0) { "No Android drawable named $name exists." }
-    return id
+  fun hasResource(context: Context, name: String): Boolean {
+    if (embeddedResourceId(context, name) != 0) return true
+    return OTAAssetRegistry.provider?.hasImage(name) == true
+  }
+
+  private fun embeddedResourceId(context: Context, name: String): Int =
+    context.resources.getIdentifier(name, "drawable", context.packageName)
+
+  internal fun displayScale(context: Context): Int {
+    val density = context.resources.displayMetrics.density
+    return when {
+      density >= 2.5f -> 3
+      density >= 1.5f -> 2
+      else -> 1
+    }
   }
 }
 

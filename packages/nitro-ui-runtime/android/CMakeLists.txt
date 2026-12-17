@@ -63,6 +63,7 @@ foreach(MODULE IN LISTS NITRO_UI_MODULES)
 endforeach()
 include("${NITRO_UI_NETWORKING}/android/CMakeLists.txt")
 target_link_libraries(NitroUINavigation NitroUIRenderer)
+target_link_libraries(NitroUINetworking NitroUICore)
 
 set(SIMDUTF_SWIFT "${NITRO_UI_CORE}/third-party/simdutf-swift")
 set(CSIMDUTF "${SIMDUTF_SWIFT}/Sources/CSimdUTF")
@@ -74,7 +75,9 @@ target_link_libraries(NitroUICore NitroUISimdUTF)
 set(ADA_URL "${NITRO_UI_CORE}/third-party/ada")
 target_compile_definitions(NitroUICore PRIVATE ADA_INCLUDE_URL_PATTERN=0)
 target_include_directories(NitroUICore PRIVATE "${ADA_URL}/include" "${NITRO_UI_CORE}/Sources/NitroUIURL/include")
+target_include_directories(NitroUICore PUBLIC "${NITRO_UI_CORE}/Sources/NitroUIErrors/include")
 target_sources(NitroUICore PRIVATE
+  "${NITRO_UI_CORE}/Sources/NitroUIErrors/UncaughtErrorReporter.cpp"
   "${ADA_URL}/src/ada.cpp"
   "${NITRO_UI_CORE}/Sources/NitroUIURL/HybridNativeURL.cpp"
   "${NITRO_UI_CORE}/Sources/NitroUIURL/HybridNativeURLSearchParams.cpp"
@@ -83,14 +86,19 @@ target_sources(NitroUICore PRIVATE
 )
 target_include_directories(NitroUICore PUBLIC "${NITRO_UI_CORE}/android/src/main/cpp/include")
 
+set(BUNDLE_STORAGE "${NITRO_UI_RUNTIME}/Sources/NitroBundleStorage")
+add_library(NitroBundleStorage STATIC "${BUNDLE_STORAGE}/BundleStorage.cpp")
+target_include_directories(NitroBundleStorage PUBLIC "${BUNDLE_STORAGE}/include")
+
 add_library(NitroUIRuntime SHARED
   src/main/cpp/OnLoad.cpp
   src/main/cpp/AndroidRuntime.cpp
+  src/main/cpp/AssetBuffer.cpp
   src/main/cpp/AndroidDispatcher.cpp
   src/main/cpp/LayoutNode.cpp
-  "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/MappedFileBuffer.cpp"
+  "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCoreCxx/MappedFileBuffer.cpp"
 )
-target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx" "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/include")
+target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCoreCxx")
 target_link_libraries(NitroUIRuntime PRIVATE NitroUILayout NitroLayoutProvider NitroUICore NitroUINetworking NitroUIRenderer NitroUINavigation NitroModules)
 if(NITRO_UI_FRAMEWORK_SOURCE)
   set_source_files_properties("${NITRO_UI_FRAMEWORK_SOURCE}" PROPERTIES
@@ -109,7 +117,7 @@ endif()
 
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
 target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp")
-target_link_libraries(NitroUIRuntime PRIVATE jnigraphics)
+target_link_libraries(NitroUIRuntime PRIVATE jnigraphics android)
 
 include("${NITRO_UI_CONFIG_DIRECTORY}/modules.cmake")
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}/NitroUIAppOnLoad.cpp")

@@ -11,6 +11,9 @@ export type BuildError = { type: 'BuildError'; title: string; message: string }
 export type Patch = Omit<Extract<HmrUpdate, { type: 'Patch' }>, 'sourcemap' | 'sourcemapFilename'>
 export type Update = Patch | Extract<HmrUpdate, { type: 'FullReload' }> | BuildError
 
+// Console output the client sends to the dev server.
+export type ConsoleLog = { level: 'log' | 'info' | 'debug' | 'warn' | 'error'; message: string }
+
 // GET /manifest lists the version of each file the server would send now, which is also its ETag, so the app
 // downloads only what changed. app.js is missing while the server has no current, successful build.
 // The app bundle's version is the bundle ID: Connected reports it, and the app stores bundles under it. It covers the

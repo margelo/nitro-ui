@@ -1,6 +1,7 @@
 import { ScopeTracker, walk } from 'oxc-walker'
 import { RolldownMagicString, type Plugin } from 'rolldown'
 import type { ESTree } from 'rolldown/utils'
+import { propertyName } from './propertyName'
 
 export type BundlePlatform = 'ios' | 'android'
 
@@ -11,7 +12,14 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
     transform: {
       filter: { code: 'nitro-ui-core', moduleType: ['js', 'jsx', 'ts', 'tsx'] },
       handler(code, _id, meta) {
-        const program = this.parse(code, { lang: meta.moduleType as 'js' | 'jsx' | 'ts' | 'tsx' })
+        let program: ESTree.Program
+        try {
+          program = this.parse(code, { lang: meta.moduleType as 'js' | 'jsx' | 'ts' | 'tsx' })
+        } catch {
+          // Rolldown parses the module next and reports the syntax error with its location, so the dev error sheet can
+          // show the source. This parse's error has no location.
+          return null
+        }
         const names = new Set<string>()
         for (const statement of program.body) {
           if (statement.type !== 'ImportDeclaration' || statement.source.value !== 'nitro-ui-core') continue
@@ -81,10 +89,4 @@ function isSelectCall(node: ESTree.CallExpression, isPlatform: (node: ESTree.Mem
   const callee = node.callee
   if (callee.type !== 'MemberExpression' || callee.computed || !isPlatform(callee.object)) return false
   return callee.property.type === 'Identifier' && callee.property.name === 'select'
-}
-
-function propertyName(key: ESTree.PropertyKey) {
-  if (key.type === 'Identifier') return key.name
-  if (key.type === 'Literal' && typeof key.value === 'string') return key.value
-  return undefined
 }
