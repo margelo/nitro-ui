@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { build } from 'rolldown'
+import { build, type InputOptions } from 'rolldown'
 import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
 import type { AppPlugins } from './plugins'
@@ -27,15 +27,21 @@ export interface BundleOptions {
   appPlugins?: AppPlugins
   /** Compiles JSX with this package's automatic runtime instead of React's, for example `nitro-ui-widgets`. */
   jsxImportSource?: string
+  /** Reads the public environment from this file instead of the `.env` files in the app root. */
+  envFile?: string
 }
 
 // The dev server sends this before the app bundle.
 export function bundleDevClient(file?: string) {
-  return bundle(resolve(import.meta.dir, 'client/index.ts'), file)
+  // The dev client is framework code, so the app's `.env` values stay out of it.
+  return buildBundle(buildOptions(resolve(import.meta.dir, 'client/index.ts'), {}, false), file)
 }
 
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
-  const input = buildOptions(entry, options)
+  return buildBundle(buildOptions(entry, options), file)
+}
+
+function buildBundle(input: InputOptions, file: string | undefined) {
   return build({
     ...input,
     write: Boolean(file),

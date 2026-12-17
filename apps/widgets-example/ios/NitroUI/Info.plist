@@ -36,6 +36,15 @@
 	<dict/>
 	<key>NitroUIAppGroup</key>
 	<string>$(NITRO_APP_GROUP)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(NITRO_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 </dict>
