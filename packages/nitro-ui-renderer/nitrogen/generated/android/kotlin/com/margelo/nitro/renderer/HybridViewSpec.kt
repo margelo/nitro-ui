@@ -119,6 +119,12 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var accessibilityHint: String?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var role: AccessibilityRole?
+
   // Methods
   @DoNotStrip
   @Keep

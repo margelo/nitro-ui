@@ -26,10 +26,11 @@ export function TypographyScreen() {
   return (
     <ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <ScrollViewContent layout={{ padding: 20 }}>
-        <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
+        <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }} role="heading">Typography</Text>
         <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
         <Text
           gestureRecognizers={fontToggle}
+          role="button"
           color="#2f7cf6"
           layout={{ paddingVertical: 10 }}
         >
@@ -55,6 +56,7 @@ export function TypographyScreen() {
         </Text>
         <Text
           gestureRecognizers={linesToggle}
+          role="button"
           color="#2f7cf6"
           layout={{ paddingVertical: 10 }}
         >

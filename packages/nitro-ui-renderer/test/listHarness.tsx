@@ -2,7 +2,7 @@ import { afterAll, beforeEach, mock } from 'bun:test'
 import type { ReactNode } from 'react'
 import type { RendererContextValue } from '../src/testing'
 import type { HybridObject } from 'nitro-core'
-import type { View as NativeView, CornerCurve } from '../src/specs/View.nitro'
+import type { View as NativeView, CornerCurve, AccessibilityRole } from '../src/specs/View.nitro'
 import type { Corner } from '../src/specs/Corner'
 import type { Frame } from '../src/specs/Frame'
 import type { GestureRecognizer } from '../src/specs/Gestures/GestureRecognizer.nitro'
@@ -53,6 +53,7 @@ class FakeView implements NativeView {
   accessible = false
   ariaLabel?: string
   accessibilityHint?: string
+  role?: AccessibilityRole
 
   constructor(readonly kind: string) {
     nodes.set(this.layoutNodePtr, { view: this, children: [] })

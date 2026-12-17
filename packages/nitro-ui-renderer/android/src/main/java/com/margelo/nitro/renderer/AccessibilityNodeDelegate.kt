@@ -16,10 +16,47 @@ internal class AccessibilityNodeDelegate(original: AccessibilityDelegateCompat?)
   private val base = original ?: AccessibilityDelegateCompat()
 
   var hint: String? = null
+  var role: AccessibilityRole? = null
 
   override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
     base.onInitializeAccessibilityNodeInfo(host, info)
     hint?.let { info.hintText = it }
+    role?.let { applyRole(it, info) }
+  }
+
+  // TalkBack names a node's kind from the widget class it reports. Roles without a matching
+  // widget keep the view's own class.
+  private fun applyRole(role: AccessibilityRole, info: AccessibilityNodeInfoCompat) {
+    when (role) {
+      AccessibilityRole.HEADING -> {
+        info.isHeading = true
+        return
+      }
+      // Android has no widget class for these, so TalkBack reads the role description instead.
+      AccessibilityRole.LINK -> {
+        info.roleDescription = "link"
+        return
+      }
+      AccessibilityRole.TAB -> {
+        info.roleDescription = "tab"
+        return
+      }
+      else -> {}
+    }
+    val className = when (role) {
+      AccessibilityRole.BUTTON -> "android.widget.Button"
+      AccessibilityRole.IMG -> "android.widget.ImageView"
+      AccessibilityRole.CHECKBOX -> "android.widget.CheckBox"
+      AccessibilityRole.RADIO -> "android.widget.RadioButton"
+      AccessibilityRole.SWITCH -> "android.widget.Switch"
+      AccessibilityRole.SEARCHBOX -> "android.widget.EditText"
+      AccessibilityRole.SLIDER, AccessibilityRole.SPINBUTTON -> "android.widget.SeekBar"
+      AccessibilityRole.PROGRESSBAR -> "android.widget.ProgressBar"
+      AccessibilityRole.COMBOBOX -> "android.widget.Spinner"
+      AccessibilityRole.TABLIST -> "android.widget.TabWidget"
+      else -> null
+    } ?: return
+    info.className = className
   }
 
   override fun sendAccessibilityEvent(host: View, eventType: Int) {

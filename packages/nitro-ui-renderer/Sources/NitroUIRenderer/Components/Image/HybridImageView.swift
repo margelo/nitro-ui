@@ -14,6 +14,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var accessibilityAttributes = AccessibilityAttributes()
   private let imageView = CustomImageView()
   var view: UIImageView { imageView }
 

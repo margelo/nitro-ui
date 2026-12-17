@@ -16,6 +16,36 @@ export type Point3D = {
   z: number
 }
 
+/** The kind of element a view is to screen readers. Leave it unset for a plain view. */
+export type AccessibilityRole =
+  | 'alert'
+  | 'button'
+  | 'checkbox'
+  | 'combobox'
+  | 'dialog'
+  | 'grid'
+  | 'group'
+  | 'heading'
+  | 'img'
+  | 'link'
+  | 'list'
+  | 'listitem'
+  | 'menu'
+  | 'menubar'
+  | 'menuitem'
+  | 'progressbar'
+  | 'radio'
+  | 'radiogroup'
+  | 'scrollbar'
+  | 'searchbox'
+  | 'slider'
+  | 'spinbutton'
+  | 'switch'
+  | 'tab'
+  | 'tablist'
+  | 'timer'
+  | 'toolbar'
+
 @Android({
   language: 'kotlin',
   allowMultipleImplementations: true,
@@ -139,6 +169,11 @@ export declare class View extends HybridObject {
    * Maps to `accessibilityHint` on iOS and the node's hint text on Android.
    */
   accessibilityHint?: string
+  /**
+   * Tells screen readers what kind of element this view is.
+   * Maps to `accessibilityTraits` on iOS and the node's class name or heading on Android.
+   */
+  role?: AccessibilityRole
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

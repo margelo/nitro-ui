@@ -35,6 +35,7 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var accessibilityAttributes = AccessibilityAttributes()
 
   private let splitController = SplitViewController(style: .doubleColumn)
   private let delegate = SplitViewControllerDelegate()

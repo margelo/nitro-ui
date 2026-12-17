@@ -255,6 +255,15 @@ open class HybridViewSpec_cxx {
     __implementation.accessibilityHint = accessibilityHint
   }
 
+  public final func getRole() -> AccessibilityRole? {
+    let value = __implementation.role
+    return value
+  }
+
+  public final func setRole(role: AccessibilityRole?) -> Void {
+    __implementation.role = role
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {
