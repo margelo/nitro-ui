@@ -26,6 +26,9 @@ public protocol OTABundleProvider: AnyObject {
   /// to fall back to the embedded bundle in the same launch.
   func handleLaunchFailure(bundle: OTABundleDescriptor, error: any Error) -> OTABundleDescriptor?
 
+  /// Clear any pending release and its assets before the host recovers to the embedded bundle.
+  func willBootEmbedded()
+
   /// Called once per runtime boot when a foreground scene becomes active (skipped during iOS prewarming
   /// and background-only launches).
   func notifyForegroundLaunch(bundle: OTABundleDescriptor)
@@ -38,6 +41,8 @@ public extension OTABundleProvider {
   func handleLaunchFailure(bundle: OTABundleDescriptor, error: any Error) -> OTABundleDescriptor? {
     return nil
   }
+
+  func willBootEmbedded() {}
 
   func notifyForegroundLaunch(bundle: OTABundleDescriptor) {}
 
