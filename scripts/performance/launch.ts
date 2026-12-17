@@ -203,7 +203,8 @@ const photoActions = ['images', 'hardware-images'] as const
 // The comparison runs the same suite on both revisions. Only opt in when both have scene URL delivery.
 const sceneURLs = process.env.NITRO_BENCHMARK_SCENE_URLS === '1'
 const sceneActions: 'links'[] = sceneURLs ? ['links'] : []
-const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions, ...sceneActions] as const
+const interactionNames = ['text-input', 'self-sizing-input', 'scroll', 'pan-in-scroll', ...photoActions, ...sceneActions] as const
+const scenarioNames = [...measuredScenarioNames, ...interactionNames] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
@@ -226,6 +227,7 @@ function suiteMetrics() {
     let key: string
     if (name === 'text-input') key = 'textInput'
     else if (name === 'self-sizing-input') key = 'selfSizingInput'
+    else if (name === 'pan-in-scroll') key = 'panInScroll'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'
@@ -322,7 +324,7 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'scroll', ...photoActions, ...sceneActions]) }).parse(json)
+          const request = base.extend({ action: z.enum(interactionNames) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)
