@@ -333,6 +333,7 @@ private constructor(
     val removed = screens.remove(child)
     child.nativeState.parentReference = null
     child.onOptionsChanged = null
+    child.onClosing = null
     if (removed) {
       releaseScreenSurface(child)
       updateScreens()
@@ -341,6 +342,8 @@ private constructor(
 
   private fun bindScreen(screen: HybridNavigationScreen) {
     screen.nativeState.parentReference = this
+    // A closing screen leaves the stack, which animates it out, before React removes it.
+    screen.onClosing = { removeChild(screen) }
     screen.onOptionsChanged = {
       val cards = cards()
       val index = cards.indexOf(screen)

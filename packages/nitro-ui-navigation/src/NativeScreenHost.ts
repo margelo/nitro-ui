@@ -15,6 +15,7 @@ interface NativeScreenHostProps extends SharedViewProps {
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  isClosing: boolean
 }
 
 declare module 'nitro-ui-renderer' {
@@ -37,4 +38,5 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
   tabBarSFSymbol: (screen, symbol) => { screen.tabBarSFSymbol = symbol },
   tabBarBadge: (screen, badge) => { screen.tabBarBadge = badge },
+  isClosing: (screen, closing) => { screen.isClosing = closing },
 })

@@ -92,6 +92,13 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     didSet { needsSheetUpdate = true }
   }
 
+  var isClosing = false {
+    didSet {
+      guard isClosing, !oldValue else { return }
+      (parentReference as? HybridNavigationStack)?.remove(self)
+    }
+  }
+
   private var needsSheetUpdate = false
 
   func afterUpdate() throws {

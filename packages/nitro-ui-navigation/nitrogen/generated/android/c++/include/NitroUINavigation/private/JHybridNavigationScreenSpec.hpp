@@ -111,6 +111,8 @@ namespace margelo::nitro::navigation {
     void setSheetGrabberVisible(const jni::local_ref<JOptional<jni::JBoolean>>& sheetGrabberVisible);
     jni::local_ref<JOptional<jni::JDouble>> getSheetCornerRadius();
     void setSheetCornerRadius(const jni::local_ref<JOptional<jni::JDouble>>& sheetCornerRadius);
+    jboolean getIsClosing();
+    void setIsClosing(jboolean isClosing);
 
   public:
     // Methods

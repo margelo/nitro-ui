@@ -120,6 +120,12 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @set:Keep
   abstract var sheetCornerRadius: Double?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var isClosing: Boolean
+
   // Methods
 
 

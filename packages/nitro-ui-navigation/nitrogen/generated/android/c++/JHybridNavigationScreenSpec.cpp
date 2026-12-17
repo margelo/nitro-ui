@@ -55,6 +55,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("sheetInitialDetentIndex", &JHybridNavigationScreenSpec::getSheetInitialDetentIndex, &JHybridNavigationScreenSpec::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &JHybridNavigationScreenSpec::getSheetCornerRadius, &JHybridNavigationScreenSpec::setSheetCornerRadius);
+      clazz.registerHybridProperty("isClosing", &JHybridNavigationScreenSpec::getIsClosing, &JHybridNavigationScreenSpec::setIsClosing);
       clazz.registerHybridConstructor(&JHybridNavigationScreenSpec::constructor);
     });
     return hybridClass;
@@ -224,6 +225,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setSheetCornerRadius(const jni::local_ref<JOptional<jni::JDouble>>& sheetCornerRadius) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* sheetCornerRadius */)>("setSheetCornerRadius");
     __method(_javaPart, CxxPart::getClass(), sheetCornerRadius);
+  }
+  jboolean JHybridNavigationScreenSpec::getIsClosing() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("isClosing");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setIsClosing(jboolean isClosing) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* isClosing */)>("setClosing");
+    __method(_javaPart, CxxPart::getClass(), isClosing);
   }
 
   // Methods
