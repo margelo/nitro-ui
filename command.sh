@@ -1,0 +1,1 @@
+bash ftest/run.sh
