@@ -150,6 +150,27 @@ public final class HybridWidgetsSpec_cxx {
     }
   }
 
+  public class func saveTimeline(kind: String, family: WidgetFamily, json: String) -> bridge.Result_void {
+    do {
+      try HybridWidgets.saveTimeline(kind: kind, family: family, json: json)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func getSavedTimeline(kind: String, family: WidgetFamily, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridWidgets.getSavedTimeline(kind: kind, family: family)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func getAppGroup(__onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridWidgets.getAppGroup()

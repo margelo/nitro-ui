@@ -189,7 +189,7 @@ registerWidgets([${list}]${options})
  */
 const appExtensionSchema = z.object({
   name: z.string().min(1).optional(),
-  nitroUIAppExtension: z.literal(false).optional(),
+  nitroUIAppExtension: z.boolean().optional(),
 })
 
 async function appExtensionManifest(directory: string) {
