@@ -18,7 +18,6 @@ class JSRuntime(context: Context) : AutoCloseable {
     checkMainThread()
     HybridNetworking.initialize(context)
     mHybridData = initHybrid()
-    setErrorObserverEnabledNative(OTABootCoordinator.provider != null)
     RuntimeResources.setActive(true)
   }
 
@@ -76,18 +75,6 @@ class JSRuntime(context: Context) : AutoCloseable {
     init {
       RuntimeLibrary.load()
     }
-
-    @JvmStatic
-    internal fun onNativeRuntimeError(source: String, message: String) {
-      OTABootCoordinator.reportUncaughtError(source, message)
-    }
-
-    internal fun syncErrorObserver(enabled: Boolean) {
-      setErrorObserverEnabledNative(enabled)
-    }
-
-    @JvmStatic
-    private external fun setErrorObserverEnabledNative(enabled: Boolean)
   }
 }
 
@@ -99,8 +86,6 @@ internal object RuntimeLibrary {
   }
 
   fun load() = library.value
-
-  fun isLoaded(): Boolean = library.isInitialized()
 
   /** Starts loading the library in the background, so creating the first runtime does not wait for it. */
   fun preload() {

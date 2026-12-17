@@ -14,6 +14,7 @@ const embeddedFrameworkHeaderSchema = z.object({
 
 export async function runBundleOTACommand(options: {
   root: string
+  envFile?: string
   platform: string | undefined
   entry: string | undefined
   baseDirectory: string | undefined
@@ -84,6 +85,7 @@ export async function runBundleOTACommand(options: {
   }
 
   const result = await bundleOTA({
+    envFile: options.envFile,
     entry: entryPath,
     platform: platform,
     baseDirectory: baseDirectory,
@@ -112,5 +114,5 @@ export async function runBundleOTACommand(options: {
       `  patch (${patch.algorithm}) from ${patch.fromSha256.slice(0, 12)}: ${patch.size} B (${savings}% smaller than full ${launchAsset.encoding})`,
     )
   }
-  console.log(`  assets: ${result.reusedAssetCount} reused from embedded binary, ${result.uploadedAssetCount} new`)
+  console.log(`  assets: ${result.reusedAssetCount} embedded vectors, ${result.uploadedAssetCount} packaged font and bitmap objects`)
 }

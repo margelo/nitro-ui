@@ -1,3 +1,5 @@
+internal import NitroModulesCxx
+internal import NitroUIErrorReporting
 internal import UIKit
 
 final class GestureRecognizerDelegate: NSObject, UIGestureRecognizerDelegate {
@@ -14,7 +16,7 @@ final class GestureRecognizerDelegate: NSObject, UIGestureRecognizerDelegate {
     do {
       return try shouldBegin()
     } catch {
-      UIErrorHandler.report(error)
+      UncaughtErrorReporter.report(.uiCallback, error)
       return false
     }
   }

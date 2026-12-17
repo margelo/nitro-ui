@@ -29,6 +29,16 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run typecheck
+      - run: git submodule update --init --depth 1 packages/nitro-hermes/hermes
+      - name: Test the CLI
+        working-directory: packages/nitro-ui-cli
+        run: bun test
+      - name: Test the SwiftUI package
+        working-directory: packages/nitro-ui-swiftui
+        run: bun test
+      - name: Test the widgets package
+        working-directory: packages/nitro-ui-widgets
+        run: bun test
 
   benchmarks:
     name: Typecheck benchmarks (${{ matrix.platform }})
