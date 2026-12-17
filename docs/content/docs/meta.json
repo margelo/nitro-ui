@@ -25,6 +25,7 @@
     "runtime",
     "networking",
     "storage",
+    "environment-variables",
     "builds",
     "bundler-plugins"
   ]

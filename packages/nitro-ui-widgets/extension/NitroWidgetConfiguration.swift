@@ -3,6 +3,7 @@ public import WidgetKit
 public import AppIntents
 public import CoreLocation
 internal import Foundation
+public import NitroUIRuntimeCore
 internal import NitroUISwiftUI
 internal import NitroWidgets
 internal import UniformTypeIdentifiers
@@ -58,9 +59,9 @@ public enum NitroWidgetConfiguration {
     background: String? = nil,
     backgroundGradient: NitroWidgetBackgroundGradient? = nil,
     containerBackgroundRemovable: Bool = true,
-    registerModules: @escaping () -> Void
+    modules: [RuntimeModule]
   ) -> some WidgetConfiguration {
-    WidgetHost.shared.configure(registerModules: registerModules)
+    WidgetHost.shared.configure(modules: modules)
     let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
     return StaticConfiguration(kind: kind, provider: NitroTimelineProvider(kind: kind)) { entry in
       NitroWidgetEntryView(entry: entry, background: color, backgroundGradient: backgroundGradient, kind: kind)
@@ -176,8 +177,9 @@ public enum NitroWidgetSystemParameterEncoding {
     return encodeJson(payload)
   }
 
+  // Sorted, because the saved timeline of a configuration is found by these strings.
   private static func encodeJson(_ object: [String: Any]) -> String? {
-    guard let data = try? JSONSerialization.data(withJSONObject: object) else { return nil }
+    guard let data = try? JSONSerialization.data(withJSONObject: object, options: .sortedKeys) else { return nil }
     return String(data: data, encoding: .utf8)
   }
 }
@@ -195,9 +197,9 @@ extension NitroWidgetConfiguration {
     backgroundGradient: NitroWidgetBackgroundGradient? = nil,
     containerBackgroundRemovable: Bool = true,
     intent: Intent.Type,
-    registerModules: @escaping () -> Void
+    modules: [RuntimeModule]
   ) -> some WidgetConfiguration {
-    WidgetHost.shared.configure(registerModules: registerModules)
+    WidgetHost.shared.configure(modules: modules)
     let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
     return AppIntentConfiguration(kind: kind, intent: intent, provider: NitroIntentTimelineProvider<Intent>(kind: kind)) { entry in
       NitroWidgetEntryView(entry: entry, background: color, backgroundGradient: backgroundGradient, kind: kind)
@@ -272,7 +274,9 @@ private func snapshotEntry(kind: String, context: WidgetContext) async -> NitroW
       widgetLogger.info("Showing the \(kind, privacy: .public) placeholder in the gallery: \(String(describing: error), privacy: .public)")
       return NitroWidgetEntry(date: .now, content: .placeholder(baseContext: context, redacted: false))
     }
-    return NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: context))
+    let entries = failureEntries(error, kind: kind, context: context)
+    // A snapshot is one entry, so use the one WidgetKit would show from this timeline now.
+    return entries.last { $0.date <= .now } ?? entries[0]
   }
 }
 
@@ -286,9 +290,8 @@ private func timelineEntries(kind: String, context: WidgetContext) async -> Time
     let entries = timeline.entries.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date), baseContext: context) }
     return Timeline(entries: entries, policy: TimelineReloadPolicy(timeline))
   } catch {
-    // Ask again later rather than leaving a stale widget on screen.
-    let entry = NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: context))
-    return Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(15 * 60)))
+    let entries = failureEntries(error, kind: kind, context: context)
+    return Timeline(entries: entries, policy: .after(.now.addingTimeInterval(15 * 60)))
   }
 }
 
@@ -301,15 +304,25 @@ private func loadTimeline(kind: String, context: WidgetContext, deadline: Durati
   }
 }
 
-/// Debug builds show the error on the widget. Release builds log it and show the redacted placeholder,
-/// so users never see raw error text on their home screen.
+/// What a widget shows when its timeline failed. Never empty. Debug builds show the error on the widget.
+/// Release builds log it and keep the last timeline that succeeded, so a short network problem doesn't
+/// clear the widget. Without one, they show the redacted placeholder.
 @MainActor
-private func failure(_ error: any Error, kind: String, context: WidgetContext) -> NitroWidgetEntry.Content {
+private func failureEntries(_ error: any Error, kind: String, context: WidgetContext) -> [NitroWidgetEntry] {
   widgetLogger.error("The \(kind, privacy: .public) widget failed to render: \(String(describing: error), privacy: .public)")
   #if DEBUG
-  return .error(String(describing: error))
+  return [NitroWidgetEntry(date: .now, content: .error(String(describing: error)))]
   #else
-  return .placeholder(baseContext: context, redacted: true)
+  do {
+    try WidgetHost.shared.loadIfNeeded()
+    let saved = try WidgetProviders.savedEntries(kind: kind, context: context)
+    if !saved.isEmpty {
+      return saved.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date), baseContext: context) }
+    }
+  } catch {
+    widgetLogger.error("The saved \(kind, privacy: .public) timeline failed to load: \(String(describing: error), privacy: .public)")
+  }
+  return [NitroWidgetEntry(date: .now, content: .placeholder(baseContext: context, redacted: true))]
   #endif
 }
 
@@ -550,6 +563,7 @@ extension WidgetContext {
 struct NitroWidgetEntryView: View {
   let entry: NitroWidgetEntry
   let background: Color
+  @Environment(\.widgetFamily) private var family
   let backgroundGradient: NitroWidgetBackgroundGradient?
   let kind: String
 
@@ -563,7 +577,16 @@ struct NitroWidgetEntryView: View {
     }
     .environment(\.nitroControlActions, NitroWidgetActions.controls(kind: kind))
     .widgetURL(entry.url)
-    .widgetBackground(background, gradient: backgroundGradient)
+    .widgetBackground(background, gradient: backgroundGradient, family: family)
+  }
+}
+
+extension WidgetKit.WidgetFamily {
+  var isAccessory: Bool {
+    switch self {
+    case .accessoryCircular, .accessoryRectangular, .accessoryInline: return true
+    default: return false
+    }
   }
 }
 
@@ -644,13 +667,20 @@ private struct NitroWidgetRenderedEntryView: View {
 
 extension View {
   @ViewBuilder
-  func widgetBackground(_ color: Color, gradient: NitroWidgetBackgroundGradient?) -> some View {
+  func widgetBackground(_ color: Color, gradient: NitroWidgetBackgroundGradient?, family: WidgetKit.WidgetFamily) -> some View {
     if #available(iOS 17.0, *) {
       self.containerBackground(for: .widget) {
         NitroWidgetBackgroundView(color: color, gradient: gradient)
       }
+    } else if family.isAccessory {
+      // Lock Screen widgets have no background or margins.
+      self
     } else {
-      self.padding().background(NitroWidgetBackgroundView(color: color, gradient: gradient))
+      // iOS 16 adds no margins, and a background only covers the view it is applied to.
+      self
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding()
+        .background(NitroWidgetBackgroundView(color: color, gradient: gradient))
     }
   }
 }

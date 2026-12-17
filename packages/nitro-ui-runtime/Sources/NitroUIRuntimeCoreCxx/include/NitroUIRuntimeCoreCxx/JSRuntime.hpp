@@ -11,7 +11,6 @@
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
 #include <exception>
-#include <functional>
 #include <memory>
 #include <string>
 #include <swift/bridging>
@@ -31,18 +30,22 @@ struct PreparedJavaScript {
 };
 
 /**
- A Hermes runtime with Nitro and the core HybridObjects installed.
- It has no UI bindings, so processes without a window, such as widget extensions, can host it.
+ What a module sets up in each runtime, in addition to its process-wide HybridClasses.
+ */
+struct RuntimeBindings {
+  /** Runs inside the first JS entry, before Nitro is installed. */
+  void (*install)(facebook::hermes::HermesRuntime&) = nullptr;
+  /** Evaluated before the first script. */
+  SHUnitCreator staticFramework = nullptr;
+};
+
+/**
+ A Hermes runtime with Nitro and the core HybridObjects installed, exposed to Swift.
+ It must not depend on UI or networking code, so binaries without a UI can link it alone.
  */
 class JSRuntime {
 public:
-  /**
-   `installBindings` runs inside the first JS entry, before Nitro is installed.
-   `registerHybridClasses` runs after the core HybridClasses are registered.
-   `staticFramework` is evaluated before the first script, if set.
-   */
-  JSRuntime(const std::function<void(facebook::hermes::HermesRuntime&)>& installBindings,
-            const std::function<void()>& registerHybridClasses, SHUnitCreator staticFramework);
+  explicit JSRuntime(RuntimeBindings bindings);
   JSRuntime(JSRuntime&&) = default;
   JSRuntime& operator=(JSRuntime&&) = delete;
   ~JSRuntime();
@@ -64,8 +67,5 @@ private:
   SHUnitCreator _pendingStaticFramework;
   std::exception_ptr _staticFrameworkError;
 } SWIFT_NONCOPYABLE;
-
-/** Creates a runtime without UI bindings, networking or a static framework. Register other modules before calling it. */
-JSRuntime makeHeadlessRuntime();
 
 } // namespace margelo::nitro::runtime

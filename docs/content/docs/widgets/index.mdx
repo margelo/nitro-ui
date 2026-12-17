@@ -9,7 +9,7 @@ import { HomeScreenWidgetFigure } from '@/components/figures/widget-examples'
 
 `nitro-ui-widgets` lets you write Home Screen and Lock Screen widgets, Live Activities, and system controls in TypeScript and JSX from a single codebase.
 
-Widget files use JSX, not React. There is no component state or `useEffect`. `timeline()` fetches data once, and `render(data, context)` produces a lightweight view tree per active environment variant. On iOS, `render()` runs synchronously inside SwiftUI `View.body` in a headless Hermes widget extension so WidgetKit archives every Light/Dark, Tinted/Vibrant, StandBy, and locale variant. On Android, widgets render dual light/dark view trees through Jetpack Glance with automatic headless WorkManager refreshes after process death.
+Widget files use JSX, not React. There is no component state or `useEffect`. `timeline()` fetches data once, and `render(data, context)` produces a lightweight view tree per active environment variant. On iOS, `render()` runs synchronously inside SwiftUI `View.body` in the widget extension's Hermes runtime so WidgetKit archives every Light/Dark, Tinted/Vibrant, StandBy, and locale variant. On Android, widgets render dual light/dark view trees through Jetpack Glance with automatic headless WorkManager refreshes after process death.
 
 ## Setup
 
@@ -115,7 +115,7 @@ export default defineWidget<EventData>({
 
 ### Timeline deadlines and errors
 
-On iOS, `timeline()` has 10 seconds to resolve, or 2 seconds when `context.isPreview` is true in the widget gallery. If a timeline throws or times out, debug builds display the error message directly on the widget, while release builds log the failure, render the redacted placeholder, and ask WidgetKit to retry 15 minutes later.
+On iOS, `timeline()` has 10 seconds to resolve, or 2 seconds when `context.isPreview` is true in the widget gallery. If a timeline throws or times out, debug builds display the error message directly on the widget, while release builds log the failure and ask WidgetKit to retry 15 minutes later. Until then the widget keeps showing the last timeline that succeeded, or the redacted placeholder if there is none.
 
 `timeline()` runs once per refresh, and `render(data, context)` runs synchronously for each active environment variant without repeating network or storage work. Keep `render()` pure and fast, keep timelines concise (debug builds warn above 30 entries), and use `<DateText format="relative" />` or `<DateText format="timer" />` for live countdowns instead of emitting per-minute entries.
 

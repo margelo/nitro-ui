@@ -26,13 +26,15 @@ namespace margelo::nitro::widgets {
 
   // Constructor
 
-  ::NitroWidgets::HybridWidgetProviderSpec_cxx HybridWidgetProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroWidgets::SwiftContainer_swift__Optional___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx_(const swift::String&, const ::NitroWidgets::WidgetContext&)>& render, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder, const Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>& action) {
+  ::NitroWidgets::HybridWidgetProviderSpec_cxx HybridWidgetProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroWidgets::SwiftContainer_swift__Optional___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx_(const swift::String&, const ::NitroWidgets::WidgetContext&)>& render, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder, const Callback<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const ::NitroWidgets::WidgetContext&)>& savedEntries, const Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>& action) {
     auto __result = ([&](const void* timeline) {
       return ([&](const void* render) {
         return ([&](const void* placeholder) {
-          return ([&](const void* action) {
-            return ::NitroWidgets::HybridWidgetProviderSpec_cxx::constructor(kind, timeline, render, placeholder, action);
-          })(std::addressof(action));
+          return ([&](const void* savedEntries) {
+            return ([&](const void* action) {
+              return ::NitroWidgets::HybridWidgetProviderSpec_cxx::constructor(kind, timeline, render, placeholder, savedEntries, action);
+            })(std::addressof(action));
+          })(std::addressof(savedEntries));
         })(std::addressof(placeholder));
       })(std::addressof(render));
     })(std::addressof(timeline));

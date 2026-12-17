@@ -12,3 +12,6 @@ export type Patch = Omit<Extract<HmrUpdate, { type: 'Patch' }>, 'sourcemap' | 's
 export type Update = Patch | Extract<HmrUpdate, { type: 'FullReload' }> | BuildError
 // The widget extension's bundle changed. The app downloads it from /widgets.js and reloads its widgets.
 export type WidgetsUpdated = { type: 'WidgetsUpdated'; version: number }
+
+// Console output the client sends to the dev server.
+export type ConsoleLog = { level: 'log' | 'info' | 'debug' | 'warn' | 'error'; message: string }

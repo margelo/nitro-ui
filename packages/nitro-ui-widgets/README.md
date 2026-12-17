@@ -2,7 +2,7 @@
 
 Use `nitro-ui-widgets` to write Home Screen and Lock Screen widgets, Live Activities, and system controls in TypeScript and JSX for both iOS and Android.
 
-Widget files use JSX, not React: there is no state or effects. `timeline()` fetches data once, and `render(data, context)` produces a lightweight view tree per active environment variant (`colorScheme`, `renderingMode`, `showsContainerBackground`, `layoutDirection`, BCP-47 `locale`, `timeZone`, `uses24HourClock`). On iOS, views render synchronously inside SwiftUI `View.body` in a headless Hermes widget extension so WidgetKit archives every appearance and rendering mode variant. On Android, views draw through Jetpack Glance with dual light/dark timeline trees, headless WorkManager refreshes after process death, Quick Settings Tiles for controls, and ongoing Live Updates notifications for Live Activities.
+Widget files use JSX, not React: there is no state or effects. `timeline()` fetches data once, and `render(data, context)` produces a lightweight view tree per active environment variant (`colorScheme`, `renderingMode`, `showsContainerBackground`, `layoutDirection`, BCP-47 `locale`, `timeZone`, `uses24HourClock`). On iOS, views render synchronously inside SwiftUI `View.body` in the widget extension's Hermes runtime so WidgetKit archives every appearance and rendering mode variant. On Android, views draw through Jetpack Glance with dual light/dark timeline trees, headless WorkManager refreshes after process death, Quick Settings Tiles for controls, and ongoing Live Updates notifications for Live Activities.
 
 ## Setup
 
@@ -49,6 +49,8 @@ Set an App Group in `app.json` on iOS to share data between the app and its widg
 
 `nitro-ui prepare` writes entitlements for both targets and adds the group to each `Info.plist`. On Android, shared storage uses app-private `SharedPreferences` and needs no App Group.
 
+If a target needs other entitlements too, such as push notifications, give it its own file. Copy `.nitro/ios/<Target>.entitlements` into your `ios` directory, set the target's `CODE_SIGN_ENTITLEMENTS` build setting to the copy, and add your entitlements there. `nitro-ui prepare` never changes that file, and warns when the group is missing from it.
+
 ```ts
 // In the app (automatically reloads timelines and any matching control)
 Widgets.setData('next-event', { title: 'Standup', start: start.getTime() })
@@ -92,7 +94,7 @@ export default defineWidget<{ title: string; start: Date }>({
 })
 ```
 
-- `timeline()` has 10 seconds on iOS (2 seconds when `context.isPreview` is true). Debug builds display errors on the widget; release builds log the error, render the redacted placeholder, and retry 15 minutes later.
+- `timeline()` has 10 seconds on iOS (2 seconds when `context.isPreview` is true). Debug builds display errors on the widget; release builds log the error, keep showing the last timeline that succeeded (or the redacted placeholder if there is none), and retry 15 minutes later.
 - Use `relevance: { score, duration }`, `recommendations`, and `Widgets.invalidateRecommendations()` for iOS 17+ Smart Stacks.
 - Set `push: true` and subscribe via `Widgets.addPushTokenListener((event) => ...)` to receive iOS 26+ WidgetKit push token updates.
 
