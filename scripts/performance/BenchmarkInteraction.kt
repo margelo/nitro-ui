@@ -68,8 +68,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   val gesture = when (action) {
     "text-input" -> textEdits(root, deadline, selfSizing = false)
     "self-sizing-input" -> textEdits(root, deadline, selfSizing = true)
-    // A pan that recognizes simultaneously with scrolling takes the same drag as a plain scroll.
-    "scroll", "pan-with-scroll" -> scrollDrag(root)
+    "scroll" -> scrollDrag(root)
     "pan-in-scroll" -> panDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
