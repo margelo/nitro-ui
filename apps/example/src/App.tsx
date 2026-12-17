@@ -34,9 +34,11 @@ import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
+import { WidgetsScreen } from './WidgetsScreen';
 
 type Routes = {
   Home: undefined
+  Widgets: undefined
   Animations: undefined
   TextInput: undefined
   Typography: undefined
@@ -169,6 +171,7 @@ function HomeScreen() {
             flexGrow: 1,
           }}
         >
+          <Item text="Widgets" onTap={() => navigation.push('Widgets')} />
           <Item text={tabColors.custom ? 'Requested tab colors: custom' : 'Requested tab colors: system'} onTap={tabColors.toggle} />
           <Item text={restoreReady ? 'Ready: restart app' : 'Restore sheet on next launch'} onTap={() => {
             restoreSheetOnNextLaunch();
@@ -242,6 +245,7 @@ function ExamplesTab() {
   return (
         <Stack.Navigator initialRouteName="Home">
           <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Widgets" component={WidgetsScreen} options={{ title: 'Widgets' }} />
           <Stack.Screen name="Animations" component={AnimationsScreen} options={{ androidBackTransition: zoomBackTransition }} />
           <Stack.Screen name="Images" component={ImagesScreen} />
           <Stack.Screen

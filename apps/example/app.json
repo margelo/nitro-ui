@@ -1,8 +1,11 @@
 {
   "name": "NitroUIExample",
+  "scheme": "nitrouiexample",
+  "fonts": ["src/assets/fonts/Abel-Regular.ttf"],
   "ios": {
     "project": "NitroUI Example.xcodeproj",
-    "scheme": "NitroUI Example"
+    "scheme": "NitroUI Example",
+    "appGroup": "group.com.margelo.nitroui.example"
   },
   "bundler": {
     "plugins": ["nitro-ui-material-symbols/bundler"]
