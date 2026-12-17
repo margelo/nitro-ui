@@ -3,7 +3,8 @@ import type { BindingClientHmrUpdate } from 'rolldown/experimental'
 type HmrUpdate = BindingClientHmrUpdate['update']
 
 // Messages the dev server sends to the client.
-export type Connected = { type: 'Connected'; clientId: string }
+// `bundleID` identifies the app bundle the server would send now, and is missing while that bundle fails to build.
+export type Connected = { type: 'Connected'; clientId: string; bundleID?: string }
 export type DevMenuCommand = { type: 'ToggleDevMenu' }
 export type BuildError = { type: 'BuildError'; title: string; message: string }
 // The server keeps patch source maps to symbolicate stack traces.
