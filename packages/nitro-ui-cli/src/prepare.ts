@@ -54,7 +54,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
       if (iosModules.some((module) => module.name === 'NitroWidgets') === false) {
         throw new Error('The app has *.widget.tsx, *.activity.tsx, or *.control.ts files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
       }
-      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, activityFiles: activityFiles, controlFiles: controlFiles, modules: iosModules })
+      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, activityFiles: activityFiles, controlFiles: controlFiles, modules: iosModules, envFile: envFile })
       widgets = { declarations: declarations, dependencies: dependencies }
       await writeLinkedWidgetModules(root, dependencies)
     }
@@ -76,7 +76,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     const androidControlFiles = hasWidgetsModule ? await findControlFiles(root, config.widgets) : []
     const androidControls = hasWidgetsModule ? await readControlDeclarations(androidControlFiles, declarations) : []
     const androidActivityFiles = hasWidgetsModule ? await findActivityFiles(root, config.widgets) : []
-    await prepareAndroidWidgets(root, config, envFile, declarations, androidWidgetFiles, androidControls, androidControlFiles, androidActivityFiles)
+    await prepareAndroidWidgets(root, config, declarations, androidWidgetFiles, androidControls, androidControlFiles, androidActivityFiles)
   }
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
