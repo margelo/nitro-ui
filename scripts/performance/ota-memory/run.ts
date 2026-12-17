@@ -4,7 +4,7 @@ import { makeFixture } from './fixture'
 const args = z.tuple([z.string().min(1), z.coerce.number().int().positive().optional()])
 const argv = process.argv.slice(2)
 const [serial, pairs = 2] = args.parse(argv)
-const app = 'com.margelo.nitroui.example.candidate'
+const app = 'com.margelo.nitroui.example.otamemory'
 const component = app + '/com.margelo.nitroui.example.'
 const port = 'tcp:9875'
 const fixture = await makeFixture()
