@@ -185,6 +185,18 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var ariaValueText: String?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var accessibilityActions: Array<AccessibilityAction>?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var onAccessibilityAction: Callback<(actionName: String) -> Unit>?
+
   // Methods
   @DoNotStrip
   @Keep

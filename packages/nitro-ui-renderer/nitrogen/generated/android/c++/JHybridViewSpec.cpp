@@ -22,12 +22,14 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JAccessibilityRole.hpp>
 #include <NitroUIRenderer/private/JAccessibilityCheckedState.hpp>
+#include <NitroUIRenderer/private/JAccessibilityAction.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
 #include <NitroUIRenderer/private/JAnimationCurve.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -66,6 +68,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaValueMax", &JHybridViewSpec::getAriaValueMax, &JHybridViewSpec::setAriaValueMax);
       clazz.registerHybridProperty("ariaValueNow", &JHybridViewSpec::getAriaValueNow, &JHybridViewSpec::setAriaValueNow);
       clazz.registerHybridProperty("ariaValueText", &JHybridViewSpec::getAriaValueText, &JHybridViewSpec::setAriaValueText);
+      clazz.registerHybridProperty("accessibilityActions", &JHybridViewSpec::getAccessibilityActions, &JHybridViewSpec::setAccessibilityActions);
+      clazz.registerHybridProperty("onAccessibilityAction", &JHybridViewSpec::getOnAccessibilityAction, &JHybridViewSpec::setOnAccessibilityAction);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -346,6 +350,24 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAriaValueText(const jni::local_ref<JOptional<jni::JString>>& ariaValueText) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* ariaValueText */)>("setAriaValueText");
     __method(_javaPart, ariaValueText);
+  }
+  jni::local_ref<JOptional<jni::JArrayClass<JAccessibilityAction>>> JHybridViewSpec::getAccessibilityActions() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JArrayClass<JAccessibilityAction>>>()>("getAccessibilityActions");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityActions(const jni::local_ref<JOptional<jni::JArrayClass<JAccessibilityAction>>>& accessibilityActions) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JArrayClass<JAccessibilityAction>>> /* accessibilityActions */)>("setAccessibilityActions");
+    __method(_javaPart, accessibilityActions);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>> JHybridViewSpec::getOnAccessibilityAction() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>>()>("getOnAccessibilityAction");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setOnAccessibilityAction(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>>& onAccessibilityAction) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>> /* onAccessibilityAction */)>("setOnAccessibilityAction");
+    __method(_javaPart, onAccessibilityAction);
   }
 
   // Methods

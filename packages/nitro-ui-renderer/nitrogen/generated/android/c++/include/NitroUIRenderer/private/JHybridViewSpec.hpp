@@ -28,12 +28,14 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JAccessibilityRole.hpp>
 #include <NitroUIRenderer/private/JAccessibilityCheckedState.hpp>
+#include <NitroUIRenderer/private/JAccessibilityAction.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JAnimationCurve.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -125,6 +127,10 @@ namespace margelo::nitro::renderer {
     void setAriaValueNow(const jni::local_ref<JOptional<jni::JDouble>>& ariaValueNow);
     jni::local_ref<JOptional<jni::JString>> getAriaValueText();
     void setAriaValueText(const jni::local_ref<JOptional<jni::JString>>& ariaValueText);
+    jni::local_ref<JOptional<jni::JArrayClass<JAccessibilityAction>>> getAccessibilityActions();
+    void setAccessibilityActions(const jni::local_ref<JOptional<jni::JArrayClass<JAccessibilityAction>>>& accessibilityActions);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>> getOnAccessibilityAction();
+    void setOnAccessibilityAction(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>>& onAccessibilityAction);
 
   public:
     // Methods

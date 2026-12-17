@@ -4,6 +4,7 @@
 //
 
 public import UIKit
+internal import NitroModules
 
 /// Accessibility props that UIKit combines into one value, such as traits.
 /// Each hybrid view stores one so the props can be read back and cleared.
@@ -18,6 +19,8 @@ public struct AccessibilityAttributes {
   var valueMax: Double?
   var valueNow: Double?
   var valueText: String?
+  var actions: [AccessibilityAction]?
+  var onAction: (any Callback<(String), Void>)?
   /// The traits the view had before a prop first changed them, restored when the props are cleared.
   var defaultTraits: UIAccessibilityTraits?
 
