@@ -50,6 +50,7 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         handler.removeCallbacks(failAfterTimeout)
+        waitingView = null
         if (event.eventTime - lastUp > ViewConfiguration.getDoubleTapTimeout()) taps = 0
         state = GestureRecognizerState.POSSIBLE
         x = event.x

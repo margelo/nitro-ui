@@ -26,8 +26,20 @@ import android.view.View
  * than one pointer go through normal dispatch, which splits them between the views the pointers went down on.
  */
 class TouchArbiter internal constructor(private val root: View) {
-  private class Member(val gesture: ArbitratedGesture, val view: View)
+  private class Member(val gesture: ArbitratedGesture, val view: View, var touch: Long)
 
+  // Android may ask whether a scroll view can intercept on every move. Resolve each JS relationship
+  // once per pair in this touch, even when one recognizer has to wait for the other.
+  private class Relation(val first: ArbitratedGesture, val second: ArbitratedGesture) {
+    var together: Boolean? = null
+    var firstWaits: Boolean? = null
+    var secondWaits: Boolean? = null
+  }
+
+  private val relations = ArrayList<Relation>()
+  private var needsEarlyMoves = false
+  private var touch = 0L
+  private var touching = true
   private val participants = ArrayList<GestureDispatcher>(4)
   private val delivering = ArrayList<GestureDispatcher>(4)
   private val members = ArrayList<Member>(8)
@@ -42,7 +54,7 @@ class TouchArbiter internal constructor(private val root: View) {
   private var deliveredAction = NOT_DELIVERED
 
   /** Whether the root is dispatching `ACTION_DOWN`. The participants get it after dispatch. */
-  internal var dispatchingDown = false
+  internal var dispatchingDown = true
     private set
 
   /** The scroll view that took the touch from its content during the current dispatch. */
@@ -54,16 +66,11 @@ class TouchArbiter internal constructor(private val root: View) {
       MotionEvent.ACTION_DOWN -> {
         participants.clear()
         dispatchingDown = true
-        // Gestures that are still possible, such as a double tap after its first tap, take part in this touch too.
-        val iterator = members.iterator()
-        while (iterator.hasNext()) {
-          val gesture = iterator.next().gesture
-          if (gesture.recognizer.state == GestureRecognizerState.POSSIBLE) continue
-          iterator.remove()
-          gesture.arbiter = null
-        }
+        needsEarlyMoves = false
+        touching = true
+        touch++
       }
-      MotionEvent.ACTION_MOVE -> if (event.pointerCount == 1 && participants.isNotEmpty()) deliver(event)
+      MotionEvent.ACTION_MOVE -> if (needsEarlyMoves && event.pointerCount == 1) deliver(event)
       MotionEvent.ACTION_UP,
       MotionEvent.ACTION_CANCEL -> if (participants.isNotEmpty()) deliver(event)
     }
@@ -80,13 +87,31 @@ class TouchArbiter internal constructor(private val root: View) {
         deliveredAction = NOT_DELIVERED
       }
       MotionEvent.ACTION_UP,
-      MotionEvent.ACTION_CANCEL -> participants.clear()
+      MotionEvent.ACTION_CANCEL -> {
+        participants.clear()
+        touching = false
+        releaseFinished()
+      }
     }
+  }
+
+  private fun releaseFinished() {
+    // Only taps awaiting a second tap or its timeout can outlive the pointer.
+    members.removeAll {
+      val gesture = it.gesture
+      val pending = gesture is HybridTapGestureRecognizer && gesture.state == GestureRecognizerState.POSSIBLE
+      if (!pending) gesture.arbiter = null
+      !pending
+    }
+    relations.removeAll { it.first.arbiter !== this || it.second.arbiter !== this }
   }
 
   internal fun join(participant: GestureDispatcher) {
     if (participant !in participants) participants.add(participant)
-    for (gesture in participant.gestures) add(gesture, participant.view)
+    for (gesture in participant.gestures) {
+      if (gesture is HybridPanGestureRecognizer) needsEarlyMoves = true
+      add(gesture, participant.view)
+    }
   }
 
   internal fun leave(participant: GestureDispatcher) {
@@ -100,27 +125,36 @@ class TouchArbiter internal constructor(private val root: View) {
   /** Adds [gesture], on [view], to the gestures this arbiter decides between. */
   internal fun add(gesture: ArbitratedGesture, view: View) {
     val current = gesture.arbiter
-    if (current === this && members.any { it.gesture === gesture }) return
+    if (current === this) {
+      val member = members.first { it.gesture === gesture }
+      member.touch = touch
+      return
+    }
     current?.remove(gesture)
-    members.add(Member(gesture, view))
+    val member = Member(gesture, view, touch)
+    members.add(member)
     gesture.arbiter = this
   }
 
   internal fun remove(gesture: ArbitratedGesture) {
+    relations.removeAll { it.first === gesture || it.second === gesture }
     members.removeAll { it.gesture === gesture }
     if (gesture.arbiter === this) gesture.arbiter = null
   }
 
   /** Whether [gesture] may leave `POSSIBLE` now. Called before its `gestureRecognizerShouldBegin`. */
   internal fun decide(gesture: ArbitratedGesture): GestureDecision {
+    val candidate = members.first { it.gesture === gesture }
     var waits = false
     // A relation callback runs JavaScript, which can change the gestures, so this reads the list by index.
     var index = 0
     while (index < members.size) {
-      val other = members[index++].gesture
-      if (other === gesture) continue
+      val member = members[index++]
+      val other = member.gesture
+      if (other === gesture || !other.recognizer.isEnabled) continue
       val state = other.recognizer.state
       if (state == GestureRecognizerState.FAILED || state == GestureRecognizerState.CANCELLED) continue
+      if (candidate.touch != member.touch && !waitedFor(gesture, other)) continue
       if (requiresFailure(gesture, of = other)) {
         if (state == GestureRecognizerState.POSSIBLE) waits = true else return GestureDecision.FAIL
       } else if (state.isActive && !simultaneous(gesture, other)) {
@@ -137,17 +171,20 @@ class TouchArbiter internal constructor(private val root: View) {
       GestureRecognizerState.BEGAN -> recognized(gesture, continuous = true)
       GestureRecognizerState.ENDED -> recognized(gesture, continuous = false)
       GestureRecognizerState.FAILED,
-      GestureRecognizerState.CANCELLED -> failed()
+      GestureRecognizerState.CANCELLED -> retryPending()
       else -> Unit
     }
+    if (!touching) releaseFinished()
   }
 
   private fun recognized(gesture: ArbitratedGesture, continuous: Boolean) {
+    val winner = members.first { it.gesture === gesture }
     val scrolls = gesture is HybridScrollPanGestureRecognizer
     var runsWithScrolling = false
     for (member in members.toList()) {
       val other = member.gesture
       if (other === gesture || other.arbiter !== this) continue
+      if (member.touch != winner.touch && !waitedFor(other, gesture)) continue
       val otherScrolls = other is HybridScrollPanGestureRecognizer
       val possible = other.recognizer.state == GestureRecognizerState.POSSIBLE
       // Relation callbacks run JavaScript, so they run only for gestures this one can still fail, and for scrolling.
@@ -158,29 +195,61 @@ class TouchArbiter internal constructor(private val root: View) {
       if (possible && !together && (waits || gesture.canPrevent(other))) other.prevent()
     }
     if (!continuous || scrolls || runsWithScrolling) return
+    needsEarlyMoves = false
     // Scrolling ancestors without a stand-in gesture, such as a list, leave the drag to the gesture too.
-    val view = members.firstOrNull { it.gesture === gesture }?.view ?: return
-    view.parent?.requestDisallowInterceptTouchEvent(true)
+    if (gesture.arbiter === this) winner.view.parent?.requestDisallowInterceptTouchEvent(true)
   }
 
-  private fun failed() {
+  internal fun retryPending() {
+    if (deliveredAction == MotionEvent.ACTION_CANCEL) return
     for (member in members.toList()) {
       val other = member.gesture
       if (other.arbiter === this && other.recognizer.state == GestureRecognizerState.POSSIBLE) other.retry()
     }
   }
 
-  private fun simultaneous(a: ArbitratedGesture, b: ArbitratedGesture): Boolean =
-    a.relates(GestureRelation.RECOGNIZE_SIMULTANEOUSLY, b.recognizer) ||
-      b.relates(GestureRelation.RECOGNIZE_SIMULTANEOUSLY, a.recognizer)
+  // An unrelated tap must not cancel an earlier single tap. A shared ancestor's double tap can
+  // still settle a dependency established by the first tap, even if the second hits another child.
+  private fun waitedFor(a: ArbitratedGesture, b: ArbitratedGesture): Boolean =
+    relations.any {
+      (it.first === a && it.second === b && it.firstWaits == true) ||
+        (it.second === a && it.first === b && it.secondWaits == true)
+    }
 
-  private fun requiresFailure(gesture: ArbitratedGesture, of: ArbitratedGesture): Boolean =
-    gesture.relates(GestureRelation.REQUIRE_FAILURE_OF, of.recognizer) ||
+  private fun relation(a: ArbitratedGesture, b: ArbitratedGesture): Relation {
+    for (index in relations.indices) {
+      val pair = relations[index]
+      if (pair.first === a && pair.second === b || pair.first === b && pair.second === a) return pair
+    }
+    val pair = Relation(a, b)
+    relations.add(pair)
+    return pair
+  }
+
+  private fun simultaneous(a: ArbitratedGesture, b: ArbitratedGesture): Boolean {
+    val pair = relation(a, b)
+    pair.together?.let { return it }
+    val together = a.relates(GestureRelation.RECOGNIZE_SIMULTANEOUSLY, b.recognizer) ||
+      b.relates(GestureRelation.RECOGNIZE_SIMULTANEOUSLY, a.recognizer)
+    pair.together = together
+    return together
+  }
+
+  private fun requiresFailure(gesture: ArbitratedGesture, of: ArbitratedGesture): Boolean {
+    val pair = relation(gesture, of)
+    val first = pair.first === gesture
+    val known = if (first) pair.firstWaits else pair.secondWaits
+    if (known != null) return known
+    val waits = gesture.relates(GestureRelation.REQUIRE_FAILURE_OF, of.recognizer) ||
       of.relates(GestureRelation.BE_REQUIRED_TO_FAIL_BY, gesture.recognizer)
+    if (first) pair.firstWaits = waits else pair.secondWaits = waits
+    return waits
+  }
 
   /** Called when [scrollView] takes the touch from its content during the current dispatch. */
   internal fun scrollTookTouch(scrollView: NitroScrollView) {
     takingScroll = scrollView
+    needsEarlyMoves = true
   }
 
   /**

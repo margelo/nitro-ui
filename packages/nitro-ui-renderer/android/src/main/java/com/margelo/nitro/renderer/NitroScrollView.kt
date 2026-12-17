@@ -65,8 +65,10 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
         scrollPan.touchStarted(event)
       }
       MotionEvent.ACTION_MOVE -> {
-        val scrollsY = canScrollVertically(1) || canScrollVertically(-1)
-        scrollPan.moved(event, event.x - downX, event.y - downY, horizontal.scrolls, scrollsY)
+        if (scrollPan.state != GestureRecognizerState.FAILED) {
+          scrollPan.moved(event, event.x - downX, event.y - downY)
+        }
+        return super.dispatchTouchEvent(event)
       }
     }
     try {
@@ -76,6 +78,8 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
       if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) scrollPan.touchEnded(event)
     }
   }
+
+  internal fun canScrollContent() = canScrollVertically(1) || canScrollVertically(-1) || horizontal.scrolls
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
     // ScrollView also takes ACTION_DOWN while a fling runs. A disabled pan leaves every touch to the content.

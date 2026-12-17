@@ -22,6 +22,7 @@ internal inline fun GestureHost.dispatchObserved(event: MotionEvent, dispatch: (
     val handled = dispatch(event)
     return handled || observe != null
   } finally {
-    arbiter?.afterDispatch(event)
+    // The first recognizer can create this host's arbiter during ACTION_DOWN.
+    touchArbiter?.afterDispatch(event)
   }
 }

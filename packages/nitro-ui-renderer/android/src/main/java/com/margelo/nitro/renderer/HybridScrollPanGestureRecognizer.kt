@@ -32,18 +32,24 @@ class HybridScrollPanGestureRecognizer internal constructor(private val scrollVi
   internal fun touchStarted(event: MotionEvent) {
     // Joining after the reset keeps the previous touch's end out of this touch's arbitration.
     arbiter?.remove(this)
+    if (!isEnabled) {
+      state = GestureRecognizerState.FAILED
+      numberOfTouches = 0.0
+      return
+    }
     state = GestureRecognizerState.POSSIBLE
     numberOfTouches = event.pointerCount.toDouble()
-    TouchArbiter.of(scrollView)?.add(this, scrollView)
+    val current = TouchArbiter.of(scrollView)
+    current?.add(this, scrollView)
   }
 
   /** Called for each move, with how far it went from `ACTION_DOWN`, in pixels. */
-  internal fun moved(event: MotionEvent, dx: Float, dy: Float, scrollsX: Boolean, scrollsY: Boolean) {
+  internal fun moved(event: MotionEvent, dx: Float, dy: Float) {
     numberOfTouches = event.pointerCount.toDouble()
     when {
       state == GestureRecognizerState.BEGAN -> state = GestureRecognizerState.CHANGED
       // Like UIScrollView, a drag fails to scroll content that fits on both axes.
-      state == GestureRecognizerState.POSSIBLE && !scrollsX && !scrollsY && hypot(dx, dy) > slop ->
+      state == GestureRecognizerState.POSSIBLE && hypot(dx, dy) > slop && !scrollView.canScrollContent() ->
         state = GestureRecognizerState.FAILED
     }
   }

@@ -119,10 +119,13 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
     arbiter = null
   }
 
-  /** Cancels the gestures, then removes them from arbitration. A gesture that waited for one of them may recognize. */
   private fun cancelGestures() {
-    for (handler in handlers) handler.cancel(host.owner)
+    // Drop the whole view before retrying dependents. Otherwise cancelling a double tap can fire a
+    // pending single tap on the same view as it unmounts.
+    val current = handlers.firstNotNullOfOrNull { it.arbiter }
     for (handler in handlers) handler.arbiter?.remove(handler)
+    for (handler in handlers) handler.cancel(host.owner)
+    current?.retryPending()
   }
 
   override fun onViewAttachedToWindow(v: View) {}
