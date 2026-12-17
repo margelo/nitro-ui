@@ -10,6 +10,7 @@ import { missingCrypto } from './missingCrypto'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
+import { publicEnvWrites } from './publicEnvWrites'
 import { reactCompiler } from './reactCompiler'
 import { resolveOptions } from './resolveOptions'
 import { devServerPort } from './config'
@@ -75,7 +76,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'), missingCrypto(project),
+      clientRuntime, appPlugins(plugins, platform, 'development'), missingCrypto(project), publicEnvWrites(),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform, shareMemoCache(),
     ],
     platform: 'neutral',
