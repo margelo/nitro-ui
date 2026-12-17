@@ -26,10 +26,12 @@ namespace margelo::nitro::widgets {
 
   // Constructor
 
-  ::NitroWidgets::HybridWidgetProviderSpec_cxx HybridWidgetProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder) {
+  ::NitroWidgets::HybridWidgetProviderSpec_cxx HybridWidgetProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder, const Callback<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const ::NitroWidgets::WidgetContext&)>& savedEntries) {
     auto __result = ([&](const void* timeline) {
       return ([&](const void* placeholder) {
-        return ::NitroWidgets::HybridWidgetProviderSpec_cxx::constructor(kind, timeline, placeholder);
+        return ([&](const void* savedEntries) {
+          return ::NitroWidgets::HybridWidgetProviderSpec_cxx::constructor(kind, timeline, placeholder, savedEntries);
+        })(std::addressof(savedEntries));
       })(std::addressof(placeholder));
     })(std::addressof(timeline));
     if (__result.hasError()) [[unlikely]] {

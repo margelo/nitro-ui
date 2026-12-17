@@ -8,9 +8,10 @@ import { readAppConfig, type AppConfig } from './appConfig'
 import { directoryExists, isMissingFile, writeChanged } from './files'
 import { discoverModules, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
+import { updateXcodeSettings, xcodeEnvFile } from './xcodeSettings'
 
 // Widgets compile their JSX against nitro-ui-widgets, have no React to compile, and run the app's own bundler plugins.
-async function widgetBundleOptions(root: string) {
+async function widgetBundleOptions(root: string, envFile: string | undefined) {
   const config = await readAppConfig(root)
   return {
     target: 'widget',
@@ -18,6 +19,7 @@ async function widgetBundleOptions(root: string) {
     reactCompiler: false,
     jsxImportSource: 'nitro-ui-widgets',
     appPlugins: { root: root, entries: config.bundler.plugins },
+    envFile: envFile,
   } as const
 }
 
@@ -259,13 +261,12 @@ registerWidgets([${list}]${options})
 }
 
 /**
- * Packages declare whether their native code can run in an app extension with `nitroUIAppExtension` in
- * package.json: `false` when it uses APIs extensions can't, such as `UIApplication.shared`, or the
- * Swift product and C++ namespace the extension registers when it can.
+ * Packages whose native code can't run in an app extension, for example because it uses
+ * `UIApplication.shared`, set `"nitroUIAppExtension": false` in package.json.
  */
 const appExtensionSchema = z.object({
   name: z.string().min(1).optional(),
-  nitroUIAppExtension: z.union([z.boolean(), z.object({ product: z.string().min(1), namespace: z.string().min(1) })]).optional(),
+  nitroUIAppExtension: z.boolean().optional(),
 })
 
 async function appExtensionManifest(directory: string) {
@@ -273,12 +274,13 @@ async function appExtensionManifest(directory: string) {
   return appExtensionSchema.parse(manifest)
 }
 
-/** A framework package the widget extension links only when the widget bundle reaches it. */
-export interface OptionalWidgetFrameworkModule {
-  packageName: string
-  name: string
-  namespace: string
-}
+/** Framework packages the widget extension links only when the widget bundle reaches them. */
+export const optionalWidgetFrameworkModules = [
+  { packageName: 'nitro-networking', name: 'NitroUINetworking', namespace: 'networking' },
+  { packageName: 'nitro-ui-swiftui', name: 'NitroUISwiftUI', namespace: 'swiftui' },
+] as const
+
+export type OptionalWidgetFrameworkModule = (typeof optionalWidgetFrameworkModules)[number]
 
 /** The framework's native packages, from the CLI's own dependencies. */
 async function frameworkPackageNames(frameworkDirectory: string): Promise<string[]> {
@@ -314,7 +316,8 @@ export async function findWidgetNativeDependencies(options: {
   modules: NativeModule[]
 }): Promise<WidgetNativeDependencies> {
   const entry = await writeWidgetsEntry(options.root, options.files)
-  const output = await bundle(entry, undefined, await widgetBundleOptions(options.root))
+  // Only the module graph is read here, so the default `.env` files are enough.
+  const output = await bundle(entry, undefined, await widgetBundleOptions(options.root, undefined))
   const moduleIds = output.output.flatMap((item) => {
     if (item.type === 'chunk') return item.moduleIds
     return []
@@ -339,9 +342,10 @@ export async function findWidgetNativeDependencies(options: {
   for (const packageName of await frameworkPackageNames(options.frameworkDirectory)) {
     const directory = await canonicalPath(packageDirectory(packageName, options.frameworkDirectory))
     if (directory === undefined || reaches(directory) === false) continue
-    const support = (await appExtensionManifest(directory)).nitroUIAppExtension
-    if (support === false) unavailable.push(packageName)
-    else if (typeof support === 'object') frameworkModules.push({ packageName: packageName, name: support.product, namespace: support.namespace })
+    const manifest = await appExtensionManifest(directory)
+    if (manifest.nitroUIAppExtension === false) unavailable.push(packageName)
+    const module = optionalWidgetFrameworkModules.find((entry) => entry.packageName === packageName)
+    if (module !== undefined) frameworkModules.push(module)
   }
   const reachedModules: NativeModule[] = []
   for (const module of options.modules) {
@@ -407,7 +411,7 @@ async function checkLinkedWidgetModules(root: string, files: string[]): Promise<
 }
 
 /** Bundles the widgets for the extension: plain JavaScript in Debug, Hermes bytecode in Release. */
-export async function bundleWidgets(options: { root: string; xcode: boolean; release: boolean; output: string | undefined }): Promise<void> {
+export async function bundleWidgets(options: { root: string; xcode: boolean; release: boolean; output: string | undefined; envFile: string | undefined }): Promise<void> {
   const { root } = options
   const config = await readAppConfig(root)
   const files = await findWidgetFiles(root, config.widgets)
@@ -416,10 +420,13 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
   const entry = await writeWidgetsEntry(root, files)
   let release: boolean
   let destination: string
+  let envFile = options.envFile
   if (options.xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
     if (directory === undefined || resources === undefined) throw new Error('The --xcode option requires an Xcode build environment.')
+    envFile ??= xcodeEnvFile(process.env)
+    await updateXcodeSettings(root, envFile, process.env)
     release = process.env.CONFIGURATION !== 'Debug'
     destination = join(directory, resources, release ? 'widgets.hbc' : 'widgets.js')
   } else {
@@ -428,9 +435,9 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
     destination = resolve(root, options.output)
   }
   if (release) {
-    await bundleReleaseWithOptions(entry, destination, await widgetBundleOptions(root))
+    await bundleReleaseWithOptions(entry, destination, await widgetBundleOptions(root, envFile))
   } else {
-    await bundle(entry, destination, await widgetBundleOptions(root))
+    await bundle(entry, destination, await widgetBundleOptions(root, envFile))
   }
   if (options.xcode) await copyWidgetResources(root, dirname(destination))
 }
@@ -660,7 +667,7 @@ export function widgetsSwiftSource(declarations: WidgetDeclaration[]): string {
       displayName: ${localizedExpression(declaration.displayName)},
       description: ${localizedExpression(declaration.description)},
       families: [${families}]${background}${intentArgument},
-      registerModules: NitroUIAppWidgets.registerModules
+      modules: NitroUIAppWidgets.modules
     )
   }
 }`

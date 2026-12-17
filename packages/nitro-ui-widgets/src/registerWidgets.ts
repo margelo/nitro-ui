@@ -1,7 +1,8 @@
 // Console, timers and URL. Networking globals are not installed: widgets that fetch import
 // `nitro-ui-widgets/fetch`, so the extension links nitro-networking only when a widget uses it.
-import 'nitro-ui-runtime/headless'
+import 'nitro-ui-runtime/core'
 import type { Widget } from './defineWidget'
+import { savedEntries, saveTimeline } from './savedTimeline'
 import { WidgetProvider } from './specs/WidgetProvider.nitro'
 import { configureURLScheme } from './urls'
 
@@ -25,8 +26,13 @@ export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { schem
   for (const widget of widgets) {
     const provider = new WidgetProvider(
       widget.kind,
-      (context) => widget.timeline(context),
+      async (context) => {
+        const timeline = await widget.timeline(context)
+        saveTimeline(widget.kind, context, timeline)
+        return timeline
+      },
       (context) => widget.placeholder(context),
+      (context) => savedEntries(widget.kind, context),
     )
     providers.push(provider)
   }

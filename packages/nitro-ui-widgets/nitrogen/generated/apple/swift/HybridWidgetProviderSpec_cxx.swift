@@ -137,9 +137,9 @@ public final class HybridWidgetProviderSpec_cxx {
 
   // Constructor
 
-  public class func constructor(kind: String, timeline: UnsafeRawPointer, placeholder: UnsafeRawPointer) -> bridge.Result_void_ {
+  public class func constructor(kind: String, timeline: UnsafeRawPointer, placeholder: UnsafeRawPointer, savedEntries: UnsafeRawPointer) -> bridge.Result_void_ {
     do {
-      let value = try HybridWidgetProvider(kind: kind, timeline: timeline.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise___NitroWidgets__WidgetTimeline____NitroWidgets__WidgetContext.self), placeholder: placeholder.load(as: margelo.nitro.widgets.swift_bridge.Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext.self))
+      let value = try HybridWidgetProvider(kind: kind, timeline: timeline.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise___NitroWidgets__WidgetTimeline____NitroWidgets__WidgetContext.self), placeholder: placeholder.load(as: margelo.nitro.widgets.swift_bridge.Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext.self), savedEntries: savedEntries.load(as: margelo.nitro.widgets.swift_bridge.Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext.self))
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
