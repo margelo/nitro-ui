@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
+import { Linking } from 'nitro-links'
 import { expect, render } from 'nitro-ui-harness'
-import { Text, useWindowScene, View } from 'nitro-ui-renderer'
+import { Text, View } from 'nitro-ui-renderer'
 import type { DriveInteraction } from './interactionTypes'
 
 // Keep in step with BenchmarkInteraction.kt.
@@ -8,16 +9,15 @@ const links = 24
 
 function LinkScreen(props: { received: (url: string) => void }) {
   const { received } = props
-  const scene = useWindowScene()
   const [url, setURL] = useState('none')
   // Subscribes during the commit, so the listener is in place when render() resolves.
   useLayoutEffect(() => {
-    const subscription = scene.addOnOpenURLListener((next) => {
+    const subscription = Linking.addOnURLReceivedListener((next) => {
       setURL(next)
       received(next)
     })
     return subscription.remove
-  }, [received, scene])
+  }, [received])
   return (
     <View layout={{ flex: 1 }}>
       <Text>{url}</Text>
