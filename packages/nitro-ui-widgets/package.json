@@ -27,7 +27,6 @@
     "./jsx-runtime": "./src/jsx-runtime.ts",
     "./jsx-dev-runtime": "./src/jsx-runtime.ts",
     "./register": "./src/registerWidgets.ts",
-    "./fetch": "./src/fetch.ts",
     "./package.json": "./package.json"
   },
   "imports": {
