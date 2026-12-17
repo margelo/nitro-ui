@@ -22,7 +22,7 @@ namespace margelo::nitro::widgets {
 
   // Static methods
 
-  void HybridIOSWidgetPreviewSpecSwift::open(const swift::String& widgetsJson, const Callback<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>(const swift::String&, ::NitroWidgets::WidgetFamily, ::NitroWidgets::WidgetPreviewMode, ::NitroWidgets::WidgetColorScheme, double, const swift::String&)>& render, const Callback<Promise<swift::String>(const swift::String&, const swift::String&, const swift::Optional<bool>&)>& performAction, const Callback<void()>& onClose) {
+  void HybridIOSWidgetPreviewSpecSwift::open(const swift::String& widgetsJson, const Callback<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>(const swift::String&, ::NitroWidgets::WidgetFamily, ::NitroWidgets::WidgetPreviewMode, ::NitroWidgets::WidgetColorScheme, double, const swift::String&, const swift::String&)>& render, const Callback<Promise<swift::String>(const swift::String&, const swift::String&, const swift::Optional<bool>&)>& performAction, const Callback<void()>& onClose) {
     auto __result = ([&](const void* render) {
       return ([&](const void* performAction) {
         return ([&](const void* onClose) {

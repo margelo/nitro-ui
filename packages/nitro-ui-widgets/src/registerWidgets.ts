@@ -21,11 +21,12 @@ export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { schem
       widget.kind,
       async (context) => {
         const timeline = await widget.timeline(context)
-        saveTimeline(widget.kind, context, timeline)
+        saveTimeline(widget, context, timeline)
         return timeline
       },
+      (entryId, context) => widget.renderEntry(entryId, context),
       (context) => widget.placeholder(context),
-      (context) => savedEntries(widget.kind, context),
+      (context) => savedEntries(widget, context),
       (action, value) => widget.perform(action, value),
     )
     providers.push(provider)

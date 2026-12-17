@@ -63,7 +63,7 @@ abstract class HybridAndroidWidgetPreviewSpec: HybridObject() {
 
 
     // Static Methods
-    fun open(widgetsJson: String, render: Callback<(kind: String, family: String, mode: String, colorScheme: String, entryIndex: Double, configurationJson: String) -> Promise<AndroidWidgetPreviewRenderResult>>, performAction: Callback<(kind: String, encodedAction: String, value: Boolean?) -> Promise<String>>, onClose: Callback<() -> Unit>): Unit
+    fun open(widgetsJson: String, render: Callback<(kind: String, family: String, mode: String, colorScheme: String, entryIndex: Double, configurationJson: String, environmentJson: String) -> Promise<AndroidWidgetPreviewRenderResult>>, performAction: Callback<(kind: String, encodedAction: String, value: Boolean?) -> Promise<String>>, onClose: Callback<() -> Unit>): Unit
 
     fun update(widgetsJson: String): Unit
 
@@ -82,7 +82,7 @@ abstract class HybridAndroidWidgetPreviewSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun open_cxx(widgetsJson: String, render: Callback<(kind: String, family: String, mode: String, colorScheme: String, entryIndex: Double, configurationJson: String) -> Promise<AndroidWidgetPreviewRenderResult>>, performAction: Callback<(kind: String, encodedAction: String, value: Boolean?) -> Promise<String>>, onClose: Callback<() -> Unit>): Unit {
+    private fun open_cxx(widgetsJson: String, render: Callback<(kind: String, family: String, mode: String, colorScheme: String, entryIndex: Double, configurationJson: String, environmentJson: String) -> Promise<AndroidWidgetPreviewRenderResult>>, performAction: Callback<(kind: String, encodedAction: String, value: Boolean?) -> Promise<String>>, onClose: Callback<() -> Unit>): Unit {
       HybridAndroidWidgetPreview.open(widgetsJson, render, performAction, onClose)
     }
 

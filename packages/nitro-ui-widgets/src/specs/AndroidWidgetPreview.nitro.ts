@@ -30,6 +30,7 @@ export declare class AndroidWidgetPreview extends HybridObject {
       colorScheme: string,
       entryIndex: number,
       configurationJson: string,
+      environmentJson: string,
     ) => Promise<AndroidWidgetPreviewRenderResult>,
     performAction: (kind: string, encodedAction: string, value: boolean | undefined) => Promise<string>,
     onClose: () => void,

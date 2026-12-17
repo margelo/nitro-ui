@@ -7,11 +7,10 @@
 
 #include <NitroWidgets/private/SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_-Swift.hpp>
 #include <NitroWidgets/private/NitroWidgets-Swift-Cxx-Umbrella.hpp>
-
-#include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
+
 #include <NitroWidgets/private/WidgetEntryRelevance-Swift.hpp>
 #include <NitroWidgets/private/WidgetTimelineEntry-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftArray.hpp>

@@ -2,6 +2,7 @@ package com.margelo.nitro.widgets
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
@@ -49,6 +50,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
+import androidx.glance.color.ColorProvider as DayNightColorProvider
 import androidx.glance.unit.ColorProvider
 import org.json.JSONArray
 import org.json.JSONObject
@@ -70,6 +72,7 @@ internal fun NitroWidgetContent(
   background: String?,
   backgroundGradient: JSONObject? = null,
   contentMarginsDisabled: Boolean = false,
+  isDark: Boolean = (LocalContext.current.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES,
 ) {
   val context = LocalContext.current
   var modifier = GlanceModifier.fillMaxSize()
@@ -79,7 +82,7 @@ internal fun NitroWidgetContent(
   entry?.url?.let { modifier = modifier.clickable(actionStartActivity(viewIntent(context, it))) }
   val contentPadding = if (contentMarginsDisabled) 0.dp else 16.dp
   if (backgroundGradient != null) {
-    val gradientColors = resolveGradientColors(context, backgroundGradient)
+    val gradientColors = resolveGradientColors(context.withNightMode(isDark), backgroundGradient)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
       Image(
         provider = ImageProvider(NitroDrawing.gradient(context, backgroundGradient, gradientColors)),
@@ -88,13 +91,13 @@ internal fun NitroWidgetContent(
         contentScale = ContentScale.FillBounds,
       )
       Box(modifier = GlanceModifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
-        if (entry != null) Node(Tree(kind, entry.nodes), entry.root, null, Axis.Layered, null)
+        if (entry != null) Node(Tree(kind, entry.nodesFor(isDark)), entry.rootFor(isDark), null, Axis.Layered, null)
       }
     }
     return
   }
   Box(modifier = modifier.padding(contentPadding), contentAlignment = Alignment.Center) {
-    if (entry != null) Node(Tree(kind, entry.nodes), entry.root, null, Axis.Layered, null)
+    if (entry != null) Node(Tree(kind, entry.nodesFor(isDark)), entry.rootFor(isDark), null, Axis.Layered, null)
   }
 }
 
@@ -511,9 +514,30 @@ private fun resolveGradientColors(context: Context, gradient: JSONObject): IntAr
   }
 }
 
-/** A widget color: `#RRGGBB`, `#RRGGBBAA`, or a semantic / Material You dynamic color token. */
+/** A widget color: `#RRGGBB`, `#RRGGBBAA`, `dynamic:<light>|<dark>`, or a semantic / Material You dynamic color token. */
 @Composable
 private fun color(name: String): ColorProvider {
+  val pair = NitroColors.splitDynamic(name)
+  if (pair != null) {
+    val (lightName, darkName) = pair
+    val lightHex = NitroColors.parse(lightName)
+    val darkHex = NitroColors.parse(darkName)
+    if (lightHex != null && darkHex != null) {
+      return DayNightColorProvider(day = Color(lightHex), night = Color(darkHex))
+    }
+    val context = LocalContext.current
+    val dayContext = context.withNightMode(false)
+    val nightContext = context.withNightMode(true)
+    return DayNightColorProvider(
+      day = staticColor(lightName).getColor(dayContext),
+      night = staticColor(darkName).getColor(nightContext),
+    )
+  }
+  return staticColor(name)
+}
+
+@Composable
+private fun staticColor(name: String): ColorProvider {
   NitroColors.parse(name)?.let { return ColorProvider(Color(it)) }
   val colors = GlanceTheme.colors
   return when (name) {
@@ -542,4 +566,11 @@ private fun color(name: String): ColorProvider {
     "onError" -> colors.onError
     else -> ColorProvider(Color(NitroColors.named(name)))
   }
+}
+
+private fun Context.withNightMode(night: Boolean): Context {
+  val config = Configuration(resources.configuration)
+  config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+    if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+  return createConfigurationContext(config)
 }

@@ -282,8 +282,24 @@ extension Date {
 }
 
 extension Color {
-  /// Parses `#RRGGBB`, `#RRGGBBAA` or a semantic color name. Unknown names are clear.
+  /// Parses `#RRGGBB`, `#RRGGBBAA`, `dynamic:<light>|<dark>`, or a semantic color name. Unknown names are clear.
   public init(nitroColor name: String) {
+    if name.hasPrefix("dynamic:") {
+      let body = name.dropFirst("dynamic:".count)
+      if let separator = body.firstIndex(of: "|") {
+        let lightName = String(body[..<separator])
+        let darkName = String(body[body.index(after: separator)...])
+        self = Color(uiColor: UIColor { traits in
+          let chosen = traits.userInterfaceStyle == .dark ? darkName : lightName
+          return UIColor(Color(nitroStaticColor: chosen)).resolvedColor(with: traits)
+        })
+        return
+      }
+    }
+    self.init(nitroStaticColor: name)
+  }
+
+  private init(nitroStaticColor name: String) {
     let hex = name.dropFirst()
     if name.hasPrefix("#"), hex.count == 6 || hex.count == 8, hex.allSatisfy(\.isHexDigit), let value = UInt64(hex, radix: 16) {
       let rgba = hex.count == 8 ? value : (value << 8) | 0xFF

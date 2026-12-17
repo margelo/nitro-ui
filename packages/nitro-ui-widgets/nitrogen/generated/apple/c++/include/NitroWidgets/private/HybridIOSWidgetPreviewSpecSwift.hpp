@@ -58,7 +58,7 @@ namespace margelo::nitro::widgets {
     // Properties
     // Methods
     // Static methods
-    static void open(const swift::String& widgetsJson, const Callback<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>(const swift::String&, ::NitroWidgets::WidgetFamily, ::NitroWidgets::WidgetPreviewMode, ::NitroWidgets::WidgetColorScheme, double, const swift::String&)>& render, const Callback<Promise<swift::String>(const swift::String&, const swift::String&, const swift::Optional<bool>&)>& performAction, const Callback<void()>& onClose);
+    static void open(const swift::String& widgetsJson, const Callback<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>(const swift::String&, ::NitroWidgets::WidgetFamily, ::NitroWidgets::WidgetPreviewMode, ::NitroWidgets::WidgetColorScheme, double, const swift::String&, const swift::String&)>& render, const Callback<Promise<swift::String>(const swift::String&, const swift::String&, const swift::Optional<bool>&)>& performAction, const Callback<void()>& onClose);
     static void update(const swift::String& widgetsJson);
     static void close();
     static bool isOpen();

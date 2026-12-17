@@ -10,6 +10,7 @@ import type {
   SwiftUIFont,
   SwiftUIFrame,
   SwiftUIGradient,
+  SwiftUIGradientKind,
   SwiftUIImageScale,
   SwiftUIModifiers,
   SwiftUINode,
@@ -21,10 +22,11 @@ import type {
   SwiftUIShapeKind,
   SwiftUIStackNode,
   SwiftUIToggleStyle,
+  SwiftUIUnitPoint,
 } from './specs/SwiftUITree.nitro'
 
-/** A hex color (`#RRGGBB` or `#RRGGBBAA`) or a SwiftUI / Material You semantic color. */
-export type SwiftUIColor =
+/** A single hex color (`#RRGGBB` or `#RRGGBBAA`) or a SwiftUI / Material You semantic color. */
+export type SwiftUIStaticColor =
   | `#${string}`
   | 'primary'
   | 'onPrimary'
@@ -64,6 +66,41 @@ export type SwiftUIColor =
   | 'black'
   | 'clear'
 
+/** A color pair that adapts natively between light and dark appearance without re-running JavaScript. */
+export interface SwiftUIAdaptiveColor {
+  readonly light: SwiftUIStaticColor
+  readonly dark: SwiftUIStaticColor
+}
+
+/** A hex color (`#RRGGBB` or `#RRGGBBAA`), a semantic color, or an adaptive `{ light, dark }` pair. */
+export type SwiftUIColor = SwiftUIStaticColor | SwiftUIAdaptiveColor
+
+/** Encodes a `SwiftUIColor` into the native wire representation (`dynamic:<light>|<dark>` for adaptive pairs). */
+export function serializeSwiftUIColor(color: SwiftUIColor): string {
+  if (typeof color === 'string') return color
+  return `dynamic:${color.light}|${color.dark}`
+}
+
+export interface SwiftUIGradientInput {
+  kind: SwiftUIGradientKind
+  colors: ReadonlyArray<SwiftUIColor>
+  stops?: ReadonlyArray<number>
+  startPoint?: SwiftUIUnitPoint
+  endPoint?: SwiftUIUnitPoint
+}
+
+export interface SwiftUIBorderInput {
+  color: SwiftUIColor
+  width: number
+}
+
+export interface SwiftUIShadowInput {
+  color?: SwiftUIColor
+  radius: number
+  x?: number
+  y?: number
+}
+
 /** A described view. Stacks keep their children here until the tree is flattened for native code. */
 export interface SwiftUIElement {
   node: SwiftUINode
@@ -79,12 +116,12 @@ export interface ModifierProps {
   padding?: number
   frame?: SwiftUIFrame
   foregroundStyle?: SwiftUIColor
-  foregroundGradient?: SwiftUIGradient
+  foregroundGradient?: SwiftUIGradientInput
   background?: SwiftUIColor
-  backgroundGradient?: SwiftUIGradient
-  border?: SwiftUIBorder
+  backgroundGradient?: SwiftUIGradientInput
+  border?: SwiftUIBorderInput
   cornerRadius?: number
-  shadow?: SwiftUIShadow
+  shadow?: SwiftUIShadowInput
   opacity?: number
   rotation?: number
   offset?: SwiftUIOffset
@@ -161,7 +198,7 @@ export interface ShapeProps extends ModifierProps {
   /** For `roundedRectangle`. */
   shapeCornerRadius?: number
   fill?: SwiftUIColor
-  fillGradient?: SwiftUIGradient
+  fillGradient?: SwiftUIGradientInput
   /** Strokes the outline in this color instead of filling the shape. */
   stroke?: SwiftUIColor
   lineWidth?: number
@@ -192,17 +229,51 @@ export interface ChartProps extends ModifierProps {
   showAxes?: boolean
 }
 
+function optionalColor(color: SwiftUIColor | undefined): string | undefined {
+  if (color === undefined) return undefined
+  return serializeSwiftUIColor(color)
+}
+
+function serializeGradient(value: SwiftUIGradientInput | undefined): SwiftUIGradient | undefined {
+  if (value === undefined) return undefined
+  return {
+    kind: value.kind,
+    colors: value.colors.map(serializeSwiftUIColor),
+    stops: value.stops === undefined ? undefined : [...value.stops],
+    startPoint: value.startPoint,
+    endPoint: value.endPoint,
+  }
+}
+
+function serializeBorder(value: SwiftUIBorderInput | undefined): SwiftUIBorder | undefined {
+  if (value === undefined) return undefined
+  return {
+    color: serializeSwiftUIColor(value.color),
+    width: value.width,
+  }
+}
+
+function serializeShadow(value: SwiftUIShadowInput | undefined): SwiftUIShadow | undefined {
+  if (value === undefined) return undefined
+  return {
+    color: optionalColor(value.color),
+    radius: value.radius,
+    x: value.x,
+    y: value.y,
+  }
+}
+
 function modifiers(props: ModifierProps): SwiftUIModifiers {
   return {
     padding: props.padding,
     frame: props.frame,
-    foregroundStyle: props.foregroundStyle,
-    foregroundGradient: props.foregroundGradient,
-    background: props.background,
-    backgroundGradient: props.backgroundGradient,
-    border: props.border,
+    foregroundStyle: optionalColor(props.foregroundStyle),
+    foregroundGradient: serializeGradient(props.foregroundGradient),
+    background: optionalColor(props.background),
+    backgroundGradient: serializeGradient(props.backgroundGradient),
+    border: serializeBorder(props.border),
     cornerRadius: props.cornerRadius,
-    shadow: props.shadow,
+    shadow: serializeShadow(props.shadow),
     opacity: props.opacity,
     rotation: props.rotation,
     offset: props.offset,
@@ -309,9 +380,9 @@ export function Shape(props: ShapeProps): SwiftUIElement {
   return leaf({
     shape: props.shape,
     cornerRadius: props.shapeCornerRadius,
-    fill: props.fill,
-    fillGradient: props.fillGradient,
-    stroke: props.stroke,
+    fill: optionalColor(props.fill),
+    fillGradient: serializeGradient(props.fillGradient),
+    stroke: optionalColor(props.stroke),
     lineWidth: props.lineWidth,
     modifiers: modifiers(props),
   })
@@ -325,7 +396,7 @@ export function ProgressView(props: ProgressViewProps): SwiftUIElement {
     total: props.total,
     startDate: props.start?.getTime(),
     endDate: props.end?.getTime(),
-    tint: props.tint,
+    tint: optionalColor(props.tint),
     label: props.label,
     modifiers: modifiers(props),
   })
@@ -338,7 +409,7 @@ export function BitmapImage(props: BitmapImageProps): SwiftUIElement {
 
 /** A Swift Charts chart with one kind of mark. */
 export function Chart(props: ChartProps): SwiftUIElement {
-  return leaf({ chart: props.kind, points: [...props.points], color: props.color, showAxes: props.showAxes, modifiers: modifiers(props) })
+  return leaf({ chart: props.kind, points: [...props.points], color: optionalColor(props.color), showAxes: props.showAxes, modifiers: modifiers(props) })
 }
 
 /** Groups children without adding a view. */

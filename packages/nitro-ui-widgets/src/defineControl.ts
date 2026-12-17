@@ -1,3 +1,4 @@
+import { serializeSwiftUIColor } from 'nitro-ui-swiftui'
 import type { WidgetColor } from './components'
 import { resolveConfiguration, type LocalizedString, type WidgetConfiguration, type WidgetParameter } from './defineWidget'
 import type { ControlState } from './specs/Controls.nitro'
@@ -88,7 +89,13 @@ export function defineControl<const P extends ReadonlyArray<WidgetParameter> = [
         configuration: resolveConfiguration(definition.parameters, rawConfiguration),
       }
       const appearance = (await definition.state?.(context)) ?? {}
-      return { isOn: appearance.isOn, title: appearance.title, icon: appearance.icon, tint: appearance.tint, status: appearance.status }
+      return {
+        isOn: appearance.isOn,
+        title: appearance.title,
+        icon: appearance.icon,
+        tint: appearance.tint === undefined ? undefined : serializeSwiftUIColor(appearance.tint),
+        status: appearance.status,
+      }
     },
     async perform(value, rawConfiguration) {
       const context: ControlRenderContext<P> = {

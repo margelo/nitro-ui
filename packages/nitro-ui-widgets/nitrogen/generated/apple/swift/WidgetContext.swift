@@ -15,20 +15,30 @@ public struct WidgetContext: Equatable, Hashable, Sendable {
   public let isPreview: Bool
   public let configuration: Dictionary<String, String>
   public let colorScheme: WidgetColorScheme?
+  public let renderingMode: WidgetRenderingMode?
+  public let showsContainerBackground: Bool?
+  public let layoutDirection: WidgetLayoutDirection?
   public let locale: String?
+  public let timeZone: String?
+  public let uses24HourClock: Bool?
 
-  public init(family: WidgetFamily, size: WidgetSize, isPreview: Bool, configuration: Dictionary<String, String>, colorScheme: WidgetColorScheme?, locale: String?) {
+  public init(family: WidgetFamily, size: WidgetSize, isPreview: Bool, configuration: Dictionary<String, String>, colorScheme: WidgetColorScheme?, renderingMode: WidgetRenderingMode?, showsContainerBackground: Bool?, layoutDirection: WidgetLayoutDirection?, locale: String?, timeZone: String?, uses24HourClock: Bool?) {
     self.family = family
     self.size = size
     self.isPreview = isPreview
     self.configuration = configuration
     self.colorScheme = colorScheme
+    self.renderingMode = renderingMode
+    self.showsContainerBackground = showsContainerBackground
+    self.layoutDirection = layoutDirection
     self.locale = locale
+    self.timeZone = timeZone
+    self.uses24HourClock = uses24HourClock
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ family: WidgetFamily, _ size: WidgetSize, _ isPreview: Bool, _ configuration: Record_swift__String_swift__String, _ colorScheme: WidgetColorScheme?, _ locale: String?) -> Self {
-    return Self(family: family, size: size, isPreview: isPreview, configuration: configuration.dictionary, colorScheme: colorScheme, locale: locale)
+  public static func init_cxx(_ family: WidgetFamily, _ size: WidgetSize, _ isPreview: Bool, _ configuration: Record_swift__String_swift__String, _ colorScheme: WidgetColorScheme?, _ renderingMode: WidgetRenderingMode?, _ showsContainerBackground: Bool?, _ layoutDirection: WidgetLayoutDirection?, _ locale: String?, _ timeZone: String?, _ uses24HourClock: Bool?) -> Self {
+    return Self(family: family, size: size, isPreview: isPreview, configuration: configuration.dictionary, colorScheme: colorScheme, renderingMode: renderingMode, showsContainerBackground: showsContainerBackground, layoutDirection: layoutDirection, locale: locale, timeZone: timeZone, uses24HourClock: uses24HourClock)
   }
 
   @_spi(NitroCxx)
@@ -57,7 +67,32 @@ public struct WidgetContext: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
+  public borrowing func getRenderingMode_cxx() -> WidgetRenderingMode? {
+    return self.renderingMode
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getShowsContainerBackground_cxx() -> Bool? {
+    return self.showsContainerBackground
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getLayoutDirection_cxx() -> WidgetLayoutDirection? {
+    return self.layoutDirection
+  }
+
+  @_spi(NitroCxx)
   public borrowing func getLocale_cxx() -> String? {
     return self.locale
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getTimeZone_cxx() -> String? {
+    return self.timeZone
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getUses24HourClock_cxx() -> Bool? {
+    return self.uses24HourClock
   }
 }

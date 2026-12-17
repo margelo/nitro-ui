@@ -1,10 +1,10 @@
-import { flattenTree } from 'nitro-ui-swiftui'
+import { flattenTree, serializeSwiftUIColor } from 'nitro-ui-swiftui'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import type { Control } from './defineControl'
 import type { LiveActivity } from './defineLiveActivity'
 import type { LocalizedString, Widget } from './defineWidget'
 import { AndroidWidgets, type AndroidLiveActivityRecord } from './specs/AndroidWidgets.nitro'
-import type { WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
+import type { WidgetColorScheme, WidgetContext, WidgetFamily, WidgetLayoutDirection, WidgetSize } from './specs/WidgetProvider.nitro'
 import { absoluteURL, configureURLScheme, configuredURLScheme } from './urls'
 
 // Android widgets live in the app's process, so the app's runtime renders their timelines and
@@ -200,12 +200,13 @@ function summarizeLiveActivity(kind: string, attributesJson: string, stateJson: 
           }
         }
       }
+      const rawAccent = views.keylineTint ?? views.background
       return {
         title: texts[0] ?? kind,
         subtitle: texts.slice(1, 3).join(' · '),
         progress: progress,
         maxProgress: maxProgress,
-        accentColor: views.keylineTint ?? views.background,
+        accentColor: rawAccent === undefined ? undefined : serializeSwiftUIColor(rawAccent),
         url: views.url === undefined ? undefined : absoluteURL(views.url, `The ${kind} Live Activity`),
         actionsJson: actionButtons.length > 0 ? JSON.stringify(actionButtons) : undefined,
       }
@@ -330,14 +331,92 @@ function parseConfiguration(json: string | undefined): Record<string, string> {
   return result
 }
 
+interface AndroidEnvironment {
+  locale: string | undefined
+  layoutDirection: WidgetLayoutDirection
+  timeZone: string | undefined
+  uses24HourClock: boolean | undefined
+  colorScheme: WidgetColorScheme
+}
+
+function readAndroidEnvironment(): AndroidEnvironment {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(AndroidWidgets.getEnvironmentJson())
+  } catch {
+    parsed = undefined
+  }
+  let locale: string | undefined
+  let layoutDirection: WidgetLayoutDirection = 'ltr'
+  let timeZone: string | undefined
+  let uses24HourClock: boolean | undefined
+  let colorScheme: WidgetColorScheme = 'light'
+  if (typeof parsed === 'object' && parsed !== null) {
+    const rawLocale: unknown = Reflect.get(parsed, 'locale')
+    if (typeof rawLocale === 'string' && rawLocale.length > 0) locale = rawLocale
+    const rawDir: unknown = Reflect.get(parsed, 'layoutDirection')
+    if (rawDir === 'rtl') layoutDirection = 'rtl'
+    const rawTimeZone: unknown = Reflect.get(parsed, 'timeZone')
+    if (typeof rawTimeZone === 'string' && rawTimeZone.length > 0) timeZone = rawTimeZone
+    const raw24: unknown = Reflect.get(parsed, 'uses24HourClock')
+    if (typeof raw24 === 'boolean') uses24HourClock = raw24
+    const rawScheme: unknown = Reflect.get(parsed, 'colorScheme')
+    if (rawScheme === 'dark') colorScheme = 'dark'
+  }
+  return {
+    locale: locale,
+    layoutDirection: layoutDirection,
+    timeZone: timeZone,
+    uses24HourClock: uses24HourClock,
+    colorScheme: colorScheme,
+  }
+}
+
+function serializeDualThemeEntry(
+  date: number,
+  url: string | null,
+  renderForContext: (context: WidgetContext) => ReturnType<Widget['describePlaceholder']>,
+  lightContext: WidgetContext,
+  darkContext: WidgetContext,
+) {
+  const lightTree = flattenTree(renderForContext(lightContext))
+  const darkTree = flattenTree(renderForContext(darkContext))
+  if (JSON.stringify(darkTree) === JSON.stringify(lightTree)) {
+    return { date: date, url: url, nodes: lightTree.nodes, root: lightTree.root }
+  }
+  return {
+    date: date,
+    url: url,
+    nodes: lightTree.nodes,
+    root: lightTree.root,
+    darkNodes: darkTree.nodes,
+    darkRoot: darkTree.root,
+  }
+}
+
 async function serializeTimelines(widget: Widget, configuration: Record<string, string>): Promise<string> {
+  const environment = readAndroidEnvironment()
   const families = []
   for (const family of widget.families) {
     const size = androidSizes[family]
     if (size === undefined) continue
-    const context = { family: family, size: size, isPreview: false, configuration: configuration }
+    const baseContext: WidgetContext = {
+      family: family,
+      size: size,
+      isPreview: false,
+      configuration: configuration,
+      colorScheme: environment.colorScheme,
+      renderingMode: 'fullColor',
+      showsContainerBackground: true,
+      layoutDirection: environment.layoutDirection,
+      locale: environment.locale,
+      timeZone: environment.timeZone,
+      uses24HourClock: environment.uses24HourClock,
+    }
+    const lightContext: WidgetContext = { ...baseContext, colorScheme: 'light' }
+    const darkContext: WidgetContext = { ...baseContext, colorScheme: 'dark' }
     try {
-      const described = await widget.describe(context)
+      const described = await widget.describeEntries(baseContext)
       if (described.entries.length > 0) {
         families.push({
           family: family,
@@ -345,21 +424,30 @@ async function serializeTimelines(widget: Widget, configuration: Record<string, 
           height: size.height,
           reloadPolicy: described.reloadPolicy,
           reloadDate: described.reloadDate ?? null,
-          entries: described.entries.map((entry) => ({ date: entry.date, url: entry.url ?? null, ...flattenTree(entry.element) })),
+          entries: described.entries.map((entry) =>
+            serializeDualThemeEntry(entry.date, entry.url ?? null, entry.render, lightContext, darkContext),
+          ),
         })
         continue
       }
     } catch (error) {
       console.error(`The ${widget.kind} widget failed to render for ${family}:`, error)
     }
-    const placeholder = widget.describePlaceholder(context)
     families.push({
       family: family,
       width: size.width,
       height: size.height,
       reloadPolicy: 'after',
       reloadDate: Date.now() + 15 * 60_000,
-      entries: [{ date: Date.now(), url: null, ...flattenTree(placeholder) }],
+      entries: [
+        serializeDualThemeEntry(
+          Date.now(),
+          null,
+          (ctx) => widget.describePlaceholder(ctx),
+          lightContext,
+          darkContext,
+        ),
+      ],
     })
   }
   if (families.length === 0 && __DEV__) console.warn(`The ${widget.kind} widget has no family Android shows. Add small, medium or large.`)
@@ -377,13 +465,13 @@ async function serializeTimelines(widget: Widget, configuration: Record<string, 
     ? null
     : {
         kind: widget.backgroundGradient.kind ?? 'linear',
-        colors: [...widget.backgroundGradient.colors],
+        colors: widget.backgroundGradient.colors.map(serializeSwiftUIColor),
         stops: widget.backgroundGradient.stops !== undefined ? [...widget.backgroundGradient.stops] : undefined,
         startPoint: startPoint,
         endPoint: endPoint,
       }
   return JSON.stringify({
-    background: widget.background ?? null,
+    background: widget.background === undefined ? null : serializeSwiftUIColor(widget.background),
     backgroundGradient: backgroundGradient,
     contentMarginsDisabled: widget.contentMarginsDisabled === true,
     families: families,

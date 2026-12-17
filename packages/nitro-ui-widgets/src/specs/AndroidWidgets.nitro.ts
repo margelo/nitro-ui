@@ -46,6 +46,8 @@ export declare class AndroidWidgets extends HybridObject {
   static getImagesDirectory(): string
   /** The app's URL scheme from app.json, if configured. */
   static getURLScheme(): string | undefined
+  /** Current Android environment as JSON `{ locale, layoutDirection, timeZone, uses24HourClock, colorScheme }`. */
+  static getEnvironmentJson(): string
   static preloadImage(key: string, url: string, maxBytes: number): Promise<void>
   static removeImage(key: string): void
   static getPlacedWidgets(): AndroidPlacedWidget[]

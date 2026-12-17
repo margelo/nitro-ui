@@ -22,7 +22,7 @@ public protocol HybridIOSWidgetPreviewSpec_protocol: HybridIOSWidgetPreviewSpec_
 
 
   // Static Methods
-  static func open(widgetsJson: String, render: any Callback<(/* kind */ String, /* family */ WidgetFamily, /* mode */ WidgetPreviewMode, /* colorScheme */ WidgetColorScheme, /* entryIndex */ Double, /* configurationJson */ String), any Promise<IOSWidgetPreviewRenderResult>>, performAction: any Callback<(/* kind */ String, /* encodedAction */ String, /* value */ Bool?), any Promise<String>>, onClose: any Callback<(), Void>) throws -> Void
+  static func open(widgetsJson: String, render: any Callback<(/* kind */ String, /* family */ WidgetFamily, /* mode */ WidgetPreviewMode, /* colorScheme */ WidgetColorScheme, /* entryIndex */ Double, /* configurationJson */ String, /* environmentJson */ String), any Promise<IOSWidgetPreviewRenderResult>>, performAction: any Callback<(/* kind */ String, /* encodedAction */ String, /* value */ Bool?), any Promise<String>>, onClose: any Callback<(), Void>) throws -> Void
   static func update(widgetsJson: String) throws -> Void
   static func close() throws -> Void
   static func isOpen() throws -> Bool

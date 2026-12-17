@@ -1,12 +1,18 @@
 import { SwiftUITree } from 'nitro-ui-swiftui'
+import type { Widget } from './defineWidget'
 import { Widgets, type WidgetContext, type WidgetEntryRelevance, type WidgetTimeline, type WidgetTimelineEntry } from './specs/WidgetProvider.nitro'
+
+interface SavedView {
+  nodes: SwiftUITree['nodes']
+  root: number
+}
 
 interface SavedEntry {
   date: number
   url?: string
   relevance?: WidgetEntryRelevance
-  nodes: SwiftUITree['nodes']
-  root: number
+  light: SavedView
+  dark: SavedView
 }
 
 interface SavedTimeline {
@@ -26,14 +32,19 @@ function isRelevance(value: unknown): value is WidgetEntryRelevance {
   return 'score' in value && typeof value.score === 'number'
 }
 
-function isSavedEntry(value: unknown): value is SavedEntry {
+function isSavedView(value: unknown): value is SavedView {
   if (typeof value !== 'object' || value === null) return false
   // The SwiftUITree constructor checks each node, so this only checks what surrounds them.
+  if (!('nodes' in value) || !Array.isArray(value.nodes)) return false
+  return 'root' in value && typeof value.root === 'number'
+}
+
+function isSavedEntry(value: unknown): value is SavedEntry {
+  if (typeof value !== 'object' || value === null) return false
   if (!('date' in value) || typeof value.date !== 'number') return false
   if ('url' in value && typeof value.url !== 'string') return false
   if ('relevance' in value && !isRelevance(value.relevance)) return false
-  if (!('nodes' in value) || !Array.isArray(value.nodes)) return false
-  return 'root' in value && typeof value.root === 'number'
+  return 'light' in value && isSavedView(value.light) && 'dark' in value && isSavedView(value.dark)
 }
 
 function isSavedTimeline(value: unknown): value is SavedTimeline {
@@ -65,25 +76,46 @@ function otherTimelines(kind: string, context: WidgetContext, configuration: str
   }
 }
 
-/** Keeps a timeline on disk, because iOS can end the extension's process before the next refresh. */
-export function saveTimeline(kind: string, context: WidgetContext, timeline: WidgetTimeline): void {
+/**
+ * Keeps a timeline on disk, because iOS can end the extension's process before the next refresh. The data of an entry
+ * may not survive JSON, so this saves its views. One that can't render throws, so the last good timeline stays.
+ */
+export function saveTimeline(widget: Widget, context: WidgetContext, timeline: WidgetTimeline): void {
   if (context.isPreview || timeline.entries.length === 0) return
+  const entries: SavedEntry[] = []
+  for (const entry of timeline.entries) {
+    const light = widget.renderEntry(entry.entryId, { ...context, colorScheme: 'light' })
+    const dark = widget.renderEntry(entry.entryId, { ...context, colorScheme: 'dark' })
+    // Very long timelines drop the renderers of their first entries.
+    if (light === undefined || dark === undefined) continue
+    entries.push({
+      date: entry.date,
+      url: entry.url,
+      relevance: entry.relevance,
+      light: { nodes: light.nodes, root: light.root },
+      dark: { nodes: dark.nodes, root: dark.root },
+    })
+  }
   try {
-    const entries: SavedEntry[] = timeline.entries.map((entry) => ({ date: entry.date, url: entry.url, relevance: entry.relevance, nodes: entry.view.nodes, root: entry.view.root }))
     const configuration = configurationKey(context)
-    const timelines = [{ configuration: configuration, entries: entries }, ...otherTimelines(kind, context, configuration)].slice(0, maxConfigurations)
+    const timelines = [{ configuration: configuration, entries: entries }, ...otherTimelines(widget.kind, context, configuration)].slice(0, maxConfigurations)
     const json = JSON.stringify(timelines, (key, value: unknown) => (infiniteKeys.has(key) && value === Infinity ? 'Infinity' : value))
-    Widgets.saveTimeline(kind, context.family, json)
+    Widgets.saveTimeline(widget.kind, context.family, json)
   } catch (error) {
     // The widget still shows this timeline. Only the fallback for a later failure is missing.
-    console.error(`Could not save the ${kind} timeline:`, error)
+    console.error(`Could not save the ${widget.kind} timeline:`, error)
   }
 }
 
 /** The entries of the last timeline that `saveTimeline` kept for this configuration, or none. */
-export function savedEntries(kind: string, context: WidgetContext): WidgetTimelineEntry[] {
+export function savedEntries(widget: Widget, context: WidgetContext): WidgetTimelineEntry[] {
   const configuration = configurationKey(context)
-  const saved = readTimelines(kind, context).find((timeline) => timeline.configuration === configuration)
+  const saved = readTimelines(widget.kind, context).find((timeline) => timeline.configuration === configuration)
   if (saved === undefined) return []
-  return saved.entries.map((entry) => ({ date: entry.date, view: new SwiftUITree(entry.nodes, entry.root), url: entry.url, relevance: entry.relevance }))
+  return saved.entries.map((entry) => {
+    const light = new SwiftUITree(entry.light.nodes, entry.light.root)
+    const dark = new SwiftUITree(entry.dark.nodes, entry.dark.root)
+    const entryId = widget.cacheEntryRenderer((liveContext) => (liveContext.colorScheme === 'dark' ? dark : light))
+    return { date: entry.date, entryId: entryId, url: entry.url, relevance: entry.relevance }
+  })
 }

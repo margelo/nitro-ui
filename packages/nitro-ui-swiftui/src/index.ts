@@ -1,4 +1,4 @@
-export { BitmapImage, Button, Chart, HStack, Image, Link, ProgressView, Shape, Spacer, Text, Toggle, VStack, ZStack } from './components'
+export { BitmapImage, Button, Chart, HStack, Image, Link, ProgressView, serializeSwiftUIColor, Shape, Spacer, Text, Toggle, VStack, ZStack } from './components'
 export type {
   BitmapImageProps,
   ButtonProps,
@@ -10,9 +10,14 @@ export type {
   ProgressViewProps,
   ShapeProps,
   SpacerProps,
+  SwiftUIAdaptiveColor,
+  SwiftUIBorderInput,
   SwiftUIChild,
   SwiftUIColor,
   SwiftUIElement,
+  SwiftUIGradientInput,
+  SwiftUIShadowInput,
+  SwiftUIStaticColor,
   TextChild,
   TextProps,
   ToggleProps,
