@@ -89,7 +89,10 @@ internal class TextInputConnection(
     text: CharSequence,
     newCursorPosition: Int,
     textAttribute: TextAttribute?,
-  ) = mutate { super.commitText(text, newCursorPosition, textAttribute) }
+  ): Boolean {
+    if (text.toString() == "\n" && editor.onReturn?.invoke() == true) return true
+    return mutate { super.commitText(text, newCursorPosition, textAttribute) }
+  }
 
   @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
   override fun replaceText(
