@@ -11,32 +11,35 @@ class HybridApplicationLifecycle : HybridApplicationLifecycleSpec(), AutoCloseab
 
   // The process lifecycle combines every Activity and ignores the stop and restart of a configuration change.
   private val lifecycle = ProcessLifecycleOwner.get().lifecycle
-  private val listeners = ArrayList<Callback<(ApplicationState) -> Unit>>()
+  private val listeners = mutableMapOf<Int, Callback<(ApplicationState) -> Unit>>()
+  private var nextListenerId = 0
   private var lastState = ApplicationState.BACKGROUND
-  private var isObserving = false
-  private var isEmitting = false
-  private val observer = LifecycleEventObserver { _, _ ->
+  private var deliveringState: ApplicationState? = null
+  private val observer = LifecycleEventObserver { owner, _ ->
     // Registration replays earlier events. The owner already holds its current state.
-    val next = state
-    RuntimeResources.whenActive { emit(next) }
+    val current = owner.lifecycle.currentState
+    val next = applicationState(current)
+    if (next != lastState) {
+      lastState = next
+      // An earlier queued timer can add or remove subscriptions before the runtime reattaches.
+      val ids = listeners.keys.toList()
+      RuntimeResources.whenActive { emit(next, ids) }
+    }
   }
 
   override val state: ApplicationState
-    get() {
-      // The process may have moved on while the runtime was detached.
-      if (isEmitting) return lastState
-      val current = lifecycle.currentState
-      return applicationState(current)
-    }
+    get() = deliveringState ?: applicationState(lifecycle.currentState)
 
   override fun addOnStateChangedListener(
     listener: Callback<(state: ApplicationState) -> Unit>
   ): ListenerSubscription {
-    listeners.add(listener)
-    if (!isObserving) startObserving()
+    val id = nextListenerId++
+    listeners[id] = listener
+    if (listeners.size == 1) startObserving()
     val remove: Callback<() -> Unit> =
       Callback.native {
-        if (listeners.remove(listener) && listeners.isEmpty()) stopObserving()
+        listeners.remove(id)
+        if (listeners.isEmpty()) stopObserving()
         Unit
       }
     return ListenerSubscription(remove)
@@ -44,26 +47,22 @@ class HybridApplicationLifecycle : HybridApplicationLifecycleSpec(), AutoCloseab
 
   // Observing only while listeners exist keeps apps that never subscribe free of lifecycle work.
   private fun startObserving() {
-    isObserving = true
-    lastState = state
+    lastState = applicationState(lifecycle.currentState)
     lifecycle.addObserver(observer)
   }
 
   private fun stopObserving() {
-    if (!isObserving) return
-    isObserving = false
     lifecycle.removeObserver(observer)
   }
 
-  private fun emit(state: ApplicationState) {
-    if (state == lastState) return
-    lastState = state
-    isEmitting = true
+  private fun emit(state: ApplicationState, ids: List<Int>) {
+    // The process may have moved on while the runtime was detached.
+    val previous = deliveringState
+    deliveringState = state
     try {
-      // A listener may unsubscribe while it runs.
-      for (listener in listeners.toTypedArray()) listener.callOnUI(state)
+      for (id in ids) listeners[id]?.callOnUI(state)
     } finally {
-      isEmitting = false
+      deliveringState = previous
     }
   }
 
