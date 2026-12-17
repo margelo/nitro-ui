@@ -1,17 +1,17 @@
 import Foundation
-internal import NitroUIRuntimeCore
+public import NitroUIRuntimeCore
 internal import NitroWidgets
 import os
 
-/// Runs the widget extension's JavaScript in a headless runtime, once per process.
+/// Runs the widget extension's JavaScript in a runtime without the UI, once per process.
 /// The script creates a provider for each widget.
 @MainActor
 final class WidgetHost {
   /// The host generated widget declarations use. `nitro-ui prepare` configures it.
   static let shared = WidgetHost()
 
-  private var registerModules: () -> Void = {}
-  private var runtime: HeadlessJSRuntime?
+  private var modules: [RuntimeModule] = []
+  private var runtime: JSRuntime?
   /// Calls into JavaScript that haven't finished, including ones past their deadline.
   private var activeCalls = 0
   private var memoryPressure: (any DispatchSourceMemoryPressure)?
@@ -54,9 +54,9 @@ final class WidgetHost {
     runtime.handleMemoryPressure()
   }
 
-  /// Sets the function that registers the extension's Nitro modules before its JavaScript runs.
-  func configure(registerModules: @escaping () -> Void) {
-    self.registerModules = registerModules
+  /// Sets the native modules that the extension's JavaScript uses.
+  func configure(modules: [RuntimeModule]) {
+    self.modules = modules
   }
 
   func loadIfNeeded() throws {
@@ -71,10 +71,9 @@ final class WidgetHost {
     let before = MemoryFootprint.current
     let start = ContinuousClock.now
     #endif
-    registerModules()
-    let runtime = HeadlessJSRuntime()
+    let runtime = JSRuntime(modules: modules)
     do {
-      try runtime.runJavaScript(fromFileURL: url, sourceURL: url)
+      _ = try runtime.runJavaScript(fromFileURL: url, sourceURL: url)
     } catch {
       WidgetProviders.removeAll()
       throw error
@@ -92,8 +91,8 @@ let widgetLogger = Logger(subsystem: "com.margelo.nitro-ui.widgets", category: "
 /// Configures the extension's shared widget host from generated bundle startup code.
 public enum NitroWidgetHost {
   @MainActor
-  public static func configure(registerModules: @escaping () -> Void) {
-    WidgetHost.shared.configure(registerModules: registerModules)
+  public static func configure(modules: [RuntimeModule]) {
+    WidgetHost.shared.configure(modules: modules)
   }
 }
 
