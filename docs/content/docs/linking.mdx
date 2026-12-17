@@ -3,35 +3,34 @@ title: Linking
 description: Open URLs, receive deep links and open app settings.
 ---
 
-## Link the module
+## Receive links in a window
 
-Install `nitro-links` as a direct app dependency matching your renderer version. The starter runs `nitro-ui prepare` during installation to discover the module. Rebuild the native app after installation.
+Read `scene.initialURLs` during the first render to choose the initial screen. It contains every URL received before the root was created, or an empty array for a normal launch. Later links go to listeners on that scene and leave the initial URLs unchanged.
 
-## Receive links
+```tsx
+import { useLayoutEffect, useState } from 'react'
+import { registerApp, Text, useWindowScene } from 'nitro-ui-renderer'
 
-Subscribe before reading the initial URL, so a link that arrives during startup isn't missed.
+function App() {
+  const scene = useWindowScene()
+  const [url, setURL] = useState(() => scene.initialURLs[0])
 
-```ts
-import { Linking } from 'nitro-links'
+  useLayoutEffect(() => {
+    const subscription = scene.addOnOpenURLListener(setURL)
+    return subscription.remove
+  }, [scene])
 
-const subscription = Linking.addOnURLReceivedListener((url) => {
-  console.log('Opened while running:', url)
-})
-
-const initialURL = await Linking.getInitialURL()
-if (initialURL !== null) {
-  console.log('Opened at launch:', initialURL)
+  return <Text>{url ?? 'Home'}</Text>
 }
 
-// When the listener is no longer needed:
-subscription.remove()
+registerApp(App)
 ```
 
-`getInitialURL()` returns the link that opened the app, or `null` if there was none. Links that arrive while the app runs go to your listeners. A link that arrives with no listener is dropped.
+`registerApp` provides the scene to the component tree. If you create your own window with `Application.registerRoot`, pass the scene to `renderRoot(element, controller, scene)`. You can also read `scene.initialURLs` and subscribe directly in the root callback, before React mounts. Listeners only receive URLs opened while subscribed.
 
-On iOS, a launch in the background has no scene yet, so `getInitialURL()` returns `null` after a few seconds. A link that opens the app after that goes to your listeners.
+On iOS, each window scene receives its own custom URLs and universal links. A batch can contain several URLs with no defined order. Call `super` when overriding scene callbacks in a `NitroUISceneDelegate` subclass.
 
-If your iOS scene delegate overrides `NitroUISceneDelegate`'s scene callbacks, call `super`. If your Android app doesn't use `NitroActivity`, call `LinksModule`'s `onCreate`, `onNewIntent` and `onDestroy` from your Activity.
+On Android, use `NitroActivity` as your Activity's base class. The scene survives configuration changes. Call `super` when overriding `onNewIntent` so new links reach the scene.
 
 ## Register incoming links
 
@@ -41,7 +40,11 @@ On Android, add an intent filter to your Activity with `android.intent.action.VI
 
 ## Open another app
 
+Install `nitro-links` as a direct app dependency matching your renderer version. The starter runs `nitro-ui prepare` during installation to discover the module. Rebuild the native app after installation.
+
 ```ts
+import { Linking } from 'nitro-links'
+
 const url = 'https://nitro-ui.com'
 if (await Linking.canOpenURL(url)) {
   await Linking.openURL(url)

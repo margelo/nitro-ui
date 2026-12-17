@@ -513,4 +513,9 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0);
   Callback_void___NitroUIRenderer__Size create_Callback_void___NitroUIRenderer__Size(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
+  using Callback_void_swift__String = Callback<void(const swift::String&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
 } // namespace margelo::nitro::renderer::swift_bridge

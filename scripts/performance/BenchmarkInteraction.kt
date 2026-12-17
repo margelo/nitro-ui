@@ -1,5 +1,6 @@
 package com.margelo.nitroui.example
 
+import android.app.Instrumentation
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.ContextWrapper
@@ -28,7 +29,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 import com.callstack.performanceanalytics.ThreadBenchmark
-import com.margelo.nitro.links.LinksModule
 import com.margelo.nitroui.runtime.NitroActivity
 import java.util.UUID
 import kotlin.coroutines.Continuation
@@ -278,15 +278,17 @@ private fun photoRounds(root: View, deadline: Long): Gesture {
 // Keep in step with scenarios/links.tsx.
 private const val LINKS = 24
 
-/** Hands one link per frame to nitro-links, as NitroActivity does for each link opened while the app runs. */
+/** Delivers one link per frame through the Activity that owns the scene. */
 private fun linkDeliveries(root: View): Gesture {
   var context = root.findViewById<View>(android.R.id.content).context
   while (context !is NitroActivity) context = (context as ContextWrapper).baseContext
   val activity = context
+  val instrumentation = Instrumentation()
   val last = "nitroui-example://items/$LINKS"
   return Gesture(LINKS, { index ->
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("nitroui-example://items/${index + 1}"))
-    LinksModule.onNewIntent(activity, intent)
+    val url = Uri.parse("nitroui-example://items/${index + 1}")
+    val intent = Intent(Intent.ACTION_VIEW, url)
+    instrumentation.callActivityOnNewIntent(activity, intent)
   }, {
     check(root.descendants().filterIsInstance<TextView>().any { it.text.toString() == last }) { "The screen does not show the last link" }
   })

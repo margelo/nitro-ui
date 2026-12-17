@@ -33,6 +33,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__string.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColor.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColorSchemeName.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColorSchemeOverride.cpp"

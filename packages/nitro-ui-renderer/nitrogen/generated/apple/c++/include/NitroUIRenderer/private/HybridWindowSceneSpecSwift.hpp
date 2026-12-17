@@ -57,7 +57,9 @@ namespace margelo::nitro::renderer {
 
     // Properties
     swift::Array<::NitroUIRenderer::HybridWindowSpec_cxx> getWindows();
+    swift::Array<swift::String> getInitialURLs();
     // Methods
+    ::NitroUIRenderer::ListenerSubscription addOnOpenURLListener(const Callback<void(const swift::String&)>& listener);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -9,7 +9,7 @@ import androidx.lifecycle.LifecycleEventObserver
 
 class HybridWindow
 private constructor(
-  private val scene: HybridWindowScene,
+  internal val scene: HybridWindowScene,
   private val controller: HybridViewController,
 ) : HybridWindowSpec() {
   private var isSplashScreenHeld = false

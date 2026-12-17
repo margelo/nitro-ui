@@ -1,12 +1,15 @@
 import { createNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
+import type { WindowScene } from "./specs/WindowScene.nitro";
 import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
 import { RootProviders } from "./RootProviders";
 
+/** Pass the scene from Application.registerRoot to make it available through useWindowScene. */
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
+  scene?: WindowScene,
 ) {
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
@@ -41,6 +44,7 @@ export function renderRoot(
   const rootElement = createElement(RootProviders, {
     renderer: renderer,
     viewController: rootViewController,
+    scene: scene,
     children: reactElement,
   });
   NitroUIRenderer.updateContainer(rootElement, reactContainer);

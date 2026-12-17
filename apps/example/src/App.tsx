@@ -7,6 +7,7 @@ import {
   ScrollViewContent,
   View,
   useSafeAreaInsets,
+  useWindowScene,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
 import { useLayoutEffect, useMemo, useState } from "react";
@@ -209,13 +210,20 @@ function TypographyTab() {
 
 export function App({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
-  const [initialState] = useState(() => consumeInitialSheet() ? {
-    index: 0,
-    routes: [{ name: 'Examples', state: {
-      index: 1,
-      routes: [{ name: 'Home' }, { name: 'RestoredSheet' }],
-    } }],
-  } : undefined);
+  const scene = useWindowScene();
+  const [initialState] = useState(() => {
+    const restoreSheet = consumeInitialSheet();
+    const hasLink = scene.initialURLs.length > 0;
+    if (!hasLink && !restoreSheet) return undefined;
+    const screen = hasLink ? 'Linking' : 'RestoredSheet';
+    return {
+      index: 0,
+      routes: [{ name: 'Examples', state: {
+        index: 1,
+        routes: [{ name: 'Home' }, { name: screen }],
+      } }],
+    };
+  });
 
   return (
     <BundledImagesProvider>

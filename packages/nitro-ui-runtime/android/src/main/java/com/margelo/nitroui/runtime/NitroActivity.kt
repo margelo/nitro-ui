@@ -14,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import com.margelo.nitro.renderer.AndroidHost
-import com.margelo.nitro.renderer.HybridApplication
 
 /** Hosts a JS application whose runtime survives Activity recreation. */
 open class NitroActivity : AppCompatActivity() {
@@ -44,6 +43,10 @@ open class NitroActivity : AppCompatActivity() {
     // Library loads are serialized, so this starts after the initializers have loaded theirs.
     RuntimeLibrary.preload()
     session = ViewModelProvider(this)[NitroSession::class.java]
+    val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+    if (savedInstanceState == null && lastNonConfigurationInstance == null && !fromHistory) {
+      session.receiveIntent(intent)
+    }
     // With no bundle on the way, a Debug build shows the dev launcher or an error, and the splash screen would cover it.
     splashScreen.setKeepOnScreenCondition {
       val window = session.window
@@ -73,9 +76,7 @@ open class NitroActivity : AppCompatActivity() {
     val runtime = JSRuntime(this)
     session.runtime = runtime
     runtime.evaluateAsset(applicationContext.assets, bundleAsset)
-    val window = HybridApplication.createWindow()
-    session.window = window
-    window.makeKeyAndVisible()
+    session.createWindow()
   }
 
   private fun reload() {
@@ -97,6 +98,7 @@ open class NitroActivity : AppCompatActivity() {
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
+    session.receiveIntent(intent)
     for (initializer in activityInitializers) initializer.onNewIntent(this, intent)
   }
 

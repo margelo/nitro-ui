@@ -90,6 +90,7 @@ Application.registerRoot((scene) => {
   })
   const controller = new ViewController()
   controller.view.setBackgroundColor(0xffffffff)
-  renderRoot(<BenchmarkRoot />, controller)
+  const root = <BenchmarkRoot />
+  renderRoot(root, controller, scene)
   return new Window(scene, controller)
 })

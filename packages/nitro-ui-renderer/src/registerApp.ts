@@ -16,7 +16,7 @@ export function registerApp(App: ComponentType): void {
     const controller = new ViewController()
     controller.view.setBackgroundColor(0xffffffff)
     const element = createElement(App)
-    renderRoot(element, controller)
+    renderRoot(element, controller, scene)
     return new Window(scene, controller)
   })
 }
