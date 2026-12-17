@@ -5,6 +5,7 @@
 //  Created by Marc Rousavy on 17.09.26.
 //
 
+#include "JSErrorText.hpp"
 #include "MappedFileBuffer.hpp"
 #include "NitroUIDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
@@ -34,14 +35,13 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
   return facebook::hermes::makeHermesRuntime(config);
 }
 
-JSRuntime::JSRuntime(const std::function<void(facebook::hermes::HermesRuntime&)>& installBindings,
-                     const std::function<void()>& registerHybridClasses, SHUnitCreator staticFramework)
+JSRuntime::JSRuntime(RuntimeBindings bindings)
     : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<NitroUIDispatcher>(*_runtime)),
-      _pendingStaticFramework(staticFramework) {
+      _pendingStaticFramework(bindings.staticFramework) {
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      if (installBindings) {
-        installBindings(*_runtime);
+      if (bindings.install != nullptr) {
+        bindings.install(*_runtime);
       }
       nitro::install(*_runtime, _dispatcher);
     });
@@ -51,9 +51,6 @@ JSRuntime::JSRuntime(const std::function<void(facebook::hermes::HermesRuntime&)>
     std::call_once(registrationFlag, [] {
       nitro::core::registerHybridClasses();
     });
-    if (registerHybridClasses) {
-      registerHybridClasses();
-    }
   } catch (...) {
     _dispatcher->invalidate();
     throw;
@@ -105,9 +102,13 @@ nitro::Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std
 nitro::Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
     return _dispatcher->withJSEntry(*_runtime, [&] {
-      installStaticFramework();
-      jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
-      return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      try {
+        installStaticFramework();
+        jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
+        return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      } catch (const jsi::JSError& error) {
+        throw withStackAsText(*_runtime, error);
+      }
     });
   } catch (...) {
     return nitro::Result<std::string>::withError(std::current_exception());
@@ -118,9 +119,13 @@ nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& f
   try {
     auto buffer = loadFile(filePath);
     return _dispatcher->withJSEntry(*_runtime, [&] {
-      installStaticFramework();
-      auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
-      return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      try {
+        installStaticFramework();
+        auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
+        return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      } catch (const jsi::JSError& error) {
+        throw withStackAsText(*_runtime, error);
+      }
     });
   } catch (...) {
     return nitro::Result<std::string>::withError(std::current_exception());
@@ -129,10 +134,6 @@ nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& f
 
 std::shared_ptr<jsi::Buffer> JSRuntime::loadFile(const std::string& filePath) {
   return std::make_shared<MappedFileBuffer>(filePath);
-}
-
-JSRuntime makeHeadlessRuntime() {
-  return JSRuntime(nullptr, nullptr, nullptr);
 }
 
 } // namespace margelo::nitro::runtime
