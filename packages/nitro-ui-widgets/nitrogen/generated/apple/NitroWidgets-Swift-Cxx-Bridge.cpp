@@ -35,6 +35,7 @@
 #include <NitroWidgets/private/WidgetTimeline-Swift.hpp>
 #include <NitroWidgets/private/WidgetSize-Swift.hpp>
 #include <NitroWidgets/private/WidgetContext-Swift.hpp>
+#include <NitroWidgets/private/SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_-Swift.hpp>
 #include <NitroWidgets/private/HybridWidgetsSpecSwift.hpp>
 #include <NitroWidgets/private/PlacedWidget-Swift.hpp>
 #include <NitroWidgets/private/SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_-Swift.hpp>
@@ -552,6 +553,55 @@ namespace margelo::nitro::widgets::swift_bridge {
     return Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext::make([closure = std::move(closure)](const ::NitroWidgets::WidgetContext& param0) -> ::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
         return withSwiftResult<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx>([&](void* __outResult) {
+          return closure(param0, __outResult);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_ create_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_() { return Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_::pending(); }
+
+  void reject_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_>(value));
+  }
+
+  void listen_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Result<void, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(const Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept {
+    try {
+      NitroModules::initializeSwiftValue(__outResult, callback.callSync(NitroModules::copySwiftValue<::NitroWidgets::WidgetContext>(param0)));
+      return Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_> callAsync_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(const Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroWidgets::WidgetContext>(param0));
+  }
+
+  void callAndForget_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(const Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroWidgets::WidgetContext>(param0));
+  }
+
+  Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext create_Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext(std::function<Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure) {
+    return Callback___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry____NitroWidgets__WidgetContext::make([closure = std::move(closure)](const ::NitroWidgets::WidgetContext& param0) -> ::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_ {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return withSwiftResult<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__WidgetTimelineEntry_>([&](void* __outResult) {
           return closure(param0, __outResult);
         });
       });
