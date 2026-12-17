@@ -64,6 +64,7 @@ export const Text = registerView(
   (props) => new Label(props.iosRenderer),
   {
     ...viewPropsSetters,
+    accessible(view, value) { view.accessible = value ?? true; },
     text: (view, newText) => {
       view.text = newText;
     },

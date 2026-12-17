@@ -78,6 +78,10 @@ namespace margelo::nitro::renderer {
     double getRotation();
     bool getIsUserInteractionEnabled();
     void setIsUserInteractionEnabled(bool isUserInteractionEnabled);
+    bool getAccessible();
+    void setAccessible(bool accessible);
+    swift::Optional<swift::String> getAriaLabel();
+    void setAriaLabel(const swift::Optional<swift::String>& ariaLabel);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
     void setHidden(bool hidden);

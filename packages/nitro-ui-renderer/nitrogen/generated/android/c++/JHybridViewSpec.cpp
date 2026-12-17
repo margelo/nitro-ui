@@ -18,6 +18,8 @@
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroUIRenderer/private/JCornerCurve.hpp>
 #include <NitroUIRenderer/private/JPoint3D.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
@@ -48,6 +50,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &JHybridViewSpec::getScale);
       clazz.registerHybridProperty("rotation", &JHybridViewSpec::getRotation);
       clazz.registerHybridProperty("isUserInteractionEnabled", &JHybridViewSpec::getIsUserInteractionEnabled, &JHybridViewSpec::setIsUserInteractionEnabled);
+      clazz.registerHybridProperty("accessible", &JHybridViewSpec::getAccessible, &JHybridViewSpec::setAccessible);
+      clazz.registerHybridProperty("ariaLabel", &JHybridViewSpec::getAriaLabel, &JHybridViewSpec::setAriaLabel);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -202,6 +206,24 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setIsUserInteractionEnabled(jboolean isUserInteractionEnabled) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* isUserInteractionEnabled */)>("setUserInteractionEnabled");
     __method(_javaPart, isUserInteractionEnabled);
+  }
+  jboolean JHybridViewSpec::getAccessible() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAccessible");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessible(jboolean accessible) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* accessible */)>("setAccessible");
+    __method(_javaPart, accessible);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridViewSpec::getAriaLabel() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JString>>()>("getAriaLabel");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaLabel(const jni::local_ref<JOptional<jni::JString>>& ariaLabel) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* ariaLabel */)>("setAriaLabel");
+    __method(_javaPart, ariaLabel);
   }
 
   // Methods
