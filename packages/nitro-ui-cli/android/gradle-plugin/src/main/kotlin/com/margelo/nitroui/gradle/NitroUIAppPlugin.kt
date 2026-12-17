@@ -67,7 +67,7 @@ class NitroUIAppPlugin : Plugin<Project> {
         source.parameters.bun.set(config.bun)
         source.parameters.cli.set(cliFile.absolutePath)
         source.parameters.root.set(applicationRoot.absolutePath)
-        source.parameters.production.set(variant.debuggable == false)
+        source.parameters.production.set(bundlesForProduction(android, variant.buildType, variant.debuggable))
         if (config.envFile != null) source.parameters.envFile.set(config.envFile)
       }
       // Gson writes JSON string literals, which are also valid Java string literals.
@@ -90,6 +90,18 @@ class NitroUIAppPlugin : Plugin<Project> {
         task.outputFile.set(metadataFile)
       }
     }
+  }
+
+  /**
+   * Whether the runtime library builds a production JavaScript bundle for this app build type. The runtime has only
+   * debug and release build types, so another build type uses the first of its `matchingFallbacks` the runtime has.
+   * Native code then gets the same `.env` mode as JavaScript, even for a debuggable build type that falls back to release.
+   */
+  private fun bundlesForProduction(android: ApplicationExtension, buildTypeName: String?, debuggable: Boolean): Boolean {
+    val buildType = buildTypeName?.let { android.buildTypes.findByName(it) } ?: return debuggable == false
+    val candidates = listOf(buildType.name) + buildType.matchingFallbacks
+    val runtimeBuildType = candidates.firstOrNull { it == "debug" || it == "release" } ?: return debuggable == false
+    return runtimeBuildType == "release"
   }
 
   private fun configureRuntime(project: Project) {
