@@ -41,11 +41,21 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridAnimatorSpecSwift::addCompletion(const Callback<void(bool)>& completion) {
+    auto __result = ([&](const void* completion) {
+      return _swiftPart.addCompletion(completion);
+    })(std::addressof(completion));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   const std::shared_ptr<const HybridClass>& HybridAnimatorSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("startAnimation", &HybridAnimatorSpecSwift::startAnimation);
       clazz.registerHybridMethod("pauseAnimation", &HybridAnimatorSpecSwift::pauseAnimation);
       clazz.registerHybridMethod("stopAnimation", &HybridAnimatorSpecSwift::stopAnimation);
+      clazz.registerHybridMethod("addCompletion", &HybridAnimatorSpecSwift::addCompletion);
     });
     return hybridClass;
   }

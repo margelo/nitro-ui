@@ -16,6 +16,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JCallback_void_bool.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -68,6 +70,7 @@ namespace margelo::nitro::renderer {
     void startAnimation(const jni::local_ref<JOptional<jni::JDouble>>& afterDelay);
     void pauseAnimation();
     void stopAnimation(const jni::local_ref<JOptional<jni::JBoolean>>& withoutFinishing);
+    void addCompletion(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_bool::JavaPart>>& completion);
 
   public:
     // Constructor and static members

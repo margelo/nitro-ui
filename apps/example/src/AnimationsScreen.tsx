@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
+import { AnimationCurve, type Animator, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type Mode = 'timing' | 'spring'
@@ -77,6 +77,8 @@ export function AnimationsScreen() {
   const box = useRef<ViewRef>(null)
   const changed = useRef<Changed>({ ...unchanged })
   const [mode, setMode] = useState<Mode>('timing')
+  const current = useRef<Animator | null>(null)
+  const [status, setStatus] = useState('Idle')
   const [measured, setMeasured] = useState('Tap Measure to read the box frame in the window.')
 
   const animate = useCallback((targets: readonly Property[], next: (property: Property) => boolean) => {
@@ -92,6 +94,12 @@ export function AnimationsScreen() {
     const animator = mode === 'timing'
       ? view.animate(0.6, AnimationCurve.EaseInOut, changes)
       : view.animateSpring(0.8, 0.5, changes)
+    current.current = animator
+    setStatus('Running')
+    animator.addCompletion((finished) => {
+      // A newer animation may have started since. Only the latest one reports.
+      if (current.current === animator) setStatus(finished ? 'Finished' : 'Stopped')
+    })
     animator.startAnimation()
   }, [mode])
 
@@ -146,8 +154,10 @@ export function AnimationsScreen() {
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <Button label="All" onTap={() => animate(all, () => true)} />
           <Button label="Reset" onTap={() => animate(all, () => false)} />
+          <Button label="Stop" onTap={() => current.current?.stopAnimation()} />
           <Button label="Measure" onTap={measure} />
         </View>
+        <Text fontSize={13} color="gray">{`Last animation: ${status}`}</Text>
         <Text fontSize={13} color="gray">{measured}</Text>
       </ScrollViewContent>
     </ScrollView>

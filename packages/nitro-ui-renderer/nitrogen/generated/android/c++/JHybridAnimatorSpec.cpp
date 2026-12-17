@@ -10,6 +10,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JCallback_void_bool.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -22,6 +24,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("startAnimation", &JHybridAnimatorSpec::startAnimation);
       clazz.registerHybridMethod("pauseAnimation", &JHybridAnimatorSpec::pauseAnimation);
       clazz.registerHybridMethod("stopAnimation", &JHybridAnimatorSpec::stopAnimation);
+      clazz.registerHybridMethod("addCompletion", &JHybridAnimatorSpec::addCompletion);
     });
     return hybridClass;
   }
@@ -74,6 +77,10 @@ namespace margelo::nitro::renderer {
   void JHybridAnimatorSpec::stopAnimation(const jni::local_ref<JOptional<jni::JBoolean>>& withoutFinishing) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* withoutFinishing */)>("stopAnimation");
     __method(_javaPart, CxxPart::getClass(), withoutFinishing);
+  }
+  void JHybridAnimatorSpec::addCompletion(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_bool::JavaPart>>& completion) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_bool::JavaPart>> /* completion */)>("addCompletion");
+    __method(_javaPart, CxxPart::getClass(), completion);
   }
 
 } // namespace margelo::nitro::renderer

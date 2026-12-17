@@ -155,4 +155,13 @@ public final class HybridAnimatorSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public final func addCompletion(completion: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      try __implementation.addCompletion(completion: completion.load(as: margelo.nitro.renderer.swift_bridge.Callback_void_bool.self))
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

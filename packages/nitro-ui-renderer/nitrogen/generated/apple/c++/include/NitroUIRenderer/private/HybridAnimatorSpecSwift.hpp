@@ -60,6 +60,7 @@ namespace margelo::nitro::renderer {
     void startAnimation(const swift::Optional<double>& afterDelay);
     void pauseAnimation();
     void stopAnimation(const swift::Optional<bool>& withoutFinishing);
+    void addCompletion(const Callback<void(bool)>& completion);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

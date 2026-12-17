@@ -48,6 +48,24 @@ export function PressableCard() {
 
 The duration is in seconds. Animating scale changes the drawn size while layout keeps the original space reserved. Keep the animator if you need to call `pauseAnimation()` or `stopAnimation()`.
 
+## Run code when an animation ends
+
+Pass a function to `addCompletion` to run it once the animation ends. `finished` is `true` when the animation ran to the end and `false` when `stopAnimation()` stopped it.
+
+```tsx
+function dismiss(view: ViewSpec, onDismissed: () => void) {
+  const animator = view.animate(0.25, AnimationCurve.EaseIn, () => {
+    view.opacity = 0
+  })
+  animator.addCompletion((finished) => {
+    if (finished) onDismissed()
+  })
+  animator.startAnimation()
+}
+```
+
+`stopAnimation()` moves the view to the values set in the changes callback. `stopAnimation(true)` leaves it where it is. Both call the completions with `false`.
+
 ## Use a spring
 
 When a card should settle back into position, animate its scale with `animateSpring(duration, dampingRatio, changes)`. Start the resulting animator just as you would a timed animation.
