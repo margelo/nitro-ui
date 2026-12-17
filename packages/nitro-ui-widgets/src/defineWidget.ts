@@ -1,6 +1,6 @@
 import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
 import type { WidgetColor, WidgetGradient } from './components'
-import type {} from 'nitro-ui-runtime/headless'
+import type {} from 'nitro-ui-runtime/core'
 import type { JSXElement } from './jsx-runtime'
 import { decodeAction } from './actions'
 import { absoluteURL } from './urls'
@@ -178,6 +178,8 @@ export interface Widget {
   timeline(context: WidgetContext): Promise<WidgetTimeline>
   /** Renders a cached timeline entry synchronously with live host environment (`View.body` on iOS). */
   renderEntry(entryId: string, context: WidgetContext): SwiftUITree | undefined
+  /** Keeps a renderer for `renderEntry`, and returns the entry ID that selects it. */
+  cacheEntryRenderer(render: (context: WidgetContext) => SwiftUITree): string
   /** Produces timeline entries whose views can be rendered on demand for multiple environments (e.g. light and dark). */
   describeEntries(context: WidgetContext): Promise<DescribedEntriesTimeline>
   /** The timeline as elements, before a platform turns them into native views. Android renders these. */
@@ -468,6 +470,7 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
     placeholder(widgetContext) {
       return render(this.describePlaceholder(widgetContext))
     },
+    cacheEntryRenderer: cacheEntryRenderer,
     renderEntry(entryId, widgetContext) {
       const renderFn = entryRenderers.get(entryId)
       if (renderFn === undefined) return undefined
@@ -482,7 +485,7 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
       const entries = timeline.entries.map((entry) => {
         let url: string | undefined
         if (entry.url !== undefined) {
-          url = absoluteURL(entry.url, `The ${definition.kind} timeline`)
+          url = absoluteURL(entry.url, `The ${definition.kind} timeline`, 'entry URL')
         }
         return {
           date: entry.date.getTime(),

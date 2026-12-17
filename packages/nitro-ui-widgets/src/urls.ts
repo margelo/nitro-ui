@@ -16,10 +16,10 @@ const schemePattern = /^[A-Za-z][A-Za-z0-9+.-]*:/
  * Makes a URL absolute, as WidgetKit needs: `/events/42` and `events/42` become `myapp://events/42`
  * with the app's scheme. Checking here names the widget instead of dropping the link on device.
  */
-export function absoluteURL(url: string, where: string): string {
+export function absoluteURL(url: string, where: string, what = 'URL'): string {
   if (schemePattern.test(url)) return url
   if (urlScheme === undefined) {
-    throw new Error(`${where} has the URL "${url}", which has no scheme. Use an absolute URL, such as myapp://path, or set scheme in app.json to use paths.`)
+    throw new Error(`${where} has the ${what} "${url}", which has no scheme. Use an absolute URL, such as myapp://path, or set scheme in app.json to use paths.`)
   }
   const path = url.replace(/^\/+/, '')
   return `${urlScheme}://${path}`
