@@ -164,7 +164,20 @@ public extension NativeImage {
   }
 
   func mirrorHorizontally() throws -> any HybridImageSpec {
-    let mirrored = uiImage.withHorizontallyFlippedOrientation()
+    let quarterTurns: [UIImage.Orientation] = [.left, .right, .leftMirrored, .rightMirrored]
+    guard quarterTurns.contains(uiImage.imageOrientation), let cgImage = uiImage.cgImage else {
+      return try HybridImage(uiImage: uiImage.withHorizontallyFlippedOrientation())
+    }
+    let orientation = uiImage.imageOrientation.horizontallyMirrored
+    var mirrored = UIImage(cgImage: cgImage, scale: uiImage.scale, orientation: orientation)
+      .withRenderingMode(uiImage.renderingMode)
+      .withAlignmentRectInsets(uiImage.alignmentRectInsets)
+    if uiImage.capInsets != .zero || uiImage.resizingMode == .stretch {
+      mirrored = mirrored.resizableImage(withCapInsets: uiImage.capInsets, resizingMode: uiImage.resizingMode)
+    }
+    if uiImage.flipsForRightToLeftLayoutDirection {
+      mirrored = mirrored.imageFlippedForRightToLeftLayoutDirection()
+    }
     return try HybridImage(uiImage: mirrored)
   }
 

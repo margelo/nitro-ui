@@ -22,6 +22,19 @@ extension UIImage.Orientation {
       @unknown default:     return .right
     }
   }
+  var horizontallyMirrored: UIImage.Orientation {
+    switch self {
+      case .up:             return .upMirrored
+      case .upMirrored:     return .up
+      case .down:           return .downMirrored
+      case .downMirrored:   return .down
+      case .left:           return .rightMirrored
+      case .rightMirrored:  return .left
+      case .right:          return .leftMirrored
+      case .leftMirrored:   return .right
+      @unknown default:     return .upMirrored
+    }
+  }
   func rotated(byRightAngles k: Int) -> UIImage.Orientation {
     let t = ((k % 4) + 4) % 4
     var o = self
