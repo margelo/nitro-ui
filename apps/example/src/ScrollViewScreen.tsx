@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   ScrollView,
   ScrollViewContent,
@@ -23,6 +23,19 @@ export function ScrollViewScreen() {
   const [showsHorizontalIndicator, setShowsHorizontalIndicator] = useState(true)
   const [insetBehavior, setInsetBehavior] = useState<ContentInsetAdjustmentBehavior>('automatic')
   const [nestedScrolling, setNestedScrolling] = useState(false)
+  const [refreshEnabled, setRefreshEnabled] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshCount, setRefreshCount] = useState(0)
+
+  const refresh = useCallback(() => {
+    setRefreshing(true)
+    setRefreshCount((count) => count + 1)
+    setTimeout(() => setRefreshing(false), 1500)
+  }, [])
+  const refreshControl = useMemo(
+    () => (refreshEnabled ? { onRefresh: refresh, refreshing: refreshing } : undefined),
+    [refreshEnabled, refresh, refreshing],
+  )
 
   const nextInsetBehavior = () => {
     const index = insetBehaviors.indexOf(insetBehavior)
@@ -63,6 +76,11 @@ export function ScrollViewScreen() {
           note={Platform.OS === 'android' ? 'in a sheet' : 'Android only'}
           onTap={() => setNestedScrolling((current) => !current)}
         />
+        <Setting
+          name="refreshControl"
+          value={refreshEnabled ? `on, refreshed ${refreshCount}` : 'off'}
+          onTap={() => setRefreshEnabled((current) => !current)}
+        />
       </View>
       <ScrollView
         // Remount when the content changes shape, so each mode starts at the origin.
@@ -72,6 +90,7 @@ export function ScrollViewScreen() {
         showsHorizontalScrollIndicator={showsHorizontalIndicator}
         contentInsetAdjustmentBehavior={insetBehavior}
         isNestedScrollingEnabled={nestedScrolling}
+        refreshControl={refreshControl}
       >
         {mode === 'vertical' && <VerticalContent />}
         {mode === 'horizontal' && <WideTable />}

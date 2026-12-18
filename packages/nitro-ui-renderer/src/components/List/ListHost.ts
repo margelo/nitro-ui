@@ -1,10 +1,9 @@
-import type { RefreshControl } from '../RefreshControl'
+import { applyRefreshControl, type RefreshControl } from '../RefreshControl'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
 import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
 import { registerView } from '../../ViewRegistry'
 import type { SharedViewProps } from '../View'
-import { processColor } from '../../ColorValue'
 import { listItemId } from './ListDataSource'
 
 export type ListHostProps = Omit<SharedViewProps, 'children'> & {
@@ -34,18 +33,7 @@ export const ListHost = registerView('ListView', (props) => {
     list.setAnchorItemId(id, alignment)
   },
   refreshControl(list, value, previous) {
-    if (value === undefined) {
-      list.clearRefreshControl()
-      return
-    }
-    const offset = value.progressViewOffset ?? 0
-    if (Number.isFinite(offset) === false) {
-      throw new RangeError('List refreshControl progressViewOffset must be finite.')
-    }
-    if (previous?.onRefresh === value.onRefresh && previous.refreshing === value.refreshing &&
-        previous.tintColor === value.tintColor && (previous.progressViewOffset ?? 0) === offset) return
-    const tint = value.tintColor === undefined ? undefined : processColor(value.tintColor)
-    list.setRefreshControl(value.onRefresh, value.refreshing, offset, tint)
+    applyRefreshControl(list, value, previous, 'List')
   },
   contentPadding(list, value, previous) {
     const top = value?.top ?? 0

@@ -95,6 +95,21 @@ class FakeLabel extends FakeView {
   constructor() { super('text') }
 }
 
+/** Records the refresh control calls a ScrollView makes. */
+class FakeScrollView extends FakeView {
+  refreshCalls: string[] = []
+  refreshCallback: (() => void) | undefined
+  constructor() { super('scroll') }
+  setRefreshControl(onRefresh: () => void, refreshing: boolean, offset: number, tint: number | undefined) {
+    this.refreshCallback = onRefresh
+    this.refreshCalls.push(`set ${refreshing} ${offset} ${tint}`)
+  }
+  clearRefreshControl() {
+    this.refreshCallback = undefined
+    this.refreshCalls.push('clear')
+  }
+}
+
 class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setRefreshControl'> {
   showsVerticalScrollIndicator = true
   showsHorizontalScrollIndicator = true
@@ -136,7 +151,12 @@ class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapsh
     render(cellId, content, item.id, index)
   }
   refreshCallback: (() => void) | undefined
-  setRefreshControl(onRefresh: () => void) { this.refreshCallback = onRefresh }
+  /** The `refreshing` value of each `setRefreshControl` call. */
+  refreshingValues: boolean[] = []
+  setRefreshControl(onRefresh: () => void, refreshing: boolean) {
+    this.refreshCallback = onRefresh
+    this.refreshingValues.push(refreshing)
+  }
   clearRefreshControl() { this.refreshCallback = undefined }
   clearDataSource() {
     this.renderCell = undefined
@@ -202,6 +222,7 @@ afterAll(() => {
 mock.module('../src/hybrids', () => ({
   Application: { createView: () => new FakeView('view') },
   Label: FakeLabel,
+  ScrollView: FakeScrollView,
 }))
 mock.module('../src/specs/ListView.nitro', () => ({ ListView: FakeListView }))
 // The renderer reads Platform for the iOS-only Text renderer hint. Loading the real module needs native Nitro Modules.
@@ -261,4 +282,4 @@ function listView(): FakeListView {
 beforeEach(() => { created.length = 0 })
 
 
-export { FakeView, FakeListView, List, ListDataSource, Text, created, fakeView, listView, mount, texts }
+export { FakeView, FakeListView, FakeScrollView, List, ListDataSource, Text, created, fakeView, listView, mount, texts }
