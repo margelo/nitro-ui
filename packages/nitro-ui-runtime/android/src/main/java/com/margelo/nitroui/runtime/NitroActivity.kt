@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -13,8 +14,12 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
+import com.margelo.nitro.navigation.HybridNavigationTabs
 import com.margelo.nitro.renderer.AndroidHost
+import com.margelo.nitro.renderer.HybridLabel
+import com.margelo.nitro.renderer.HybridScrollView
 import com.margelo.nitro.renderer.OTAAssetRegistry
+import com.margelo.nitro.renderer.StartupViews
 
 /** Hosts a JS application whose runtime survives Activity recreation. */
 open class NitroActivity : AppCompatActivity() {
@@ -50,6 +55,10 @@ open class NitroActivity : AppCompatActivity() {
     val container = FragmentContainerView(this)
     container.id = View.generateViewId()
     setContentView(container)
+    // Without a retained window, JS renders the first frame from scratch. The views it needed at the previous cold start
+    // are made in the background meanwhile.
+    if (session.window == null) StartupViews.start(AndroidHost.viewContext(this), startupViews)
+    afterFirstDraw(container) { StartupViews.finish(this) }
     container.doOnLayout {
       AndroidHost.attach(this, ::reload)
       val window = session.window
@@ -64,6 +73,24 @@ open class NitroActivity : AppCompatActivity() {
   override fun onStart() {
     super.onStart()
     notifyForegroundLaunchIfNeeded()
+  }
+
+  private fun afterFirstDraw(view: View, action: () -> Unit) {
+    val listener =
+      object : ViewTreeObserver.OnDrawListener {
+        private var drawn = false
+
+        override fun onDraw() {
+          if (drawn) return
+          drawn = true
+          // A draw listener can't remove itself while the tree draws.
+          view.post {
+            view.viewTreeObserver.removeOnDrawListener(this)
+            action()
+          }
+        }
+      }
+    view.viewTreeObserver.addOnDrawListener(listener)
   }
 
   private fun start() {
@@ -129,6 +156,7 @@ open class NitroActivity : AppCompatActivity() {
   }
 
   override fun onDestroy() {
+    StartupViews.cancel()
     session.runtime?.setActive(false)
     super.onDestroy()
     AndroidHost.detach(this, isChangingConfigurations)
@@ -146,6 +174,9 @@ open class NitroActivity : AppCompatActivity() {
   }
 
   companion object {
+    private val startupViews =
+      listOf(HybridNavigationTabs.startupViews, HybridScrollView.startupViews, HybridLabel.startupViews)
+
     var otaBundleProvider: OTABundleProvider?
       get() = OTABootCoordinator.provider
       set(value) {

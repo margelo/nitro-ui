@@ -188,8 +188,20 @@ private constructor(
     }
 
   companion object : HybridLabelSpec.Companion {
+    private val startupLabels =
+      object : StartupViews.Kind<ParagraphTextView>("labels") {
+        override fun make(context: Context, need: Int, ready: (ParagraphTextView) -> Unit) {
+          repeat(minOf(need, 64)) { ready(ParagraphTextView(context)) }
+        }
+      }
+
+    /** Labels for the first frame, which [StartupViews] makes in advance. */
+    val startupViews: StartupViews.Kind<*>
+      get() = startupLabels
+
     override fun constructor(iosRenderer: IOSTextRenderer?): HybridLabel {
-      val label = ParagraphTextView(AndroidHost.context)
+      StartupViews.needs(startupLabels)
+      val label = startupLabels.take() ?: ParagraphTextView(AndroidHost.context)
       label.setTextColor(Color.BLACK)
       label.textSize = 17f
       label.includeFontPadding = false
