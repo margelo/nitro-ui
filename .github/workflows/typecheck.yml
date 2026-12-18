@@ -30,6 +30,7 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run typecheck
       - run: git submodule update --init --depth 1 packages/nitro-hermes/hermes
+      - run: bun scripts/hermesCompilers.ts
       - name: Test the dev server and client
         working-directory: packages/bundler
         run: bun test tests/devServer.test.ts tests/client.test.ts
