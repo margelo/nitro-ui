@@ -1,5 +1,5 @@
 import type { RefAttributes } from 'react'
-import type { TextInput } from '../../specs/TextInput/TextInput.nitro'
+import type { TextInput, TextInputEnterKeyHint, TextInputSubmitBehavior } from '../../specs/TextInput/TextInput.nitro'
 import type { TextInputChange } from '../../specs/TextInput/TextInputChange'
 import type { TextInputEdit } from '../../specs/TextInput/TextInputEdit'
 import type { SharedViewProps } from '../View'
@@ -14,6 +14,15 @@ export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<T
   onTextChanged?: (change: TextInputChange) => void
   /** Reports native selection or marked-text changes, including changes without a text edit. */
   onSelectionChanged?: (change: TextInputChange) => void
+  /** The action the Return key shows. Android multiline inputs show it only when Return submits. */
+  enterKeyHint?: TextInputEnterKeyHint
+  /**
+   * What pressing Return does. Single-line inputs treat `newline` as `submit`.
+   * @default 'blurAndSubmit' for single-line inputs, 'newline' for multiline ones
+   */
+  submitBehavior?: TextInputSubmitBehavior
+  /** Reports a Return press that submits, with the final text. See {@linkcode submitBehavior}. */
+  onSubmitEditing?: (change: TextInputChange) => void
   /** The initial text. Later changes are ignored. @default '' */
   defaultValue?: string
   /**

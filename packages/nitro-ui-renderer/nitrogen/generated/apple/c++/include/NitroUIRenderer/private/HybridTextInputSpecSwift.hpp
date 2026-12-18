@@ -62,6 +62,10 @@ namespace margelo::nitro::renderer {
     swift::Optional<::NitroUIRenderer::TextRange> getMarkedTextRange();
     swift::Optional<swift::String> getPlaceholder();
     void setPlaceholder(const swift::Optional<swift::String>& placeholder);
+    swift::Optional<::NitroUIRenderer::TextInputEnterKeyHint> getEnterKeyHint();
+    void setEnterKeyHint(const swift::Optional<::NitroUIRenderer::TextInputEnterKeyHint>& enterKeyHint);
+    swift::Optional<::NitroUIRenderer::TextInputSubmitBehavior> getSubmitBehavior();
+    void setSubmitBehavior(const swift::Optional<::NitroUIRenderer::TextInputSubmitBehavior>& submitBehavior);
     bool getIsFocused();
     // Methods
     void setText(const swift::String& text);
@@ -69,6 +73,7 @@ namespace margelo::nitro::renderer {
     bool focus();
     bool blur();
     ::NitroUIRenderer::ListenerSubscription addOnTextChangedListener(const Callback<void(const ::NitroUIRenderer::TextInputChange&)>& listener);
+    ::NitroUIRenderer::ListenerSubscription addOnSubmitEditingListener(const Callback<void(const ::NitroUIRenderer::TextInputChange&)>& listener);
     ::NitroUIRenderer::ListenerSubscription addOnSelectionChangedListener(const Callback<void(const ::NitroUIRenderer::TextInputChange&)>& listener);
     ::NitroUIRenderer::ListenerSubscription addOnLayoutInvalidatedListener(const Callback<void()>& listener);
 

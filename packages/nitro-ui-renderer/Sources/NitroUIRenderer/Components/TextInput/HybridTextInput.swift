@@ -21,6 +21,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   private var listeners: [UUID: any Callback<TextInputChange, Void>] = [:]
   private var layoutListeners: [UUID: any Callback<(), Void>] = [:]
   private var selectionListeners: [UUID: any Callback<TextInputChange, Void>] = [:]
+  private var submitListeners: [UUID: any Callback<TextInputChange, Void>] = [:]
 
   init(view: InputView, multiline: Bool) throws {
     self.view = view
@@ -32,6 +33,9 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     view.backgroundColor = .clear
     view.onBeforeTextChange = { [weak self] range, replacement in
       return self?.shouldChangeText(in: range, replacement: replacement) ?? true
+    }
+    view.onReturn = { [weak self] in
+      return self?.handleReturn() ?? false
     }
     view.observeChanges { [weak self] in self?.didChange() }
   }
@@ -56,6 +60,19 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       contentSizeChanged()
     }
   }
+
+  var enterKeyHint: TextInputEnterKeyHint? {
+    didSet {
+      let returnKeyType = Self.returnKeyType(for: enterKeyHint)
+      guard view.returnKeyType != returnKeyType else { return }
+      view.returnKeyType = returnKeyType
+      if view.isFirstResponder {
+        view.reloadInputViews()
+      }
+    }
+  }
+
+  var submitBehavior: TextInputSubmitBehavior?
 
   var isFocused: Bool {
     return view.isFirstResponder
@@ -201,6 +218,15 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     return ListenerSubscription(remove: remove)
   }
 
+  func addOnSubmitEditingListener(listener: any Callback<TextInputChange, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    submitListeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.submitListeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
   private static func getChange(for view: InputView) -> TextInputChange {
     let selectedTextRange = view.textRangeOffsets(view.selectedTextRange)
     let markedTextRange = view.textRangeOffsets(view.markedTextRange)
@@ -231,6 +257,40 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       } catch {
         UncaughtErrorReporter.report(.uiCallback, error)
       }
+    }
+  }
+
+  private var resolvedSubmitBehavior: TextInputSubmitBehavior {
+    return submitBehavior ?? (multiline ? .newline : .blurandsubmit)
+  }
+
+  private func handleReturn() -> Bool {
+    let behavior = resolvedSubmitBehavior
+    if multiline && behavior == .newline {
+      return false
+    }
+    commitMarkedText()
+    emit(Self.getChange(for: view), to: submitListeners)
+    if behavior == .blurandsubmit {
+      view.resignFirstResponder()
+    }
+    return true
+  }
+
+  private func commitMarkedText() {
+    guard view.markedTextRange != nil else { return }
+    view.unmarkText()
+    didChange()
+  }
+
+  private static func returnKeyType(for hint: TextInputEnterKeyHint?) -> UIReturnKeyType {
+    switch hint {
+    case .done: return .done
+    case .go: return .go
+    case .next: return .next
+    case .search: return .search
+    case .send: return .send
+    case .enter, .previous, nil: return .default
     }
   }
 
