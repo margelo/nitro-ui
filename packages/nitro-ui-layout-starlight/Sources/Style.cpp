@@ -72,7 +72,7 @@ void NLSetHeight(NLNodeRef node, float value, NLLengthUnit unit) {
   node->updateHeight();
 }
 void NLSetAspectRatio(NLNodeRef node, float ratio) {
-  const bool reset = std::isnan(ratio);
+  const bool reset = ratio == 0.f || !std::isfinite(ratio);
   set<&Style::SetAspectRatio>(*node, ratio, reset);
 }
 void NLSetMinWidth(NLNodeRef node, float value, NLLengthUnit unit) {
