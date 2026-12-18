@@ -1,6 +1,7 @@
 {
   "title": "Navigation",
   "pages": [
+    "stack-transitions",
     "android-predictive-back",
     "shared-element-transitions",
     "components"

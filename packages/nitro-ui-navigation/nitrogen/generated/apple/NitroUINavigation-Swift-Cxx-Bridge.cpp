@@ -16,6 +16,11 @@
 #include <NitroUINavigation/private/AndroidBackSwipeEdge-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackTransitionInput-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
+#include <NitroUINavigation/private/StackTransitionStyle-Swift.hpp>
+#include <NitroUINavigation/private/StackTransitionFrame-Swift.hpp>
+#include <NitroUINavigation/private/SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_-Swift.hpp>
+#include <NitroUINavigation/private/StackTransitionOperation-Swift.hpp>
+#include <NitroUINavigation/private/StackTransitionInput-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpecSwift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSplitSpecSwift.hpp>
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>
@@ -126,6 +131,55 @@ namespace margelo::nitro::navigation::swift_bridge {
     return Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput::make([closure = std::move(closure)](const ::NitroUINavigation::AndroidBackTransitionInput& param0) -> ::NitroUINavigation::AndroidBackTransitionFrame {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
         return withSwiftResult<::NitroUINavigation::AndroidBackTransitionFrame>([&](void* __outResult) {
+          return closure(param0, __outResult);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_ create_Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_() { return Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_::pending(); }
+
+  void reject_Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_>(value));
+  }
+
+  void listen_Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const Promise___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput(const Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept {
+    try {
+      NitroModules::initializeSwiftValue(__outResult, callback.callSync(NitroModules::copySwiftValue<::NitroUINavigation::StackTransitionInput>(param0)));
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_> callAsync_Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput(const Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUINavigation::StackTransitionInput>(param0));
+  }
+
+  void callAndForget_Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput(const Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUINavigation::StackTransitionInput>(param0));
+  }
+
+  Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput create_Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure) {
+    return Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput::make([closure = std::move(closure)](const ::NitroUINavigation::StackTransitionInput& param0) -> ::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_ {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return withSwiftResult<::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_>([&](void* __outResult) {
           return closure(param0, __outResult);
         });
       });

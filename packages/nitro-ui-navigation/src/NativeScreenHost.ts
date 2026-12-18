@@ -1,4 +1,6 @@
 import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
+import type { StackTransition } from './specs/StackTransition'
+import { StackTransitions } from './stackTransitions'
 import type { NavigationScreen, ScreenPresentation, TabBarImage } from './specs/NavigationScreen.nitro'
 
 interface NativeScreenHostProps extends SharedViewProps {
@@ -7,6 +9,7 @@ interface NativeScreenHostProps extends SharedViewProps {
   headerShown: boolean
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
+  stackTransition: StackTransition | undefined
   sharedElementId: string | undefined
   sheetAllowedDetents: number[] | undefined
   sheetInitialDetentIndex: number | undefined
@@ -27,6 +30,10 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   ...viewPropsSetters,
   headerShown: (screen, shown) => { screen.headerShown = shown },
   presentation: (screen, presentation) => { screen.presentation = presentation },
+  stackTransition: (screen, transition) => {
+    screen.useSystemStackTransition = transition === StackTransitions.system
+    screen.stackTransitionInterpolator = typeof transition === 'function' ? transition : undefined
+  },
   title: (screen, title) => { screen.title = title },
   headerTintColor: (screen, color) => { screen.headerTintColor = color === undefined ? undefined : processColor(color) },
   sharedElementId: (screen, id) => { screen.sharedElementId = id },
