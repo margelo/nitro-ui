@@ -56,7 +56,8 @@ internal class BoxShadowRenderer(
 
   fun update(w: Int, h: Int, root: View, edge: Int, radii: FloatArray, scale: Float) {
     val sameRoot = useRenderEffectForOutsets || windowRoot?.get() === root
-    if (sameRoot && w == width && h == height && edge == border && corners === radii && density == scale) return
+    val unchanged = sameRoot && w == width && h == height && edge == border && corners === radii && density == scale
+    if (unchanged && hasDisplayLists()) return
     if (!sameRoot) windowRoot = WeakReference(root)
     width = w
     height = h
@@ -90,6 +91,9 @@ internal class BoxShadowRenderer(
       outsetClipBounds.inset(-2f, -2f)
     }
   }
+
+  // Android can discard the display lists of these nodes, for example while the app is in the background.
+  private fun hasDisplayLists(): Boolean = outsets.all { it.hasDisplayList() } && insets.all { it.hasDisplayList() }
 
   private fun record(
     root: View,
