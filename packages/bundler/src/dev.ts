@@ -16,7 +16,7 @@ import { reactCompiler } from './reactCompiler'
 import { resolveOptions } from './resolveOptions'
 import { devServerPort } from './config'
 import { envDefines } from './env'
-import type { BuildError, ConsoleLog, Connected, DevMenuCommand, Manifest, Update } from './protocol'
+import { encodeModules, type BuildError, type ConsoleLog, type Connected, type DevMenuCommand, type Manifest, type Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { shareMemoCache } from './shareMemoCache'
@@ -300,15 +300,7 @@ const server = serve<Client>({
         if (compiled === undefined || 'error' in compiled) return new Response(`No module ${id}`, { status: 404 })
         modules.push(compiled.bytecode)
       }
-      const body = new Uint8Array(modules.reduce((size, module) => size + 4 + module.length, 0))
-      const view = new DataView(body.buffer)
-      let offset = 0
-      for (const module of modules) {
-        view.setUint32(offset, module.length, true)
-        body.set(module, offset + 4)
-        offset += 4 + module.length
-      }
-      return new Response(body, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/octet-stream' } })
+      return new Response(encodeModules(modules), { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/octet-stream' } })
     }
     // A cold start asks for this first. It runs its stored bundle without downloading when the server answers 304,
     // and otherwise downloads only the files whose versions changed.

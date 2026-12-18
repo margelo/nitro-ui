@@ -22,3 +22,14 @@ export type Manifest = { versions: { 'client.js': string; 'app.modules'?: string
 
 // GET /app.modules lists module IDs in run order.
 // POST /modules returns the requested ones, each after its 32-bit little-endian length.
+export function encodeModules(modules: Uint8Array[]) {
+  const body = new Uint8Array(modules.reduce((size, module) => size + 4 + module.length, 0))
+  const view = new DataView(body.buffer)
+  let offset = 0
+  for (const module of modules) {
+    view.setUint32(offset, module.length, true)
+    body.set(module, offset + 4)
+    offset += 4 + module.length
+  }
+  return body
+}
