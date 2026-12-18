@@ -1,0 +1,23 @@
+export default defineWidget({
+  kind: 'next-event',
+  displayName: { de: 'Nächster Termin', 'en-US': 'Next event' },
+  description: 'Shows "the" next event\n',
+  families: ['small', 'accessoryInline'],
+  background: '#112233',
+  parameters: [
+    { name: 'label', title: 'Label', type: 'string', default: 'Hi "there" \\(x)' },
+    { name: 'note', title: { fr: 'Note' }, type: 'string' },
+    { name: 'offset', title: 'Offset', type: 'number', default: -5 },
+    { name: 'ratio', title: 'Ratio', type: 'number', default: 0.5 },
+    { name: 'limit', title: 'Limit', type: 'number' },
+    { name: 'compact', title: 'Compact', type: 'boolean', default: false },
+    { name: 'flag', title: 'Flag', type: 'boolean' },
+    { name: 'league', title: 'League', type: 'enum', options: [{ value: 'nba', title: 'NBA' }, { value: 'n-f l', title: { de: 'NFL' } }] },
+    { name: 'tier', title: 'Tier', type: 'enum', default: 'b', options: [{ value: 'a', title: 'A' }, { value: 'b', title: 'B' }] },
+    { name: 'team', title: 'Team', type: 'dynamic' },
+    { name: 'list', title: { en: 'List', de: 'Liste' }, type: 'dynamic' },
+  ],
+  placeholder: {},
+  timeline() { return { entries: [], refresh: 'never' } },
+  render: () => null,
+})
