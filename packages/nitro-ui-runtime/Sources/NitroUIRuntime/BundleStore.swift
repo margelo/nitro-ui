@@ -11,6 +11,10 @@ public struct StoredBundle: Sendable {
   public let appBuild: String
   /// The version of each file, so an unchanged file isn't downloaded again.
   public let versions: [String: String]
+  /// The IDs of the bundle's modules, in the order they run. See ``BundleStore/modulesFolder(_:)``.
+  public let moduleIDs: [String]
+  /// The total size of the bundle's modules, in bytes.
+  public let size: Int
   public let createdAt: Date
   public let directory: URL
 
@@ -29,12 +33,17 @@ public struct StoredBundle: Sendable {
 /// A bundle is downloaded into a staging folder and installed by renaming that folder, so a stored bundle is either
 /// complete or absent. The store keeps the previous bundle of a source while a runtime may still map its files, and
 /// removes older ones.
+///
+/// A bundle's modules are files named by their IDs, which every bundle of a source shares. A download puts the
+/// modules no stored bundle has in ``stagedModulesFolder(in:)``.
 public struct BundleStore: Sendable {
   private struct Manifest: Codable {
     let id: String
     let source: String
     let appBuild: String
     let versions: [String: String]
+    let moduleIDs: [String]
+    let size: Int
     let createdAt: Date
   }
 
@@ -59,6 +68,10 @@ public struct BundleStore: Sendable {
     root.appendingPathComponent("Staging", isDirectory: true)
   }
 
+  private var modulesRoot: URL {
+    root.appendingPathComponent("Modules", isDirectory: true)
+  }
+
   public init(root: URL) {
     self.root = root
   }
@@ -72,12 +85,26 @@ public struct BundleStore: Sendable {
   public func all() -> [StoredBundle] {
     let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
     return folders
-      .filter { $0.hasDirectoryPath && $0.lastPathComponent != stagingFolders.lastPathComponent }
+      .filter {
+        $0.hasDirectoryPath && $0.lastPathComponent != stagingFolders.lastPathComponent
+          && $0.lastPathComponent != modulesRoot.lastPathComponent
+      }
       .compactMap(currentBundle(in:))
       .sorted { $0.createdAt > $1.createdAt }
   }
 
-  /// Returns a new empty folder to download a bundle into, for ``install(_:as:from:versions:linking:)``.
+  /// The folder of the source's stored modules, each named by its ID. A module's file is missing when no stored bundle
+  /// has it. Activating a bundle removes the other folders in its source's folder, so the modules are kept outside it.
+  public func modulesFolder(_ source: String) -> URL {
+    modulesRoot.appendingPathComponent(sourceFolder(source).lastPathComponent, isDirectory: true)
+  }
+
+  /// The folder in a staging folder for the modules a download adds.
+  public func stagedModulesFolder(in staging: URL) -> URL {
+    staging.appendingPathComponent("Modules", isDirectory: true)
+  }
+
+  /// Returns a new empty folder to download a bundle into, for ``install(_:as:from:versions:linking:moduleIDs:)``.
   public func makeStagingFolder() throws -> URL {
     let staging = stagingFolders.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -90,13 +117,16 @@ public struct BundleStore: Sendable {
   }
 
   /// Moves a staged bundle into place and makes it the source's current bundle. `reused` names files that weren't
-  /// downloaded because an earlier bundle has them, which are linked into the new one.
+  /// downloaded because an earlier bundle has them, which are linked into the new one. `moduleIDs` lists the
+  /// bundle's modules in the order they run.
   public func install(
-    _ staging: URL, as id: String, from source: String, versions: [String: String], linking reused: [String: URL] = [:]
+    _ staging: URL, as id: String, from source: String, versions: [String: String], linking reused: [String: URL] = [:],
+    moduleIDs: [String]
   ) throws {
     guard validID(id), staging.deletingLastPathComponent().standardizedFileURL == stagingFolders.standardizedFileURL else {
       throw CocoaError(.fileWriteInvalidFileName)
     }
+    try storeStagedModules(from: staging, source: source)
     let fileManager = FileManager.default
     let folder = sourceFolder(source)
     let target = folder.appendingPathComponent(id, isDirectory: true)
@@ -112,10 +142,14 @@ public struct BundleStore: Sendable {
         let target = staging.appendingPathComponent(name)
         try fileManager.linkItem(at: file, to: target)
       }
-      let manifest = Manifest(id: id, source: source, appBuild: Self.currentAppBuild, versions: versions, createdAt: Date())
+      let manifest = Manifest(
+        id: id, source: source, appBuild: Self.currentAppBuild, versions: versions, moduleIDs: moduleIDs,
+        size: try size(of: moduleIDs, from: source), createdAt: Date()
+      )
       try write(manifest, to: staging)
       guard nitroBundleActivate(folder.path, id, staging.path) else { throw CocoaError(.fileWriteUnknown) }
     }
+    try removeUnusedModules(of: source)
   }
 
   /// Records that a stored bundle runs on this build, as when it ran after its source confirmed it is current.
@@ -124,7 +158,7 @@ public struct BundleStore: Sendable {
     guard bundle.runsOnThisBuild == false else { return }
     let manifest = Manifest(
       id: bundle.id, source: bundle.source, appBuild: Self.currentAppBuild, versions: bundle.versions,
-      createdAt: bundle.createdAt
+      moduleIDs: bundle.moduleIDs, size: bundle.size, createdAt: bundle.createdAt
     )
     try write(manifest, to: bundle.directory)
   }
@@ -132,6 +166,46 @@ public struct BundleStore: Sendable {
   private func sourceFolder(_ source: String) -> URL {
     let name = source.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? source
     return root.appendingPathComponent(name, isDirectory: true)
+  }
+
+
+  /// Moves the modules a download added into the source's modules folder.
+  private func storeStagedModules(from staging: URL, source: String) throws {
+    let fileManager = FileManager.default
+    let storedModules = modulesFolder(source)
+    let stagedModules = stagedModulesFolder(in: staging)
+    guard fileManager.fileExists(atPath: stagedModules.path) else { return }
+    guard nitroBundleCreateDirectory(storedModules.path) else { throw CocoaError(.fileWriteUnknown) }
+    for module in try fileManager.contentsOfDirectory(at: stagedModules, includingPropertiesForKeys: nil) {
+      let stored = storedModules.appendingPathComponent(module.lastPathComponent)
+      // A module's ID is the hash of its code, so a module another download stored first is the same file.
+      if nitroBundleIsFile(stored.path) { continue }
+      guard nitroBundlePublish(module.path, stored.path) else { throw CocoaError(.fileWriteUnknown) }
+    }
+    try fileManager.removeItem(at: stagedModules)
+  }
+
+  /// The total size of the stored modules, in bytes. The manifest keeps it, so showing a bundle doesn't read every
+  /// module's size.
+  private func size(of moduleIDs: [String], from source: String) throws -> Int {
+    let storedModules = modulesFolder(source)
+    return try moduleIDs.reduce(0) { size, moduleID in
+      try size + storedModules.appendingPathComponent(moduleID).resourceValues(forKeys: [.fileSizeKey]).fileSize!
+    }
+  }
+
+  /// Removes the source's modules that no stored bundle uses. Activation keeps only the current and the previous
+  /// bundle, so the modules they use are the ones to keep.
+  private func removeUnusedModules(of source: String) throws {
+    let fileManager = FileManager.default
+    let folder = sourceFolder(source)
+    let storedModules = modulesFolder(source)
+    let bundles = try fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+    let used = Set(bundles.compactMap(bundle(in:)).flatMap(\.moduleIDs))
+    let moduleFiles = (try? fileManager.contentsOfDirectory(at: storedModules, includingPropertiesForKeys: nil)) ?? []
+    for module in moduleFiles where used.contains(module.lastPathComponent) == false {
+      try? fileManager.removeItem(at: module)
+    }
   }
 
   private func validID(_ id: String) -> Bool {
@@ -151,7 +225,7 @@ public struct BundleStore: Sendable {
           manifest.id == directory.lastPathComponent else { return nil }
     return StoredBundle(
       id: manifest.id, source: manifest.source, appBuild: manifest.appBuild, versions: manifest.versions,
-      createdAt: manifest.createdAt, directory: directory
+      moduleIDs: manifest.moduleIDs, size: manifest.size, createdAt: manifest.createdAt, directory: directory
     )
   }
 

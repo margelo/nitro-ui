@@ -220,7 +220,7 @@ internal object Launcher : ActivityAttachment {
       if (bundles.isNotEmpty()) {
         val rows = bundles.map { saved ->
           val age = DateUtils.getRelativeTimeSpanString(saved.createdAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-          val size = Formatter.formatShortFileSize(context, saved.file("app.js").length())
+          val size = Formatter.formatShortFileSize(context, saved.size)
           row(saved.source, "Saved $age · $size") {
             onOpen(saved.source, servers.firstOrNull { it.url == saved.source }?.name)
           }

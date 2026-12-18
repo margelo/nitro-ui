@@ -5,9 +5,12 @@ import { relative, resolve } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
 import type { BundleError } from 'rolldown'
 import { highlightExcerpt } from './excerpt'
+import type { BundlePlatform } from './inlinePlatform'
 
 type RawMap = Omit<SourceMapPayload, 'file' | 'sourceRoot'> & Partial<Pick<SourceMapPayload, 'file' | 'sourceRoot'>>
 type Location = { file: string; code?: string | null; line: number; column: number }
+// The line and column where a script starts in its bundle, both counting from 0.
+type ScriptStart = { map: SourceMap; line: number; column: number }
 
 const base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 const maxMaps = 256
@@ -61,6 +64,8 @@ export class SourceMaps {
 
   private editorLocations = new Map<string, string>()
 
+  private scripts = new Map<BundlePlatform, Map<string, ScriptStart>>()
+
   constructor(private root: string) {}
 
   editorFile(id: string) {
@@ -83,6 +88,38 @@ export class SourceMaps {
     return `${code}\n//# sourceURL=${url}`
   }
 
+  /**
+   * Splits a bundle into scripts that end at `ends`, each with a sourceURL that maps through the bundle's map. A
+   * script's ID is the hash of its code, and its sourceURL names it. It replaces the scripts added before for the
+   * same platform.
+   */
+  addScripts(platform: BundlePlatform, code: string, map: RawMap, ends: number[]) {
+    const sourceMap = new SourceMap({ ...map, file: map.file ?? '', sourceRoot: map.sourceRoot ?? '' })
+    const starts = new Map<string, ScriptStart>()
+    const scripts: { id: string; code: string }[] = []
+    let start = 0
+    let line = 0
+    let column = 0
+    for (const end of ends) {
+      const script = code.slice(start, end)
+      // The app sends the IDs of every module it lacks.
+      const id = createHash('sha256').update(script).digest('hex').slice(0, 16)
+      const url = `nitro:///${id}.js`
+      starts.set(url, { map: sourceMap, line, column })
+      scripts.push({ id: id, code: `${script}\n//# sourceURL=${url}` })
+      const lastNewline = script.lastIndexOf('\n')
+      if (lastNewline === -1) {
+        column += script.length
+      } else {
+        for (let index = script.indexOf('\n'); index !== -1; index = script.indexOf('\n', index + 1)) line++
+        column = script.length - lastNewline - 1
+      }
+      start = end
+    }
+    this.scripts.set(platform, starts)
+    return scripts
+  }
+
   private register(map: SourceMap | Location, url = `nitro:///${randomUUID()}.js`) {
     this.maps.set(url, map)
     if (this.maps.size > maxMaps) this.maps.delete(this.maps.keys().next().value!)
@@ -90,11 +127,20 @@ export class SourceMaps {
   }
 
   private original(url: string, line: number, column: number): Location | undefined {
+    for (const starts of this.scripts.values()) {
+      const start = starts.get(url)
+      if (start !== undefined) return this.mapped(start.map, start.line + line - 1, (line === 1 ? start.column : 0) + column - 1)
+    }
     const map = this.maps.get(url)
     if (map == null) return
     if (!(map instanceof SourceMap)) return map
-    const position = map.findEntry(line - 1, column - 1)
-    if (!('originalSource' in position) || isUnmapped(map.payload.mappings, line - 1, column - 1)) return
+    return this.mapped(map, line - 1, column - 1)
+  }
+
+  // The line and column count from 0.
+  private mapped(map: SourceMap, line: number, column: number): Location | undefined {
+    const position = map.findEntry(line, column)
+    if (!('originalSource' in position) || isUnmapped(map.payload.mappings, line, column)) return
     return {
       file: resolve(map.payload.sourceRoot, position.originalSource),
       code: map.payload.sourcesContent[map.payload.sources.indexOf(position.originalSource)],

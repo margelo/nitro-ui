@@ -36,3 +36,12 @@ Java_com_margelo_nitroui_runtime_BundleFiles_activate(JNIEnv* env, jobject, jstr
   if (env->ExceptionCheck()) return JNI_FALSE;
   return nitroBundleActivate(source.c_str(), name.c_str(), incoming.c_str());
 }
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_margelo_nitroui_runtime_BundleFiles_publish(JNIEnv* env, jobject, jstring staging, jstring destination) {
+  const auto incoming = path(env, staging);
+  if (env->ExceptionCheck()) return JNI_FALSE;
+  const auto target = path(env, destination);
+  if (env->ExceptionCheck()) return JNI_FALSE;
+  return nitroBundlePublish(incoming.c_str(), target.c_str());
+}
