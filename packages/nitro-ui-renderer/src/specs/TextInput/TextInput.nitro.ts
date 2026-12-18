@@ -22,6 +22,8 @@ export declare class TextInput extends View {
   readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
+  /** Whether misspelled words are marked. Undefined uses the platform default. */
+  spellCheck?: boolean
   /** Whether this input is the first responder. */
   readonly isFocused: boolean
 
