@@ -38,6 +38,10 @@ export declare class ViewController extends HybridObject {
    * Read the initial size through {@linkcode View.getFrame}.
    */
   addOnSizeChangedListener(listener: (size: Size) => void): ListenerSubscription
+  /** Whether {@linkcode view} is in a window. A view that is animating out of its window is still in it. */
+  readonly isViewInWindow: boolean
+  /** Observes {@linkcode view} leaving its window, once any animation that moves it out has ended. */
+  addOnViewRemovedFromWindowListener(listener: () => void): ListenerSubscription
   present(other: ViewController, animated: boolean, completion: () => void): void
   dismiss(animated: boolean, completion: () => void): void
   addOnKeyPressedListener(key: string, modifiers: ModifierKey[], onPress: () => void): ListenerSubscription

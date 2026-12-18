@@ -138,6 +138,11 @@ public final class HybridViewControllerSpec_cxx {
     return value
   }
 
+  public final func getIsViewInWindow() -> Bool {
+    let value = __implementation.isViewInWindow
+    return value
+  }
+
   // Methods
 
   public final func addOnKeyboardInsetChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
@@ -167,6 +172,18 @@ public final class HybridViewControllerSpec_cxx {
   public final func addOnSizeChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnSizeChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__Size.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func addOnViewRemovedFromWindowListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnViewRemovedFromWindowListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void.self))
       withUnsafePointer(to: value) { pointer in
         margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
       }
