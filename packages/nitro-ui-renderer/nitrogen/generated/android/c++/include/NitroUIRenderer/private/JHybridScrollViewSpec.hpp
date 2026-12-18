@@ -17,6 +17,7 @@
 #include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JKeyboardDismissMode.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
@@ -81,6 +82,8 @@ namespace margelo::nitro::renderer {
     void setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior);
     jni::local_ref<JOptional<jni::JBoolean>> getIsNestedScrollingEnabled();
     void setIsNestedScrollingEnabled(const jni::local_ref<JOptional<jni::JBoolean>>& isNestedScrollingEnabled);
+    jni::local_ref<JKeyboardDismissMode> getKeyboardDismissMode();
+    void setKeyboardDismissMode(const jni::local_ref<JKeyboardDismissMode>& keyboardDismissMode);
     jni::local_ref<JHybridGestureRecognizerSpecJavaPart> getPanGestureRecognizer();
 
   public:

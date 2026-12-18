@@ -14,6 +14,7 @@
 #include <NitroUIRenderer/private/JHybridListViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUIRenderer/private/JKeyboardDismissMode.hpp>
 #include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JScrollEvent.hpp>
@@ -85,6 +86,8 @@ namespace margelo::nitro::renderer {
     void setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator);
     jboolean getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator);
+    jni::local_ref<JKeyboardDismissMode> getKeyboardDismissMode();
+    void setKeyboardDismissMode(const jni::local_ref<JKeyboardDismissMode>& keyboardDismissMode);
 
   public:
     // Methods

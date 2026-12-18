@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
@@ -21,10 +22,17 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   /** Called with the content offset in pixels when either axis scrolls. */
   var onContentOffsetChange: ((x: Int, y: Int) -> Unit)? = null
 
+  /** Set from the `keyboardDismissMode` prop. */
+  var keyboardDismissMode = KeyboardDismissMode.NONE
+
   /** Stands in for `UIScrollView.panGestureRecognizer`. */
   val scrollPan = HybridScrollPanGestureRecognizer(this)
 
   private val horizontal = HorizontalScroller(context)
+  private var isTouching = false
+  private var dismissedKeyboard = false
+  private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+  private var tracksFittingDrag = false
   private var downX = 0f
   private var downY = 0f
 
@@ -54,7 +62,32 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (!isEnabled) return false
-    return dispatchObserved(event) { dispatchScrolling(it) }
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> {
+        isTouching = true
+        dismissedKeyboard = false
+        tracksFittingDrag = !canScrollVertically(1) && !canScrollVertically(-1)
+      }
+      MotionEvent.ACTION_POINTER_DOWN -> tracksFittingDrag = false
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> isTouching = false
+    }
+    val handled = dispatchObserved(event) { dispatchScrolling(it) }
+    // After the children, so one that claims this move, such as a nested list, is not counted as a drag of this view.
+    if (event.actionMasked == MotionEvent.ACTION_MOVE) dismissKeyboardIfDraggingFittingContent(event)
+    return handled
+  }
+
+  override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
+    if (disallowIntercept) tracksFittingDrag = false
+    super.requestDisallowInterceptTouchEvent(disallowIntercept)
+  }
+
+  // Content that fits the viewport never scrolls, so a mostly vertical move past the touch slop is the drag.
+  // A disabled scroll pan takes no drags, so it dismisses nothing.
+  private fun dismissKeyboardIfDraggingFittingContent(event: MotionEvent) {
+    if (!tracksFittingDrag || !scrollPan.isEnabled) return
+    val distanceY = abs(event.y - downY)
+    if (distanceY > touchSlop && distanceY > abs(event.x - downX)) dismissKeyboardOnce()
   }
 
   private fun dispatchScrolling(event: MotionEvent): Boolean {
@@ -118,11 +151,25 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   override fun onScrollChanged(left: Int, top: Int, oldLeft: Int, oldTop: Int) {
     super.onScrollChanged(left, top, oldLeft, oldTop)
     reportContentOffset()
+    dismissKeyboardIfDragging()
   }
 
   internal fun horizontalOffsetChanged() {
     awakenScrollBars()
     reportContentOffset()
+    dismissKeyboardIfDragging()
+  }
+
+  // A scroll while a finger is down is the drag. This also covers touches on content that does not handle them,
+  // which skip onInterceptTouchEvent. A fling or a programmatic scroll starts without a finger down.
+  private fun dismissKeyboardIfDragging() {
+    if (isTouching) dismissKeyboardOnce()
+  }
+
+  private fun dismissKeyboardOnce() {
+    if (dismissedKeyboard) return
+    dismissedKeyboard = true
+    dismissKeyboardForDrag(keyboardDismissMode)
   }
 
   // The horizontal offset lives on the content scroller, the vertical one on this view.

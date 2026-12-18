@@ -27,6 +27,12 @@ class HybridScrollView private constructor(
       nativeState.view.isNestedScrollingEnabled = value == true
     }
 
+  override var keyboardDismissMode = KeyboardDismissMode.NONE
+    set(value) {
+      field = value
+      scrollView.keyboardDismissMode = value
+    }
+
   override val panGestureRecognizer: HybridGestureRecognizerSpec
     get() = scrollView.scrollPan
 

@@ -60,6 +60,8 @@ namespace margelo::nitro::renderer {
     void setShowsVerticalScrollIndicator(bool showsVerticalScrollIndicator);
     bool getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
+    ::NitroUIRenderer::KeyboardDismissMode getKeyboardDismissMode();
+    void setKeyboardDismissMode(::NitroUIRenderer::KeyboardDismissMode keyboardDismissMode);
     // Methods
     void setOnScroll(const swift::Optional<Callback<void(const ::NitroUIRenderer::ScrollEvent&)>>& callback);
     void setHorizontal(bool horizontal);

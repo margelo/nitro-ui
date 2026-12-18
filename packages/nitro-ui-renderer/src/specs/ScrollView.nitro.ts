@@ -1,6 +1,7 @@
 import { Android, iOS } from 'nitro-core'
 import type { ScrollEvent } from './ScrollEvent'
 import type { GestureRecognizer } from './Gestures/GestureRecognizer.nitro'
+import type { KeyboardDismissMode } from './KeyboardDismissMode'
 import type { View } from './View.nitro'
 
 export * from '#nitro/ScrollView'
@@ -44,6 +45,9 @@ export declare class ScrollView extends View {
    * @default false
    */
   isNestedScrollingEnabled?: boolean
+
+  /** Whether dragging the content dismisses the keyboard. Defaults to `none`. */
+  keyboardDismissMode: KeyboardDismissMode
 
   /**
    * The gesture that scrolls this view. Compare it with `other` in a gesture relation, such as
