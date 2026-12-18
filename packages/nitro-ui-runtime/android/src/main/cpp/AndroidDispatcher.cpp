@@ -8,19 +8,18 @@
 
 namespace margelo::nitro::runtime {
 
-// Initialized when Android creates its first runtime on the main Looper.
-static const std::thread::id& runtimeThread() {
-  static const auto thread = std::this_thread::get_id();
-  return thread;
-}
-
 AndroidDispatcher::AndroidDispatcher(jsi::Runtime& runtime)
-    : _uiDispatcher(ThreadUtils::createUIThreadDispatcher()), _runtime(&runtime) {
-  runtimeThread();
-}
+    : _uiDispatcher(ThreadUtils::createUIThreadDispatcher()), _thread(std::this_thread::get_id()), _runtime(&runtime) {}
 
 bool AndroidDispatcher::isOnDispatcher() {
-  return std::this_thread::get_id() == runtimeThread();
+  return std::this_thread::get_id() == _thread.load(std::memory_order_relaxed);
+}
+
+void AndroidDispatcher::moveToCurrentThread() {
+#ifdef NITRO_DEBUG
+  assert(ThreadUtils::isUIThread() && _entryDepth == 0);
+#endif
+  _thread.store(std::this_thread::get_id(), std::memory_order_relaxed);
 }
 
 jsi::Runtime& AndroidDispatcher::getRuntime() {
