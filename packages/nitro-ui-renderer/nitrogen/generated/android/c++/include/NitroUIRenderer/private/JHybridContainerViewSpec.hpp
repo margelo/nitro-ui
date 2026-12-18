@@ -20,6 +20,7 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JCornerRadii.hpp>
 #include <NitroUIRenderer/private/JHybridViewSpec.hpp>
 
 namespace margelo::nitro::renderer {
@@ -72,6 +73,7 @@ namespace margelo::nitro::renderer {
     // Methods
     void setBackgroundGradient(const jni::local_ref<JLinearGradientOptions>& gradient);
     void setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows, const jni::local_ref<JOptional<jni::JBoolean>>& renderEffectOnAndroid);
+    void setCornerRadii(const jni::local_ref<JOptional<JCornerRadii>>& radii);
 
   public:
     // Constructor and static members

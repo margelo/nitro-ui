@@ -57,6 +57,8 @@ namespace NitroUIRenderer { class Point; }
 namespace NitroUIRenderer { class LinearGradientOptions; }
 // Forward declaration of `BoxShadowOptions` to properly resolve imports.
 namespace NitroUIRenderer { class BoxShadowOptions; }
+// Forward declaration of `CornerRadii` to properly resolve imports.
+namespace NitroUIRenderer { class CornerRadii; }
 // Forward declaration of `HybridFontsSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridFontsSpec_cxx; }
 namespace swift { class String; }

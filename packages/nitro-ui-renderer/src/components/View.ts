@@ -3,11 +3,12 @@ import { registerView } from "../ViewRegistry";
 import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from "../ViewPropSetters";
 import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
-import type { BoxShadowOptions, LinearGradientOptions } from "../specs/ContainerView.nitro";
+import type { BoxShadowOptions, CornerRadii, LinearGradientOptions } from "../specs/ContainerView.nitro";
 import { applyStyleProps, containerStylePropSetters } from "../StylePropSetters";
 import type { ColorValue } from "../ColorValue";
 
 export { type ViewSpec }
+export type { CornerRadii }
 export type { ContainerView as ViewRef } from "../specs/ContainerView.nitro";
 
 export type TranslationStyleProps = {
@@ -54,6 +55,8 @@ export type BoxShadow = Pick<BoxShadowOptions, "offsetX" | "offsetY"> &
   };
 
 export type StyleProps<Background = ColorValue | LinearGradientBackground> = SharedStyleProps<Background> & {
+  /** Radii for single corners. A corner left out follows `cornerRadius` and `maskedCorners`. */
+  cornerRadii?: CornerRadii;
   /** Shadows ordered front to back. Requires Android API 31 or later. */
   boxShadow?: readonly BoxShadow[];
   /** Use the previous renderer for outset box shadows on this view on Android. Omit to use shared shadow masks. */

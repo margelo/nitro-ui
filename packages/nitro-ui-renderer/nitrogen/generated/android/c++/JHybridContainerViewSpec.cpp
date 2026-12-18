@@ -14,6 +14,7 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JCornerRadii.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -25,6 +26,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("setBackgroundGradient", &JHybridContainerViewSpec::setBackgroundGradient);
       clazz.registerHybridMethod("setBoxShadows", &JHybridContainerViewSpec::setBoxShadows);
+      clazz.registerHybridMethod("setCornerRadii", &JHybridContainerViewSpec::setCornerRadii);
     });
     return hybridClass;
   }
@@ -73,6 +75,10 @@ namespace margelo::nitro::renderer {
   void JHybridContainerViewSpec::setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows, const jni::local_ref<JOptional<jni::JBoolean>>& renderEffectOnAndroid) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JBoxShadowOptions>> /* shadows */, jni::alias_ref<JOptional<jni::JBoolean>> /* renderEffectOnAndroid */)>("setBoxShadows");
     __method(_javaPart, CxxPart::getClass(), shadows, renderEffectOnAndroid);
+  }
+  void JHybridContainerViewSpec::setCornerRadii(const jni::local_ref<JOptional<JCornerRadii>>& radii) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCornerRadii>> /* radii */)>("setCornerRadii");
+    __method(_javaPart, CxxPart::getClass(), radii);
   }
 
 } // namespace margelo::nitro::renderer

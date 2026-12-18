@@ -81,6 +81,6 @@ A length is a number in points or a percentage string such as `'50%'`. Omit a di
 | `scale`, `scaleX`, `scaleY` | `scale` sets X and Y. `scaleX` and `scaleY` override one axis. |
 | `rotate` | Clockwise rotation in degrees around the center. |
 
-A `View` also accepts `style.boxShadow`. An `Image` accepts `style.tintColor` and an ordered `style.filter` array of drop shadows. [View props](/docs/components/view#props) · [Image props](/docs/components/image#props)
+A `View` also accepts `style.boxShadow`, and `style.cornerRadii` to give single corners their own radius, such as `{ topLeft: 24, bottomRight: 24 }`. A corner left out follows `cornerRadius` and `maskedCorners`. An `Image` accepts `style.tintColor` and an ordered `style.filter` array of drop shadows. [View props](/docs/components/view#props) · [Image props](/docs/components/image#props)
 
 <span id="select-a-layout-engine">To choose which engine calculates these layouts, see [Layout Engine](/docs/layout-engine).</span> <span id="keep-content-inside-device-edges">For padding that follows the device edges, see [Safe areas](/docs/safe-areas).</span>

@@ -34,10 +34,18 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridContainerViewSpecSwift::setCornerRadii(const swift::Optional<::NitroUIRenderer::CornerRadii>& radii) {
+    auto __result = _swiftPart.setCornerRadii(radii);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   const std::shared_ptr<const HybridClass>& HybridContainerViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("setBackgroundGradient", &HybridContainerViewSpecSwift::setBackgroundGradient);
       clazz.registerHybridMethod("setBoxShadows", &HybridContainerViewSpecSwift::setBoxShadows);
+      clazz.registerHybridMethod("setCornerRadii", &HybridContainerViewSpecSwift::setCornerRadii);
     });
     return hybridClass;
   }
