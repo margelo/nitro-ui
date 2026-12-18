@@ -48,6 +48,9 @@ internal class SharedElementView(context: Context) : NitroViewGroup(context) {
   private val childTransitionName = "nitro-ui-navigation-${View.generateViewId()}"
   var sharedElementId: String? = null
 
+  // Only assigns the child's transitionName; layout stays NitroViewGroup's.
+  override val placesChildrenFromFrames: Boolean get() = true
+
   override fun onViewAdded(child: View) {
     super.onViewAdded(child)
     child.transitionName = childTransitionName
