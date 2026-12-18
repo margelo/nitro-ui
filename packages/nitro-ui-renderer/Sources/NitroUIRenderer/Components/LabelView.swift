@@ -1,6 +1,33 @@
 internal import UIKit
 
 final class LabelView: UILabel {
+  /// Called after the Dynamic Type setting changed, once the label has the new traits.
+  var onContentSizeCategoryChange: (() -> Void)?
+
+  init() {
+    super.init(frame: .zero)
+    if #available(iOS 17.0, *) {
+      registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (label: LabelView, _: UITraitCollection) in
+        label.onContentSizeCategoryChange?()
+      }
+    }
+  }
+
+  required init?(coder: NSCoder) {
+    fatalError("LabelView is created in code.")
+  }
+
+  // registerForTraitChanges needs iOS 17, so iOS 16 reports changes here.
+  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+    super.traitCollectionDidChange(previousTraitCollection)
+    // iOS 27 still calls this deprecated method, and registerForTraitChanges already reports the change.
+    if #available(iOS 17.0, *) { return }
+    guard traitCollection.preferredContentSizeCategory != previousTraitCollection?.preferredContentSizeCategory else {
+      return
+    }
+    onContentSizeCategoryChange?()
+  }
+
   var paragraphAlignment: TextAlignment?
   var resolvedParagraphAlignment: NSTextAlignment {
     switch paragraphAlignment {
