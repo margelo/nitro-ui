@@ -40,7 +40,7 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
       return Double(gestureRecognizer.maximumNumberOfTouches)
     }
     set {
-      gestureRecognizer.maximumNumberOfTouches = Int(newValue)
+      gestureRecognizer.maximumNumberOfTouches = gestureCount(newValue)
     }
   }
 
@@ -49,7 +49,7 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
       return Double(gestureRecognizer.minimumNumberOfTouches)
     }
     set {
-      gestureRecognizer.minimumNumberOfTouches = Int(newValue)
+      gestureRecognizer.minimumNumberOfTouches = gestureCount(newValue)
     }
   }
 
