@@ -60,6 +60,14 @@
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/TabBarImage-Swift.hpp>
+#include <NitroUINavigation/private/ModalPresentationStyle-Swift.hpp>
+#include <NitroUINavigation/private/SystemSheetDetent-Swift.hpp>
+#include <NitroUINavigation/private/SheetDetentResolutionContext-Swift.hpp>
+#include <NitroUINavigation/private/CustomSheetDetent-Swift.hpp>
+#include <NitroUINavigation/private/SheetDetent-Swift.hpp>
+#include <NitroUINavigation/private/SheetPresentationControllerOptions-Swift.hpp>
+#include <NitroUINavigation/private/BottomSheetState-Swift.hpp>
+#include <NitroUINavigation/private/BottomSheetBehaviorOptions-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSplitSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>

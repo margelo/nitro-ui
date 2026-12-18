@@ -77,10 +77,12 @@ namespace margelo::nitro::navigation {
     void setTabBarSFSymbol(const swift::Optional<swift::String>& tabBarSFSymbol);
     swift::Optional<swift::String> getTabBarBadge();
     void setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge);
-    swift::Optional<swift::Array<double>> getSheetAllowedDetents();
-    void setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents);
-    swift::Optional<double> getSheetInitialDetentIndex();
-    void setSheetInitialDetentIndex(const swift::Optional<double>& sheetInitialDetentIndex);
+    swift::Optional<::NitroUINavigation::ModalPresentationStyle> getModalPresentationStyle();
+    void setModalPresentationStyle(const swift::Optional<::NitroUINavigation::ModalPresentationStyle>& modalPresentationStyle);
+    swift::Optional<::NitroUINavigation::SheetPresentationControllerOptions> getSheetPresentationController();
+    void setSheetPresentationController(const swift::Optional<::NitroUINavigation::SheetPresentationControllerOptions>& sheetPresentationController);
+    swift::Optional<::NitroUINavigation::BottomSheetBehaviorOptions> getBottomSheetBehavior();
+    void setBottomSheetBehavior(const swift::Optional<::NitroUINavigation::BottomSheetBehaviorOptions>& bottomSheetBehavior);
     swift::Optional<bool> getSheetGrabberVisible();
     void setSheetGrabberVisible(const swift::Optional<bool>& sheetGrabberVisible);
     swift::Optional<double> getSheetCornerRadius();

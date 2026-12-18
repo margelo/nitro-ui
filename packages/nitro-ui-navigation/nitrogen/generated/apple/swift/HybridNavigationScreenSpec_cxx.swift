@@ -229,22 +229,31 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarBadge = tabBarBadge
   }
 
-  public final func getSheetAllowedDetents() -> [Double]? {
-    let value = __implementation.sheetAllowedDetents
+  public final func getModalPresentationStyle() -> ModalPresentationStyle? {
+    let value = __implementation.modalPresentationStyle
     return value
   }
 
-  public final func setSheetAllowedDetents(sheetAllowedDetents: [Double]?) -> Void {
-    __implementation.sheetAllowedDetents = sheetAllowedDetents
+  public final func setModalPresentationStyle(modalPresentationStyle: ModalPresentationStyle?) -> Void {
+    __implementation.modalPresentationStyle = modalPresentationStyle
   }
 
-  public final func getSheetInitialDetentIndex() -> Double? {
-    let value = __implementation.sheetInitialDetentIndex
+  public final func getSheetPresentationController() -> SheetPresentationControllerOptions? {
+    let value = __implementation.sheetPresentationController
     return value
   }
 
-  public final func setSheetInitialDetentIndex(sheetInitialDetentIndex: Double?) -> Void {
-    __implementation.sheetInitialDetentIndex = sheetInitialDetentIndex
+  public final func setSheetPresentationController(sheetPresentationController: SheetPresentationControllerOptions?) -> Void {
+    __implementation.sheetPresentationController = sheetPresentationController
+  }
+
+  public final func getBottomSheetBehavior() -> BottomSheetBehaviorOptions? {
+    let value = __implementation.bottomSheetBehavior
+    return value
+  }
+
+  public final func setBottomSheetBehavior(bottomSheetBehavior: BottomSheetBehaviorOptions?) -> Void {
+    __implementation.bottomSheetBehavior = bottomSheetBehavior
   }
 
   public final func getSheetGrabberVisible() -> Bool? {
