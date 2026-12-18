@@ -157,6 +157,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.presentation = presentation
   }
 
+  public final func getPreventNativeDismiss() -> Bool {
+    let value = __implementation.preventNativeDismiss
+    return value
+  }
+
+  public final func setPreventNativeDismiss(preventNativeDismiss: Bool) -> Void {
+    __implementation.preventNativeDismiss = preventNativeDismiss
+  }
+
   public final func getOnAndroidBackPress() -> (margelo.nitro.navigation.swift_bridge.Callback_void)? {
     let value = __implementation.onAndroidBackPress
     return value.map { $0.toCpp() }

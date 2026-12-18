@@ -27,6 +27,12 @@ export declare class NavigationScreen extends View {
   headerShown: boolean
   /** How the stack shows this screen. */
   presentation: ScreenPresentation
+  /**
+   * Keeps the screen when the user goes back or closes its sheet with native controls, such as the back button, the
+   * back swipe, Android's Back or dragging the sheet down. The stack reports the attempt to its pop listeners instead,
+   * so React decides whether the screen leaves.
+   */
+  preventNativeDismiss: boolean
   /** Called instead of the default stack action when Android delivers system Back to this screen. */
   onAndroidBackPress?: () => void
   /** Computes the Android predictive back transition for this screen. */
