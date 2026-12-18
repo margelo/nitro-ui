@@ -17,10 +17,18 @@ const fenceOpeningPattern = /^ {0,3}(`{3,}|~{3,})/
 const fenceClosingPattern = /^ {0,3}(`{3,}|~{3,})[ \t]*$/
 const figureImportPattern = /^import \{ (\w+) \} from '@\/components\/figures\/[\w/-]+'$/
 const figurePattern = /^<(\w+) \/>$/
-const calloutImport = "import { Callout } from 'fumadocs-ui/components/callout'"
-const copyPromptImport = "import { CopyPrompt } from '@/components/copy-prompt'"
-const calloutPattern = /^<Callout title="([^"&]+)">$/
-const copyPromptPattern = /^<CopyPrompt prompt="([^"&]+)" \/>$/
+// The converter requires these exact imports before the corresponding tags.
+// Tags occupy their own lines and accept one double-quoted prop. The values
+// exclude ampersands to keep unconverted MDX entities out of the Markdown.
+const calloutComponent = {
+  importLine: "import { Callout } from 'fumadocs-ui/components/callout'",
+  openPattern: /^<Callout title="([^"&]+)">$/,
+  close: '</Callout>',
+}
+const copyPromptComponent = {
+  importLine: "import { CopyPrompt } from '@/components/copy-prompt'",
+  pattern: /^<CopyPrompt prompt="([^"&]+)" \/>$/,
+}
 const anchorPattern = /<a id="[\w-]+" href="([^"]+)">([^<]*)<\/a>/g
 const spanPattern = /<span id="[\w-]+">([^<]*)<\/span>/g
 const linkPattern = /\]\(([^)]*)\)/g
@@ -192,17 +200,17 @@ function convertBody(file: string, firstLine: number, body: string, path: string
     }
     const figure = figurePattern.exec(line)?.[1]
     if (figure !== undefined && figures.has(figure)) continue
-    if (line === calloutImport || line === copyPromptImport) {
+    if (line === calloutComponent.importLine || line === copyPromptComponent.importLine) {
       componentImports.add(line)
       continue
     }
-    const title = calloutPattern.exec(line)?.[1]
-    if (title !== undefined && componentImports.has(calloutImport) && callout === undefined) {
+    const title = calloutComponent.openPattern.exec(line)?.[1]
+    if (title !== undefined && componentImports.has(calloutComponent.importLine) && callout === undefined) {
       const heading = convertLine(location, title, path, pathsBySlug)
       callout = [`**${heading}**`, '']
       continue
     }
-    if (line === '</Callout>' && callout !== undefined) {
+    if (line === calloutComponent.close && callout !== undefined) {
       if (callout.at(-1) === '') callout.pop()
       for (const quoteLine of callout) {
         const quoted = quoteLine === '' ? '>' : `> ${quoteLine}`
@@ -212,8 +220,8 @@ function convertBody(file: string, firstLine: number, body: string, path: string
       callout = undefined
       continue
     }
-    const prompt = copyPromptPattern.exec(line)?.[1]
-    if (prompt !== undefined && componentImports.has(copyPromptImport)) {
+    const prompt = copyPromptComponent.pattern.exec(line)?.[1]
+    if (prompt !== undefined && componentImports.has(copyPromptComponent.importLine)) {
       output.push('```text', prompt, '```')
       continue
     }

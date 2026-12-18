@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { writeDocsMarkdown } from './docsMarkdown'
@@ -18,5 +18,31 @@ test('the packaged migration guide preserves its callout and copyable prompt', a
     expect(markdown).toContain('verifying it against the original app.\n> ```\n\nStart with one screen')
   } finally {
     await rm(destination, { recursive: true, force: true })
+  }
+})
+
+test('unsupported callout props fail conversion with the file and line', async () => {
+  const prefix = join(tmpdir(), 'nitro-ui-docs-')
+  const root = await mkdtemp(prefix)
+  try {
+    const docs = join(root, 'docs')
+    const destination = join(root, 'output')
+    const meta = join(docs, 'meta.json')
+    const page = join(docs, 'guide.mdx')
+    await mkdir(docs)
+    await writeFile(meta, '{"pages":["---Guides---","guide"]}')
+    await writeFile(page, `---
+title: Guide
+description: Guide text
+---
+import { Callout } from 'fumadocs-ui/components/callout'
+<Callout type="warning" title="Read this first">
+Callout text.
+</Callout>
+`)
+    const conversion = writeDocsMarkdown(docs, destination)
+    await expect(conversion).rejects.toThrow('guide.mdx:6: unsupported MDX syntax: <Callout type="warning"')
+  } finally {
+    await rm(root, { recursive: true, force: true })
   }
 })
