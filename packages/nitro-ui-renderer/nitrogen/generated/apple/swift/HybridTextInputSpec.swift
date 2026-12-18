@@ -18,6 +18,7 @@ public protocol HybridTextInputSpec_protocol: HybridTextInputSpec_base, HybridOb
   var selectedTextRange: TextRange? { get }
   var markedTextRange: TextRange? { get }
   var placeholder: String? { get set }
+  var autoCorrect: Bool? { get set }
   var isFocused: Bool { get }
 
   // Methods
