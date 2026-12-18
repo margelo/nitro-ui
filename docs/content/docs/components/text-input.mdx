@@ -27,7 +27,7 @@ export function NoteEditor({ onEdit }: { onEdit: (text: string) => void }) {
 }
 ```
 
-The event passed to `onTextChanged` contains `text`, `selectedTextRange`, and `markedTextRange`. The [first screen](/docs/first-screen) uses that event to update a preview.
+The event passed to `onTextChanged` contains `text`, `selectedTextRange`, and `markedTextRange`. The callback fires only when the text value changes. Use `onSelectionChanged` to observe marked/composing-range changes that leave the text unchanged. The [first screen](/docs/first-screen) uses that event to update a preview.
 
 `onSelectionChanged` also fires when the user moves the caret without editing the text. Ranges count UTF-16 code units, from an inclusive start to an exclusive end. A selection with equal endpoints is a caret. A marked range identifies text the keyboard is still composing.
 
