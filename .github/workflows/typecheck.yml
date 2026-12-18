@@ -102,6 +102,20 @@ jobs:
       - run: bun run test
         working-directory: packages/nitro-ui-renderer
 
+  runtime-tests:
+    name: Test runtime
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run test
+        working-directory: packages/nitro-ui-runtime
+
   ota-tests:
     name: Test OTA packages
     runs-on: ubuntu-24.04
