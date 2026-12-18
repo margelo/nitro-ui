@@ -33,13 +33,14 @@ type Client = { id: string; platform: BundlePlatform; bundle: PlatformBundle; re
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
+    'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'ios-target': { type: 'string' }, 'react-compiler': { type: 'string' },
     root: { type: 'string' }, plugins: { type: 'string' }, 'env-file': { type: 'string' },
   },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
 const iosScheme = values['ios-scheme']
+const iosTarget = values['ios-target']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
@@ -342,7 +343,7 @@ function reload() {
   for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
-startTerminal(project, { project: iosProject, scheme: iosScheme }, {
+startTerminal(project, { project: iosProject, scheme: iosScheme, target: iosTarget }, {
   reload,
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
