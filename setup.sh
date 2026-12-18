@@ -1,0 +1,1 @@
+bun --version; (bun install --frozen-lockfile --ignore-scripts || bun install --ignore-scripts) > /tmp/install.log 2>&1; echo install exit $?; tail -3 /tmp/install.log
