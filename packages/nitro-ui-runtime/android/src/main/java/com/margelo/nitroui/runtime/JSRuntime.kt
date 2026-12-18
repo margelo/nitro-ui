@@ -8,16 +8,28 @@ import com.facebook.soloader.nativeloader.NativeLoader
 import com.facebook.soloader.nativeloader.SystemDelegate
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.networking.HybridNetworking
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Future
+import java.util.concurrent.FutureTask
 import kotlin.concurrent.thread
 
 /** A Hermes runtime confined to Android's main Looper. Close it when its session ends. */
-class JSRuntime(context: Context) : AutoCloseable {
+class JSRuntime private constructor(context: Context, adopted: Boolean) : AutoCloseable {
   private val mHybridData: HybridData
 
+  constructor(context: Context) : this(context, adopted = true)
+
   init {
-    checkMainThread()
+    if (adopted) checkMainThread()
     HybridNetworking.initialize(context)
     mHybridData = initHybrid()
+    if (adopted) RuntimeResources.setActive(true)
+  }
+
+  /** Moves a runtime made by [prepare] to the main Looper, once the thread that made it is done with it. */
+  internal fun adopt() {
+    checkMainThread()
+    adoptNative()
     RuntimeResources.setActive(true)
   }
 
@@ -63,6 +75,8 @@ class JSRuntime(context: Context) : AutoCloseable {
 
   private external fun setActiveNative(active: Boolean)
 
+  private external fun adoptNative()
+
   private external fun handleMemoryPressureNative()
 
   private external fun initHybrid(): HybridData
@@ -75,6 +89,12 @@ class JSRuntime(context: Context) : AutoCloseable {
     init {
       RuntimeLibrary.load()
     }
+
+    /**
+     * Makes a runtime on the calling thread, which may be any thread. It runs no JavaScript of the app, and the main
+     * Looper must [adopt] it before using it.
+     */
+    internal fun prepare(context: Context) = JSRuntime(context, adopted = false)
   }
 }
 
@@ -84,15 +104,42 @@ internal object RuntimeLibrary {
     NativeLoader.initIfUninitialized(SystemDelegate())
     System.loadLibrary("NitroUIRuntime")
   }
+  // Only accessed on the main thread.
+  private var preparedRuntime: Future<JSRuntime?>? = null
 
   fun load() = library.value
 
-  /** Starts loading the library in the background, so creating the first runtime does not wait for it. */
-  fun preload() {
-    if (library.isInitialized()) return
+  /**
+   * Starts loading the library in the background, so creating the first runtime does not wait for it. With
+   * [prepareRuntime], that thread then also makes the runtime, while the main thread starts the Activity.
+   */
+  fun preload(context: Context, prepareRuntime: Boolean) {
+    val prepare = prepareRuntime && preparedRuntime == null
+    if (library.isInitialized() && !prepare) return
     // NativeLoader initialization is not thread-safe, so only the library load leaves this thread.
     NativeLoader.initIfUninitialized(SystemDelegate())
-    thread(name = "NitroUILibrary") { runCatching { library.value } }
+    val application = context.applicationContext
+    val task = FutureTask<JSRuntime?> {
+      library.value
+      if (prepare) JSRuntime.prepare(application) else null
+    }
+    if (prepare) preparedRuntime = task
+    thread(name = "NitroUILibrary") { task.run() }
+  }
+
+  /** Takes the runtime that [preload] made, or returns null when there is none or making it failed. */
+  fun takePreparedRuntime(): JSRuntime? {
+    val future = preparedRuntime ?: return null
+    preparedRuntime = null
+    val runtime =
+      try {
+        future.get()
+      } catch (_: ExecutionException) {
+        // Making a runtime on the main thread reports the failure, if it fails again.
+        null
+      } ?: return null
+    runtime.adopt()
+    return runtime
   }
 }
 
