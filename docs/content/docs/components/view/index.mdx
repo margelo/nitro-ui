@@ -54,3 +54,5 @@ import { View } from 'nitro-ui-renderer'
 ```
 
 The override applies to all outset shadows on that view. Remove it to restore the default. Inset box shadows and image drop shadows on Android use `RenderEffect`. iOS ignores the override.
+
+Android draws shadows only on hardware-accelerated canvases. A view drawn into a software canvas, such as `View.drawToBitmap`, renders without its box shadows or image drop shadows.
