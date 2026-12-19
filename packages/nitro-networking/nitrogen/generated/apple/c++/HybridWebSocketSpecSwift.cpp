@@ -61,7 +61,7 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  ::NitroUINetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener(const Callback<void()>& listener) {
+  ::NitroUINetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener(const Callback<void(const ::NitroUINetworking::WebSocketCloseEvent&)>& listener) {
     auto __result = ([&](const void* listener) {
       return receiveSwiftResult<::NitroUINetworking::ListenerSubscription>([&](const void* __onResult) {
         return _swiftPart.addOnClosedListener(listener, __onResult);

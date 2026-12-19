@@ -46,13 +46,15 @@ void WebSocketState::connect(const std::string &url) {
           self->finish(error);
       });
   });
-  connection->setOnClose([weak, owner](int, const std::string &, bool) {
-    if (auto target = owner.lock())
-      target->runAsync([weak] {
-        if (auto self = weak.lock())
-          self->finish();
+  connection->setOnClose(
+      [weak, owner](int code, const std::string &reason, bool) {
+        WebSocketCloseEvent event(code, reason);
+        if (auto target = owner.lock())
+          target->runAsync([weak, event = std::move(event)] {
+            if (auto self = weak.lock())
+              self->finish(nullptr, true, event);
+          });
       });
-  });
   connection->connect(url, {}, {});
 }
 
@@ -133,11 +135,19 @@ void WebSocketState::receive(WebSocketMessage message) {
   emit(messageListeners, message);
 }
 
-void WebSocketState::finish(const std::exception_ptr &error, bool notify) {
+void WebSocketState::finish(
+    const std::exception_ptr &error, bool notify,
+    const std::optional<WebSocketCloseEvent> &peerClose) {
   if (closed)
     return;
   closed = true;
   terminalError = error;
+  if (error != nullptr)
+    closeEvent = WebSocketCloseEvent(1006, "");
+  else if (peerClose.has_value())
+    closeEvent = peerClose;
+  else
+    closeEvent = WebSocketCloseEvent(1000, "");
   auto waiting = std::move(pending);
   pending.clear();
   buffered.clear();
@@ -151,7 +161,7 @@ void WebSocketState::finish(const std::exception_ptr &error, bool notify) {
   if (notify) {
     if (error != nullptr)
       emit(errorListeners, error);
-    emit(closedListeners);
+    emit(closedListeners, *closeEvent);
   }
   openedListeners.clear();
   messageListeners.clear();

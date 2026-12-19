@@ -21,6 +21,7 @@
 #include <NitroModules/Callback.hpp>
 #include <NitroUINetworking/private/Variant_ArrayBuffer_String-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
+#include <NitroUINetworking/private/WebSocketCloseEvent-Swift.hpp>
 #include <exception>
 
 namespace margelo::nitro::networking::swift_bridge {
@@ -173,6 +174,34 @@ namespace margelo::nitro::networking::swift_bridge {
 
   Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx create_Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
     return Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx::make([closure = std::move(closure)](const ::NitroUINetworking::Variant_ArrayBuffer_String_cxx& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void___NitroUINetworking__WebSocketCloseEvent(const Callback_void___NitroUINetworking__WebSocketCloseEvent& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUINetworking::WebSocketCloseEvent>(param0));
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___NitroUINetworking__WebSocketCloseEvent(const Callback_void___NitroUINetworking__WebSocketCloseEvent& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUINetworking::WebSocketCloseEvent>(param0));
+  }
+
+  void callAndForget_Callback_void___NitroUINetworking__WebSocketCloseEvent(const Callback_void___NitroUINetworking__WebSocketCloseEvent& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUINetworking::WebSocketCloseEvent>(param0));
+  }
+
+  Callback_void___NitroUINetworking__WebSocketCloseEvent create_Callback_void___NitroUINetworking__WebSocketCloseEvent(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___NitroUINetworking__WebSocketCloseEvent::make([closure = std::move(closure)](const ::NitroUINetworking::WebSocketCloseEvent& param0) -> void {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
         return closure(param0);
       });

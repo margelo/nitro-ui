@@ -16,6 +16,7 @@
 #include <NitroUINetworking/ListenerSubscription.hpp>
 #include <NitroModules/Callback.hpp>
 #include <functional>
+#include <NitroUINetworking/WebSocketCloseEvent.hpp>
 #include <exception>
 
 namespace margelo::nitro::networking {
@@ -59,7 +60,7 @@ namespace margelo::nitro::networking {
       virtual void close() = 0;
       virtual ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) = 0;
       virtual ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) = 0;
-      virtual ListenerSubscription addOnClosedListener(const Callback<void()>& listener) = 0;
+      virtual ListenerSubscription addOnClosedListener(const Callback<void(const WebSocketCloseEvent& /* event */)>& listener) = 0;
       virtual ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) = 0;
 
     protected:
