@@ -1,6 +1,6 @@
 import { serve, type ServerWebSocket } from 'bun'
 import { createHash } from 'node:crypto'
-import type { BundleError, Plugin } from 'rolldown'
+import type { BundleError, Plugin, SourceMap } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { devServerDefine } from './buildOptions'
@@ -16,16 +16,18 @@ import { reactCompiler } from './reactCompiler'
 import { resolveOptions } from './resolveOptions'
 import { devServerPort } from './config'
 import { envDefines } from './env'
-import type { BuildError, ConsoleLog, Connected, DevMenuCommand, Manifest, Update } from './protocol'
+import { encodeModules, type BuildError, type ConsoleLog, type Connected, type DevMenuCommand, type Manifest, type Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { shareMemoCache } from './shareMemoCache'
 import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
+import { BytecodeCompiler, moduleEnds } from './bytecodeCompiler'
 
-// The latest full build: the app bundle with its ID, or the error that stopped it. Missing before the first build.
-type BuildOutput = { code: string; id: string } | Promise<BuildError>
+// The latest full build, or the error that stopped it. Missing before the first build. `moduleIDs` lists its modules
+// in the order they run, and `script` is the whole bundle as one script, made when /app.js first asks for it.
+type BuildOutput = { id: string; code: string; map: SourceMap; moduleIDs: string[]; script?: string } | Promise<BuildError>
 type BundleState = { output: BuildOutput | undefined; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
 type Client = { id: string; platform: BundlePlatform; bundle: PlatformBundle; ready: boolean; updates: Update[] }
@@ -58,6 +60,7 @@ const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSet
 // The app's root, not the entry's grandparent: app.json can put a custom entry anywhere below it.
 const project = resolve(root)
 const sourceMaps = new SourceMaps(project)
+const bytecodeCompiler = new BytecodeCompiler((await import('nitro-hermes')).hermescPath)
 const assets: DevServerAssets = { images: new Map(), fonts: new Map() }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
 const bundles = new Map<BundlePlatform, PlatformBundle>()
@@ -109,6 +112,10 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     // Rolldown only adds the module graph that HMR walks to ESM bundles.
     format: 'esm',
     codeSplitting: false,
+    // Keeps each module's code in the bundle as Rolldown reports it, so the bundle can be split into modules.
+    minify: false,
+    // Each module runs as its own script, and Hermes shares only top-level `var` and function names across scripts.
+    topLevelVar: true,
   }, {
     watch: { skipWrite: true },
     async onOutput(result) {
@@ -124,7 +131,10 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       if (chunk?.map == null) throw new Error('App bundle has no source map.')
       // The bundle ID, as protocol.ts describes for Manifest.
       const id = createHash('sha256').update(clientID).update('\0').update(chunk.code).digest('hex')
-      bundle.output = { code: sourceMaps.add(chunk.code, chunk.map), id: id }
+      const scripts = sourceMaps.addScripts(platform, chunk.code, chunk.map, moduleEnds(chunk))
+      // Only modules no earlier build had are compiled.
+      for (const script of scripts) bytecodeCompiler.add(script.id, script.code)
+      bundle.output = { id: id, code: chunk.code, map: chunk.map, moduleIDs: scripts.map((script) => script.id) }
       // A failed first build needs a full bundle before HMR can work.
       if (recovering === true) broadcast(bundle, fullReload)
     },
@@ -189,6 +199,18 @@ async function currentBundleID(bundle: PlatformBundle) {
   return built.id
 }
 
+// The latest full build for the request's platform, or the answer that says why there is none.
+async function latestBuild(url: URL) {
+  const platform = requestPlatform(url)
+  if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+  const bundle = platformBundle(platform)
+  await buildLatestBundle(await bundle.engine)
+  const output = bundle.output
+  if (output instanceof Promise) return Response.json(await output, { status: 500 })
+  if (output === undefined) return new Response('The app bundle has not been built.', { status: 503 })
+  return output
+}
+
 // HMR can leave the last full bundle stale, and a failed hot update keeps the last good one.
 async function buildLatestBundle(engine: DevEngine) {
   const state = await engine.getBundleState()
@@ -247,17 +269,40 @@ const server = serve<Client>({
       })
     }
     if (url.pathname === '/app.js') {
-      const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
-      const bundle = platformBundle(platform)
-      await buildLatestBundle(await bundle.engine)
-      const output = bundle.output
-      if (output instanceof Promise) return Response.json(await output, { status: 500 })
-      if (output === undefined) return new Response('The app bundle has not been built.', { status: 503 })
-      // The app stores the bundle under this ID, which can be newer than the manifest it asked for first.
-      return new Response(output.code, {
+      const output = await latestBuild(url)
+      if (output instanceof Response) return output
+      output.script ??= sourceMaps.add(output.code, output.map)
+      return new Response(output.script, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript', ETag: entityTag(output.id) },
       })
+    }
+    if (url.pathname === '/app.modules') {
+      // Bun closes a request after 10 seconds without data, and the first compile can take longer.
+      server.timeout(request, 0)
+      const output = await latestBuild(url)
+      if (output instanceof Response) return output
+      // Answers once every module compiled, so the app can download any of them.
+      for (const id of output.moduleIDs) {
+        const compiled = await bytecodeCompiler.get(id)!
+        if ('error' in compiled) {
+          const error: BuildError = { type: 'BuildError', title: 'Build Error', message: compiled.error }
+          return Response.json(error, { status: 500 })
+        }
+      }
+      // The app stores the bundle under this ID, which can be newer than the manifest it asked for first.
+      return new Response(output.moduleIDs.join('\n'), {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain', ETag: entityTag(output.id) },
+      })
+    }
+    if (url.pathname === '/modules' && request.method === 'POST') {
+      const ids = (await request.text()).split('\n')
+      const modules: Uint8Array[] = []
+      for (const id of ids) {
+        const compiled = await bytecodeCompiler.get(id)
+        if (compiled === undefined || 'error' in compiled) return new Response(`No module ${id}`, { status: 404 })
+        modules.push(compiled.bytecode)
+      }
+      return new Response(encodeModules(modules), { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/octet-stream' } })
     }
     // A cold start asks for this first. It runs its stored bundle without downloading when the server answers 304,
     // and otherwise downloads only the files whose versions changed.
@@ -273,7 +318,7 @@ const server = serve<Client>({
       const manifest: Manifest = { versions: { 'client.js': clientID } }
       const id = await currentBundleID(bundle)
       if (id !== undefined) {
-        manifest.versions['app.js'] = id
+        manifest.versions['app.modules'] = id
         headers.ETag = entityTag(id)
         if (request.headers.get('If-None-Match') === headers.ETag) return new Response(null, { status: 304, headers: headers })
       }
@@ -355,6 +400,7 @@ startTerminal(project, { project: iosProject, scheme: iosScheme }, {
   async close() {
     advertisement?.kill()
     await server.stop(true)
+    await bytecodeCompiler.close()
     for (const bundle of bundles.values()) {
       const engine = await bundle.engine
       await engine.close()

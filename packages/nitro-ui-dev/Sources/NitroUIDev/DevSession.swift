@@ -81,9 +81,10 @@ public final class DevSession {
         }
         runtime = next
         switch load {
-        case .ready(_, let app, _):
+        case .ready(_, let moduleFiles, _):
           do {
-            _ = try next.runJavaScript(fromFileURL: app, sourceURL: base.appendingPathComponent("app.js"))
+            // Each module's stack frames name the URL its bytecode holds, which the server maps to the source.
+            for file in moduleFiles { _ = try next.runJavaScript(fromFileURL: file, sourceURL: file) }
             DevLauncher.markAppLoaded()
             onAppLoaded?()
           } catch {

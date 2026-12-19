@@ -17,7 +17,7 @@ fun main(args: Array<String>) {
       reused["client.js"] = old.file("client.js")
     }
     val versions = mapOf("app.js" to id, "client.js" to "one")
-    store.install(staging, id, server, versions, reused)
+    store.install(staging, id, server, versions, reused, emptyList())
     val reopened = BundleStore(root, "first")
     val bundle = checkNotNull(reopened.current(server))
     check(reopened.runsOnThisBuild(bundle))

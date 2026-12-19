@@ -67,8 +67,7 @@ final class LauncherViewController: UITableViewController {
     } else {
       let saved = bundles[indexPath.row]
       let age = RelativeDateTimeFormatter().localizedString(for: saved.createdAt, relativeTo: Date())
-      let bytes = (try? saved.file("app.js").resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-      let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+      let size = ByteCountFormatter.string(fromByteCount: Int64(saved.size), countStyle: .file)
       content.text = saved.source
       content.secondaryText = "Saved \(age) · \(size)"
     }

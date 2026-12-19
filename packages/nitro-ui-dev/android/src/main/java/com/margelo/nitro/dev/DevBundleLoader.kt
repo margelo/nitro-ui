@@ -3,6 +3,7 @@ package com.margelo.nitro.dev
 import android.content.Context
 import com.margelo.nitroui.runtime.BundleStore
 import com.margelo.nitroui.runtime.StoredBundle
+import java.io.DataInputStream
 import java.io.EOFException
 import java.io.File
 import java.io.IOException
@@ -51,6 +52,11 @@ internal class DevBundleLoader(context: Context) {
   /** Every server's stored bundle, newest first. */
   fun storedBundles(): List<StoredBundle> = store.all()
 
+  private fun moduleFiles(bundle: StoredBundle): List<File> {
+    val storedModules = store.modulesFolder(bundle.source)
+    return bundle.moduleIDs.map { id -> storedModules.resolve(id) }
+  }
+
   fun load(serverURL: String): DevBundleLoad {
     val stored = store.current(serverURL)
     val versions = try {
@@ -62,7 +68,7 @@ internal class DevBundleLoader(context: Context) {
       versions[file.fileName] != null && versions[file.fileName] == stored?.versions?.get(file.fileName)
     }
     if (stored != null && unchanged.size == DevBundleFile.entries.size) {
-      return DevBundleLoad.Ready(serverURL, stored.file(DevBundleFile.CLIENT), stored.file(DevBundleFile.APP), DevBundleOrigin.Stored(stored))
+      return DevBundleLoad.Ready(serverURL, stored.file(DevBundleFile.CLIENT), moduleFiles(stored), DevBundleOrigin.Stored(stored))
     }
     // The server answered, so a failed download is reported instead of running the stored bundle.
     return download(serverURL, unchanged, stored)
@@ -81,7 +87,7 @@ internal class DevBundleLoader(context: Context) {
         val bundleID = load.bundleID
         // An older dev server sends no versions, so its bundle isn't stored.
         if (bundleID == null || DevBundleFile.entries.any { file -> file.fileName !in download.versions }) return
-        store.install(download.staging, bundleID, load.serverURL, download.versions, download.reused)
+        store.install(download.staging, bundleID, load.serverURL, download.versions, download.reused, download.moduleIDs)
       }
     }
   }
@@ -143,18 +149,54 @@ internal class DevBundleLoader(context: Context) {
       throw IOException("$serverURL/${DevBundleFile.APP.fileName} returned HTTP ${app.status}")
     }
 
+    val moduleIDs = location(DevBundleFile.APP).readText().split('\n')
+    val storedModules = store.modulesFolder(serverURL)
+    // The folder doesn't exist before the first download.
+    val storedModuleIDs = storedModules.list().orEmpty().toSet()
+    val missingModuleIDs = moduleIDs.filter { id -> id !in storedModuleIDs }
+    val staged = store.stagedModulesFolder(staging)
+    if (missingModuleIDs.isNotEmpty()) fetchModules(serverURL, missingModuleIDs, staged)
+
     val versions = buildMap {
       for (file in reused.keys) stored?.versions?.get(file.fileName)?.let { version -> put(file.fileName, version) }
       for ((file, response) in responses) response.version?.let { version -> put(file.fileName, version) }
     }
-    val download = DevBundleDownload(staging, versions, reused.mapKeys { (file, _) -> file.fileName })
-    return DevBundleLoad.Ready(serverURL, location(DevBundleFile.CLIENT), location(DevBundleFile.APP), DevBundleOrigin.Downloaded(download))
+    val download = DevBundleDownload(staging, versions, reused.mapKeys { (file, _) -> file.fileName }, moduleIDs)
+    val downloaded = missingModuleIDs.toSet()
+    val moduleFiles = moduleIDs.map { id -> if (id in downloaded) staged.resolve(id) else storedModules.resolve(id) }
+    return DevBundleLoad.Ready(serverURL, location(DevBundleFile.CLIENT), moduleFiles, DevBundleOrigin.Downloaded(download))
+  }
+
+  /** Downloads the modules in one request. The answer holds each module after its length, as protocol.ts describes. */
+  private fun fetchModules(serverURL: String, ids: List<String>, folder: File) {
+    val connection = URL("$serverURL/modules").openConnection() as HttpURLConnection
+    connection.connectTimeout = 60_000
+    connection.readTimeout = 60_000
+    connection.useCaches = false
+    connection.requestMethod = "POST"
+    connection.doOutput = true
+    try {
+      connection.outputStream.use { output -> output.write(ids.joinToString("\n").toByteArray()) }
+      if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+        throw IOException("$serverURL/modules returned HTTP ${connection.responseCode}")
+      }
+      if (folder.mkdirs() == false) throw IOException("Could not create $folder.")
+      DataInputStream(connection.inputStream.buffered()).use { input ->
+        for (id in ids) {
+          val module = ByteArray(Integer.reverseBytes(input.readInt()))
+          input.readFully(module)
+          folder.resolve(id).writeBytes(module)
+        }
+      }
+    } finally {
+      connection.disconnect()
+    }
   }
 
   /** Runs the stored bundle when the server can't be reached and the bundle runs on this build. */
   private fun openOffline(serverURL: String, stored: StoredBundle?, error: IOException): DevBundleLoad {
     if (stored == null || store.runsOnThisBuild(stored) == false) throw error
-    return DevBundleLoad.Ready(serverURL, stored.file(DevBundleFile.CLIENT), stored.file(DevBundleFile.APP), DevBundleOrigin.Offline(stored))
+    return DevBundleLoad.Ready(serverURL, stored.file(DevBundleFile.CLIENT), moduleFiles(stored), DevBundleOrigin.Offline(stored))
   }
 
   private fun fetch(serverURL: String, file: DevBundleFile, destination: File): Response {

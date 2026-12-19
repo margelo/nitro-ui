@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { parseAst } from 'rolldown/parseAst'
 import type { Connected, Manifest, Update } from '../src/protocol'
 
 type ServerMessage = Connected | Update
@@ -141,13 +142,52 @@ test('lists the version of each file it would send, and answers 304 for the curr
   const { manifest, tag } = await fetchManifest('ios')
   expect(tag).not.toBeNull()
   expect(tag).toBe(bundle.headers.get('etag'))
-  expect(tag).toBe(`"${manifest.versions['app.js']}"`)
+  expect(tag).toBe(`"${manifest.versions['app.modules']}"`)
   expect(client.headers.get('etag')).toBe(`"${manifest.versions['client.js']}"`)
 
   const current = await fetch(`${url}/manifest?platform=ios`, { headers: { 'If-None-Match': String(tag) } })
   expect(current.status).toBe(304)
   const outdated = await fetch(`${url}/manifest?platform=ios`, { headers: { 'If-None-Match': '"outdated"' } })
   expect(outdated.status).toBe(200)
+}, 15000)
+
+async function moduleIDs(platform: string) {
+  const response = await fetch(`${url}/app.modules?platform=${platform}`)
+  expect(response.status).toBe(200)
+  return { ids: (await response.text()).split('\n'), tag: response.headers.get('etag') }
+}
+
+test('sends the app bundle as one Hermes bytecode file per module', async () => {
+  const { ids, tag } = await moduleIDs('ios')
+  expect(tag).toBe(`"${(await fetchManifest('ios')).manifest.versions['app.modules']}"`)
+  expect(ids.length).toBeGreaterThan(1)
+
+  const response = await fetch(`${url}/modules`, { method: 'POST', body: ids.join('\n') })
+  expect(response.status).toBe(200)
+  const body = new DataView(await response.arrayBuffer())
+  let offset = 0
+  for (const _ of ids) {
+    const length = body.getUint32(offset, true)
+    // Hermes' MAGIC, from BytecodeFileFormat.h.
+    expect(body.getBigUint64(offset + 4, true)).toBe(0x1F1903C103BC1FC6n)
+    offset += 4 + length
+  }
+  expect(offset).toBe(body.byteLength)
+
+  const unknown = await fetch(`${url}/modules`, { method: 'POST', body: 'unknown' })
+  expect(unknown.status).toBe(404)
+}, 15000)
+
+// Hermes runs each module as its own script, and a script can't see another script's top-level `let` or `const`.
+// Rolldown declares each module's HMR context with `const`, which only that module uses.
+test('declares the top-level names modules share with var or function', async () => {
+  const bundle = await fetch(`${url}/app.js?platform=ios`).then(response => response.text())
+  const lexical = parseAst(bundle).body.flatMap((statement) => {
+    if (statement.type === 'ClassDeclaration') return [statement.id?.name]
+    if (statement.type !== 'VariableDeclaration' || statement.kind === 'var') return []
+    return statement.declarations.map((declaration) => declaration.id.type === 'Identifier' ? declaration.id.name : declaration.id.type)
+  })
+  expect(lexical.filter((name) => /_hot(\$\d+)?$/.test(String(name)) === false)).toEqual([])
 }, 15000)
 
 // The server only builds an edit once its file watcher reports it.
@@ -256,14 +296,14 @@ test('leaves the app bundle out until a failed hot update is fixed', async () =>
   try {
     const connected = await nextMessage(socket, 'Connected')
     const good = await fetchManifest('ios')
-    expect(good.manifest.versions['app.js']).toBeDefined()
-    expect(connected.bundleID).toBe(good.manifest.versions['app.js'])
+    expect(good.manifest.versions['app.modules']).toBeDefined()
+    expect(connected.bundleID).toBe(good.manifest.versions['app.modules'])
     socket.send('ready:app')
 
     const failure = nextMessage(socket, 'BuildError')
     await writeFile(iosDependency, 'export const value = \n')
     await failure
-    expect((await fetchManifest('ios')).manifest.versions['app.js']).toBeUndefined()
+    expect((await fetchManifest('ios')).manifest.versions['app.modules']).toBeUndefined()
 
     const reconnected = new WebSocket(socketURL)
     sockets.push(reconnected)
@@ -274,7 +314,7 @@ test('leaves the app bundle out until a failed hot update is fixed', async () =>
     const fixedSource = dependencySource('fixed')
     await writeFile(iosDependency, fixedSource)
     await bundleWith('fixed')
-    expect((await fetchManifest('ios')).manifest.versions['app.js']).toBeDefined()
+    expect((await fetchManifest('ios')).manifest.versions['app.modules']).toBeDefined()
   } finally {
     for (const open of sockets) open.close()
   }

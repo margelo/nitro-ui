@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { runInNewContext } from 'node:vm'
-import type { BundleError } from 'rolldown'
+import { createContext, runInContext, runInNewContext } from 'node:vm'
+import type { BundleError, OutputChunk } from 'rolldown'
 import { dev } from 'rolldown/experimental'
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import { bundle } from '../src/bundle'
+import { moduleEnds } from '../src/bytecodeCompiler'
 import { refreshPlugin } from '../src/refreshPlugin'
 import { SourceMaps } from '../src/sourceMaps'
 
@@ -85,6 +86,49 @@ test('maps initial bundles and HMR patches to their own original TS source', asy
     expect(changed.source?.line).toBe(5)
     expect(changed.source?.code).toContain("throw new Error('after')")
     expect((await maps.symbolicate(stack)).source?.code).toContain("throw new Error('before')")
+  } finally {
+    await engine.close()
+    await rm(directory, { recursive: true, force: true })
+  }
+}, 15000)
+
+test('maps a bundle that runs as one script per module', async () => {
+  const directory = await mkdtemp(join(import.meta.dir, 'source-maps-'))
+  const entry = join(directory, 'index.ts')
+  await writeFile(join(directory, 'greeting.ts'), "export const greeting = 'hello'\n")
+  await writeFile(join(directory, 'App.ts'), "import { greeting } from './greeting'\n\nexport function App() {\n  throw new Error(greeting)\n}\n")
+  await writeFile(entry, "import { App } from './App'\nglobalThis.probe = App\n")
+  const maps = new SourceMaps(directory)
+  const output = Promise.withResolvers<OutputChunk>()
+  const engine = await dev({
+    input: entry,
+    preserveEntrySignatures: false,
+    experimental: { devMode: { implement: '', lazy: false } },
+  }, {
+    file: 'app.js', format: 'esm', codeSplitting: false, sourcemap: 'hidden', minify: false,
+  }, {
+    watch: { skipWrite: true },
+    onOutput(result) {
+      if (result instanceof Error) return output.reject(result)
+      output.resolve(result.output[0])
+    },
+  })
+  try {
+    await engine.run()
+    await engine.registerClient('module-scripts-test')
+    const runtime = new DevRuntime('module-scripts-test')
+    runtime.hooks = { createModuleHotContext() { return {} }, onModuleCacheRemoval() {} }
+    const context = createContext({ __rolldown_runtime__: runtime, probe() {} })
+    const chunk = await output.promise
+    const scripts = maps.addScripts('ios', chunk.code, chunk.map!, moduleEnds(chunk))
+    // Rolldown's runtime is a module too.
+    expect(scripts.length).toBe(4)
+    for (const script of scripts) runInContext(script.code, context)
+    const result = await maps.symbolicate(errorStack(context.probe))
+    expect(result.source?.fileName).toBe('App.ts')
+    expect(result.source?.line).toBe(4)
+    expect(result.source?.column).toBe(13)
+    expect(result.message).not.toContain('nitro:///')
   } finally {
     await engine.close()
     await rm(directory, { recursive: true, force: true })

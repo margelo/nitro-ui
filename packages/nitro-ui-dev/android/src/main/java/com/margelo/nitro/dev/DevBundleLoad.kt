@@ -3,14 +3,14 @@ package com.margelo.nitro.dev
 import com.margelo.nitroui.runtime.StoredBundle
 import java.io.File
 
-/** The scripts of a Debug bundle. */
+/** The files of a Debug bundle: the client script, and the list of the app's modules. */
 internal enum class DevBundleFile(val fileName: String) {
   CLIENT("client.js"),
-  APP("app.js"),
+  APP("app.modules"),
   ;
 
   companion object {
-    /** The bundle's ID is its app script's version, which also covers the client. */
+    /** The bundle's ID is its module list's version, which also covers the client. */
     fun bundleID(versions: Map<String, String>): String? = versions[APP.fileName]
   }
 }
@@ -36,6 +36,8 @@ class DevBundleDownload(
   val versions: Map<String, String>,
   /** Files the download skipped because the stored bundle has them. */
   val reused: Map<String, File>,
+  /** The IDs of the app's modules, in the order they run. */
+  val moduleIDs: List<String>,
 )
 
 /** The scripts a Debug runtime runs, from the server or from the bundle stored for it. */
@@ -47,7 +49,8 @@ sealed interface DevBundleLoad {
   val bundleID: String?
   val isOffline: Boolean
 
-  class Ready(override val serverURL: String, override val client: File, val app: File, val origin: DevBundleOrigin) : DevBundleLoad {
+  /** [moduleFiles] holds the app's modules as Hermes bytecode, in the order they run. */
+  class Ready(override val serverURL: String, override val client: File, val moduleFiles: List<File>, val origin: DevBundleOrigin) : DevBundleLoad {
     override val bundleID: String?
       get() = when (origin) {
         is DevBundleOrigin.Stored -> origin.bundle.id
