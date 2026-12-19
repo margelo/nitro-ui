@@ -156,20 +156,38 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     return ListenerSubscription(remove: remove)
   }
 
-  private func updateControllers() throws {
-    let controllers = screens.map { $0.viewController.viewController }
-    tabBarController.setViewControllers(controllers, animated: false)
+  func updateControllers() throws {
+    // From iOS 26 a search tab sits apart from the bar, and only `tabs` can hold one.
+    if #available(iOS 26, *) {
+      let tabs = screens.map(\.tab)
+      tabBarController.tabs = tabs
+      if #available(iOS 27, *) {
+        // iOS 27 shows the search tab apart only when it is prominent, unless it activates search itself.
+        tabBarController.prominentTabIdentifier = tabs.first { $0 is UISearchTab }?.identifier
+      }
+    } else {
+      let controllers = screens.map { $0.viewController.viewController }
+      tabBarController.setViewControllers(controllers, animated: false)
+    }
     try updateColors()
     updateSelection()
   }
 
   private func updateSelection() {
-    tabBarController.selectedIndex = Int(selectedIndex)
+    // `tabs` replace `viewControllers`, which `selectedIndex` belongs to.
+    if #available(iOS 26, *) {
+      let tabs = tabBarController.tabs
+      let index = Int(selectedIndex)
+      guard tabs.indices.contains(index) else { return }
+      tabBarController.selectedTab = tabs[index]
+    } else {
+      tabBarController.selectedIndex = Int(selectedIndex)
+    }
   }
 
   private func didSelect(_ controller: UIViewController) {
     // UIKit's More tab, shown past five tabs, is not one of the screens.
-    guard let index = tabBarController.viewControllers?.firstIndex(of: controller) else { return }
+    guard let index = screens.firstIndex(where: { $0.viewController.viewController === controller }) else { return }
     let currentListeners = Array(listeners.values)
     let indexValue = Double(index)
     for listener in currentListeners {

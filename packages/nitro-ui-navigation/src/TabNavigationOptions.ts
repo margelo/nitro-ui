@@ -22,6 +22,11 @@ export interface TabNavigationOptions {
   tabBarIcon?: TabBarIcon
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge?: number | string
+  /**
+   * What the tab is for. `'search'` makes it the search tab, which iOS 26 and later show in its own circle
+   * next to the bar. Without a `tabBarIcon`, it shows the system search icon. Ignored on Android and before iOS 26.
+   */
+  tabBarRole?: 'search'
   /** Whether the screen renders only when its tab is first opened. Defaults to `true`. */
   lazy?: boolean
   /** Selected icon and label color. Defaults to the platform tint. */

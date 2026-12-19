@@ -51,6 +51,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &JHybridNavigationScreenSpec::getTabBarBadge, &JHybridNavigationScreenSpec::setTabBarBadge);
+      clazz.registerHybridProperty("tabBarSearch", &JHybridNavigationScreenSpec::getTabBarSearch, &JHybridNavigationScreenSpec::setTabBarSearch);
       clazz.registerHybridProperty("sheetAllowedDetents", &JHybridNavigationScreenSpec::getSheetAllowedDetents, &JHybridNavigationScreenSpec::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &JHybridNavigationScreenSpec::getSheetInitialDetentIndex, &JHybridNavigationScreenSpec::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
@@ -188,6 +189,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarBadge */)>("setTabBarBadge");
     __method(_javaPart, CxxPart::getClass(), tabBarBadge);
+  }
+  jboolean JHybridNavigationScreenSpec::getTabBarSearch() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getTabBarSearch");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarSearch(jboolean tabBarSearch) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* tabBarSearch */)>("setTabBarSearch");
+    __method(_javaPart, CxxPart::getClass(), tabBarSearch);
   }
   jni::local_ref<JOptional<jni::JArrayDouble>> JHybridNavigationScreenSpec::getSheetAllowedDetents() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayDouble>>()>("getSheetAllowedDetents");

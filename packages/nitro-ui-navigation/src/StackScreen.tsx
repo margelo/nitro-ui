@@ -21,6 +21,7 @@ export function StackScreen({
   tabBarImage,
   tabBarSFSymbol,
   tabBarBadge,
+  tabBarSearch,
 }: {
   children: ReactNode
   title: string
@@ -37,6 +38,7 @@ export function StackScreen({
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  tabBarSearch: boolean
 }) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
@@ -66,6 +68,7 @@ export function StackScreen({
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
         tabBarBadge={tabBarBadge}
+        tabBarSearch={tabBarSearch}
         layout={{ position: 'absolute', top: 0, left: 0, width: size.width, height: size.height }}
       >
         {children}

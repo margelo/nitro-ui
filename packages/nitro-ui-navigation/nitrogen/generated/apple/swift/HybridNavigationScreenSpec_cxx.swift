@@ -229,6 +229,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarBadge = tabBarBadge
   }
 
+  public final func getTabBarSearch() -> Bool {
+    let value = __implementation.tabBarSearch
+    return value
+  }
+
+  public final func setTabBarSearch(tabBarSearch: Bool) -> Void {
+    __implementation.tabBarSearch = tabBarSearch
+  }
+
   public final func getSheetAllowedDetents() -> [Double]? {
     let value = __implementation.sheetAllowedDetents
     return value
