@@ -3,7 +3,7 @@
 // See THIRD_PARTY_LICENSES.md.
 //
 // nitro-networking's WebSocket reports events through listeners and does not expose
-// readyState, close codes, subprotocols or handshake headers, so these tests check the events
+// readyState, close codes or handshake headers, so these tests check the events
 // themselves. Upstream's echo tests use wss://echo.websocket.org; these use the local test server.
 // Left out: subprotocols, handshake headers, redirects, fragmented and burst messages,
 // a paused server, garbage collection, and reconnecting a socket.

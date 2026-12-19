@@ -128,6 +128,11 @@ public final class HybridWebSocketSpec_cxx {
 
   // Properties
 
+  public final func getSelectedProtocol() -> String {
+    let value = __implementation.selectedProtocol
+    return value
+  }
+
   // Methods
 
   public final func send(data: Variant_ArrayBuffer_String_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
@@ -199,9 +204,9 @@ public final class HybridWebSocketSpec_cxx {
 
   // Constructor
 
-  public class func constructor(url: String) -> bridge.Result_void_ {
+  public class func constructor(url: String, protocols: [String]?) -> bridge.Result_void_ {
     do {
-      let value = try HybridWebSocket(url: url)
+      let value = try HybridWebSocket(url: url, protocols: protocols)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
