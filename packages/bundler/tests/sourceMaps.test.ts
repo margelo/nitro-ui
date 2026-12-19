@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, win32 } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import type { BundleError } from 'rolldown'
 import { dev } from 'rolldown/experimental'
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import { bundle } from '../src/bundle'
 import { refreshPlugin } from '../src/refreshPlugin'
-import { SourceMaps } from '../src/sourceMaps'
+import { framePath, SourceMaps } from '../src/sourceMaps'
 
 function errorStack(probe: () => void) {
   try { probe() } catch (error) {
@@ -112,6 +112,12 @@ test('reuses identical mappings and bounds old versions', async () => {
   expect((await maps.symbolicate(`Error\n    at app (${first}:1:1)`)).source).toBeNull()
   const latest = maps.add('// version 255', map).split('sourceURL=')[1]
   expect((await maps.symbolicate(`Error\n    at app (${latest}:1:1)`)).source?.fileName).toBe('App.ts')
+})
+
+test('frame paths use forward slashes on a Windows host', () => {
+  expect(framePath('C:\\app', 'C:\\app\\node_modules\\react\\index.js', win32)).toBe('node_modules/react/index.js')
+  expect(framePath('C:\\app', 'C:\\app\\src\\App.tsx', win32)).toBe('src/App.tsx')
+  expect(framePath('C:\\app', 'C:\\shared\\lib.ts', win32)).toBe('../shared/lib.ts')
 })
 
 test('does not map generated code across an unmapped segment', async () => {
