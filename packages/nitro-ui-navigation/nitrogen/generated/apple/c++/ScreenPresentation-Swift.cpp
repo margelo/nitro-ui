@@ -19,6 +19,7 @@ namespace margelo::nitro {
     switch (hashString(string)) {
       case hashString("card"): return ::NitroUINavigation::ScreenPresentation::fromRawValue(0);
       case hashString("modal"): return ::NitroUINavigation::ScreenPresentation::fromRawValue(1);
+      case hashString("transparentModal"): return ::NitroUINavigation::ScreenPresentation::fromRawValue(2);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum ScreenPresentation - invalid value!");
     }
@@ -28,6 +29,7 @@ namespace margelo::nitro {
     switch (value.getRawValue()) {
       case 0: return createJSIString<"card">(runtime);
       case 1: return createJSIString<"modal">(runtime);
+      case 2: return createJSIString<"transparentModal">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert ScreenPresentation to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -39,6 +41,7 @@ namespace margelo::nitro {
     switch (hashString(string)) {
       case hashString("card"): return true;
       case hashString("modal"): return true;
+      case hashString("transparentModal"): return true;
       default: return false;
     }
   }

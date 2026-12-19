@@ -51,6 +51,7 @@
 #include <NitroUINavigation/private/HybridNavigationScreenSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/ScreenPresentation-Swift.hpp>
+#include <NitroUINavigation/private/ScreenAnimation-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackTransitionStyle-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackTransitionFrame-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackSwipeEdge-Swift.hpp>
