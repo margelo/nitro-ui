@@ -46,7 +46,7 @@ The command builds the Debug app, installs it, and launches it with the harness 
 | `-t, --test-name-pattern <regex>` | Runs only tests whose full name matches. |
 | `--test-timeout <ms>` | Default timeout for each test and hook. Defaults to 5000. |
 | `--launch-timeout <ms>` | How long to wait for the app to connect. Defaults to 120000. |
-| `[file patterns...]` | Runs only files whose path matches one of these regular expressions. |
+| `[file patterns...]` | Runs only files whose path relative to the app matches one of these regular expressions. A path such as `./__tests__/fetch.harness.ts` or an absolute path works too. |
 
 The command exits with status 1 when a test or file fails.
 

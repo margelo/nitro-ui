@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { runHarness, type RunSummary } from 'nitro-ui-harness/host'
+import { findTestFiles, runHarness, type RunSummary } from 'nitro-ui-harness/host'
 import { z } from 'zod'
 import { readAppConfig } from './appConfig'
 import { buildAndroidApp, deviceOutput, findAdb, launcherActivity } from './buildAndroid'
@@ -131,6 +131,12 @@ export async function test(options: {
   const launchTimeout = parseOption(millisecondsSchema, options.launchTimeout ?? 120_000, '--launch-timeout must be a positive number of milliseconds.')
   const config = await readAppConfig(root)
   const ignored = [resolve(root, config.ios.project), resolve(root, config.android.project), resolve(root, '.nitro')]
+  // Before any build, so a pattern that matches nothing fails at once.
+  const files = await findTestFiles(root, platform, patterns, ignored)
+  if (files.length === 0) {
+    const filter = patterns.length === 0 ? '' : ` matching ${patterns.join(', ')}`
+    throw new Error(`No *.harness.ts or *.harness.tsx files${filter} found for ${platform}.`)
+  }
   let launch: (serverURL: string, port: number) => Promise<void>
 
   const iPhone = platform === 'ios' && options.device !== undefined ? await findIOSDevice(options.device, root) : undefined
@@ -182,8 +188,7 @@ export async function test(options: {
       plugins: config.bundler.plugins,
       envFile: options.envFile,
       platform: platform,
-      patterns: patterns,
-      ignored: ignored,
+      files: files,
       testNamePattern: options.testNamePattern,
       testTimeout: testTimeout,
       launchTimeout: launchTimeout,
