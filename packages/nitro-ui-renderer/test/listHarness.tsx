@@ -136,8 +136,21 @@ class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapsh
     render(cellId, content, item.id, index)
   }
   refreshCallback: (() => void) | undefined
-  setRefreshControl(onRefresh: () => void) { this.refreshCallback = onRefresh }
-  clearRefreshControl() { this.refreshCallback = undefined }
+  /** Whether the native refresh indicator shows. */
+  refreshing = false
+  setRefreshControl(onRefresh: () => void, refreshing: boolean) {
+    this.refreshCallback = onRefresh
+    this.refreshing = refreshing
+  }
+  clearRefreshControl() {
+    this.refreshCallback = undefined
+    this.refreshing = false
+  }
+  /** A pull far enough to refresh: UIRefreshControl and SwipeRefreshLayout show the indicator, then call onRefresh. */
+  pull() {
+    this.refreshing = true
+    this.refreshCallback?.()
+  }
   clearDataSource() {
     this.renderCell = undefined
     this.cells.clear()
