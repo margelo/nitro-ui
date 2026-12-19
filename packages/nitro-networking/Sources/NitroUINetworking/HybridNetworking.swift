@@ -10,6 +10,9 @@ final class HybridNetworking: HybridNetworkingSpec {
       return .rejected(with: error)
     }
     var request = URLRequest(url: url)
+    // URLRequest fails a request after 60 idle seconds, which ends long-polls and quiet streams.
+    // Like WebKit's default, wait as long as the server takes; an AbortSignal can set a limit.
+    request.timeoutInterval = TimeInterval(Int32.max)
     let method = options?.method ?? .get
     request.httpMethod = method.stringValue
     request.allHTTPHeaderFields = options?.headers
