@@ -279,3 +279,26 @@ test('leaves the app bundle out until a failed hot update is fixed', async () =>
     for (const open of sockets) open.close()
   }
 }, 15000)
+
+test('gives the bundle a new ID when an edit only changes its source map', async () => {
+  const source = dependencySource('map-only')
+  await writeFile(androidDependency, source)
+  let before: Response
+  let code: string
+  do {
+    before = await fetch(`${url}/app.js?platform=android`)
+    code = await before.text()
+    if (code.includes('map-only') === false) await Bun.sleep(20)
+  } while (code.includes('map-only') === false)
+
+  // A comment line moves the code in its source file, while Rolldown emits the same code.
+  await writeFile(androidDependency, `// A comment.\n${source}`)
+  let after = before
+  let changed = code
+  while (changed === code) {
+    await Bun.sleep(20)
+    after = await fetch(`${url}/app.js?platform=android`)
+    changed = await after.text()
+  }
+  expect(after.headers.get('etag')).not.toBe(before.headers.get('etag'))
+}, 15000)
