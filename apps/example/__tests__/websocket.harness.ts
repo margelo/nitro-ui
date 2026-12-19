@@ -229,4 +229,13 @@ describe('WebSocket - Error Handling', () => {
     }), 15_000, 'error for IPv6 loopback')
     expect(message).not.toMatch(/Invalid WebSocket URL|not supported/)
   })
+
+  it('accepts the scheme in any letter case', async () => {
+    const socket = await openWebSocket(ECHO_URL.replace('ws://', 'WS://'))
+    await closeAndWait(socket)
+  })
+
+  it('throws for a URL with a fragment', () => {
+    expect(() => new WebSocket(`${ECHO_URL}#section`)).toThrow()
+  })
 })
