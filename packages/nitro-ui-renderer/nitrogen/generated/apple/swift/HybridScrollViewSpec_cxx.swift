@@ -160,6 +160,24 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.contentInsetAdjustmentBehavior = contentInsetAdjustmentBehavior
   }
 
+  public final func getAlwaysBounceVertical() -> Bool {
+    let value = __implementation.alwaysBounceVertical
+    return value
+  }
+
+  public final func setAlwaysBounceVertical(alwaysBounceVertical: Bool) -> Void {
+    __implementation.alwaysBounceVertical = alwaysBounceVertical
+  }
+
+  public final func getAlwaysBounceHorizontal() -> Bool {
+    let value = __implementation.alwaysBounceHorizontal
+    return value
+  }
+
+  public final func setAlwaysBounceHorizontal(alwaysBounceHorizontal: Bool) -> Void {
+    __implementation.alwaysBounceHorizontal = alwaysBounceHorizontal
+  }
+
   public final func getIsNestedScrollingEnabled() -> Bool? {
     let value = __implementation.isNestedScrollingEnabled
     return value
