@@ -229,6 +229,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarBadge = tabBarBadge
   }
 
+  public final func getScrollToTopOnTabPress() -> Bool {
+    let value = __implementation.scrollToTopOnTabPress
+    return value
+  }
+
+  public final func setScrollToTopOnTabPress(scrollToTopOnTabPress: Bool) -> Void {
+    __implementation.scrollToTopOnTabPress = scrollToTopOnTabPress
+  }
+
   public final func getSheetAllowedDetents() -> [Double]? {
     let value = __implementation.sheetAllowedDetents
     return value

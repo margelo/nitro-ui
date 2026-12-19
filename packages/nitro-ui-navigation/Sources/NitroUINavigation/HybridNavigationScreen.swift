@@ -77,6 +77,8 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     set { viewController.viewController.tabBarItem.badgeValue = newValue }
   }
 
+  var scrollToTopOnTabPress = true
+
   var sheetAllowedDetents: [Double]? {
     didSet { needsSheetUpdate = true }
   }

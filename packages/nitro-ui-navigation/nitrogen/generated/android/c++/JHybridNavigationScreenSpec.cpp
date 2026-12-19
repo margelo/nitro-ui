@@ -51,6 +51,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &JHybridNavigationScreenSpec::getTabBarBadge, &JHybridNavigationScreenSpec::setTabBarBadge);
+      clazz.registerHybridProperty("scrollToTopOnTabPress", &JHybridNavigationScreenSpec::getScrollToTopOnTabPress, &JHybridNavigationScreenSpec::setScrollToTopOnTabPress);
       clazz.registerHybridProperty("sheetAllowedDetents", &JHybridNavigationScreenSpec::getSheetAllowedDetents, &JHybridNavigationScreenSpec::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &JHybridNavigationScreenSpec::getSheetInitialDetentIndex, &JHybridNavigationScreenSpec::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
@@ -188,6 +189,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarBadge */)>("setTabBarBadge");
     __method(_javaPart, CxxPart::getClass(), tabBarBadge);
+  }
+  jboolean JHybridNavigationScreenSpec::getScrollToTopOnTabPress() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getScrollToTopOnTabPress");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setScrollToTopOnTabPress(jboolean scrollToTopOnTabPress) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* scrollToTopOnTabPress */)>("setScrollToTopOnTabPress");
+    __method(_javaPart, CxxPart::getClass(), scrollToTopOnTabPress);
   }
   jni::local_ref<JOptional<jni::JArrayDouble>> JHybridNavigationScreenSpec::getSheetAllowedDetents() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayDouble>>()>("getSheetAllowedDetents");
