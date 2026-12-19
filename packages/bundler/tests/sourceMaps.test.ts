@@ -114,6 +114,25 @@ test('reuses identical mappings and bounds old versions', async () => {
   expect((await maps.symbolicate(`Error\n    at app (${latest}:1:1)`)).source?.fileName).toBe('App.ts')
 })
 
+test('keeps the map of the bundle an app runs while hot updates replace older maps', async () => {
+  const maps = new SourceMaps('/app')
+  const map = {
+    version: 3, names: [], sources: ['/app/App.ts'], sourcesContent: ['throw new Error()'], mappings: 'AAAA',
+  }
+  const loaded = maps.add('throw new Error()', map)
+  maps.retain('ios', loaded)
+  const bundle = loaded.split('sourceURL=')[1]
+  const firstPatch = maps.add('// patch 0', map).split('sourceURL=')[1]
+  for (let i = 1; i < 300; i++) maps.add(`// patch ${i}`, map)
+  expect((await maps.symbolicate(`Error\n    at app (${bundle}:1:1)`)).source?.fileName).toBe('App.ts')
+  expect((await maps.symbolicate(`Error\n    at app (${firstPatch}:1:1)`)).source).toBeNull()
+
+  // Once the app loads another bundle, the first one ages out like any other map.
+  maps.retain('ios', maps.add('// next bundle', map))
+  for (let i = 0; i < 256; i++) maps.add(`// later patch ${i}`, map)
+  expect((await maps.symbolicate(`Error\n    at app (${bundle}:1:1)`)).source).toBeNull()
+})
+
 test('does not map generated code across an unmapped segment', async () => {
   const maps = new SourceMaps('/app')
   const script = maps.add('', {
