@@ -156,6 +156,18 @@ describe('Fetch - Response Headers', () => {
     expect(body).toMatchObject({ headers: { 'X-Test-Header': 'nitro' } })
   })
 
+  it('sends Accept: */* when the request sets no Accept header', async () => {
+    const res = await fetch(`${BASE}/headers`)
+    const body = await res.json()
+    expect(body).toMatchObject({ headers: { Accept: '*/*' } })
+  })
+
+  it('keeps an Accept header the request sets', async () => {
+    const res = await fetch(`${BASE}/headers`, { headers: { accept: 'application/json' } })
+    const body = await res.json()
+    expect(body).toMatchObject({ headers: { Accept: 'application/json' } })
+  })
+
   it('headers.get("content-type") returns non-null string', async () => {
     const res = await fetch(`${BASE}/get`)
     const ct = res.headers.get('content-type')
