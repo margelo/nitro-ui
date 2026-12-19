@@ -277,6 +277,8 @@ const server = serve<Client>({
       })
     }
     if (url.pathname === '/app.modules') {
+      // Bun closes a request after 10 seconds without data, and the first compile can take longer.
+      server.timeout(request, 0)
       const output = await latestBuild(url)
       if (output instanceof Response) return output
       // Answers once every module compiled, so the app can download any of them.
