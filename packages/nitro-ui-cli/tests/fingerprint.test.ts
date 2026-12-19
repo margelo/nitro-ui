@@ -111,3 +111,31 @@ test('fingerprint --compare hashes only the archived vectors, including SVGs imp
     await rm(archive, { recursive: true, force: true })
   }
 }, 30_000)
+
+test('fingerprint --compare takes the platform from the report, and rejects the other platform', async () => {
+  const archive = await mkdtemp(join(tmpdir(), 'nitro-ota-compare-'))
+  try {
+    const report = await computeFingerprint({ root: exampleRoot, platform: 'android' })
+    const compare = join(archive, 'fingerprint.json')
+    await writeFile(compare, JSON.stringify(report))
+    const cli = join(import.meta.dir, '../src/cli.ts')
+    const run = async (args: string[]) => {
+      const command = Bun.spawn([process.execPath, cli, 'fingerprint', '--root', exampleRoot, '--compare', compare, ...args], {
+        stdout: 'pipe', stderr: 'pipe',
+      })
+      const [stdout, stderr, status] = await Promise.all([new Response(command.stdout).text(), new Response(command.stderr).text(), command.exited])
+      return { stdout: stdout, stderr: stderr, status: status }
+    }
+
+    const inferred = await run([])
+    expect(inferred.status).toBe(0)
+    expect(inferred.stdout).toContain(`android fingerprint: ${report.fingerprint}`)
+    expect(inferred.stdout).toContain('No fingerprint differences.')
+
+    const mismatched = await run(['--platform', 'ios'])
+    expect(mismatched.status).not.toBe(0)
+    expect(mismatched.stderr).toContain('is the android fingerprint')
+  } finally {
+    await rm(archive, { recursive: true, force: true })
+  }
+}, 30_000)

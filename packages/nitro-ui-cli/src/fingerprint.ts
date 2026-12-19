@@ -545,7 +545,6 @@ export async function runFingerprintCommand(options: {
   if (options.platform !== undefined && options.platform !== 'ios' && options.platform !== 'android') {
     throw new Error(`Unsupported platform ${JSON.stringify(options.platform)}. Use "ios" or "android".`)
   }
-  const platform: FingerprintPlatform = options.platform === 'android' ? 'android' : 'ios'
   let previousReport: FingerprintReport | undefined
   let embeddedManifestPath: string | undefined
   if (options.comparePath !== undefined) {
@@ -559,7 +558,13 @@ export async function runFingerprintCommand(options: {
     const directory = dirname(comparePath)
     const manifest = join(directory, 'embedded-manifest.json')
     if (previous.embeddedBuildId !== undefined || existsSync(manifest)) embeddedManifestPath = manifest
+    // Against the other platform's report, every native source would show as changed.
+    if (options.platform !== undefined && options.platform !== previous.platform) {
+      throw new Error(`${options.comparePath} is the ${previous.platform} fingerprint. Compare it with --platform ${previous.platform}.`)
+    }
   }
+  // A report records its platform, so --compare needs no --platform.
+  const platform: FingerprintPlatform = previousReport?.platform ?? (options.platform === 'android' ? 'android' : 'ios')
   const report = await computeFingerprint({ root: options.root, platform: platform, embeddedManifestPath: embeddedManifestPath })
   if (previousReport !== undefined) {
     const diff = diffFingerprints(previousReport, report)

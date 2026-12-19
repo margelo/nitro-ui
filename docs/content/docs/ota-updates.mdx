@@ -51,7 +51,7 @@ Archive that `ota/` directory alongside your store build symbols and source maps
 
 Every store build gets a deterministic SHA-256 fingerprint per platform. Devices only accept OTA updates whose fingerprint, Static Hermes `frameworkId`, and Hermes bytecode version (`hbcVersion`) match the running binary.
 
-To compare against a native build, use the archived `ota/fingerprint.json`. Keep `embedded-manifest.json` beside it so the CLI can identify the SVGs bundled into that build.
+To compare against a native build, use the archived `ota/fingerprint.json`. It records its platform, so `--compare` needs no `--platform`. Keep `embedded-manifest.json` beside it so the CLI can identify the SVGs bundled into that build.
 
 ```sh
 bun run nitro-ui fingerprint --platform ios --explain
