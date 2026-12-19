@@ -127,8 +127,9 @@ export function useOTA(options: UseOTAOptions = {}): UseOTAResult {
         if (isMountedRef.current) {
           const current = client.getState()
           setState(current)
+          // The store keeps a release that booted staged until the app confirms it, so only a different one is ready.
           const staged = current?.stagedReleaseId
-          const nextStatus: OTAStatus = staged ? 'ready' : 'up-to-date'
+          const nextStatus: OTAStatus = staged && staged !== current?.runningReleaseId ? 'ready' : 'up-to-date'
           setStatus(nextStatus)
         }
       } else {
