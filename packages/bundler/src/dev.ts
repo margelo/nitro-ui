@@ -156,7 +156,11 @@ function platformBundle(platform: BundlePlatform) {
   const existing = bundles.get(platform)
   if (existing !== undefined) return existing
   const state: BundleState = { output: undefined, clients: new Map() }
-  const bundle = Object.assign(state, { engine: startEngine(platform, state) })
+  const engine = startEngine(platform, state)
+  // /manifest answers without waiting for the engine, so a failure to start it, such as a throwing app plugin, would
+  // otherwise go unhandled and stop the server. Requests that await the engine still report it.
+  engine.catch((error: unknown) => console.error(error))
+  const bundle = Object.assign(state, { engine: engine })
   bundles.set(platform, bundle)
   return bundle
 }
