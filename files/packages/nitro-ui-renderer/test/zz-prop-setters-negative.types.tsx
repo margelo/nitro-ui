@@ -1,0 +1,36 @@
+import {
+  imagePropSetters,
+  scrollViewPropSetters,
+  textPropSetters,
+  type ViewPropSetters,
+} from 'nitro-ui-renderer'
+import type { Label } from 'nitro-ui-renderer/hybrids'
+
+export const t: ViewPropSetters<'Text'> = { ...textPropSetters }
+export const s: ViewPropSetters<'ScrollView'> = { ...scrollViewPropSetters }
+export const i: ViewPropSetters<'Image'> = { ...imagePropSetters }
+
+export const hasIosRenderer = textPropSetters.iosRenderer
+export const hasHardwareBitmap = imagePropSetters.androidEnableHardwareBitmap
+export const hasNested = scrollViewPropSetters.isNestedScrollingEnabled
+
+export type ColorViewParam = Parameters<typeof textPropSetters.color>[0]
+export const viewIsLabel: Label extends ColorViewParam ? (ColorViewParam extends Label ? true : false) : false = true
+
+// @ts-expect-error a key that is not a known prop is rejected
+export const noSuchKey = textPropSetters.notAProp
+
+export const wrongValue: ViewPropSetters<'Text'> = {
+  ...textPropSetters,
+  // @ts-expect-error fontSize is a number
+  fontSize: (_view, _value: string) => {},
+}
+
+export const wrongScroll: ViewPropSetters<'ScrollView'> = {
+  ...scrollViewPropSetters,
+  // @ts-expect-error showsVerticalScrollIndicator takes boolean | undefined
+  showsVerticalScrollIndicator: (_view, _value: number) => {},
+}
+
+// @ts-expect-error Text setters do not fit Image
+export const crossed: ViewPropSetters<'Image'> = { ...textPropSetters }
