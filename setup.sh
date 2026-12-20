@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR" && swiftc -parse-as-library -o /tmp/etagcheck functest/main.swift 2>"$EVIDENCE_DIR/swiftc.log" || swiftc -o /tmp/etagcheck functest/main.swift 2>>"$EVIDENCE_DIR/swiftc.log"; ls -l /tmp/etagcheck; tail -5 "$EVIDENCE_DIR/swiftc.log"

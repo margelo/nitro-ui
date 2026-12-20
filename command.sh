@@ -1,0 +1,1 @@
+PORT=9877 bun functest/etag-server.ts > "$EVIDENCE_DIR/server.log" 2>&1 & SP=$!; for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:9877/etag && break; sleep 0.3; done; /tmp/etagcheck http://127.0.0.1:9877 | tee "$EVIDENCE_DIR/result.txt"; RC=${PIPESTATUS[0]}; kill $SP; echo '--- server log'; cat "$EVIDENCE_DIR/server.log"; exit $RC
