@@ -1,0 +1,1 @@
+cd /tmp/nitro-bench && for v in base head; do bun bench.ts "$v" 500 7; echo; done; echo "ENV: bun $(bun --version); $(uname -srm); nproc=$(nproc); $(grep -m1 'model name' /proc/cpuinfo || true); runtime=Bun/JavaScriptCore desktop with a stand-in native module (not Hermes on device)"

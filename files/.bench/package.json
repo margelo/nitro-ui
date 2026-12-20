@@ -1,0 +1,9 @@
+{
+  "name": "nitro-retention-bench",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "event-target-shim": "5.0.1",
+    "web-streams-polyfill": "4.2.0"
+  }
+}
