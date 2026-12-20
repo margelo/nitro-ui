@@ -1,0 +1,1 @@
+cd packages/nitro-ui-runtime && bun test ./tests/nullTimers.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; grep -E '(pass|fail)|error:|Value is|Ran ' "$EVIDENCE_DIR/test.log" | head -40; echo exit $code; exit $code
