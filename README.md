@@ -1,58 +1,16 @@
-<p align="center">
-  <a href="https://nitro-ui.com">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-banner-dark.png">
-      <img alt="NitroUI: the native React we always wanted." src=".github/assets/readme-banner-light.png">
-    </picture>
-  </a>
-</p>
+# Reviewer-authored device check
 
-<p align="center">
-  <a href="https://nitro-ui.com/docs"><img alt="Docs" src=".github/assets/readme-link-docs.svg"></a><!--
-  --><img alt="" src=".github/assets/readme-link-dot.svg"><!--
-  --><a href="https://nitro-ui.com/docs/installation"><img alt="Installation" src=".github/assets/readme-link-installation.svg"></a><!--
-  --><img alt="" src=".github/assets/readme-link-dot.svg"><!--
-  --><a href="https://nitro-ui.com/docs/native-modules"><img alt="Native modules" src=".github/assets/readme-link-native-modules.svg"></a><!--
-  --><img alt="" src=".github/assets/readme-link-dot.svg"><!--
-  --><a href="CONTRIBUTING.md"><img alt="Contributing" src=".github/assets/readme-link-contributing.svg"></a>
-</p>
+The parent of this evidence commit is the tested head `feb606c9749c1902e2b73c836fac3fa03f956a28` from PR #1570. The comparison used `77846d1f76127f5299903b752654e50d94bfb5ad`.
 
-**NitroUI** builds native iOS and Android apps with React and TypeScript.
-
-- 📱 Renders real UIKit and Android views, synchronously on the main thread
-- 🔌 Calls Swift and Kotlin through typed bindings that [Nitro](https://nitro.margelo.com/) generates from your TypeScript spec
-- 📐 Lays out with Lynx Starlight by default, or Yoga
-- 🧱 Pre-compiles core packages to Static Hermes Units/FFI
-
-## Example
-
-```tsx
-import { Text, View } from 'nitro-ui-renderer'
-
-export function App() {
-  return (
-    <View layout={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}>
-      <Text fontSize={28} fontWeight="bold">
-        Field notes
-      </Text>
-      <Text>A notebook for your next walk.</Text>
-    </View>
-  )
-}
-```
-
-## Quick start
+From this branch in an isolated test environment:
 
 ```sh
-bunx create-nitro-ui@latest MyApp
-cd MyApp
-bun run start
+git worktree add --detach ../focus-example feb606c9749c1902e2b73c836fac3fa03f956a28
+cp App.tsx ../focus-example/apps/example/src/App.tsx
+(cd ../focus-example && git submodule update --init --recursive && bun install --frozen-lockfile)
+(cd ../focus-example/apps/example && bun run nitro-ui android --release --build-only)
 ```
 
-Press `i` for iOS or `a` for Android. iOS needs an Apple Silicon Mac with Xcode 27, and Android builds on a Mac, x86-64 Linux or x86-64 Windows. The [installation guide](https://nitro-ui.com/docs/installation) covers the full setup.
+For iOS, use `bun run nitro-ui ios --release --build-only`. Install the built app on a fresh device. Install Maestro 2.13.0. Export `UI_PLAN="$(cat scenario.json)"`, `PROFILE=authored` and `PLAN_ID=10ca433efd655a6018f5db1ecfbad24526cf59f76777b5524a327c224acb1d41`. Set `RUNNER_TEMP` and `EVIDENCE_DIR` to working directories and run `python3 device.py PLATFORM DEVICE authored feb606c9749c1902e2b73c836fac3fa03f956a28` with `android` or `ios` and the target device ID. To compare the base, repeat against `77846d1f76127f5299903b752654e50d94bfb5ad`.
 
-Coming from React Native or Expo? Give your coding agent the [migration skill](packages/nitro-ui-cli/skills/nitro-ui-migrate-react-native/SKILL.md).
-
-## License
-
-NitroUI is built by [Margelo](https://margelo.com) and released under the [MIT license](LICENSE).
+[Builds and device logs](https://github.com/margelo/nitro-ui/actions/runs/50679059516).
