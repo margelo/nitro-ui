@@ -5,7 +5,7 @@ internal import UIKit
 final class HybridNativeLiquidGlassContainerView: HybridNativeLiquidGlassContainerViewSpec {
   typealias AllowedChildrenType = any View
 
-  let view = UIVisualEffectView(effect: nil)
+  let view = AccessibleEffectView(effect: nil)
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []

@@ -1,6 +1,6 @@
 internal import UIKit
 
-final class LiquidGlassEffectView: UIVisualEffectView {
+final class LiquidGlassEffectView: AccessibleEffectView {
   var glassEffect: LiquidGlassEffect = .regular
   var isInteractive = false
   var glassTintColor: UIColor?
