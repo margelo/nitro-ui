@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli || exit 3; echo "cwd=$(pwd) evidence=${EVIDENCE_DIR:-unset}"; bun test ./tests/pathPatterns.probe.test.ts 2>&1 | tee "${EVIDENCE_DIR:-/tmp}/test.log" | tail -70; echo "bun exit ${PIPESTATUS[0]}"
