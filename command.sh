@@ -1,0 +1,1 @@
+bash tools/ws-check/run.sh

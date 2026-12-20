@@ -1,0 +1,16 @@
+ws://127.0.0.1:9876/ws/echo
+WS://127.0.0.1:9876/ws/echo
+WSS://example.com/socket
+wSs://Example.COM:8443/a/b?x=Y%20z
+WSS://example.com
+ws://user:pass@host/p
+WS://[::1]:9876/ws
+ws://127.0.0.1:9876/ws/echo#section
+WS://host/path#
+wss://host/?q=1#f
+HTTP://host/
+WS:host/path
+ws://host/a b
+ws://host:0/
+ws://host:99999/
+ws:///path
