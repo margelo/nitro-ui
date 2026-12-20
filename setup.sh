@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-/tmp/evidence}"; bun install --ignore-scripts > "${EVIDENCE_DIR:-/tmp/evidence}/install.log" 2>&1; echo install-exit=$?

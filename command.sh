@@ -1,0 +1,1 @@
+cd packages/nitro-networking || { echo cd-failed; exit 2; }; bun test test/fetchError.test.ts 2>&1 | grep -E '\((pass|fail)\)|error:|Expected|Received|^ *[0-9]+ (pass|fail)' | head -60; echo exit=${PIPESTATUS[0]}
