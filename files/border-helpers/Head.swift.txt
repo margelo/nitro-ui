@@ -1,0 +1,5 @@
+internal import UIKit
+
+// Mirrors head View.swift: a NativeContainerView is its own BorderStyled target.
+func applyBorder(_ view: NativeContainerView, width: CGFloat) { view.borderWidth = width }
+func applyBorderColor(_ view: NativeContainerView, _ color: CGColor?) { view.borderColor = color }

@@ -1,0 +1,8 @@
+internal import UIKit
+
+// Mirrors base View.swift: the border goes on styledContent.layer.
+func applyBorder(_ view: NativeContainerView, width: CGFloat) {
+  view.styledContent.layer.borderWidth = width
+  view.setNeedsLayout()
+}
+func applyBorderColor(_ view: NativeContainerView, _ color: CGColor?) { view.styledContent.layer.borderColor = color }
