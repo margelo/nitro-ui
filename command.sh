@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test ./tests/pathPatterns.probe.test.ts ./tests/test.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; grep -E 'PROBE|\(pass\)|\(fail\)|error:|Expected|Received|^ *[0-9]+ (pass|fail)' "$EVIDENCE_DIR/test.log" | head -80; echo exit $code
