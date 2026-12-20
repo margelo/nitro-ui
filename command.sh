@@ -1,0 +1,1 @@
+cd packages/bundler && bun test tests/winFrames.test.ts > "$EVIDENCE_DIR/winFrames.log" 2>&1; code=$?; echo "EXIT $code"; tail -c 3000 "$EVIDENCE_DIR/winFrames.log"; exit $code
