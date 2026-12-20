@@ -1,0 +1,1 @@
+cd packages/bundler && mkdir -p "$EVIDENCE_DIR" && bun test tests/brokenPluginProbe.test.ts > "$EVIDENCE_DIR/probe.log" 2>&1; probe=$?; grep -E 'PROBE|\(pass\)|\(fail\)|Expected|Received| pass$| fail$' "$EVIDENCE_DIR/probe.log" | head -30; echo '--- raw tail ---'; tail -25 "$EVIDENCE_DIR/probe.log" | cut -c1-300; echo "probe exit=$probe"; exit $probe
