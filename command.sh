@@ -1,0 +1,1 @@
+bash packages/nitro-ui-cli/tests/envFileStartProbe.sh 2>&1 | tee "$EVIDENCE_DIR/probe.log" | tail -30; exit ${PIPESTATUS[0]}
