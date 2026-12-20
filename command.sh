@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test test/prepareIOS.test.ts test/prepareIOSEdges.test.ts 2>&1 | tee "$EVIDENCE_DIR/test.log" | tail -n 60; exit ${PIPESTATUS[0]}
