@@ -1,0 +1,1 @@
+xcrun swiftc --version

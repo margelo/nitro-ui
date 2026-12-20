@@ -1,0 +1,1 @@
+set -o pipefail; mkdir -p "$EVIDENCE_DIR"; xcrun swiftc -O scripts/review-probe/main.swift -o /tmp/textinput-probe 2>&1 | tail -20 && /tmp/textinput-probe | tee "$EVIDENCE_DIR/textinput-probe.txt"
