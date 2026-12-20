@@ -1,0 +1,1 @@
+git submodule update --init --recursive --depth 1 >/dev/null 2>&1 || git submodule update --init --recursive >/dev/null 2>&1; bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null 2>&1; echo setup-done
