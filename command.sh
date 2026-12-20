@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun test ./tests/sourceMaps.test.ts ./tests/retainEdge.test.ts > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; grep -E '^\(pass\)|^\(fail\)|EDGE|error:|Expected|Received| pass| fail' "$EVIDENCE_DIR/test.log" | head -60; echo exit $code
