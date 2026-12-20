@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && bun test tests/harnessReload.test.ts tests/harnessReloadEdge.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; grep -E '^(\(pass\)|\(fail\))|EDGE-|error:|Expected|Received|did not come back| pass$| fail$|Ran ' "$EVIDENCE_DIR/test.log" | head -60; echo exit=$code
