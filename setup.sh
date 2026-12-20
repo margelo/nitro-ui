@@ -1,0 +1,1 @@
+bun install --ignore-scripts > "$EVIDENCE_DIR/install.log" 2>&1; echo install-exit=$?; ls node_modules/web-streams-polyfill node_modules/event-target-shim >/dev/null 2>&1 && echo deps-ok || echo deps-missing

@@ -1,0 +1,1 @@
+cd packages/nitro-networking && bun test test/fetchError.test.ts --reporter=junit --reporter-outfile="$EVIDENCE_DIR/junit.xml" > "$EVIDENCE_DIR/test.log" 2>&1; code=$?; grep -E '(✓|✗|\(pass\)|\(fail\)|error:|Expected|Received| pass| fail)' "$EVIDENCE_DIR/test.log" | head -60; echo exit=$code
