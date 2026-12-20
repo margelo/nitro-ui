@@ -1,0 +1,1 @@
+cd packages/bundler && bun test tests/winFrames.test.ts > "$EVIDENCE_DIR/winFrames.log" 2>&1; code=$?; grep -E 'RESULT|expect|Expected|Received|pass|fail|error' "$EVIDENCE_DIR/winFrames.log" | head -40; exit $code
