@@ -1,0 +1,1 @@
+bash packages/bundler/tests/brokenProbe.sh 2>&1 | tee "$EVIDENCE_DIR/probe.log" | tail -40; exit ${PIPESTATUS[0]}
