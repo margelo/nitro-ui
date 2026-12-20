@@ -1,0 +1,1 @@
+bash run_xcconfig_probe.sh
