@@ -1,0 +1,1 @@
+cd packages/bundler && bun test tests/reviewCycle.test.ts > "$EVIDENCE_DIR/test.log" 2>&1; echo "tests exit $?"; grep -E 'REVIEW|pass|fail|error' "$EVIDENCE_DIR/test.log" | head -40; echo '--- cycle bundle tail'; tail -c 2500 "$EVIDENCE_DIR/cycle.bundle.js" 2>/dev/null
