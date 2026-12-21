@@ -1,0 +1,1 @@
+bun install --frozen-lockfile --ignore-scripts > /dev/null 2>&1 || bun install --ignore-scripts > /dev/null 2>&1; true

@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; bun test review/equiv.test.ts 2>&1 | tee "$EVIDENCE_DIR/equiv.log" | grep -E 'OBS|pass|fail|error' ; echo '--- added test'; if [ -f packages/nitro-networking/test/Headers.test.ts ]; then bun test packages/nitro-networking/test/Headers.test.ts 2>&1 | tail -n 8; else echo 'NO ADDED TEST ON THIS SIDE'; fi
