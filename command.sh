@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-/tmp/evidence}"; cd packages/bundler; timeout 180 bun test tests/reviewCycle.test.ts 2>&1 | tr -cd '\11\12\40-\176' | tee "${EVIDENCE_DIR:-/tmp/evidence}/reviewCycle.log" | grep -E 'REVIEW|\(pass\)|\(fail\)|Expected|Received|^ *[0-9]+ (pass|fail)' | tail -n 40; echo "REVIEW bun test exit ${PIPESTATUS[0]}"
