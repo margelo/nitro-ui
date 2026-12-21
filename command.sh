@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-/tmp/evidence}"; nproc; CC=clang CXX=clang++ bun scripts/review/bench-color.ts .hermes-host/bin/shermes 20 2>&1 | tail -n 20
