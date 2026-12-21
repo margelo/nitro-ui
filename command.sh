@@ -1,0 +1,1 @@
+cd packages/nitro-ui-runtime && timeout 900 bun run bench/format-bench.ts; uname -a; bun --version
