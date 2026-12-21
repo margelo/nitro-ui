@@ -1,0 +1,1 @@
+echo REVIEW start; cd packages/bundler && timeout 120 bun reviewCycleAssert.ts 2>&1 | tr -cd '\11\12\40-\176' | tail -n 40; echo "REVIEW exit ${PIPESTATUS[0]}"
