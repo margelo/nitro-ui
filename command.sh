@@ -1,0 +1,1 @@
+cd packages/bundler && bun test tests/reviewCycleAssert.test.ts > "$EVIDENCE_DIR/test.log" 2>&1; status=$?; tail -n 60 "$EVIDENCE_DIR/test.log"; echo "bun test exit $status"
