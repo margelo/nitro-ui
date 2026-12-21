@@ -1,0 +1,1 @@
+cd packages/bundler && echo REVIEW start; ls src | head -n 40; timeout 180 bun tests/reviewCycleScript.ts 2>&1 | tail -n 80; echo "REVIEW script exit ${PIPESTATUS[0]}"
