@@ -1,0 +1,1 @@
+cd packages/bundler && bun test tests/reviewCycleAssert.test.ts > "$EVIDENCE_DIR/test.log" 2>&1; status=$?; grep -E 'REVIEW|\(pass\)|\(fail\)|Expected|Received|pass$|fail$' "$EVIDENCE_DIR/test.log" | head -40; echo "bun test exit $status"
