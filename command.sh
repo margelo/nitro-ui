@@ -1,0 +1,1 @@
+cd packages/bundler && mkdir -p "${EVIDENCE_DIR:-/tmp}" && timeout 240 bun test tests/reviewCycle.test.ts > "${EVIDENCE_DIR:-/tmp}/reviewCycle.log" 2>&1; status=$?; grep -E 'REVIEW|\(pass\)|\(fail\)|Expected|Received| pass$| fail$|error:' "${EVIDENCE_DIR:-/tmp}/reviewCycle.log" | tail -n 40; echo "REVIEW bun test exit $status"
