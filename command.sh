@@ -1,0 +1,1 @@
+cd packages/bundler && timeout 180 bun test tests/reviewCycle.test.ts > "${EVIDENCE_DIR:-/tmp}/reviewCycle.log" 2>&1; status=$?; tr -cd '\11\12\40-\176' < "${EVIDENCE_DIR:-/tmp}/reviewCycle.log" | grep -E 'REVIEW|\(pass\)|\(fail\)|Expected|Received| pass| fail|error' | tail -n 40; echo "REVIEW bun test exit $status"
