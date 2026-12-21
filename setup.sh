@@ -1,0 +1,1 @@
+git submodule update --init --depth 1 packages/nitro-hermes/hermes && bun install --frozen-lockfile --ignore-scripts && bun scripts/hermesCompilers.ts
