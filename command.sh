@@ -1,0 +1,1 @@
+bun scripts/review/colorDiff.ts && (cd packages/nitro-ui-renderer && bun test test/processColor.test.ts 2>&1 | tail -n 5)
