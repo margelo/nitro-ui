@@ -203,7 +203,7 @@ const photoActions = ['images', 'hardware-images'] as const
 // The comparison runs the same suite on both revisions. Only opt in when both have scene URL delivery.
 const sceneURLs = process.env.NITRO_BENCHMARK_SCENE_URLS === '1'
 const sceneActions: 'links'[] = sceneURLs ? ['links'] : []
-const interactionNames = ['text-input', 'self-sizing-input', 'scroll', 'pan-in-scroll', 'pan-with-scroll', ...photoActions, ...sceneActions] as const
+const interactionNames = ['text-input', 'self-sizing-input', 'submit-editing', 'scroll', 'pan-in-scroll', 'pan-with-scroll', ...photoActions, ...sceneActions] as const
 const scenarioNames = [...measuredScenarioNames, ...interactionNames] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
@@ -229,6 +229,7 @@ function suiteMetrics() {
     else if (name === 'self-sizing-input') key = 'selfSizingInput'
     else if (name === 'pan-in-scroll') key = 'panInScroll'
     else if (name === 'pan-with-scroll') key = 'panWithScroll'
+    else if (name === 'submit-editing') key = 'submitEditing'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'
