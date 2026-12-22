@@ -52,14 +52,18 @@ internal class VisibleImageView(context: Context) :
       return
     }
     val state = tag as ViewState
-    requireShadowCanvas(canvas)
-    val recording = renderer.begin(width, height, state.density)
+    // A software canvas, such as the one View.drawToBitmap uses, can't draw the filtered RenderNode.
+    // The image is drawn there without its shadows.
+    val hardware = canvas.isHardwareAccelerated
+    val target = if (hardware) renderer.begin(width, height, state.density) else canvas
+    val save = target.save()
     if (state.clipsContent && state.cornerPixels.any { it > 0f }) {
       val clip = contentClip ?: ContentClip().also { contentClip = it }
-      clip.apply(recording, width, height, state.cornerPixels)
+      clip.apply(target, width, height, state.cornerPixels)
     }
-    super.draw(recording)
-    renderer.end(canvas)
+    super.draw(target)
+    target.restoreToCount(save)
+    if (hardware) renderer.end(canvas)
   }
 
   var onSizeChange: (() -> Unit)? = null
