@@ -1,5 +1,7 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Frame } from './Frame'
+import type { ListenerSubscription } from './ListenerSubscription'
+import type { Size } from './Size'
 import type { Corner } from './Corner'
 import type { GestureRecognizer } from './Gestures/GestureRecognizer.nitro'
 import type { AnimationCurve } from './Animations/AnimationCurve'
@@ -104,6 +106,11 @@ export declare class View extends HybridObject {
   readonly rotation: number
 
   getFrame(): Frame
+  /**
+   * Observes width and height changes when NitroUI applies layout, in points.
+   * Read the initial size with {@linkcode getFrame}. Remove the subscription when done.
+   */
+  addOnSizeChangedListener(listener: (size: Size) => void): ListenerSubscription
   /**
    * The view's frame in its window's coordinates, in points. It includes the transforms of the view and its
    * ancestors and the scroll offsets of scroll views, so a scaled or rotated view returns its bounding box.

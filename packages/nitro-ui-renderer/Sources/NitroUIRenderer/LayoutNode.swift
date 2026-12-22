@@ -1,5 +1,6 @@
 public import NitroLayout
 internal import NitroModulesCxx
+internal import NitroUICallbacks
 internal import NitroUIErrorReporting
 public import UIKit
 
@@ -52,7 +53,12 @@ public struct LayoutNode: ~Copyable {
 
   /// Lays out the tree that holds this node with the viewport of its last layout pass, if a node in it is dirty.
   func layoutIfNeeded() {
-    NLLayoutIfNeeded(ref)
+    // A size listener can schedule a React commit. Finish applying all frames before it runs.
+    let node = UnsafeMutableRawPointer(ref)
+    nitroui.runCallbackBatch(node) { pointer in
+      let ref = OpaquePointer(pointer)
+      NLLayoutIfNeeded(ref)
+    }
   }
 
   /// The padding and border on each edge in points, as of the last layout pass.
@@ -81,6 +87,7 @@ public struct LayoutNode: ~Copyable {
       let frame = Frame(x: left, y: top, width: frameWidth, height: frameHeight)
       do {
         try view.setFrame(frame: frame)
+        view.sizeListeners?.emitIfChanged(view.view.bounds.size)
       } catch {
         UncaughtErrorReporter.report(.uiCallback, error)
       }

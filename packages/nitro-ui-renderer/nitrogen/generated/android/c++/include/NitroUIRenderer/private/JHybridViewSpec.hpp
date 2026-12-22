@@ -25,11 +25,14 @@
 #include <NitroUIRenderer/private/JCornerCurve.hpp>
 #include <NitroUIRenderer/private/JPoint3D.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
+#include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpecJavaPart.hpp>
+#include <NitroUIRenderer/private/JCallback_void_Size.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroUIRenderer/private/JSize.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JAnimationCurve.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -103,6 +106,7 @@ namespace margelo::nitro::renderer {
     void setScale(jdouble x, jdouble y, jdouble z);
     void setRotation(jdouble degrees);
     jni::local_ref<JFrame> getFrame();
+    jni::local_ref<JListenerSubscription> addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener);
     jni::local_ref<JFrame> getFrameInWindow();
     void setFrame(const jni::local_ref<JFrame>& frame);
     void appendChild(const jni::local_ref<JHybridViewSpecJavaPart>& child);

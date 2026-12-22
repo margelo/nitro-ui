@@ -18,6 +18,7 @@
 #include <NitroUIRenderer/private/JHybridWindowSpec.hpp>
 #include <NitroUIRenderer/private/JHybridWindowSceneSpec.hpp>
 #include <NitroUIRenderer/private/JHybridViewSpec.hpp>
+#include <NitroUIRenderer/private/JCallback_void_Size.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
 #include <NitroUIRenderer/private/JHybridFontsSpec.hpp>
 #include <NitroUIRenderer/private/JHybridLongPressGestureRecognizerSpec.hpp>
@@ -52,7 +53,6 @@
 #include <NitroUIRenderer/private/JHybridViewControllerSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double.hpp>
 #include <NitroUIRenderer/private/JCallback_void_EdgeInsets.hpp>
-#include <NitroUIRenderer/private/JCallback_void_Size.hpp>
 #include <NitroUIRenderer/private/JCallback_void_std__string.hpp>
 #include <NitroUIRenderer/private/JCallback_void_SceneActivationState.hpp>
 
@@ -69,6 +69,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridWindowSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridWindowSceneSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridViewSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_void_Size::registerNatives();
     margelo::nitro::renderer::JHybridGestureRecognizerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridFontsSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridLongPressGestureRecognizerSpec::CxxPart::registerNatives();
@@ -103,7 +104,6 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridViewControllerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_double::registerNatives();
     margelo::nitro::renderer::JCallback_void_EdgeInsets::registerNatives();
-    margelo::nitro::renderer::JCallback_void_Size::registerNatives();
     margelo::nitro::renderer::JCallback_void_std__string::registerNatives();
     margelo::nitro::renderer::JCallback_void_SceneActivationState::registerNatives();
 

@@ -9,6 +9,7 @@ final class HybridNativeLiquidGlassView: HybridNativeLiquidGlassViewSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var sizeListeners: SizeListeners?
 
   override init() throws {
     try super.init()

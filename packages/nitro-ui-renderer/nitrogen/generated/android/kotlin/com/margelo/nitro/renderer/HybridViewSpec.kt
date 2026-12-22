@@ -132,6 +132,10 @@ abstract class HybridViewSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun addOnSizeChangedListener(listener: Callback<(size: Size) -> Unit>): ListenerSubscription
+
+  @DoNotStrip
+  @Keep
   abstract fun getFrameInWindow(): Frame
 
   @DoNotStrip

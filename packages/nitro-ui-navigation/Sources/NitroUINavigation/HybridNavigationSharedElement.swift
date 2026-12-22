@@ -9,6 +9,7 @@ final class HybridNavigationSharedElement: HybridNavigationSharedElementSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var sizeListeners: SizeListeners?
 
   var sharedElementId: String? {
     get { return view.sharedElementId }

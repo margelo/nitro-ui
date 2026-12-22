@@ -43,10 +43,12 @@
 #include <NitroUIRenderer/private/CornerCurve-Swift.hpp>
 #include <NitroUIRenderer/private/Point3D-Swift.hpp>
 #include <NitroUIRenderer/private/Frame-Swift.hpp>
+#include <NitroModules/Callback.hpp>
+#include <NitroUIRenderer/private/ListenerSubscription-Swift.hpp>
 #include <NitroUIRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/Size-Swift.hpp>
 #include <NitroUIRenderer/private/HybridGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/AnimationCurve-Swift.hpp>
-#include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
 #include <NitroUINavigation/private/HybridNavigationScreenSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>

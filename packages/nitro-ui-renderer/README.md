@@ -438,6 +438,17 @@ replaces the single edit decision callback; passing `undefined` removes it.
 `multiline` selects the UIKit backing view at construction. Use a new React `key`
 to change it; this creates a new native input and resets its editing state.
 
+## View size
+
+`useViewSize()` returns a callback ref and the native view's layout size in points.
+Attach the ref to one view. The size is `undefined` before the first layout and
+while detached. Only changes to width or height update the measurement.
+See the [resizable chart](../../apps/example/src/ViewSizeScreen.tsx).
+
+`view.addOnSizeChangedListener(listener)` observes changes as NitroUI applies
+layout. Read the initial size with `view.getFrame()` and call `remove()` on the
+subscription to stop observing.
+
 `ViewController.addOnSizeChangedListener(listener)` observes native content-size
 changes in points. Read the initial dimensions with `view.getFrame()`; remove the
 returned subscription when finished. React roots and navigation screens use this

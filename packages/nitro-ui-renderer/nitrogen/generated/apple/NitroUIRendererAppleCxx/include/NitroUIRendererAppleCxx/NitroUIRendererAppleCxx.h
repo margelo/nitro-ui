@@ -47,6 +47,8 @@ namespace NitroUIRenderer { class CornerCurve; }
 namespace NitroUIRenderer { class Point3D; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace NitroUIRenderer { class Frame; }
+// Forward declaration of `Size` to properly resolve imports.
+namespace NitroUIRenderer { class Size; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridGestureRecognizerSpec_cxx; }
 // Forward declaration of `AnimationCurve` to properly resolve imports.
@@ -132,8 +134,6 @@ namespace NitroUIRenderer { class ListItemDescriptor; }
 namespace NitroUIRenderer { class HybridMaskedViewSpec_cxx; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScreenSpec_cxx; }
-// Forward declaration of `Size` to properly resolve imports.
-namespace NitroUIRenderer { class Size; }
 // Forward declaration of `HybridScrollViewSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScrollViewSpec_cxx; }
 // Forward declaration of `ContentInsetAdjustmentBehavior` to properly resolve imports.
@@ -288,6 +288,11 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<::NitroUIRenderer::HybridWindowSpec_cxx> callAsync_Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx(const Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0);
   void callAndForget_Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx(const Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0);
   Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx create_Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
+  using Callback_void___NitroUIRenderer__Size = Callback<void(const ::NitroUIRenderer::Size&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0);
+  Callback_void___NitroUIRenderer__Size create_Callback_void___NitroUIRenderer__Size(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_& value) {
@@ -531,11 +536,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void___NitroUIRenderer__EdgeInsets(const Callback_void___NitroUIRenderer__EdgeInsets& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void___NitroUIRenderer__EdgeInsets(const Callback_void___NitroUIRenderer__EdgeInsets& callback, const void* NON_NULL param0);
   Callback_void___NitroUIRenderer__EdgeInsets create_Callback_void___NitroUIRenderer__EdgeInsets(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
-  using Callback_void___NitroUIRenderer__Size = Callback<void(const ::NitroUIRenderer::Size&)>;
-  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) noexcept;
-  Promise<void> callAsync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0);
-  void callAndForget_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0);
-  Callback_void___NitroUIRenderer__Size create_Callback_void___NitroUIRenderer__Size(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Callback_void_swift__String = Callback<void(const swift::String&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);

@@ -20,6 +20,7 @@
 #include <NitroUIRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
 #include <NitroModules/Promise.hpp>
 #include <NitroUIRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/Size-Swift.hpp>
 #include <NitroUIRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridFontsSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
@@ -59,7 +60,6 @@
 #include <NitroUIRenderer/private/TextInputChange-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <NitroUIRenderer/private/EdgeInsets-Swift.hpp>
-#include <NitroUIRenderer/private/Size-Swift.hpp>
 #include <NitroUIRenderer/private/SceneActivationState-Swift.hpp>
 
 namespace margelo::nitro::renderer::swift_bridge {
@@ -243,6 +243,34 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
       return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::Size>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::Size>(param0));
+  }
+
+  void callAndForget_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::Size>(param0));
+  }
+
+  Callback_void___NitroUIRenderer__Size create_Callback_void___NitroUIRenderer__Size(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___NitroUIRenderer__Size::make([closure = std::move(closure)](const ::NitroUIRenderer::Size& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     });
   }
 
@@ -1010,34 +1038,6 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   Callback_void___NitroUIRenderer__EdgeInsets create_Callback_void___NitroUIRenderer__EdgeInsets(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
     return Callback_void___NitroUIRenderer__EdgeInsets::make([closure = std::move(closure)](const ::NitroUIRenderer::EdgeInsets& param0) -> void {
-      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
-        return closure(param0);
-      });
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    });
-  }
-
-  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) noexcept {
-    try {
-      callback.callSync(NitroModules::copySwiftValue<::NitroUIRenderer::Size>(param0));
-      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
-    } catch (...) {
-      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
-    }
-  }
-
-  Promise<void> callAsync_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) {
-    return callback.callAsync(NitroModules::copySwiftValue<::NitroUIRenderer::Size>(param0));
-  }
-
-  void callAndForget_Callback_void___NitroUIRenderer__Size(const Callback_void___NitroUIRenderer__Size& callback, const void* NON_NULL param0) {
-    callback.callAndForget(NitroModules::copySwiftValue<::NitroUIRenderer::Size>(param0));
-  }
-
-  Callback_void___NitroUIRenderer__Size create_Callback_void___NitroUIRenderer__Size(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
-    return Callback_void___NitroUIRenderer__Size::make([closure = std::move(closure)](const ::NitroUIRenderer::Size& param0) -> void {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
         return closure(param0);
       });

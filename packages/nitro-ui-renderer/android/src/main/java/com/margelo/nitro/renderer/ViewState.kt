@@ -16,6 +16,8 @@ import androidx.core.view.WindowInsetsCompat
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.UncaughtErrorReporter
+import com.margelo.nitro.core.callOnUI
+import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
 class ViewState(
@@ -47,6 +49,7 @@ class ViewState(
   internal var wasLaidOut = false
   private var hasPostedLayoutPass = false
   private var gestures: GestureDispatcher? = null
+  private var sizeListeners: SizeListeners? = null
 
   fun bind(owner: HybridViewSpec) {
     AndroidHost.register(this)
@@ -296,6 +299,39 @@ class ViewState(
     return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)
   }
 
+  override fun addOnSizeChangedListener(listener: Callback<(Size) -> Unit>): ListenerSubscription {
+    val listeners = sizeListeners ?: SizeListeners(owner)
+    sizeListeners = listeners
+    val id = Any()
+    listeners.callbacks += id to listener
+    val state = WeakReference(this)
+    val remove: Callback<() -> Unit> = Callback.native {
+      val target = state.get()
+      target?.removeSizeListener(id)
+      Unit
+    }
+    return ListenerSubscription(remove)
+  }
+
+  private fun removeSizeListener(id: Any) {
+    val listeners = sizeListeners ?: return
+    listeners.callbacks -= id
+    if (listeners.callbacks.isEmpty()) sizeListeners = null
+  }
+
+  private class SizeListeners(owner: HybridViewSpec) {
+    private var previous = owner.getFrame()
+    var callbacks = emptyMap<Any, Callback<(Size) -> Unit>>()
+
+    fun emitIfChanged(owner: HybridViewSpec) {
+      val frame = owner.getFrame()
+      if (frame.width == previous.width && frame.height == previous.height) return
+      previous = frame
+      val size = Size(frame.width, frame.height)
+      for (callback in callbacks.values) callback.callOnUI(size, ErrorSource.UI_CALLBACK)
+    }
+  }
+
   override fun getFrameInWindow(): Frame {
     val matrix = windowMatrix
     view.getMatrixToWindow(matrix)
@@ -310,6 +346,7 @@ class ViewState(
   fun applyLayoutFrame(x: Double, y: Double, width: Double, height: Double) {
     val frame = Frame(x, y, width, height)
     owner.setFrame(frame)
+    sizeListeners?.emitIfChanged(owner)
   }
 
   override fun setFrame(frame: Frame) {

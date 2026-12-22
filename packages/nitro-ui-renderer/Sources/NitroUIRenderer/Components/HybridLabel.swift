@@ -10,6 +10,7 @@ final class HybridLabel: HybridLabelSpec {
   let layoutNode: LayoutNode
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var sizeListeners: SizeListeners?
 
   /// How the label measures and draws its text. It is fixed when the label is created.
   let iosRenderer: IOSTextRenderer

@@ -296,6 +296,18 @@ open class HybridViewSpec_cxx {
     }
   }
 
+  public final func addOnSizeChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnSizeChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__Size.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func getFrameInWindow(__onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getFrameInWindow()

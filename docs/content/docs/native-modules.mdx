@@ -154,6 +154,8 @@ A native view gets its frame from the [layout prop](/docs/layout). A view whose 
 
 Create the view's `LayoutNode` with a measure function. It receives the space available for the content in points, with a constraint for each dimension, and returns the content size. `NLMeasureExactly` fixes a dimension, `NLMeasureAtMost` limits it, and `NLMeasureUndefined` leaves it open.
 
+Each Swift view conforming to `View` needs a stored `var sizeListeners: SizeListeners?`. Leave it `nil` initially. The renderer creates the storage when the first listener subscribes and clears it when the last one leaves.
+
 ```swift title="Modules/Controls/ios/HybridSegments.swift"
 internal import NitroLayout
 internal import NitroUIRenderer
@@ -166,6 +168,7 @@ final class HybridSegments: HybridSegmentsSpec {
   let layoutNode: LayoutNode
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var sizeListeners: SizeListeners?
 
   override init() throws {
     let control = UISegmentedControl()
