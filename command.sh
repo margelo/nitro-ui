@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; (cd packages/nitro-ui-cli && ls tests/rootCasing.test.ts 2>/dev/null && bun test tests/rootCasing.test.ts > "$EVIDENCE_DIR/author_test.txt" 2>&1; echo "author_test_exit=$?"; tail -5 "$EVIDENCE_DIR/author_test.txt" 2>/dev/null); bun review/probe.ts
