@@ -15,7 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
-import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.UncaughtErrorReporter
 import kotlin.math.roundToInt
 
 class ViewState(
@@ -39,6 +39,12 @@ class ViewState(
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
+
+  /**
+   * Whether the renderer laid this view out before. Until then its layout request comes from being new.
+   * `View.isLaidOut` starts over each time the view is attached to a window.
+   */
+  internal var wasLaidOut = false
   private var hasPostedLayoutPass = false
   private var gestures: GestureDispatcher? = null
 
@@ -72,7 +78,7 @@ class ViewState(
         layoutNode.layoutIfNeeded()
       } catch (error: Throwable) {
         // A measure function or a view can throw. No JavaScript call is on the stack here to take the error.
-        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+        UncaughtErrorReporter.report(ErrorSource.UI_CALLBACK, error)
       }
     }
   }
@@ -291,18 +297,8 @@ class ViewState(
   }
 
   override fun getFrameInWindow(): Frame {
-    // Each view's matrix holds its translation, scale and rotation. Its position and the parent's scroll offset
-    // place it in the parent, up to the root view, whose position is the window's origin.
     val matrix = windowMatrix
-    matrix.reset()
-    var current: View = view
-    while (true) {
-      matrix.postConcat(current.matrix)
-      matrix.postTranslate(current.left.toFloat(), current.top.toFloat())
-      val parent = current.parent as? View ?: break
-      matrix.postTranslate(-parent.scrollX.toFloat(), -parent.scrollY.toFloat())
-      current = parent
-    }
+    view.getMatrixToWindow(matrix)
     val rect = windowRect
     rect.set(0f, 0f, view.width.toFloat(), view.height.toFloat())
     matrix.mapRect(rect)
@@ -335,16 +331,25 @@ class ViewState(
 
     val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
     val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
-    val group = view as? NitroViewGroup
-    group?.measuresChildren = false
+    // Nitro descendants get their own frames after this one. While this is set they skip their children,
+    // also below a native host such as a scroll view.
+    val outerFramedView = NitroViewGroup.framedView
+    val deferredLayouts = NitroViewGroup.deferredLayouts
+    val outerDeferredCount = deferredLayouts.size
+    NitroViewGroup.framedView = view
     try {
       view.measure(widthSpec, heightSpec)
+      view.layout(left, top, left + width, top + height)
+      wasLaidOut = true
     } finally {
-      group?.measuresChildren = true
+      NitroViewGroup.framedView = outerFramedView
+      // The layout above cleared these views' requests. Ask again, so the traversal reaches their children.
+      while (deferredLayouts.size > outerDeferredCount) {
+        deferredLayouts.removeAt(deferredLayouts.lastIndex).requestLayout()
+      }
     }
-    view.layout(left, top, left + width, top + height)
     // The local measure skipped Nitro descendants. Keep any pending Android traversal for them.
-    val needsDescendantLayout = group != null && layoutRequested
+    val needsDescendantLayout = view is NitroViewGroup && layoutRequested
     val parent = view.parent
     // The plain Nitro parent uses the same frames. Native hosts and custom subclasses can size themselves from their children.
     val parentUsesNativeLayout = parent != null && parent.javaClass != NitroViewGroup::class.java
@@ -432,7 +437,8 @@ class ViewState(
 
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
-    gestures = gestureRecognizers?.let { GestureDispatcher(this, it) }
+    // A dispatcher consumes every touch, so with no recognizers the touch must reach the parent.
+    gestures = gestureRecognizers?.takeIf { it.isNotEmpty() }?.let { GestureDispatcher(this, it) }
   }
 
   override fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>) =
@@ -494,4 +500,22 @@ class ViewState(
 
 interface NativeView {
   val nativeState: ViewState
+}
+
+internal fun View.getMatrixToWindow(matrix: Matrix) {
+  // Each view's matrix holds its translation, scale and rotation. Its position and the parent's scroll offset
+  // place it in the parent, up to the root view, whose position is the window's origin.
+  matrix.reset()
+  var current: View = this
+  while (true) {
+    matrix.postConcat(current.matrix)
+    val left = current.left.toFloat()
+    val top = current.top.toFloat()
+    matrix.postTranslate(left, top)
+    val parent = current.parent as? View ?: break
+    val scrollX = parent.scrollX.toFloat()
+    val scrollY = parent.scrollY.toFloat()
+    matrix.postTranslate(-scrollX, -scrollY)
+    current = parent
+  }
 }

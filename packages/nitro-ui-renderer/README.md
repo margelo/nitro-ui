@@ -24,10 +24,17 @@ import { Application, renderRoot, ViewController, Window } from "nitro-ui-render
 
 Application.registerRoot((scene) => {
   const viewController = new ViewController();
-  renderRoot(<App />, viewController);
-  return new Window(scene, viewController);
+  const unmount = renderRoot(<App />, viewController);
+  const window = new Window(scene, viewController);
+  window.addOnClosedListener(unmount);
+  return window;
 });
 ```
+
+The runtime can outlive a window, as when an iOS scene disconnects. The closed listener
+unmounts that window's React root, and the callback runs again for the next window.
+`registerApp` does this for you. On iOS a scene delegate that overrides
+`sceneDidDisconnect` has to call `super`, which closes the window.
 
 React roots provide `useSafeAreaInsets()`, which subscribes to the closest
 view controller's root view and returns its insets in points:
@@ -102,7 +109,8 @@ Application.registerRoot((scene) => {
   const controller = new ViewController()
   const window = new Window(scene, controller)
   window.showSplashScreen('launch_screen')
-  renderRoot(<ReadyApp window={window} />, controller)
+  const unmount = renderRoot(<ReadyApp window={window} />, controller)
+  window.addOnClosedListener(unmount)
   return window
 })
 ```
@@ -184,8 +192,9 @@ Scale and translation are flat style props:
 <View style={{ scale: 1.2, scaleX: 1.5, translateX: 20 }} />
 ```
 
-`scale` defaults to `1` and sets all three axes. `scaleX`, `scaleY`, and `scaleZ`
-override their respective axes. Scaling preserves
+`scale` defaults to `1` and sets X and Y. `scaleX` and `scaleY` override one
+axis, the same way `paddingLeft` overrides `padding`. There is no `scaleZ` style
+prop: Android views have no Z scale. Scaling preserves
 translation and does not change layout dimensions. Native view refs expose
 `setScale(x, y, z)` and a readonly `scale` value with `x`, `y`, and `z` fields.
 
