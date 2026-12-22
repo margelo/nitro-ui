@@ -68,7 +68,11 @@ internal class DevBundleLoader(context: Context) {
       versions[file.fileName] != null && versions[file.fileName] == stored?.versions?.get(file.fileName)
     }
     if (stored != null && unchanged.size == DevBundleFile.entries.size) {
-      return DevBundleLoad.Ready(serverURL, stored.file(DevBundleFile.CLIENT), moduleFiles(stored), DevBundleOrigin.Stored(stored))
+      val files = moduleFiles(stored)
+      // The system can delete cached files. The download fetches the missing modules.
+      if (files.all { file -> file.exists() }) {
+        return DevBundleLoad.Ready(serverURL, stored.file(DevBundleFile.CLIENT), files, DevBundleOrigin.Stored(stored))
+      }
     }
     // The server answered, so a failed download is reported instead of running the stored bundle.
     return download(serverURL, unchanged, stored)

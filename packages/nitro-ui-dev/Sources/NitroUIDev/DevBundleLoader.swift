@@ -46,7 +46,11 @@ public enum DevBundleLoader {
       versions[file.rawValue] != nil && versions[file.rawValue] == stored?.versions[file.rawValue]
     }
     if let stored, unchanged.count == DevBundleFile.allCases.count {
-      return .ready(client: stored.file(.client), moduleFiles: moduleFiles(of: stored), origin: .stored(stored))
+      let files = moduleFiles(of: stored)
+      // The system can delete cached files. The download fetches the missing modules.
+      if files.allSatisfy({ FileManager.default.fileExists(atPath: $0.path) }) {
+        return .ready(client: stored.file(.client), moduleFiles: files, origin: .stored(stored))
+      }
     }
     // The server answered, so a failed download is reported instead of running the stored bundle.
     return try await download(from: server, as: serverURL, reusing: unchanged, of: stored)
