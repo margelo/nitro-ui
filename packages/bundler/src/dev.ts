@@ -132,9 +132,18 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       const recovering = bundle.output instanceof Promise
       const chunk = result.output[0]
       if (chunk?.map == null) throw new Error('App bundle has no source map.')
+      let ends: number[]
+      try {
+        ends = moduleEnds(chunk)
+      } catch (error) {
+        const failure: BuildError = { type: 'BuildError', title: 'Build Error', message: String(error) }
+        bundle.output = Promise.resolve(failure)
+        broadcast(bundle, failure)
+        return console.error(error)
+      }
       // The bundle ID, as protocol.ts describes for Manifest.
       const id = createHash('sha256').update(clientID).update('\0').update(compilerID).update('\0').update(chunk.code).digest('hex')
-      const scripts = sourceMaps.addScripts(platform, chunk.code, chunk.map, moduleEnds(chunk), compilerID)
+      const scripts = sourceMaps.addScripts(platform, chunk.code, chunk.map, ends, compilerID)
       // Only modules no earlier build had are compiled.
       for (const script of scripts) bytecodeCompiler.add(script.id, script.code)
       bundle.output = { id: id, code: chunk.code, map: chunk.map, moduleIDs: scripts.map((script) => script.id) }

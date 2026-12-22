@@ -38,6 +38,12 @@ beforeAll(async () => {
   const androidSource = dependencySource('android-before')
   await writeFile(iosDependency, iosSource)
   await writeFile(androidDependency, androidSource)
+  await writeFile(join(app, 'plugin.js'), [
+    'export default () => ({',
+    "  name: 'render-chunk',",
+    "  renderChunk: (code) => code.replaceAll('render-chunk-marker', 'changed'),",
+    '})',
+  ].join('\n'))
 
   const probe = Bun.serve({ port: 0, fetch: () => new Response() })
   const port = probe.port
@@ -51,7 +57,7 @@ beforeAll(async () => {
     '--ios-scheme', 'App',
     '--react-compiler', 'true',
     '--root', app,
-    '--plugins', '[]',
+    '--plugins', '["./plugin.js"]',
   ], {
     cwd: app,
     env: { ...process.env, NITRO_DEV_SERVER_URL: url },
@@ -198,6 +204,24 @@ async function bundleWith(text: string) {
     await Bun.sleep(20)
   }
 }
+
+// The server only builds an edit once its file watcher reports it.
+async function moduleListStatus(status: number) {
+  for (;;) {
+    const response = await fetch(`${url}/app.modules?platform=ios`)
+    if (response.status === status) return response
+    await Bun.sleep(20)
+  }
+}
+
+test('reports a bundle that a renderChunk plugin changed, and keeps running', async () => {
+  await writeFile(iosDependency, dependencySource('render-chunk-marker'))
+  const broken = await moduleListStatus(500)
+  expect(await broken.json()).toMatchObject({ type: 'BuildError', message: expect.stringContaining('renderChunk') })
+
+  await writeFile(iosDependency, dependencySource('ios-before'))
+  await moduleListStatus(200)
+}, 15000)
 
 test('rejects a manifest request without a platform', async () => {
   const response = await fetch(`${url}/manifest`)

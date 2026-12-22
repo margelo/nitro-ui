@@ -14,7 +14,7 @@ export function moduleEnds(chunk: Pick<OutputChunk, 'code' | 'moduleIds' | 'modu
     const code = chunk.modules[id]!.code
     if (code === null) continue
     const start = chunk.code.indexOf(code, cursor)
-    if (start === -1) throw new Error(`The bundle doesn't contain the code of ${id} after the module before it.`)
+    if (start === -1) throw new Error(`The bundle doesn't contain the code of ${id} after the module before it. A plugin that changes the bundle in renderChunk can cause this.`)
     cursor = start + code.length
     ends.push(cursor)
   }
