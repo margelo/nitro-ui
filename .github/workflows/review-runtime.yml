@@ -54,14 +54,15 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   experiment:
+    name: experiment (${{ matrix.side }})
     if: inputs.profile == 'experiment'
     needs: inputs
     strategy:
       fail-fast: false
       matrix:
-        side: [base, head]
+        side: ${{ fromJSON(fromJSON(inputs.plan).benchmark && '["paired"]' || '["base","head"]') }}
     runs-on: ${{ inputs.runner == 'macos' && 'xcode-27' || 'ubuntu-24.04' }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ matrix.side == 'paired' && 120 || 60 }}
     permissions: {}
     steps:
       - uses: actions/checkout@v7
@@ -70,37 +71,54 @@ jobs:
         with: {bun-version: '1.4.4'}
       - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: '17'}
-      - name: Fetch the exact source
-        env:
-          REVISION: ${{ matrix.side == 'head' && inputs.head || inputs.base }}
-        run: |
-          set -euo pipefail
-          git init -q source
-          git -C source remote add origin https://github.com/margelo/nitro-ui.git
-          git -C source fetch -q --depth=1 origin "$REVISION"
-          git -C source checkout -q --detach FETCH_HEAD
-          test "$(git -C source rev-parse HEAD)" = "$REVISION"
       - name: Run the reviewer's experiment
         env:
+          SIDE: ${{ matrix.side }}
+          BASE_REV: ${{ inputs.base }}
+          HEAD_REV: ${{ inputs.head }}
           EXPERIMENT: ${{ inputs.plan }}
           PLAN_ID: ${{ inputs.plan_id }}
-          REVISION: ${{ matrix.side == 'head' && inputs.head || inputs.base }}
         run: |
           set -euo pipefail
+          case "$SIDE" in
+            base) sides=(base); revisions=("$BASE_REV") ;;
+            head) sides=(head); revisions=("$HEAD_REV") ;;
+            paired) sides=(base head); revisions=("$BASE_REV" "$HEAD_REV") ;;
+            *) exit 1 ;;
+          esac
+          for i in "${!sides[@]}"; do
+            side=${sides[i]}
+            mkdir -p "$RUNNER_TEMP/$side"
+            git init -q "source/$side"
+            git -C "source/$side" remote add origin https://github.com/margelo/nitro-ui.git
+            git -C "source/$side" fetch -q --depth=1 origin "${revisions[i]}"
+            git -C "source/$side" checkout -q --detach FETCH_HEAD
+          done
           printf '%s' "$EXPERIMENT" > "$RUNNER_TEMP/experiment.json"
-          python3 .github/runtime-review/experiment.py "$RUNNER_TEMP/experiment.json" source "$REVISION" "$PLAN_ID" "$RUNNER_TEMP/measurement.json"
-      - if: always()
+          for i in "${!sides[@]}"; do
+            side=${sides[i]}
+            python3 .github/runtime-review/experiment.py "$RUNNER_TEMP/experiment.json" \
+              "source/$side" "${revisions[i]}" "$PLAN_ID" "$RUNNER_TEMP/$side/measurement.json"
+          done
+      - if: always() && matrix.side != 'head'
         uses: actions/upload-artifact@v7
         with:
-          name: experiment-${{ matrix.side }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/measurement.json
-          if-no-files-found: ignore
+          name: experiment-base-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/base/measurement.json
+          if-no-files-found: error
+          retention-days: 30
+      - if: always() && matrix.side != 'base'
+        uses: actions/upload-artifact@v7
+        with:
+          name: experiment-head-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/head/measurement.json
+          if-no-files-found: error
           retention-days: 30
       - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: test-output-${{ matrix.side }}-${{ github.run_attempt }}
-          path: source/.review-evidence/
+          path: source/*/.review-evidence/
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 30
