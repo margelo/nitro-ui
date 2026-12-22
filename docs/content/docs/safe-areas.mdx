@@ -28,6 +28,8 @@ export function Header() {
 }
 ```
 
+On iOS, scrolling that collapses or expands a large title or search bar does not update the insets. `top` keeps its value from before the collapse, and UIKit moves the content through the scroll view's adjusted content inset, as in a native app. Let a `ScrollView` with the default `contentInsetAdjustmentBehavior` handle the top inset on these screens instead of padding it yourself. Other changes, such as showing or hiding the navigation bar, rotation or attaching a search bar, update the insets immediately.
+
 A navigation screen gets the insets for its own controller. Read them where you lay out that screen so its padding follows changes in the available space.
 
 Add the keyboard inset to the bottom safe-area inset when your screen needs to make room for the software keyboard. [useKeyboardInset](/docs/keyboard/use-keyboard-inset)
