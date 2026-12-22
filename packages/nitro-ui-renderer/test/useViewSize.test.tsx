@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
+import { Activity, Suspense, useState } from 'react'
 import { useViewSize } from '../src/hooks/useViewSize'
 import type { Size } from '../src/specs/Size'
-import { View, fakeView, mount } from './listHarness'
+import { Text, View, fakeView, mount, texts } from './listHarness'
 
 test('useViewSize tracks the attached ref and releases it on replacement, detach and unmount', () => {
   const tree = mount()
@@ -42,10 +43,55 @@ test('useViewSize tracks the attached ref and releases it on replacement, detach
   tree.render(<Probe />)
   expect(second.sizeListeners.size).toBe(0)
   const detached = sizes.at(-1)
-  expect(detached).toBeUndefined()
+  expect(detached).toBe(replacement)
   tree.render(<Probe target="third" />)
   const third = fakeView(parent.children[0])
   expect(third.sizeListeners.size).toBe(1)
   tree.unmount()
   expect(third.sizeListeners.size).toBe(0)
+})
+
+test('a size-dependent child can suspend and resume with Suspense above the measured view', () => {
+  const tree = mount()
+  const pending = new Promise<void>(() => {})
+  function Chart({ ready }: { ready: boolean }) {
+    if (!ready) throw pending
+    return <Text>Chart</Text>
+  }
+  function Probe({ ready }: { ready: boolean }) {
+    const { ref, size } = useViewSize()
+    return <View ref={ref}>{size && <Chart ready={ready} />}</View>
+  }
+
+  tree.render(<Suspense fallback={<Text>Loading</Text>}><Probe ready={false} /></Suspense>)
+  const loading = texts(tree.root)
+  expect(loading).toEqual(['Loading'])
+  tree.render(<Suspense fallback={<Text>Loading</Text>}><Probe ready /></Suspense>)
+  const loaded = texts(tree.root)
+  expect(loaded).toEqual(['Chart'])
+  tree.unmount()
+})
+
+test('Activity pauses observation while hidden and preserves the state of size-dependent children', () => {
+  const tree = mount()
+  let mounts = 0
+  function Chart() {
+    const [id] = useState(() => ++mounts)
+    return <Text>{`Chart ${id}`}</Text>
+  }
+  function Probe() {
+    const { ref, size } = useViewSize()
+    return <View ref={ref}>{size && <Chart />}</View>
+  }
+
+  tree.render(<Activity mode="visible"><Probe /></Activity>)
+  const measured = fakeView(tree.root.children[0])
+  expect(measured.sizeListeners.size).toBe(1)
+  tree.render(<Activity mode="hidden"><Probe /></Activity>)
+  expect(measured.sizeListeners.size).toBe(0)
+  tree.render(<Activity mode="visible"><Probe /></Activity>)
+  expect(measured.sizeListeners.size).toBe(1)
+  const visible = texts(tree.root)
+  expect(visible).toEqual(['Chart 1'])
+  tree.unmount()
 })

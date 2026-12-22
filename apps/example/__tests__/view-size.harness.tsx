@@ -57,7 +57,7 @@ describe('useViewSize', () => {
     ])
   })
 
-  it('distinguishes zero size from a detached ref and measures the replacement', async () => {
+  it('measures zero, keeps the last size while detached and measures the replacement', async () => {
     const sizes: (Size | undefined)[] = []
     function Probe({ width }: { width?: number }) {
       const { ref, size } = useViewSize()
@@ -68,7 +68,8 @@ describe('useViewSize', () => {
     const tree = await render(<Probe width={0} />)
     await tree.rerender(<Probe width={96} />)
     await tree.rerender(<Probe />)
-    expect(sizes).toEqual([undefined, { width: 0, height: 0 }, { width: 96, height: 0 }, undefined])
+    await tree.rerender(<Probe width={128} />)
+    expect(sizes).toEqual([undefined, { width: 0, height: 0 }, { width: 96, height: 0 }, { width: 128, height: 0 }])
   })
 
   it('commits parent and child sizes together after a native text edit', async () => {

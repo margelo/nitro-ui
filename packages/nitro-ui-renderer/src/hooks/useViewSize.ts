@@ -7,17 +7,17 @@ interface SizeStore {
   subscribe(onChange: () => void): () => void
 }
 
-const detached: SizeStore = {
+const unmeasured: SizeStore = {
   getSnapshot: () => undefined,
   subscribe: () => () => {},
 }
 
 /**
  * Attach `ref` to a native view to read its layout size in points.
- * `size` is undefined until the first layout and while the ref is detached.
+ * `size` is undefined until the first layout and keeps its last value while detached.
  */
 export function useViewSize() {
-  const [store, setStore] = useState(detached)
+  const [store, setStore] = useState(unmeasured)
   const ref = useCallback((view: View | null) => {
     if (view === null) return
 
@@ -37,10 +37,9 @@ export function useViewSize() {
         return () => { notify = undefined }
       },
     })
-    return () => {
-      subscription.remove()
-      setStore(detached)
-    }
+    // Suspense and Activity detach refs when hiding a tree. Clearing the size
+    // here would unmount the very children that caused the tree to suspend.
+    return () => subscription.remove()
   }, [])
   const size = useSyncExternalStore(store.subscribe, store.getSnapshot)
   return { ref: ref, size: size }

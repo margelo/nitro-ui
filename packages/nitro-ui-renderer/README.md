@@ -441,8 +441,10 @@ to change it; this creates a new native input and resets its editing state.
 ## View size
 
 `useViewSize()` returns a callback ref and the native view's layout size in points.
-Attach the ref to one view. The size is `undefined` before the first layout and
-while detached. Only changes to width or height update the measurement.
+Attach the ref to one view. The size is `undefined` before the first layout.
+Detaching the ref stops observation and preserves the last measurement.
+Reattaching it measures the current view. Moving a view without resizing it
+leaves the measurement unchanged.
 See the [resizable chart](../../apps/example/src/ViewSizeScreen.tsx).
 
 `view.addOnSizeChangedListener(listener)` observes changes as NitroUI applies
