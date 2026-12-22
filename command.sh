@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-renderer && bun test test/review-fuzz.test.ts 2>&1 | tee "$EVIDENCE_DIR/fuzz.log"; echo EXIT=${PIPESTATUS[0]}
