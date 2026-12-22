@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-renderer; bun test --isolate test/render-root-errors.test.tsx > "$EVIDENCE_DIR/new.log" 2>&1; echo "new test exit=$?"; grep -E 'OBS|pass|fail' "$EVIDENCE_DIR/new.log" | head -20; bun run test > "$EVIDENCE_DIR/all.log" 2>&1; echo "suite exit=$?"; tail -8 "$EVIDENCE_DIR/all.log"
