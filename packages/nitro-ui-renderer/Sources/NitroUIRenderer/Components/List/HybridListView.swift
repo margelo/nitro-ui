@@ -161,9 +161,16 @@ final class HybridListView: HybridListViewSpec {
       // A row that UIKit renders during layout can update the data source. Its snapshot reaches
       // us when the row's JS call returns, while UIKit is still placing cells for the old one.
       // If it has fewer rows, UIKit then asks for an index path that no longer exists. Apply it
-      // once the layout pass finishes. The apply stays scheduled so later updates join it.
+      // once the layout pass finishes. The apply stays scheduled so later updates join it, and
+      // runs from a microtask again so its nested JS calls don't drain microtasks either.
       DispatchQueue.main.async { [weak self] in
-        self?.applyPendingUpdates()
+        guard let self else { return }
+        do {
+          try self.queueMicrotask.callSync(self.applyUpdates)
+        } catch {
+          self.isApplyScheduled = false
+          UncaughtErrorReporter.report(.uiCallback, error)
+        }
       }
       return
     }
