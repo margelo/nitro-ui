@@ -9,24 +9,24 @@ The Android starter enables `android:enableOnBackInvokedCallback` on its main ac
 
 ## Choose a built-in effect
 
-Both effects are functions exported by `nitro-ui-navigation`.
+If a route supplies a [stack transition interpolator](/docs/navigation/stack-transitions), the gesture plays its `pop` animation by default. Routes with `StackTransitions.system` or no configured `transition` use `defaultBackTransition`. `StackTransitions.none` pops immediately unless you supply a gesture effect.
 
 | Function | Effect |
 | --- | --- |
-| `defaultBackTransition` | Shrinks and rounds the current screen while dimming the previous screen underneath. The stack uses this effect by default. |
+| `defaultBackTransition` | Shrinks and rounds the current screen while dimming the previous screen underneath. |
 | `zoomBackTransition` | Slides a rounded, smaller screen toward the swipe to reveal more of the previous screen. |
 
-Set `androidBackTransition` in the navigator's `screenOptions` to choose a default for the stack. Override it in a screen's `options` when that route needs a different effect.
+Set `androidBackTransition` in the navigator's `screenOptions` to choose a gesture effect for the stack, or in a screen's `options` to customize that route. This option takes priority over the pop interpolator for the gesture. The screen's `transition` still governs button-driven pops.
 
 ```tsx
-import { defaultBackTransition, zoomBackTransition } from 'nitro-ui-navigation'
+import { StackTransitions, zoomBackTransition } from 'nitro-ui-navigation'
 
-<Stack.Navigator screenOptions={{ androidBackTransition: zoomBackTransition }}>
+<Stack.Navigator screenOptions={{ transition: StackTransitions.slideFromRight }}>
   <Stack.Screen name="Feed" component={FeedScreen} />
   <Stack.Screen
     name="Post"
     component={PostScreen}
-    options={{ androidBackTransition: defaultBackTransition }}
+    options={{ androidBackTransition: zoomBackTransition }}
   />
 </Stack.Navigator>
 ```

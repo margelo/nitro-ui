@@ -54,6 +54,22 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setAndroidBackTransition(androidBackTransition);
   }
 
+  bool HybridNavigationScreenSpecSwift::getUseSystemStackTransition() {
+    return _swiftPart.getUseSystemStackTransition();
+  }
+
+  void HybridNavigationScreenSpecSwift::setUseSystemStackTransition(bool useSystemStackTransition) {
+    return _swiftPart.setUseSystemStackTransition(useSystemStackTransition);
+  }
+
+  swift::Optional<Callback<::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const ::NitroUINavigation::StackTransitionInput&)>> HybridNavigationScreenSpecSwift::getStackTransitionInterpolator() {
+    return _swiftPart.getStackTransitionInterpolator();
+  }
+
+  void HybridNavigationScreenSpecSwift::setStackTransitionInterpolator(const swift::Optional<Callback<::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const ::NitroUINavigation::StackTransitionInput&)>>& stackTransitionInterpolator) {
+    return _swiftPart.setStackTransitionInterpolator(stackTransitionInterpolator);
+  }
+
   swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getTitle() {
     return _swiftPart.getTitle();
   }
@@ -153,6 +169,8 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("presentation", &HybridNavigationScreenSpecSwift::getPresentation, &HybridNavigationScreenSpecSwift::setPresentation);
       clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &HybridNavigationScreenSpecSwift::getAndroidBackTransition, &HybridNavigationScreenSpecSwift::setAndroidBackTransition);
+      clazz.registerHybridProperty("useSystemStackTransition", &HybridNavigationScreenSpecSwift::getUseSystemStackTransition, &HybridNavigationScreenSpecSwift::setUseSystemStackTransition);
+      clazz.registerHybridProperty("stackTransitionInterpolator", &HybridNavigationScreenSpecSwift::getStackTransitionInterpolator, &HybridNavigationScreenSpecSwift::setStackTransitionInterpolator);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
       clazz.registerHybridProperty("headerTintColor", &HybridNavigationScreenSpecSwift::getHeaderTintColor, &HybridNavigationScreenSpecSwift::setHeaderTintColor);
       clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);

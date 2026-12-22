@@ -13,6 +13,7 @@
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
 #pragma redefine_extname $sSo7margeloO5nitroO00149Callback__cxxLRef__cxxConstNitroUINavigationAndroidBackTransitionInputNitroUINavigationAndroidBackTransitionFrame_kbBFCcaIHfaEpubGFaGcCbxIjlakABaadAcVMa _nitro_NitroUINavigation_metadata_Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput
+#pragma redefine_extname $sSo7margeloO5nitroO00190Callback__cxxLRef__cxxConstNitroUINavigationStackTransitionInputNitroUINavigationSwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame__IsIJAeaCBjaJsoduCapesbFGplakGIaadHgVMa _nitro_NitroUINavigation_metadata_Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput
 #pragma redefine_extname $sSo7margeloO5nitroO0031CallbackVoid_dCJJcaCjargEexqtbgVMa _nitro_NitroUINavigation_metadata_Callback_void
 #pragma clang diagnostic pop
 // Private C++ implementation includes. Never import this umbrella from Swift.
@@ -55,6 +56,11 @@
 #include <NitroUINavigation/private/AndroidBackTransitionFrame-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackSwipeEdge-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackTransitionInput-Swift.hpp>
+#include <NitroUINavigation/private/StackTransitionStyle-Swift.hpp>
+#include <NitroUINavigation/private/StackTransitionFrame-Swift.hpp>
+#include <NitroUINavigation/private/SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_-Swift.hpp>
+#include <NitroUINavigation/private/StackTransitionOperation-Swift.hpp>
+#include <NitroUINavigation/private/StackTransitionInput-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>

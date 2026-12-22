@@ -175,6 +175,24 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.androidBackTransition = androidBackTransition.map { $0 }
   }
 
+  public final func getUseSystemStackTransition() -> Bool {
+    let value = __implementation.useSystemStackTransition
+    return value
+  }
+
+  public final func setUseSystemStackTransition(useSystemStackTransition: Bool) -> Void {
+    __implementation.useSystemStackTransition = useSystemStackTransition
+  }
+
+  public final func getStackTransitionInterpolator() -> (margelo.nitro.navigation.swift_bridge.Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput)? {
+    let value = __implementation.stackTransitionInterpolator
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setStackTransitionInterpolator(stackTransitionInterpolator: (margelo.nitro.navigation.swift_bridge.Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput)?) -> Void {
+    __implementation.stackTransitionInterpolator = stackTransitionInterpolator.map { $0 }
+  }
+
   public final func getTitle() -> String? {
     let value = __implementation.title
     return value

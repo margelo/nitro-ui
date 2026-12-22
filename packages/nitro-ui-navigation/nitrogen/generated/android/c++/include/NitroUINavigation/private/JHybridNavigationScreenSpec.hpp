@@ -25,6 +25,9 @@
 #include <NitroUINavigation/private/JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput.hpp>
 #include <NitroUINavigation/private/JAndroidBackTransitionFrame.hpp>
 #include <NitroUINavigation/private/JAndroidBackTransitionInput.hpp>
+#include <NitroUINavigation/private/JCallback_std__optional_StackTransitionFrame__StackTransitionInput.hpp>
+#include <NitroUINavigation/private/JStackTransitionFrame.hpp>
+#include <NitroUINavigation/private/JStackTransitionInput.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUINavigation/private/JTabBarImage.hpp>
@@ -91,6 +94,10 @@ namespace margelo::nitro::navigation {
     void setOnAndroidBackPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>& onAndroidBackPress);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>> getAndroidBackTransition();
     void setAndroidBackTransition(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>>& androidBackTransition);
+    jboolean getUseSystemStackTransition();
+    void setUseSystemStackTransition(jboolean useSystemStackTransition);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_std__optional_StackTransitionFrame__StackTransitionInput::JavaPart>>> getStackTransitionInterpolator();
+    void setStackTransitionInterpolator(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_std__optional_StackTransitionFrame__StackTransitionInput::JavaPart>>>& stackTransitionInterpolator);
     jni::local_ref<JOptional<jni::JString>> getTitle();
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
     jni::local_ref<JOptional<jni::JDouble>> getHeaderTintColor();
