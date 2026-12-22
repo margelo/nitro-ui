@@ -1,3 +1,4 @@
+internal import Dispatch
 internal import NitroModules
 internal import NitroModulesCxx
 internal import NitroUIErrorReporting
@@ -155,8 +156,18 @@ final class HybridListView: HybridListViewSpec {
   }
 
   private func applyPendingUpdates() {
-    isApplyScheduled = false
     let collectionView = view.collectionView
+    if collectionView.isUpdatingCells {
+      // A row that UIKit renders during layout can update the data source. Its snapshot reaches
+      // us when the row's JS call returns, while UIKit is still placing cells for the old one.
+      // If it has fewer rows, UIKit then asks for an index path that no longer exists. Apply it
+      // once the layout pass finishes. The apply stays scheduled so later updates join it.
+      DispatchQueue.main.async { [weak self] in
+        self?.applyPendingUpdates()
+      }
+      return
+    }
+    isApplyScheduled = false
     let crossAxisChanged = collectionView.updateFrame(
       view.bounds, estimatedItemSize: estimatedItemSize, contentPadding: contentPadding
     )

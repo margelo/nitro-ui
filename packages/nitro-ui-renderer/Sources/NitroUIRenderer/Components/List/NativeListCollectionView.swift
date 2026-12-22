@@ -21,6 +21,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private var applyGeneration = 0
   private weak var bindingCell: NativeListCell?
   private var hasScheduledLayoutInvalidation = false
+  private var cellUpdateDepth = 0
   private(set) var crossAxisSize: CGFloat = 0
   var onScroll: (any Callback<ScrollEvent, Void>)?
 
@@ -44,6 +45,13 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
 
   var isHorizontal: Bool {
     return flowLayout.scrollDirection == .horizontal
+  }
+
+  /// UIKit is laying out the list, or a row is rendering. A row renders through a synchronous JS
+  /// call, and the runtime drains microtasks when that call returns, so a queued list update can
+  /// run here. Applying a snapshot now would change the rows UIKit is placing.
+  var isUpdatingCells: Bool {
+    return cellUpdateDepth > 0
   }
 
   func setHorizontal(_ horizontal: Bool) {
@@ -74,6 +82,8 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   // the anchor's frame can move without another snapshot. Read the frame after UIKit lays out
   // the cells so the anchor stays aligned through those later size changes.
   override func layoutSubviews() {
+    cellUpdateDepth += 1
+    defer { cellUpdateDepth -= 1 }
     super.layoutSubviews()
     guard let anchorId, bounds.width > 0, bounds.height > 0,
           let indexPath = diffableDataSource.indexPath(for: anchorId),
@@ -273,6 +283,8 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     guard renderableIds.contains(itemId), let cellRenderer, let cellId = cell.cellId, let index = indices[itemId] else { return }
     let itemIndex = Double(index)
     let arguments: (Double, any HybridViewSpec, String, Double) = (cellId, cell.container, itemId, itemIndex)
+    cellUpdateDepth += 1
+    defer { cellUpdateDepth -= 1 }
     do {
       try cellRenderer.callSync(arguments)
     } catch {
