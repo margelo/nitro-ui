@@ -1,6 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import kotlin.math.hypot
 
@@ -31,8 +32,8 @@ class HybridScrollPanGestureRecognizer internal constructor(private val scrollVi
 
   override fun location(inView: HybridViewSpec) = touch.locate(inView)
 
-  internal fun updateLocation(event: MotionEvent) {
-    if (isEnabled) touch.update(scrollView, event)
+  internal fun updateLocation(source: View, event: MotionEvent) {
+    if (isEnabled) touch.update(source, event)
   }
 
   /** Called when the scroll view receives `ACTION_DOWN`, before its content does. */

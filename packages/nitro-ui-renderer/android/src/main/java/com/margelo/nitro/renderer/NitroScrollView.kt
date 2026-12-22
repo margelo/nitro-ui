@@ -54,7 +54,7 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (!isEnabled) return false
-    scrollPan.updateLocation(event)
+    if (scrollPan.arbiter?.deliveredAction != event.actionMasked) scrollPan.updateLocation(this, event)
     return dispatchObserved(event) { dispatchScrolling(it) }
   }
 

@@ -50,7 +50,10 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
       return
     }
     numberOfTouches = event.pointerCount.toDouble()
-    touch.update(host.view, event)
+    // Recognition happens on the final up. Keep the centroid from when all fingers were still present.
+    if (numberOfTouches == numberOfTouchesRequired) {
+      touch.update(host.view, event, includeLifted = true)
+    }
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         handler.removeCallbacks(failAfterTimeout)
@@ -62,6 +65,13 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
         maxTouches = 1
       }
       MotionEvent.ACTION_POINTER_DOWN -> maxTouches = maxOf(maxTouches, event.pointerCount)
+      MotionEvent.ACTION_POINTER_UP -> {
+        // When the first finger lifts, the next move's index zero belongs to another finger.
+        if (event.actionIndex == 0) {
+          x = event.getX(1)
+          y = event.getY(1)
+        }
+      }
       MotionEvent.ACTION_MOVE -> {
         val distance = hypot(event.x - x, event.y - y)
         val slop = ViewConfiguration.get(host.view.context).scaledTouchSlop
@@ -93,7 +103,8 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
 
   override fun onClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 1.0 || numberOfTouchesRequired != 1.0) return false
-    touch.center(ViewState.of(view).view)
+    val host = ViewState.of(view)
+    touch.center(host.view)
     state = GestureRecognizerState.POSSIBLE
     return recognize(view)
   }

@@ -107,11 +107,12 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
         }
       }
       MotionEvent.ACTION_MOVE -> {
-        val movement = hypot(event.x - x, event.y - y) / host.view.resources.displayMetrics.density
-        // Like UIKit, allowableMovement only limits movement before the press is recognized.
-        if (state == GestureRecognizerState.POSSIBLE && movement > allowableMovement) cancel(host.owner)
-        else if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
+        if (state == GestureRecognizerState.POSSIBLE) {
+          val movement = hypot(event.x - x, event.y - y) / host.density
+          if (movement > allowableMovement) cancel(host.owner)
+        } else if (state.isActive) {
           emit(GestureRecognizerState.CHANGED, host.owner)
+        }
       }
       MotionEvent.ACTION_UP -> {
         cancelPendingBegin()
@@ -154,7 +155,8 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
 
   override fun onLongClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 0.0 || numberOfTouchesRequired != 1.0) return false
-    touch.center(ViewState.of(view).view)
+    val host = ViewState.of(view)
+    touch.center(host.view)
     state = GestureRecognizerState.POSSIBLE
     val accepted = begin(view)
     if (!accepted) return false

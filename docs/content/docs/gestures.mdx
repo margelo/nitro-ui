@@ -38,7 +38,9 @@ For a press effect that returns to its starting scale on both release and cancel
 
 ## Read where the touch is
 
-Every recognizer has `location(view)`, which returns the touch position in that view's coordinates. With several touches, it returns their centroid. A long press keeps reporting changes as the finger moves after it begins, so it can pick up an item and drag it in the same touch.
+Every recognizer has `location(view)`, which returns the touch position in that view's coordinates. With several touches, it returns their centroid. A multi-finger tap keeps the centroid from just before the first finger lifted.
+
+`allowableMovement` limits movement only until a long press begins. After that, the press keeps reporting changes as the finger moves, even outside the view. This lets you pick up an item and drag it in the same touch.
 
 ```ts
 const press = new LongPressGestureRecognizer()
@@ -46,6 +48,17 @@ press.onLongPress = (recognizer, view) => {
   if (recognizer.state !== GestureRecognizerState.Changed) return
   const { x, y } = recognizer.location(view)
   moveItem(x, y)
+}
+```
+
+For a button that uses a long press with `minimumPressDuration = 0`, check the release position before firing its action.
+
+```ts
+press.onLongPress = (recognizer, view) => {
+  if (recognizer.state !== GestureRecognizerState.Ended) return
+  const { x, y } = recognizer.location(view)
+  const { width, height } = view.getFrame()
+  if (x >= 0 && x < width && y >= 0 && y < height) onPress()
 }
 ```
 
