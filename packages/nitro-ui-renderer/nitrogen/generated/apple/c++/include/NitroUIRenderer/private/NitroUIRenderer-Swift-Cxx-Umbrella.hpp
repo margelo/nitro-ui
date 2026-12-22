@@ -69,6 +69,7 @@
 #include <NitroUIRenderer/private/Point-Swift.hpp>
 #include <NitroUIRenderer/private/LinearGradientOptions-Swift.hpp>
 #include <NitroUIRenderer/private/BoxShadowOptions-Swift.hpp>
+#include <NitroUIRenderer/private/CornerRadii-Swift.hpp>
 #include <NitroUIRenderer/private/HybridFontsSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>

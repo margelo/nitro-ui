@@ -1,5 +1,4 @@
 internal import UIKit
-internal import SwiftUI
 internal import NitroModules
 
 /// Keeps content clipping inside the layer that paints the shadow.
@@ -25,18 +24,14 @@ func transferShadowContentStyle(from source: UIView, to destination: UIView) {
 struct BoxShadowGeometry: Equatable {
   let bounds: CGRect
   let borderWidth: CGFloat
-  let cornerRadius: CGFloat
-  let maskedCorners: CACornerMask
-  let cornerCurve: CALayerCornerCurve
+  let corners: CornerShape
   let displayScale: CGFloat
   let opaqueFill: Bool
 
-  init(layer: CALayer, displayScale: CGFloat, opaqueFill: Bool) {
-    bounds = layer.bounds
-    borderWidth = layer.borderWidth
-    cornerRadius = layer.cornerRadius
-    maskedCorners = layer.maskedCorners
-    cornerCurve = layer.cornerCurve
+  init(bounds: CGRect, borderWidth: CGFloat, corners: CornerShape, displayScale: CGFloat, opaqueFill: Bool) {
+    self.bounds = bounds
+    self.borderWidth = borderWidth
+    self.corners = corners
     self.displayScale = max(displayScale, 1)
     self.opaqueFill = opaqueFill
   }
@@ -73,11 +68,8 @@ final class NativeBoxShadow {
     let spread = inset ? -options.spreadDistance : options.spreadDistance
     let expanded = edge.insetBy(dx: -spread, dy: -spread)
     let offset = expanded.offsetBy(dx: options.offsetX, dy: options.offsetY)
-    let corners = roundedCorners(content.maskedCorners)
-    let edgeRadius = max(content.cornerRadius - border, 0)
-    let radius = spreadRadius(edgeRadius, spread: spread)
-    let curve = content.cornerCurve
-    let silhouette = roundedPath(offset, radius: radius, corners: corners, curve: curve)
+    let edgeCorners = content.corners.fitted(to: box.size).mapRadii { max($0 - border, 0) }
+    let silhouette = edgeCorners.mapRadii { spreadRadius($0, spread: spread) }.path(in: offset)
     layer.isHidden = !inset && silhouette.isEmpty
     guard !layer.isHidden else { return }
     let padding = ceil(4 * layer.shadowRadius) + 1
@@ -96,7 +88,7 @@ final class NativeBoxShadow {
     }
     let shape = layer.mask as? CAShapeLayer ?? CAShapeLayer()
     shape.contentsScale = content.displayScale
-    let clip = roundedPath(edge, radius: edgeRadius, corners: corners, curve: curve)
+    let clip = edgeCorners.path(in: edge)
     if inset {
       shape.path = clip
       shape.frame = layer.bounds
@@ -109,41 +101,6 @@ final class NativeBoxShadow {
       shape.path = outside.subtracting(clip)
     }
     layer.mask = shape
-  }
-
-  private func roundedCorners(_ mask: CACornerMask) -> UIRectCorner {
-    var corners: UIRectCorner = []
-    if mask.contains(.layerMinXMinYCorner) { corners.insert(.topLeft) }
-    if mask.contains(.layerMaxXMinYCorner) { corners.insert(.topRight) }
-    if mask.contains(.layerMinXMaxYCorner) { corners.insert(.bottomLeft) }
-    if mask.contains(.layerMaxXMaxYCorner) { corners.insert(.bottomRight) }
-    return corners
-  }
-
-  private func roundedPath(_ rect: CGRect, radius: CGFloat, corners: UIRectCorner, curve: CALayerCornerCurve) -> CGPath {
-    guard !rect.isNull, !rect.isEmpty else { return CGMutablePath() }
-    let limit = min(rect.width, rect.height) / 2
-    let r = min(limit, radius)
-    if corners.isEmpty || r == 0 { return CGPath(rect: rect, transform: nil) }
-    if curve == .circular {
-      let radii = CGSize(width: r, height: r)
-      let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: radii)
-      return path.cgPath
-    }
-    let shape = RoundedRectangle(cornerRadius: r, style: .continuous)
-    let rounded = shape.path(in: rect)
-    let selected: [UIRectCorner] = [.topLeft, .topRight, .bottomLeft, .bottomRight]
-    var path = rounded.cgPath
-    for corner in selected where !corners.contains(corner) {
-      let left = corner == .topLeft || corner == .bottomLeft
-      let top = corner == .topLeft || corner == .topRight
-      let x = left ? rect.minX : rect.midX
-      let y = top ? rect.minY : rect.midY
-      let quadrant = CGRect(x: x, y: y, width: rect.width / 2, height: rect.height / 2)
-      let square = CGPath(rect: quadrant, transform: nil)
-      path = path.union(square)
-    }
-    return path
   }
 
   private func spreadRadius(_ radius: CGFloat, spread: CGFloat) -> CGFloat {

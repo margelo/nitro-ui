@@ -1,6 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.graphics.Matrix
+import android.os.Build
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -220,12 +221,28 @@ class ViewState(
   // Android exposes circular corners. Continuous is a best-effort shape preference.
   override var cornerCurve = CornerCurve.CIRCULAR
 
+  /** Radii for single corners. A corner left out follows [cornerRadius] and [maskedCorners]. */
+  private var cornerRadii: CornerRadii? = null
+
+  fun setCornerRadii(radii: CornerRadii?) {
+    if (radii != null) {
+      val values = listOfNotNull(radii.topLeft, radii.topRight, radii.bottomLeft, radii.bottomRight)
+      require(values.all { it.isFinite() && it >= 0 }) { "Corner radii must be finite and nonnegative." }
+    }
+    if (cornerRadii == radii) return
+    cornerRadii = radii
+    updateCorners()
+    updateClipping()
+  }
+
   private fun updateCorners(radius: Double = cornerRadius) {
     val radii = FloatArray(8)
     val corners = arrayOf(Corner.TOPLEFT, Corner.TOPRIGHT, Corner.BOTTOMRIGHT, Corner.BOTTOMLEFT)
-    val pixelRadius = (radius * density).toFloat()
+    val single = cornerRadii
+    val overrides = arrayOf(single?.topLeft, single?.topRight, single?.bottomRight, single?.bottomLeft)
     for ((index, corner) in corners.withIndex()) {
-      val cornerRadius = if (corner in maskedCorners) pixelRadius else 0f
+      val logical = overrides[index] ?: if (corner in maskedCorners) radius else 0.0
+      val cornerRadius = (logical * density).toFloat()
       radii[index * 2] = cornerRadius
       radii[index * 2 + 1] = cornerRadius
     }
@@ -431,7 +448,13 @@ class ViewState(
       is VisibleImageView -> view.hasDropShadows
       else -> false
     }
-    val clipToOutline = clipsToBounds && cornerRadius > 0 && !paintsOutside
+    // Before Android 13 an outline clips only a round rect with equal corners. A container clips other shapes
+    // itself in dispatchDraw.
+    val firstRadius = cornerPixels[0]
+    val equalCorners = cornerPixels.all { it == firstRadius }
+    val clipsItself = view is NitroViewGroup && !equalCorners && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+    val rounded = cornerRadius > 0 || cornerPixels.any { it > 0f }
+    val clipToOutline = clipsToBounds && rounded && !paintsOutside && !clipsItself
     if (view.clipToOutline != clipToOutline) view.clipToOutline = clipToOutline
     // Both containers clip at their own edge in dispatchDraw.
     if (view is ViewGroup && view !is NitroViewGroup && view !is NitroScrollView) {

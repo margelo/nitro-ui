@@ -10,6 +10,10 @@ class HybridView(override val nativeState: ViewState) :
     nativeState.setBackgroundGradient(gradient)
   }
 
+  override fun setCornerRadii(radii: CornerRadii?) {
+    nativeState.setCornerRadii(radii)
+  }
+
   override fun setBoxShadows(shadows: Array<BoxShadowOptions>, renderEffectOnAndroid: Boolean?) {
     val container = nativeState.view as NitroViewGroup
     container.setBoxShadows(shadows, renderEffectOnAndroid == true)

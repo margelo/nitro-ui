@@ -26,6 +26,17 @@ export type BoxShadowOptions = {
   inset: boolean
 }
 
+/**
+ * Radii for single corners, in logical units. A corner left out uses {@linkcode View.cornerRadius}
+ * when {@linkcode View.maskedCorners} includes it, and stays square otherwise.
+ */
+export type CornerRadii = {
+  topLeft?: number
+  topRight?: number
+  bottomLeft?: number
+  bottomRight?: number
+}
+
 /** The native container created by {@linkcode Application.createView}. */
 @Android({ language: 'kotlin', implementation: { className: 'HybridView' } })
 @iOS({ language: 'swift', implementation: { className: 'HybridContainerView' } })
@@ -44,4 +55,13 @@ export declare class ContainerView extends View {
    * Set `renderEffectOnAndroid` to use the previous Android outset renderer for this view.
    */
   setBoxShadows(shadows: BoxShadowOptions[], renderEffectOnAndroid?: boolean): void
+
+  /**
+   * Rounds single corners with their own radius. The background, border, box shadows and clipping
+   * follow the same shape. When adjacent radii add up to more than the side between them, all four
+   * shrink by the same factor. Pass `undefined` to round only with {@linkcode View.cornerRadius}.
+   * While the corners differ, a change of the radii or the size inside an animation applies without animating the shape.
+   * @throws If a radius is negative or not finite.
+   */
+  setCornerRadii(radii?: CornerRadii): void
 }

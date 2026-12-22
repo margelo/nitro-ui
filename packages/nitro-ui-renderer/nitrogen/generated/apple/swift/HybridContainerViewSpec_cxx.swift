@@ -152,4 +152,13 @@ public final class HybridContainerViewSpec_cxx: HybridViewSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public final func setCornerRadii(radii: CornerRadii?) -> bridge.Result_void {
+    do {
+      try __implementation.setCornerRadii(radii: radii)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

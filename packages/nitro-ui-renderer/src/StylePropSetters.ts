@@ -174,6 +174,20 @@ const setBoxShadows: PropSetter<ContainerView, StyleProps, PropertyKey> = (view,
 containerStylePropSetters.set("boxShadow", setBoxShadows);
 containerStylePropSetters.set("androidBoxShadowRenderer", setBoxShadows);
 
+// The style diff compares by identity, so an inline object is new on every render.
+containerStylePropSetters.set("cornerRadii", (view, props, _, previousProps) => {
+  const radii = props.cornerRadii;
+  const previous = previousProps?.cornerRadii;
+  if (radii !== undefined && previous !== undefined &&
+    radii.topLeft === previous.topLeft &&
+    radii.topRight === previous.topRight &&
+    radii.bottomLeft === previous.bottomLeft &&
+    radii.bottomRight === previous.bottomRight) {
+    return;
+  }
+  view.setCornerRadii(radii);
+});
+
 export const imageStylePropSetters = new Map<keyof ImageStyleProps, PropSetter<ImageView, ImageStyleProps, PropertyKey>>(
   stylePropSetters,
 );
