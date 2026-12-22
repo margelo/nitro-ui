@@ -1,0 +1,1 @@
+E="${EVIDENCE_DIR:-/tmp/evidence}"; mkdir -p "$E"; bash scripts/review/prep.sh > "$E/prep.log" 2>&1; P=$?; if [ $P -eq 0 ]; then CC=clang CXX=clang++ bun scripts/review/bench-pair.ts .hermes-host/bin/shermes 20 > "$E/bench.log" 2>&1; B=$?; else B=skipped; fi; echo "nproc=$(nproc)"; tail -n 12 "$E/bench.log" 2>/dev/null; echo "PREP_EXIT=$P BENCH_EXIT=$B"; cat "$E/prep.log"
