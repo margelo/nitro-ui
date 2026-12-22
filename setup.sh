@@ -1,0 +1,1 @@
+git submodule update --init --recursive > /dev/null 2>&1 || echo 'submodule update failed'; bun install --frozen-lockfile > /tmp/install.log 2>&1 || { tail -40 /tmp/install.log; exit 1; }; echo SETUP_OK
