@@ -120,7 +120,7 @@ test('maps a bundle that runs as one script per module', async () => {
     runtime.hooks = { createModuleHotContext() { return {} }, onModuleCacheRemoval() {} }
     const context = createContext({ __rolldown_runtime__: runtime, probe() {} })
     const chunk = await output.promise
-    const scripts = maps.addScripts('ios', chunk.code, chunk.map!, moduleEnds(chunk))
+    const scripts = maps.addScripts('ios', chunk.code, chunk.map!, moduleEnds(chunk), 'compiler')
     // Rolldown's runtime is a module too.
     expect(scripts.length).toBe(4)
     for (const script of scripts) runInContext(script.code, context)
@@ -163,7 +163,7 @@ test('runs an entry that another module imports when it runs as one script per m
     runtime.hooks = { createModuleHotContext() { return {} }, onModuleCacheRemoval() {} }
     const context = createContext({ __rolldown_runtime__: runtime })
     const chunk = await output.promise
-    const scripts = maps.addScripts('ios', chunk.code, chunk.map!, moduleEnds(chunk))
+    const scripts = maps.addScripts('ios', chunk.code, chunk.map!, moduleEnds(chunk), 'compiler')
     for (const script of scripts) runInContext(script.code, context)
     expect(context.probe).toBe('done')
   } finally {
@@ -171,6 +171,14 @@ test('runs an entry that another module imports when it runs as one script per m
     await rm(directory, { recursive: true, force: true })
   }
 }, 15000)
+
+test('gives scripts new IDs when the compiler changes', () => {
+  const maps = new SourceMaps('/app')
+  const map = { version: 3, names: [], sources: ['/app/App.ts'], sourcesContent: ['const value = 1'], mappings: 'AAAA' }
+  const ids = (compilerID: string) => maps.addScripts('ios', 'const value = 1', map, [15], compilerID).map((script) => script.id)
+  expect(ids('old')).toEqual(ids('old'))
+  expect(ids('new')).not.toEqual(ids('old'))
+})
 
 test('keeps errors without known mappings readable', async () => {
   const maps = new SourceMaps('/app')

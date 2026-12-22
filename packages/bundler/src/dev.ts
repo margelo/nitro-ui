@@ -60,7 +60,10 @@ const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSet
 // The app's root, not the entry's grandparent: app.json can put a custom entry anywhere below it.
 const project = resolve(root)
 const sourceMaps = new SourceMaps(project)
-const bytecodeCompiler = new BytecodeCompiler((await import('nitro-hermes')).hermescPath)
+const { hermescPath } = await import('nitro-hermes')
+const bytecodeCompiler = new BytecodeCompiler(hermescPath)
+// Hermes refuses bytecode from a compiler with another bytecode version, so module IDs and bundle IDs include the compiler.
+const compilerID = createHash('sha256').update(await Bun.file(hermescPath).bytes()).digest('hex')
 const assets: DevServerAssets = { images: new Map(), fonts: new Map() }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
 const bundles = new Map<BundlePlatform, PlatformBundle>()
@@ -130,8 +133,8 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       const chunk = result.output[0]
       if (chunk?.map == null) throw new Error('App bundle has no source map.')
       // The bundle ID, as protocol.ts describes for Manifest.
-      const id = createHash('sha256').update(clientID).update('\0').update(chunk.code).digest('hex')
-      const scripts = sourceMaps.addScripts(platform, chunk.code, chunk.map, moduleEnds(chunk))
+      const id = createHash('sha256').update(clientID).update('\0').update(compilerID).update('\0').update(chunk.code).digest('hex')
+      const scripts = sourceMaps.addScripts(platform, chunk.code, chunk.map, moduleEnds(chunk), compilerID)
       // Only modules no earlier build had are compiled.
       for (const script of scripts) bytecodeCompiler.add(script.id, script.code)
       bundle.output = { id: id, code: chunk.code, map: chunk.map, moduleIDs: scripts.map((script) => script.id) }

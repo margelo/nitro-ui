@@ -90,10 +90,10 @@ export class SourceMaps {
 
   /**
    * Splits a bundle into scripts that end at `ends`, each with a sourceURL that maps through the bundle's map. A
-   * script's ID is the hash of its code, and its sourceURL names it. It replaces the scripts added before for the
-   * same platform.
+   * script's ID is the hash of the compiler's ID and its code, and its sourceURL names it. It replaces the scripts
+   * added before for the same platform.
    */
-  addScripts(platform: BundlePlatform, code: string, map: RawMap, ends: number[]) {
+  addScripts(platform: BundlePlatform, code: string, map: RawMap, ends: number[], compilerID: string) {
     const sourceMap = new SourceMap({ ...map, file: map.file ?? '', sourceRoot: map.sourceRoot ?? '' })
     const starts = new Map<string, ScriptStart>()
     const scripts: { id: string; code: string }[] = []
@@ -102,8 +102,8 @@ export class SourceMaps {
     let column = 0
     for (const end of ends) {
       const script = code.slice(start, end)
-      // The app sends the IDs of every module it lacks.
-      const id = createHash('sha256').update(script).digest('hex').slice(0, 16)
+      // The app sends the IDs of every module it lacks, and stores each module's bytecode under its ID.
+      const id = createHash('sha256').update(compilerID).update('\0').update(script).digest('hex').slice(0, 16)
       const url = `nitro:///${id}.js`
       starts.set(url, { map: sourceMap, line, column })
       scripts.push({ id: id, code: `${script}\n//# sourceURL=${url}` })

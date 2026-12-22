@@ -17,7 +17,7 @@ export type ConsoleLog = { level: 'log' | 'info' | 'debug' | 'warn' | 'error'; m
 // GET /manifest lists the version of each file the server would send now, which is also its ETag, so the app
 // downloads only what changed. app.modules is missing while the server has no current, successful build.
 // The app bundle's version is the bundle ID: Connected reports it, and the app stores bundles under it. It covers the
-// dev client too, which runs with the app bundle.
+// dev client too, which runs with the app bundle, and the Hermes compiler that compiled its modules.
 export type Manifest = { versions: { 'client.js': string; 'app.modules'?: string } }
 
 // GET /app.modules lists module IDs in run order.
