@@ -77,10 +77,6 @@ class FakeView implements NativeView {
     child.parent = undefined
   }
   getFrame() { return this.frame }
-  addOnSizeChangedListener(listener: (size: Size) => void) {
-    this.sizeListeners.add(listener)
-    return { remove: () => { this.sizeListeners.delete(listener) } }
-  }
   getFrameInWindow() { return this.frame }
   setFrame(value: Frame) { this.frame = value }
   setHidden(_hidden: boolean) {}
@@ -210,6 +206,15 @@ mock.module('../src/hybrids', () => ({
   Label: FakeLabel,
 }))
 mock.module('../src/specs/ListView.nitro', () => ({ ListView: FakeListView }))
+mock.module('../src/specs/ViewSizeObserver.nitro', () => ({
+  ViewSizeObserver: {
+    subscribe(view: NativeView, listener: (size: Size) => void) {
+      const { sizeListeners } = fakeView(view)
+      sizeListeners.add(listener)
+      return { remove: () => { sizeListeners.delete(listener) } }
+    },
+  },
+}))
 // The renderer reads Platform for the iOS-only Text renderer hint. Loading the real module needs native Nitro Modules.
 mock.module('nitro-ui-core', () => ({ Platform: { OS: 'android' } }))
 const { createNitroRenderer } = await import('../src/NitroRendererHostConfig')

@@ -9,7 +9,6 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   let layoutNode = LayoutNode()
   weak var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
-  var sizeListeners: SizeListeners?
   let viewController: any HybridViewControllerSpec
   var view: UIView { return viewController.viewController.view }
 

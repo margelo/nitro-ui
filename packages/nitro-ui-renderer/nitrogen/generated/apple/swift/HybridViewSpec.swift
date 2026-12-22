@@ -37,7 +37,6 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   func setScale(x: Double, y: Double, z: Double) throws -> Void
   func setRotation(degrees: Double) throws -> Void
   func getFrame() throws -> Frame
-  func addOnSizeChangedListener(listener: any Callback<(/* size */ Size), Void>) throws -> ListenerSubscription
   func getFrameInWindow() throws -> Frame
   func setFrame(frame: Frame) throws -> Void
   func appendChild(child: (any HybridViewSpec)) throws -> Void

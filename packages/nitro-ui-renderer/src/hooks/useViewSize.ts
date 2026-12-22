@@ -1,6 +1,7 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import type { Size } from '../specs/Size'
 import type { View } from '../specs/View.nitro'
+import { ViewSizeObserver } from '../specs/ViewSizeObserver.nitro'
 
 interface SizeStore {
   getSnapshot(): Size | undefined
@@ -26,7 +27,7 @@ export function useViewSize() {
     const { width, height } = view.getFrame()
     let size: Size = { width: width, height: height }
     let notify: (() => void) | undefined
-    const subscription = view.addOnSizeChangedListener(next => {
+    const subscription = ViewSizeObserver.subscribe(view, next => {
       size = next
       notify?.()
     })

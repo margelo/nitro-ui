@@ -1,6 +1,7 @@
 import { createRef, useLayoutEffect } from 'react'
 import { expect, it, render, waitFor } from 'nitro-ui-harness'
 import { AnimationCurve, TextInput, View, useViewSize, type TextInputRef, type ViewRef } from 'nitro-ui-renderer'
+import { ViewSizeObserver } from '../../../packages/nitro-ui-renderer/src/specs/ViewSizeObserver.nitro'
 
 it('animates from both a size listener and a layout effect during native layout', async () => {
   const input = createRef<TextInputRef>()
@@ -39,7 +40,7 @@ it('animates from both a size listener and a layout effect during native layout'
   const effect = effectBox.current
   if (field === null || direct === null || effect === null) throw new Error('Missing test views')
   const before = direct.getFrameInWindow()
-  const subscription = field.addOnSizeChangedListener(() => slide(direct))
+  const subscription = ViewSizeObserver.subscribe(field, () => slide(direct))
   try {
     // An edit during a frame reaches viewDidLayoutSubviews before the next run loop flush.
     requestAnimationFrame(() => field.setText('A longer line of text'))

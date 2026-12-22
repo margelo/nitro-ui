@@ -9,7 +9,6 @@ final class HybridNativeLiquidGlassContainerView: HybridNativeLiquidGlassContain
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
-  var sizeListeners: SizeListeners?
 
   var spacing: Double = 0 {
     didSet { updateEffect() }

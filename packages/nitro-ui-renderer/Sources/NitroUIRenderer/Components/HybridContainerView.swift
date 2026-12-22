@@ -8,7 +8,6 @@ final class HybridContainerView: HybridContainerViewSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
-  var sizeListeners: SizeListeners?
 
   var cornerRadius: Double {
     get { view.requestedCornerRadius }

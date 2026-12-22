@@ -10,7 +10,6 @@ final class HybridListView: HybridListViewSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
-  var sizeListeners: SizeListeners?
 
   func setOnScroll(callback: (any Callback<ScrollEvent, Void>)?) throws {
     view.collectionView.onScroll = callback

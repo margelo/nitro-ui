@@ -33,8 +33,6 @@ interface ViewOperations {
 
   fun getFrame(): Frame
 
-  fun addOnSizeChangedListener(listener: Callback<(Size) -> Unit>): ListenerSubscription
-
   fun getFrameInWindow(): Frame
 
   fun setFrame(frame: Frame)

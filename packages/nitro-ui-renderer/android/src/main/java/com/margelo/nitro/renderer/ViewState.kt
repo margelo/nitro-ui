@@ -299,7 +299,7 @@ class ViewState(
     return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)
   }
 
-  override fun addOnSizeChangedListener(listener: Callback<(Size) -> Unit>): ListenerSubscription {
+  internal fun observeSize(listener: Callback<(Size) -> Unit>): ListenerSubscription {
     val listeners = sizeListeners ?: SizeListeners(owner)
     sizeListeners = listeners
     val id = Any()

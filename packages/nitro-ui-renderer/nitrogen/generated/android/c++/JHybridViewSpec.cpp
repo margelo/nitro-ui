@@ -19,14 +19,11 @@
 #include <NitroUIRenderer/private/JCornerCurve.hpp>
 #include <NitroUIRenderer/private/JPoint3D.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
-#include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
-#include <NitroUIRenderer/private/JCallback_void_Size.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
-#include <NitroUIRenderer/private/JSize.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
 #include <NitroUIRenderer/private/JAnimationCurve.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -58,7 +55,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setScale", &JHybridViewSpec::setScale);
       clazz.registerHybridMethod("setRotation", &JHybridViewSpec::setRotation);
       clazz.registerHybridMethod("getFrame", &JHybridViewSpec::getFrame);
-      clazz.registerHybridMethod("addOnSizeChangedListener", &JHybridViewSpec::addOnSizeChangedListener);
       clazz.registerHybridMethod("getFrameInWindow", &JHybridViewSpec::getFrameInWindow);
       clazz.registerHybridMethod("setFrame", &JHybridViewSpec::setFrame);
       clazz.registerHybridMethod("appendChild", &JHybridViewSpec::appendChild);
@@ -236,11 +232,6 @@ namespace margelo::nitro::renderer {
   jni::local_ref<JFrame> JHybridViewSpec::getFrame() {
     static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JFrame>()>("getFrame");
     auto __result = __method(_javaPart);
-    return __result;
-  }
-  jni::local_ref<JListenerSubscription> JHybridViewSpec::addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>> /* listener */)>("addOnSizeChangedListener");
-    auto __result = __method(_javaPart, listener);
     return __result;
   }
   jni::local_ref<JFrame> JHybridViewSpec::getFrameInWindow() {

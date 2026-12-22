@@ -447,10 +447,6 @@ Reattaching it measures the current view. Moving a view without resizing it
 leaves the measurement unchanged.
 See the [resizable chart](../../apps/example/src/ViewSizeScreen.tsx).
 
-`view.addOnSizeChangedListener(listener)` observes changes as NitroUI applies
-layout. Read the initial size with `view.getFrame()` and call `remove()` on the
-subscription to stop observing.
-
 `ViewController.addOnSizeChangedListener(listener)` observes native content-size
 changes in points. Read the initial dimensions with `view.getFrame()`; remove the
 returned subscription when finished. React roots and navigation screens use this

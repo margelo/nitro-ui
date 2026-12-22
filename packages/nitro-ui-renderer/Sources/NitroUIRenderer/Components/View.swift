@@ -6,7 +6,7 @@
 //
 
 public import UIKit
-public import NitroModules
+internal import NitroModules
 
 // Decomposes and edits a view's transform with Core Animation's transform key paths. Main thread only.
 private let transformLayer = CALayer()
@@ -18,7 +18,6 @@ public protocol View: AnyObject {
   var layoutNode: LayoutNode { get }
   var parentReference: (any HybridViewSpec)? { get set }
   var gestureRecognizers: [any HybridGestureRecognizerSpec] { get set }
-  var sizeListeners: SizeListeners? { get set }
   var layoutNodePtr: Double { get }
   var cornerCurve: CornerCurve { get set }
 }
@@ -245,14 +244,6 @@ public extension View {
                  y: center.y - size.height / 2,
                  width: size.width,
                  height: size.height)
-  }
-
-  func addOnSizeChangedListener(listener: any Callback<Size, Void>) -> ListenerSubscription {
-    let listeners = sizeListeners ?? SizeListeners(initialSize: view.bounds.size)
-    sizeListeners = listeners
-    return listeners.add(listener) { [weak self] in
-      self?.sizeListeners = nil
-    }
   }
 
   func getFrameInWindow() -> Frame {

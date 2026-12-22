@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test'
 import { Activity, Suspense, useState } from 'react'
-import { useViewSize } from '../src/hooks/useViewSize'
 import type { Size } from '../src/specs/Size'
 import { Text, View, fakeView, mount, texts } from './listHarness'
+
+const { useViewSize } = await import('../src/hooks/useViewSize')
 
 test('useViewSize tracks the attached ref and releases it on replacement, detach and unmount', () => {
   const tree = mount()

@@ -30,17 +30,13 @@ namespace NitroUIRenderer { class CornerCurve; }
 namespace NitroUIRenderer { class Point3D; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace NitroUIRenderer { class Frame; }
-#include <NitroModules/Callback.hpp>
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace NitroUIRenderer { class ListenerSubscription; }
 // Forward declaration of `HybridAnimatorSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridAnimatorSpec_cxx; }
-// Forward declaration of `Size` to properly resolve imports.
-namespace NitroUIRenderer { class Size; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridGestureRecognizerSpec_cxx; }
 // Forward declaration of `AnimationCurve` to properly resolve imports.
 namespace NitroUIRenderer { class AnimationCurve; }
+#include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
 // Forward declaration of `HybridNativeLiquidGlassContainerViewSpec_cxx` to properly resolve imports.
 namespace NitroGlass { class HybridNativeLiquidGlassContainerViewSpec_cxx; }

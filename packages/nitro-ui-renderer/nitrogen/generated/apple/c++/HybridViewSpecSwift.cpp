@@ -160,18 +160,6 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
-  ::NitroUIRenderer::ListenerSubscription HybridViewSpecSwift::addOnSizeChangedListener(const Callback<void(const ::NitroUIRenderer::Size&)>& listener) {
-    auto __result = ([&](const void* listener) {
-      return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
-        return _swiftPart.addOnSizeChangedListener(listener, __onResult);
-      });
-    })(std::addressof(listener));
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return std::move(__result.value());
-  }
-
   ::NitroUIRenderer::Frame HybridViewSpecSwift::getFrameInWindow() {
     auto __result = receiveSwiftResult<::NitroUIRenderer::Frame>([&](const void* __onResult) {
       return _swiftPart.getFrameInWindow(__onResult);
@@ -268,7 +256,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setScale", &HybridViewSpecSwift::setScale);
       clazz.registerHybridMethod("setRotation", &HybridViewSpecSwift::setRotation);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame);
-      clazz.registerHybridMethod("addOnSizeChangedListener", &HybridViewSpecSwift::addOnSizeChangedListener);
       clazz.registerHybridMethod("getFrameInWindow", &HybridViewSpecSwift::getFrameInWindow);
       clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame);
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild);

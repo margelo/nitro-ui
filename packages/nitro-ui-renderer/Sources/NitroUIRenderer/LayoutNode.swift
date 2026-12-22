@@ -1,4 +1,5 @@
 public import NitroLayout
+internal import NitroModules
 internal import NitroModulesCxx
 internal import NitroUICallbacks
 internal import NitroUIErrorReporting
@@ -17,6 +18,7 @@ public struct LayoutNode: ~Copyable {
 
   public let ref: NLNodeRef
   private let measureContext: MeasureContext?
+  private let sizeObserver = nitroui.CallbackStorage()
 
   /// Creates a node that takes its size from the `layout` prop and its children.
   public init() {
@@ -72,6 +74,28 @@ public struct LayoutNode: ~Copyable {
     return UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
   }
 
+  private func sizeListeners() -> SizeListeners? {
+    guard let observer = sizeObserver.get() else { return nil }
+    return (observer as! SizeListeners)
+  }
+
+  private func clearSizeListeners() {
+    sizeObserver.set(nil)
+  }
+
+  func observeSize(of owner: any HybridViewSpec, listener: any Callback<Size, Void>) -> ListenerSubscription {
+    let listeners: SizeListeners
+    if let current = sizeListeners() {
+      listeners = current
+    } else {
+      listeners = SizeListeners(initialSize: owner.view.bounds.size)
+      sizeObserver.set(listeners)
+    }
+    return listeners.add(listener) { [weak owner] in
+      owner?.layoutNode.clearSizeListeners()
+    }
+  }
+
   func bindFrameOwner(_ owner: any HybridViewSpec) {
     // The view owns this node, so its address remains valid for synchronous frame callbacks.
     let unmanaged = Unmanaged.passUnretained(owner as AnyObject)
@@ -87,7 +111,8 @@ public struct LayoutNode: ~Copyable {
       let frame = Frame(x: left, y: top, width: frameWidth, height: frameHeight)
       do {
         try view.setFrame(frame: frame)
-        view.sizeListeners?.emitIfChanged(view.view.bounds.size)
+        let listeners = view.layoutNode.sizeListeners()
+        listeners?.emitIfChanged(view.view.bounds.size)
       } catch {
         UncaughtErrorReporter.report(.uiCallback, error)
       }

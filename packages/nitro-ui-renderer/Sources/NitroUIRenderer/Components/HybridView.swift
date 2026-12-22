@@ -7,7 +7,6 @@ final class HybridView: HybridViewSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
-  var sizeListeners: SizeListeners?
   
   let view: UIView
   

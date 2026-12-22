@@ -4,7 +4,7 @@ internal import NitroModulesCxx
 internal import NitroUIErrorReporting
 
 // UIKit layout and JavaScript access this registry on the main thread.
-public final class SizeListeners {
+final class SizeListeners {
   private var listeners: [UUID: any Callback<Size, Void>] = [:]
   private var previousSize: CGSize?
 
