@@ -40,7 +40,32 @@ class ViewState(
   private val background = GradientDrawable()
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
+  // Android can measure and lay out the same frame repeatedly, including from the parent.
+  internal var pixelLeft = 0
+    private set
+  internal var pixelTop = 0
+    private set
+  internal var pixelWidth = 0
+    private set
+  internal var pixelHeight = 0
+    private set
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
+    set(value) {
+      updatePixelFrame(value)
+      field = value
+    }
+
+  private fun updatePixelFrame(frame: Frame) {
+    val scale = density.toDouble()
+    val left = (frame.x * scale).roundToInt()
+    val top = (frame.y * scale).roundToInt()
+    val width = (frame.width * scale).roundToInt()
+    val height = (frame.height * scale).roundToInt()
+    pixelLeft = left
+    pixelTop = top
+    pixelWidth = width.coerceAtLeast(0)
+    pixelHeight = height.coerceAtLeast(0)
+  }
 
   /**
    * Whether the renderer laid this view out before. Until then its layout request comes from being new.
@@ -96,6 +121,7 @@ class ViewState(
     if (nextDensity == density) return
     val ratio = nextDensity / density
     density = nextDensity
+    updatePixelFrame(layoutFrame)
     layoutNode.setScale(nextDensity)
     view.translationX *= ratio
     view.translationY *= ratio
@@ -354,12 +380,10 @@ class ViewState(
       HybridAnimator.record(this)
       layoutFrame = frame
     }
-    val left = (frame.x * density).roundToInt()
-    val top = (frame.y * density).roundToInt()
-    val pixelWidth = (frame.width * density).roundToInt()
-    val pixelHeight = (frame.height * density).roundToInt()
-    val width = pixelWidth.coerceAtLeast(0)
-    val height = pixelHeight.coerceAtLeast(0)
+    val left = pixelLeft
+    val top = pixelTop
+    val width = pixelWidth
+    val height = pixelHeight
     applyTextInsets()
     val boundsChanged = view.left != left || view.top != top || view.width != width || view.height != height
     val measuredSizeChanged = view.measuredWidth != width || view.measuredHeight != height
