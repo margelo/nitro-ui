@@ -135,6 +135,43 @@ test('maps a bundle that runs as one script per module', async () => {
   }
 }, 15000)
 
+test('runs an entry that another module imports when it runs as one script per module', async () => {
+  const directory = await mkdtemp(join(import.meta.dir, 'source-maps-'))
+  const entry = join(directory, 'index.ts')
+  // The import back to the entry makes Rolldown call the entry after the last module.
+  await writeFile(join(directory, 'dependency.ts'), "const entry = require('./index')\nexport function run() { return entry.compute() }\n")
+  await writeFile(entry, "import { run } from './dependency'\nexport function compute() { return 'done' }\nglobalThis.probe = run()\n")
+  const maps = new SourceMaps(directory)
+  const output = Promise.withResolvers<OutputChunk>()
+  const engine = await dev({
+    input: entry,
+    preserveEntrySignatures: false,
+    experimental: { devMode: { implement: '', lazy: false } },
+  }, {
+    file: 'app.js', format: 'esm', codeSplitting: false, sourcemap: 'hidden', minify: false,
+  }, {
+    watch: { skipWrite: true },
+    onOutput(result) {
+      if (result instanceof Error) return output.reject(result)
+      output.resolve(result.output[0])
+    },
+  })
+  try {
+    await engine.run()
+    await engine.registerClient('wrapped-entry-test')
+    const runtime = new DevRuntime('wrapped-entry-test')
+    runtime.hooks = { createModuleHotContext() { return {} }, onModuleCacheRemoval() {} }
+    const context = createContext({ __rolldown_runtime__: runtime })
+    const chunk = await output.promise
+    const scripts = maps.addScripts('ios', chunk.code, chunk.map!, moduleEnds(chunk))
+    for (const script of scripts) runInContext(script.code, context)
+    expect(context.probe).toBe('done')
+  } finally {
+    await engine.close()
+    await rm(directory, { recursive: true, force: true })
+  }
+}, 15000)
+
 test('keeps errors without known mappings readable', async () => {
   const maps = new SourceMaps('/app')
   const message = 'Error: offline\n    at load (nitro:///missing.js:12:5)\n    at native (native)'

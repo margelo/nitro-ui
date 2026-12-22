@@ -18,6 +18,8 @@ export function moduleEnds(chunk: Pick<OutputChunk, 'code' | 'moduleIds' | 'modu
     cursor = start + code.length
     ends.push(cursor)
   }
+  // Code after the last module, such as the call that runs a wrapped entry or a plugin's footer, runs with the last module.
+  ends[ends.length - 1] = chunk.code.length
   return ends
 }
 
