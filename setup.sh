@@ -1,0 +1,1 @@
+xcrun simctl list runtimes | tail -5
