@@ -452,7 +452,8 @@ private constructor(
       } else {
         null
       }
-    if (animated && content.isAttachedToWindow)
+    // The stack can already be attached when its first screen arrives.
+    if (animated && previous != null && previous !== next && content.isAttachedToWindow)
       transaction.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
     for (fragment in manager.fragments) {
       if (fragment.id == content.id && fragment !in expected) transaction.remove(fragment)
