@@ -40,6 +40,12 @@ abstract class HybridListViewSpec: HybridViewSpec() {
   @set:Keep
   abstract var showsHorizontalScrollIndicator: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var keyboardDismissMode: KeyboardDismissMode
+
   // Methods
   @DoNotStrip
   @Keep

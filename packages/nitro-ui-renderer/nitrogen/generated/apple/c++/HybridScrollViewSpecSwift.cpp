@@ -50,6 +50,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setIsNestedScrollingEnabled(isNestedScrollingEnabled);
   }
 
+  ::NitroUIRenderer::KeyboardDismissMode HybridScrollViewSpecSwift::getKeyboardDismissMode() {
+    return _swiftPart.getKeyboardDismissMode();
+  }
+
+  void HybridScrollViewSpecSwift::setKeyboardDismissMode(::NitroUIRenderer::KeyboardDismissMode keyboardDismissMode) {
+    return _swiftPart.setKeyboardDismissMode(keyboardDismissMode);
+  }
+
   ::NitroUIRenderer::HybridGestureRecognizerSpec_cxx HybridScrollViewSpecSwift::getPanGestureRecognizer() {
     return _swiftPart.getPanGestureRecognizer();
   }
@@ -79,6 +87,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridScrollViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridScrollViewSpecSwift::setShowsHorizontalScrollIndicator);
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &HybridScrollViewSpecSwift::getContentInsetAdjustmentBehavior, &HybridScrollViewSpecSwift::setContentInsetAdjustmentBehavior);
       clazz.registerHybridProperty("isNestedScrollingEnabled", &HybridScrollViewSpecSwift::getIsNestedScrollingEnabled, &HybridScrollViewSpecSwift::setIsNestedScrollingEnabled);
+      clazz.registerHybridProperty("keyboardDismissMode", &HybridScrollViewSpecSwift::getKeyboardDismissMode, &HybridScrollViewSpecSwift::setKeyboardDismissMode);
       clazz.registerHybridProperty("panGestureRecognizer", &HybridScrollViewSpecSwift::getPanGestureRecognizer);
       clazz.registerHybridMethod("setOnScroll", &HybridScrollViewSpecSwift::setOnScroll);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);

@@ -61,6 +61,18 @@ final class HybridScrollView: HybridScrollViewSpec {
     }
   }
 
+  var keyboardDismissMode: KeyboardDismissMode = .none {
+    didSet {
+      switch keyboardDismissMode {
+      case .none: view.keyboardDismissMode = .none
+      case .onDrag: view.keyboardDismissMode = .onDrag
+      case .interactive: view.keyboardDismissMode = .interactive
+      }
+      // Without a bounce, content that fits the viewport cannot be dragged.
+      view.alwaysBounceVertical = keyboardDismissMode != .none
+    }
+  }
+
   // Only Android uses this.
   var isNestedScrollingEnabled: Bool?
 }

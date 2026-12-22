@@ -3,6 +3,7 @@ import type { ScrollEvent } from "../specs/ScrollEvent";
 import { useOnScroll } from "../hooks/useOnScroll";
 import type { LayoutStyleProps } from "../types/LayoutStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
+import type { KeyboardDismissMode } from "../specs/KeyboardDismissMode";
 import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
@@ -27,6 +28,11 @@ export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollVi
    * Android only. iOS ignores it. Defaults to false.
    */
   isNestedScrollingEnabled?: boolean;
+  /**
+   * Whether dragging the content dismisses the keyboard. Defaults to `none`; removing the prop restores it.
+   * Android treats `interactive` as `none`.
+   */
+  keyboardDismissMode?: KeyboardDismissMode;
 }
 
 const ScrollViewHostComponent = registerView(
@@ -45,6 +51,9 @@ const ScrollViewHostComponent = registerView(
     },
     isNestedScrollingEnabled(view, propValue) {
       view.isNestedScrollingEnabled = propValue;
+    },
+    keyboardDismissMode(view, propValue) {
+      view.keyboardDismissMode = propValue ?? "none";
     },
   },
 );

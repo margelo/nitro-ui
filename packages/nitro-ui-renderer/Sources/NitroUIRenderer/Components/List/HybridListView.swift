@@ -36,6 +36,17 @@ final class HybridListView: HybridListViewSpec {
     set { view.collectionView.showsHorizontalScrollIndicator = newValue }
   }
 
+  var keyboardDismissMode: KeyboardDismissMode = .none {
+    didSet {
+      switch keyboardDismissMode {
+      case .none: view.collectionView.keyboardDismissMode = .none
+      case .onDrag: view.collectionView.keyboardDismissMode = .onDrag
+      case .interactive: view.collectionView.keyboardDismissMode = .interactive
+      }
+      updateBounce()
+    }
+  }
+
   init(queueMicrotask: any Callback<any Callback<(), Void>, Void>) throws {
     self.queueMicrotask = queueMicrotask
     try super.init()
@@ -50,6 +61,7 @@ final class HybridListView: HybridListViewSpec {
 
   func setHorizontal(horizontal: Bool) throws {
     view.collectionView.setHorizontal(horizontal)
+    updateBounce()
   }
 
   func setAnchorItemId(id: String?, alignment: Double?) throws {
@@ -75,8 +87,8 @@ final class HybridListView: HybridListViewSpec {
         }
       }
       control.addAction(pull, for: .valueChanged)
-      list.alwaysBounceVertical = true
       list.refreshControl = control
+      updateBounce()
     }
     control.bounds.origin.y = -offset
     control.tintColor = try tint.map(UIColor.init(rgba:))
@@ -93,7 +105,17 @@ final class HybridListView: HybridListViewSpec {
     guard let control = list.refreshControl else { return }
     control.endRefreshing()
     list.refreshControl = nil
-    list.alwaysBounceVertical = false
+    updateBounce()
+  }
+
+  // A list that fits its viewport can only be dragged with a bounce, which pull-to-refresh
+  // and keyboard dismissal both need.
+  private func updateBounce() {
+    let list = view.collectionView
+    let dismissesKeyboard = keyboardDismissMode != .none
+    let horizontal = list.isHorizontal
+    list.alwaysBounceHorizontal = horizontal && dismissesKeyboard
+    list.alwaysBounceVertical = !horizontal && (dismissesKeyboard || list.refreshControl != nil)
   }
 
   func setEstimatedItemSize(size: Double?) throws {
