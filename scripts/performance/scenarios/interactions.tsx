@@ -2,6 +2,7 @@ import { createRef, useState } from 'react'
 import { expect, render, waitFor } from 'nitro-ui-harness'
 import { GestureRecognizerState, List, ListDataSource, PanGestureRecognizer, ScrollView, ScrollViewContent, Text, TextInput, View, type ListItem, type ListRenderers, type ScrollViewRef, type TextInputRef, type ViewDefinitionMap } from 'nitro-ui-renderer'
 import type { DriveInteraction } from './interactionTypes'
+import { readFrame } from './readFrame'
 
 function EditingScreen(props: { changed: (text: string) => void }) {
   const [value, setValue] = useState('')
@@ -78,12 +79,12 @@ export async function prepareSelfSizingInput(drive: DriveInteraction) {
     if (view === null) throw new Error('Did not mount the TextInput')
     return view
   })
-  const emptyWidth = editor.getFrame().width
+  const emptyWidth = readFrame(editor).width
   return {
     run: () => drive('self-sizing-input'),
     verify: () => {
       expect(editor.text).toBe('sphinxofblackquartzjudgemyvow')
-      const width = editor.getFrame().width
+      const width = readFrame(editor).width
       expect(width).toBeGreaterThan(emptyWidth)
     },
   }

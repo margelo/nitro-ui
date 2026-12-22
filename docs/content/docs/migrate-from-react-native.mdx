@@ -95,7 +95,7 @@ export function SaveLabel() {
 }
 ```
 
-If your handler also reads `x` or `y`, `useViewSize()` won't report moves that leave the size unchanged. For a one-time position check, call `getFrame()` on the native view to read its frame relative to its parent.
+`useViewSize()` skips moves that leave the size unchanged. Read the position relative to the parent with `const { x, y } = view.frame`.
 
 ## Route incoming links per scene
 

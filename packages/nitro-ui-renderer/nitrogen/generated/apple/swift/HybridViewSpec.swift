@@ -27,6 +27,7 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   var translation: Point3D { get }
   var scale: Point3D { get }
   var rotation: Double { get }
+  var frame: Frame { get }
   var isUserInteractionEnabled: Bool { get set }
 
   // Methods
@@ -36,7 +37,6 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   func setTranslation(x: Double, y: Double, z: Double) throws -> Void
   func setScale(x: Double, y: Double, z: Double) throws -> Void
   func setRotation(degrees: Double) throws -> Void
-  func getFrame() throws -> Frame
   func getFrameInWindow() throws -> Frame
   func setFrame(frame: Frame) throws -> Void
   func appendChild(child: (any HybridViewSpec)) throws -> Void

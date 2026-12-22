@@ -15,7 +15,7 @@ describe('useViewSize', () => {
       const { ref, size } = useViewSize()
       useLayoutEffect(() => {
         queueMicrotask(() => {
-          const frame = child.current?.getFrame()
+          const frame = child.current?.frame
           widths.push(frame?.width)
         })
       }, [])
@@ -55,9 +55,9 @@ describe('useViewSize', () => {
     const tree = await render(<View ref={parent} layout={{ width: 120 }}>{preview}</View>)
     const container = parent.current
     if (container === null) throw new Error('Missing container')
-    const initial = container.getFrame()
+    const initial = container.frame
     await tree.rerender(<View ref={parent} layout={{ width: 180 }}>{preview}</View>)
-    const resized = container.getFrame()
+    const resized = container.frame
     expect(resized.width).toBeGreaterThan(initial.width)
     expect(widths).toEqual([initial.width, resized.width])
   })
@@ -108,7 +108,7 @@ describe('useViewSize', () => {
       const inner = useViewSize()
       useLayoutEffect(() => {
         if (outer.size === undefined || inner.size === undefined) return
-        const frame = input.current?.getFrame()
+        const frame = input.current?.frame
         if (frame === undefined) throw new Error('Missing input frame')
         widths.push([outer.size.width, inner.size.width, frame.width])
       })
@@ -121,10 +121,10 @@ describe('useViewSize', () => {
     await render(<Field />)
     const field = input.current
     if (field === null) throw new Error('Missing input')
-    const initial = field.getFrame()
+    const initial = field.frame
     field.setText('A longer line of text')
     await waitFor(() => expect(widths.length).toBeGreaterThan(1))
-    const { width } = field.getFrame()
+    const { width } = field.frame
     expect(width).toBeGreaterThan(initial.width)
     expect(widths).toEqual([
       [initial.width, initial.width, initial.width],
@@ -145,10 +145,12 @@ it('the native observer reports only applied size changes and removes listeners 
     first.remove()
   })
   const second = ViewSizeObserver.subscribe(view, () => {
-    const { width, height } = view.getFrame()
+    const { width, height } = view.frame
     frames.push({ width: width, height: height })
   })
+  const initial = view.frame
   await tree.rerender(<View ref={ref} layout={{ left: 16, width: 128, height: 32 }} />)
+  expect(view.frame.x).toBeGreaterThan(initial.x)
   expect(frames).toEqual([])
   await tree.rerender(<View ref={ref} layout={{ left: 16, width: 133.25, height: 32 }} />)
   expect(sizes).toEqual(frames)

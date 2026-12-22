@@ -320,10 +320,11 @@ class ViewState(
     view.rotation = degrees.toFloat()
   }
 
-  override fun getFrame(): Frame {
-    val scale = density.toDouble()
-    return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)
-  }
+  override val frame: Frame
+    get() {
+      val scale = density.toDouble()
+      return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)
+    }
 
   internal fun observeSize(listener: Callback<(Size) -> Unit>): ListenerSubscription {
     val listeners = sizeListeners ?: SizeListeners(owner)
@@ -346,11 +347,11 @@ class ViewState(
   }
 
   private class SizeListeners(owner: HybridViewSpec) {
-    private var previous = owner.getFrame()
+    private var previous = owner.frame
     var callbacks = emptyMap<Any, Callback<(Size) -> Unit>>()
 
     fun emitIfChanged(owner: HybridViewSpec) {
-      val frame = owner.getFrame()
+      val frame = owner.frame
       if (frame.width == previous.width && frame.height == previous.height) return
       previous = frame
       val size = Size(frame.width, frame.height)
