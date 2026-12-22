@@ -40,9 +40,11 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &JHybridViewControllerSpec::getView);
       clazz.registerHybridProperty("keyboardInset", &JHybridViewControllerSpec::getKeyboardInset);
+      clazz.registerHybridProperty("isViewInWindow", &JHybridViewControllerSpec::getIsViewInWindow);
       clazz.registerHybridMethod("addOnKeyboardInsetChangedListener", &JHybridViewControllerSpec::addOnKeyboardInsetChangedListener);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &JHybridViewControllerSpec::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("addOnSizeChangedListener", &JHybridViewControllerSpec::addOnSizeChangedListener);
+      clazz.registerHybridMethod("addOnViewRemovedFromWindowListener", &JHybridViewControllerSpec::addOnViewRemovedFromWindowListener);
       clazz.registerHybridMethod("present", &JHybridViewControllerSpec::present);
       clazz.registerHybridMethod("dismiss", &JHybridViewControllerSpec::dismiss);
       clazz.registerHybridMethod("addOnKeyPressedListener", &JHybridViewControllerSpec::addOnKeyPressedListener);
@@ -95,6 +97,11 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
+  jboolean JHybridViewControllerSpec::getIsViewInWindow() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("isViewInWindow");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
   jni::local_ref<JListenerSubscription> JHybridViewControllerSpec::addOnKeyboardInsetChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>& listener) {
@@ -109,6 +116,11 @@ namespace margelo::nitro::renderer {
   }
   jni::local_ref<JListenerSubscription> JHybridViewControllerSpec::addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>> /* listener */)>("addOnSizeChangedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
+  jni::local_ref<JListenerSubscription> JHybridViewControllerSpec::addOnViewRemovedFromWindowListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* listener */)>("addOnViewRemovedFromWindowListener");
     auto __result = __method(_javaPart, CxxPart::getClass(), listener);
     return __result;
   }

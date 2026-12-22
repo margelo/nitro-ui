@@ -36,6 +36,10 @@ abstract class HybridViewControllerSpec: HybridObject() {
   @get:Keep
   abstract val keyboardInset: Double
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val isViewInWindow: Boolean
+
   // Methods
   @DoNotStrip
   @Keep
@@ -48,6 +52,10 @@ abstract class HybridViewControllerSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun addOnSizeChangedListener(listener: Callback<(size: Size) -> Unit>): ListenerSubscription
+
+  @DoNotStrip
+  @Keep
+  abstract fun addOnViewRemovedFromWindowListener(listener: Callback<() -> Unit>): ListenerSubscription
 
   @DoNotStrip
   @Keep

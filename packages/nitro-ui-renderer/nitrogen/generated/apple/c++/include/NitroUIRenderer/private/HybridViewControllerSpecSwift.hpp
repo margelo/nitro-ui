@@ -58,10 +58,12 @@ namespace margelo::nitro::renderer {
     // Properties
     ::NitroUIRenderer::HybridViewSpec_cxx getView();
     double getKeyboardInset();
+    bool getIsViewInWindow();
     // Methods
     ::NitroUIRenderer::ListenerSubscription addOnKeyboardInsetChangedListener(const Callback<void(double)>& listener);
     ::NitroUIRenderer::ListenerSubscription addOnSafeAreaInsetsChangedListener(const Callback<void(const ::NitroUIRenderer::EdgeInsets&)>& listener);
     ::NitroUIRenderer::ListenerSubscription addOnSizeChangedListener(const Callback<void(const ::NitroUIRenderer::Size&)>& listener);
+    ::NitroUIRenderer::ListenerSubscription addOnViewRemovedFromWindowListener(const Callback<void()>& listener);
     void present(const ::NitroUIRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion);
     void dismiss(bool animated, const Callback<void()>& completion);
     ::NitroUIRenderer::ListenerSubscription addOnKeyPressedListener(const swift::String& key, const swift::Array<::NitroUIRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress);

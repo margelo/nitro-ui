@@ -1,6 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.activity.OnBackPressedCallback
@@ -19,6 +20,7 @@ class HybridViewController : HybridViewControllerSpec(), ActivityAttachment {
   override val view: HybridViewSpec = HybridView(rootState)
   private var lastSafeAreaInsets: EdgeInsets? = null
   private val sizeListeners = mutableSetOf<Callback<(Size) -> Unit>>()
+  private val viewRemovedFromWindowListeners = mutableSetOf<Callback<() -> Unit>>()
   private val listeners = mutableSetOf<Callback<(EdgeInsets) -> Unit>>()
   private var presentation: HybridViewController? = null
   private var presenter: HybridViewController? = null
@@ -54,6 +56,16 @@ class HybridViewController : HybridViewControllerSpec(), ActivityAttachment {
       emitSafeAreaInsets()
       keyboard.onLayout()
     }
+    nativeView.addOnAttachStateChangeListener(
+      object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(view: View) = Unit
+
+        // A fragment container detaches a removed fragment's view once its exit animation has ended.
+        override fun onViewDetachedFromWindow(view: View) {
+          for (listener in viewRemovedFromWindowListeners.toList()) listener.callAndForget()
+        }
+      },
+    )
     ViewCompat.setOnApplyWindowInsetsListener(nativeView) { _, insets ->
       keyboard.onApply(insets)
       nativeView.requestLayout()
@@ -102,6 +114,19 @@ class HybridViewController : HybridViewControllerSpec(), ActivityAttachment {
     val remove: Callback<() -> Unit> =
       Callback.native {
         sizeListeners.remove(listener)
+        Unit
+      }
+    return ListenerSubscription(remove)
+  }
+
+  override val isViewInWindow: Boolean
+    get() = nativeView.isAttachedToWindow
+
+  override fun addOnViewRemovedFromWindowListener(listener: Callback<() -> Unit>): ListenerSubscription {
+    viewRemovedFromWindowListeners.add(listener)
+    val remove: Callback<() -> Unit> =
+      Callback.native {
+        viewRemovedFromWindowListeners.remove(listener)
         Unit
       }
     return ListenerSubscription(remove)

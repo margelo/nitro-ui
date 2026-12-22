@@ -81,12 +81,14 @@ namespace margelo::nitro::renderer {
     // Properties
     jni::local_ref<JHybridViewSpecJavaPart> getView();
     jdouble getKeyboardInset();
+    jboolean getIsViewInWindow();
 
   public:
     // Methods
     jni::local_ref<JListenerSubscription> addOnKeyboardInsetChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnSafeAreaInsetsChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_EdgeInsets::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener);
+    jni::local_ref<JListenerSubscription> addOnViewRemovedFromWindowListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& listener);
     void present(const jni::local_ref<JHybridViewControllerSpecJavaPart>& other, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& completion);
     void dismiss(jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& completion);
     jni::local_ref<JListenerSubscription> addOnKeyPressedListener(const jni::local_ref<jni::JString>& key, const jni::local_ref<jni::JArrayClass<JModifierKey>>& modifiers, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onPress);
