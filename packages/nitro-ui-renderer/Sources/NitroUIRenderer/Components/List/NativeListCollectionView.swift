@@ -22,8 +22,11 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private weak var bindingCell: NativeListCell?
   private var hasScheduledLayoutInvalidation = false
   private var cellUpdateDepth = 0
+  private var hasHeldUpdate = false
   private(set) var crossAxisSize: CGFloat = 0
   var onScroll: (any Callback<ScrollEvent, Void>)?
+  /// Applies the update that `holdUpdate()` held back.
+  var onHeldUpdateReleased: (() -> Void)?
 
   init() {
     let layout = UICollectionViewFlowLayout()
@@ -54,6 +57,12 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     return cellUpdateDepth > 0
   }
 
+  /// Holds an update that arrived while `isUpdatingCells` until UIKit has placed its cells. The
+  /// list releases it at the end of the same layout pass, so it still shows in this frame.
+  func holdUpdate() {
+    hasHeldUpdate = true
+  }
+
   func setHorizontal(_ horizontal: Bool) {
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
   }
@@ -78,13 +87,17 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     return true
   }
 
+  override func layoutSubviews() {
+    cellUpdateDepth += 1
+    super.layoutSubviews()
+    alignAnchor()
+    endCellUpdate(inLayout: true)
+  }
+
   // A cell can resize after its snapshot has finished applying. If it precedes the anchor,
   // the anchor's frame can move without another snapshot. Read the frame after UIKit lays out
   // the cells so the anchor stays aligned through those later size changes.
-  override func layoutSubviews() {
-    cellUpdateDepth += 1
-    defer { cellUpdateDepth -= 1 }
-    super.layoutSubviews()
+  private func alignAnchor() {
     guard let anchorId, bounds.width > 0, bounds.height > 0,
           let indexPath = diffableDataSource.indexPath(for: anchorId),
           let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return }
@@ -284,11 +297,32 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     let itemIndex = Double(index)
     let arguments: (Double, any HybridViewSpec, String, Double) = (cellId, cell.container, itemId, itemIndex)
     cellUpdateDepth += 1
-    defer { cellUpdateDepth -= 1 }
     do {
       try cellRenderer.callSync(arguments)
     } catch {
       UncaughtErrorReporter.report(.uiCallback, error)
     }
+    endCellUpdate(inLayout: false)
+  }
+
+  private func endCellUpdate(inLayout: Bool) {
+    cellUpdateDepth -= 1
+    guard cellUpdateDepth == 0, hasHeldUpdate else { return }
+    if inLayout {
+      // UIKit has placed its cells, and this pass can still apply the update.
+      releaseHeldUpdate()
+    } else {
+      // UIKit asked for this cell outside a layout pass and may still be updating. Release the
+      // update once it returns.
+      DispatchQueue.main.async { [weak self] in
+        self?.releaseHeldUpdate()
+      }
+    }
+  }
+
+  private func releaseHeldUpdate() {
+    guard hasHeldUpdate, cellUpdateDepth == 0 else { return }
+    hasHeldUpdate = false
+    onHeldUpdateReleased?()
   }
 }

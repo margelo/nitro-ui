@@ -1,4 +1,3 @@
-internal import Dispatch
 internal import NitroModules
 internal import NitroModulesCxx
 internal import NitroUIErrorReporting
@@ -46,6 +45,9 @@ final class HybridListView: HybridListViewSpec {
       } catch {
         UncaughtErrorReporter.report(.uiCallback, error)
       }
+    }
+    view.collectionView.onHeldUpdateReleased = { [weak self] in
+      self?.applyHeldUpdate()
     }
   }
 
@@ -155,23 +157,25 @@ final class HybridListView: HybridListViewSpec {
     }
   }
 
+  private func applyHeldUpdate() {
+    do {
+      // Run it from a microtask like every other apply, so its row renders don't drain
+      // microtasks partway through.
+      try queueMicrotask.callSync(applyUpdates)
+    } catch {
+      isApplyScheduled = false
+      UncaughtErrorReporter.report(.uiCallback, error)
+    }
+  }
+
   private func applyPendingUpdates() {
     let collectionView = view.collectionView
     if collectionView.isUpdatingCells {
       // A row that UIKit renders during layout can update the data source. Its snapshot reaches
       // us when the row's JS call returns, while UIKit is still placing cells for the old one.
-      // If it has fewer rows, UIKit then asks for an index path that no longer exists. Apply it
-      // once the layout pass finishes. The apply stays scheduled so later updates join it, and
-      // runs from a microtask again so its nested JS calls don't drain microtasks either.
-      DispatchQueue.main.async { [weak self] in
-        guard let self else { return }
-        do {
-          try self.queueMicrotask.callSync(self.applyUpdates)
-        } catch {
-          self.isApplyScheduled = false
-          UncaughtErrorReporter.report(.uiCallback, error)
-        }
-      }
+      // If it has fewer rows, UIKit then asks for an index path that no longer exists. The list
+      // holds it until UIKit has placed its cells. The apply stays scheduled so later updates join it.
+      collectionView.holdUpdate()
       return
     }
     isApplyScheduled = false
