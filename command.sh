@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR" && cd packages/bundler && bun probe/sourceurl.ts 2>&1 | tee "$EVIDENCE_DIR/probe.log"
