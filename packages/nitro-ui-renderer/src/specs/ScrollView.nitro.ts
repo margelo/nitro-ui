@@ -45,6 +45,10 @@ export declare class ScrollView extends View {
    */
   isNestedScrollingEnabled?: boolean
 
+  /** Configures the vertical pull gesture and its native indicator. */
+  setRefreshControl(onRefresh: () => void, refreshing: boolean, offset: number, tint: number | undefined): void
+  clearRefreshControl(): void
+
   /**
    * The gesture that scrolls this view. Compare it with `other` in a gesture relation, such as
    * `shouldRecognizeSimultaneouslyWith`, to relate a gesture in the content to scrolling. Disabling it stops drags
