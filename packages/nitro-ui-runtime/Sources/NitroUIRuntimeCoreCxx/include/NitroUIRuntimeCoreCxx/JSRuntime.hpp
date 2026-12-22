@@ -14,6 +14,7 @@
 #include <memory>
 #include <string>
 #include <swift/bridging>
+#include <vector>
 
 namespace margelo::nitro::runtime {
 
@@ -21,6 +22,9 @@ using namespace margelo;
 using namespace facebook;
 
 class NitroUIDispatcher;
+
+// Swift can only name a C++ template through an alias.
+using FilePaths = std::vector<std::string>;
 
 /**
  Holds prepared JS
@@ -56,6 +60,7 @@ public:
   nitro::Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
   nitro::Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
   nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL);
+  nitro::Result<void> runJavaScriptFiles(const FilePaths& filePaths);
 
 private:
   void installStaticFramework();

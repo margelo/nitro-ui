@@ -28,6 +28,13 @@ class JSRuntime(context: Context) : AutoCloseable {
     return evaluateFileNative(path, sourceURL)
   }
 
+  /** Runs the files at [paths] in order. Promise callbacks run after the last file, as if the files were one script. */
+  fun evaluateFiles(paths: List<String>) {
+    checkMainThread()
+    check(mHybridData.isValid) { "The JavaScript runtime is closed." }
+    evaluateFilesNative(paths.toTypedArray())
+  }
+
   /** Runs the asset [name] from [assets], mapped from the APK when it is stored uncompressed. */
   fun evaluateAsset(assets: AssetManager, name: String, sourceURL: String = "app:///$name"): String {
     checkMainThread()
@@ -68,6 +75,8 @@ class JSRuntime(context: Context) : AutoCloseable {
   private external fun initHybrid(): HybridData
 
   private external fun evaluateFileNative(path: String, sourceURL: String): String
+
+  private external fun evaluateFilesNative(paths: Array<String>)
 
   private external fun evaluateAssetNative(assets: AssetManager, name: String, sourceURL: String): String
 

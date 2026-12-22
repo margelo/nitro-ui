@@ -84,7 +84,7 @@ public final class DevSession {
         case .ready(_, let moduleFiles, _):
           do {
             // Each module's stack frames name the URL its bytecode holds, which the server maps to the source.
-            for file in moduleFiles { _ = try next.runJavaScript(fromFileURL: file, sourceURL: file) }
+            try next.runJavaScriptFiles(moduleFiles)
             DevLauncher.markAppLoaded()
             onAppLoaded?()
           } catch {
