@@ -102,6 +102,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarBadge(tabBarBadge);
   }
 
+  bool HybridNavigationScreenSpecSwift::getScrollToTopOnTabPress() {
+    return _swiftPart.getScrollToTopOnTabPress();
+  }
+
+  void HybridNavigationScreenSpecSwift::setScrollToTopOnTabPress(bool scrollToTopOnTabPress) {
+    return _swiftPart.setScrollToTopOnTabPress(scrollToTopOnTabPress);
+  }
+
   swift::Optional<swift::Array<double>> HybridNavigationScreenSpecSwift::getSheetAllowedDetents() {
     return _swiftPart.getSheetAllowedDetents();
   }
@@ -159,6 +167,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
+      clazz.registerHybridProperty("scrollToTopOnTabPress", &HybridNavigationScreenSpecSwift::getScrollToTopOnTabPress, &HybridNavigationScreenSpecSwift::setScrollToTopOnTabPress);
       clazz.registerHybridProperty("sheetAllowedDetents", &HybridNavigationScreenSpecSwift::getSheetAllowedDetents, &HybridNavigationScreenSpecSwift::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);

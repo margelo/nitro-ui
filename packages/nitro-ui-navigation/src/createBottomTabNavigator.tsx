@@ -80,8 +80,9 @@ function BottomTabNavigator(props: NavigatorProps) {
     else if (icon !== undefined && 'materialSymbol' in icon) throwUnbundledMaterialSymbol(icon)
     else tabBarImage = icon
     const badge = descriptor.options.tabBarBadge?.toString()
+    const { scrollToTopOnTabPress = true } = descriptor.options
     return (
-      <StackScreen key={route.key} title={title} headerShown={true} headerTintColor={undefined} presentation="card" sharedElementId={undefined} sheetAllowedDetents={undefined} sheetInitialDetentIndex={undefined} sheetGrabberVisible={undefined} sheetCornerRadius={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol} tabBarBadge={badge}>
+      <StackScreen key={route.key} title={title} headerShown={true} headerTintColor={undefined} presentation="card" sharedElementId={undefined} sheetAllowedDetents={undefined} sheetInitialDetentIndex={undefined} sheetGrabberVisible={undefined} sheetCornerRadius={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol} tabBarBadge={badge} scrollToTopOnTabPress={scrollToTopOnTabPress}>
         {element}
       </StackScreen>
     )

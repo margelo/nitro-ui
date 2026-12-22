@@ -70,6 +70,7 @@ function StackNavigator(props: NavigatorProps) {
         tabBarImage={undefined}
         tabBarSFSymbol={undefined}
         tabBarBadge={undefined}
+        scrollToTopOnTabPress={false}
       >
         {element}
       </StackScreen>
