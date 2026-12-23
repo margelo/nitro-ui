@@ -1,0 +1,1 @@
+cd packages/nitro-ui-cli && (bun test tests/probeCasing.test.ts > "$EVIDENCE_DIR/probe.log" 2>&1; bun test tests/rootCasing.test.ts > "$EVIDENCE_DIR/rootCasing.log" 2>&1; bun test > "$EVIDENCE_DIR/all.log" 2>&1); grep PROBE "$EVIDENCE_DIR/probe.log"; echo '--- rootCasing'; tail -n 25 "$EVIDENCE_DIR/rootCasing.log"; echo '--- all'; tail -n 8 "$EVIDENCE_DIR/all.log"
