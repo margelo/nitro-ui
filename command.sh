@@ -1,0 +1,1 @@
+f=node_modules/nitro-core/native/android/src/main/consumer-rules.pro; mkdir -p "$EVIDENCE_DIR"; if [ -f "$f" ]; then echo EXISTS; cat "$f"; else echo MISSING; ls node_modules/nitro-core/native/android/src/main 2>&1; fi; echo '---'; grep -n 'ULong' "$f" && echo ULONG_RULE_PRESENT || echo ULONG_RULE_ABSENT
