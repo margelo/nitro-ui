@@ -48,3 +48,49 @@ These fields go inside `options` or `screenOptions`.
 | `headerShown` | `boolean` | Show the native navigation bar. Defaults to `true`. |
 | `onAndroidBackPress` | `() => void` | Handle Android system Back while this screen is focused, including at the root of a stack. |
 | `sharedElementId` | `string` | Select the shared element for the transition into and out of this screen. Supported on iOS 18+ and Android. |
+| `presentation` | `'card' \| 'modal'` | `card` pushes the screen onto the stack. `modal` presents it over the screens below: a sheet on iOS and a bottom sheet on Android. Defaults to `card`. |
+| `modalPresentationStyle` | `'automatic' \| 'pageSheet' \| 'formSheet' \| 'fullScreen' \| 'overFullScreen'` | How a `modal` screen is presented, matching [`UIModalPresentationStyle`](https://developer.apple.com/documentation/uikit/uimodalpresentationstyle). iOS only. Defaults to `automatic`. |
+| `sheetPresentationController` | Sheet presentation controller object | Set the heights of a `pageSheet` or `formSheet`, matching [`UISheetPresentationController`](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller). iOS only. [Sheet presentation controller properties](#sheet-presentation-controller-properties) |
+| `bottomSheetBehavior` | Bottom sheet behavior object | Set the heights and state of a `modal` bottom sheet, matching [`BottomSheetBehavior`](https://developer.android.com/reference/com/google/android/material/bottomsheet/BottomSheetBehavior). Android only. [Bottom sheet behavior properties](#bottom-sheet-behavior-properties) |
+| `sheetGrabberVisible` | `boolean` | Show a grabber at the top edge of a `modal` sheet. Defaults to hidden on iOS and shown on Android. |
+| `sheetCornerRadius` | `number` | The top corner radius of a `modal` sheet. Defaults to the platform's own. |
+
+### Sheet presentation controller properties
+
+| Properties | Values and effect |
+| --- | --- |
+| `detents` | The heights the sheet can rest at, from smallest to largest: `'medium'`, `'large'` or a custom height `{ identifier, resolver }`. A custom height's `resolver` receives `maximumDetentValue` and returns the height in points, or `undefined` to turn the height off. `identifier` is optional. Set it to select the height with `selectedDetentIdentifier`. Defaults to `['large']`. |
+| `selectedDetentIdentifier` | `'medium'`, `'large'` or a custom height's `identifier`. The sheet opens at this height, and moves to it when the value changes. Defaults to the smallest height. |
+### Bottom sheet behavior properties
+
+| Properties | Values and effect |
+| --- | --- |
+| `peekHeight` | The collapsed height, in dp. Defaults to Material's automatic height. |
+| `fitToContents` | `true` sizes the expanded sheet to its content. `false` adds a half-expanded height and expands to the top of the screen. Defaults to `true`. |
+| `halfExpandedRatio` | The half-expanded height as a fraction of the screen, above 0 and below 1. Applies when `fitToContents` is `false`. Defaults to `0.5`. |
+| `expandedOffset` | The gap above the expanded sheet, in dp. Applies when `fitToContents` is `false`. Defaults to `0`. |
+| `skipCollapsed` | Skip the collapsed height when the user drags the sheet down, so the sheet closes instead. Defaults to `false`. |
+| `state` | `'collapsed'`, `'halfExpanded'` or `'expanded'`. The sheet opens in this state, and moves to it when the value changes. Defaults to Material's. |
+
+Use `Platform.select` to set each platform's sheet options.
+
+```tsx
+<Stack.Screen
+  name="Station"
+  component={Station}
+  options={{
+    presentation: 'modal',
+    sheetGrabberVisible: true,
+    ...Platform.select({
+      ios: {
+        sheetPresentationController: {
+          detents: [{ identifier: 'peek', resolver: () => 196 }, 'medium', 'large'],
+        },
+      },
+      android: {
+        bottomSheetBehavior: { peekHeight: 196, fitToContents: false, state: 'collapsed' },
+      },
+    }),
+  }}
+/>
+```
