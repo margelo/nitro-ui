@@ -1,0 +1,1 @@
+set +e; LOG="${EVIDENCE_DIR:-$PWD/evidence-logs}"; mkdir -p "$LOG"; cd packages/nitro-ui-cli || { echo NOCD; exit 0; }; bun test tests/probeCasingAssert.test.ts > "$LOG/probe.log" 2>&1; echo "probe exit=$?"; grep -E 'PROBE|\(pass\)|\(fail\)|Expected|Received| pass$| fail$' "$LOG/probe.log"; exit 0
