@@ -704,6 +704,12 @@ let package = Package(
             linkerSettings: hermesLinkerSettings
         ),
         .executableTarget(
+            name: "HermesProfilerRepro",
+            dependencies: ["Hermes"],
+            path: "Tests/HermesProfilerRepro",
+            cxxSettings: [.define("NDEBUG", .when(configuration: .release))]
+        ),
+        .executableTarget(
             name: "HermesSmokeTest",
             dependencies: ["Hermes"],
             path: "Tests/HermesSmokeTest",
