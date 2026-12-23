@@ -1,0 +1,1 @@
+bun install --frozen-lockfile && cd apps/example && bun run nitro-ui ios --build-only > "$EVIDENCE_DIR/build.log" 2>&1; echo build_exit=$?; tail -n 30 "$EVIDENCE_DIR/build.log"
