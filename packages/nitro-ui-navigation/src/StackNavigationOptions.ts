@@ -2,13 +2,13 @@ import type { ColorValue } from 'nitro-ui-renderer'
 import type { createStackNavigator } from './createStackNavigator'
 import type { SharedElement } from './SharedElement'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
-import type { ScreenPresentation } from './specs/NavigationScreen.nitro'
+import type { ScreenAnimation, ScreenPresentation } from './specs/NavigationScreen.nitro'
 
 /** Screen options accepted by {@link createStackNavigator}. */
 export interface StackNavigationOptions {
   /** Whether to show this screen’s native navigation bar. Defaults to true. */
   headerShown?: boolean
-  /** Handles Android system Back while this screen is focused, including the first screen in a stack. */
+  /** Handles Android Back (system Back and the native toolbar back button) while this screen is focused, including the first screen in a stack. */
   onAndroidBackPress?: () => void
   /** Interpolates the predictive back transition for a screen on Android 14+. */
   androidBackTransition?: AndroidBackTransition
@@ -16,8 +16,12 @@ export interface StackNavigationOptions {
   title?: string
   /** The color of the native navigation bar title and back button. Defaults to the system color, which follows light and dark mode. */
   headerTintColor?: ColorValue
-  /** `card` pushes the screen onto the stack. `modal` shows it as a sheet over the screens below: a page sheet on iOS and a bottom sheet on Android. Defaults to `card`. */
+  /** `card` pushes the screen onto the stack. `modal` shows it as a sheet over the screens below: a page sheet on iOS and a bottom sheet on Android. `transparentModal` covers the screen below without hiding it or painting an opaque background. Defaults to `card`. */
   presentation?: ScreenPresentation
+  /** `default` plays the platform transition. `none` switches without a native animation. Defaults to `default`. */
+  animation?: ScreenAnimation
+  /** Whether iOS allows swipe-back on a card or swipe-to-dismiss on a modal sheet. Defaults to true. */
+  gestureEnabled?: boolean
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */
   sharedElementId?: string
   /** Heights a `modal` sheet can rest at, as fractions of the screen height above 0 and at most 1, from lowest to highest. Android allows at most 3. Unset or empty, it defaults to full height on iOS, and half then full height on Android. */

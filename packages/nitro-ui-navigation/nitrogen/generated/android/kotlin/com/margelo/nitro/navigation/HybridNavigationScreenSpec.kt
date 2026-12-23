@@ -52,6 +52,18 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var animation: ScreenAnimation
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var gestureEnabled: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var onAndroidBackPress: Callback<() -> Unit>?
 
   @get:DoNotStrip

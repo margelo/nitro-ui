@@ -18,6 +18,7 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUINavigation/private/JScreenPresentation.hpp>
+#include <NitroUINavigation/private/JScreenAnimation.hpp>
 #include <NitroUINavigation/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -87,6 +88,10 @@ namespace margelo::nitro::navigation {
     void setHeaderShown(jboolean headerShown);
     jni::local_ref<JScreenPresentation> getPresentation();
     void setPresentation(const jni::local_ref<JScreenPresentation>& presentation);
+    jni::local_ref<JScreenAnimation> getAnimation();
+    void setAnimation(const jni::local_ref<JScreenAnimation>& animation);
+    jboolean getGestureEnabled();
+    void setGestureEnabled(jboolean gestureEnabled);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>> getOnAndroidBackPress();
     void setOnAndroidBackPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>& onAndroidBackPress);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>> getAndroidBackTransition();

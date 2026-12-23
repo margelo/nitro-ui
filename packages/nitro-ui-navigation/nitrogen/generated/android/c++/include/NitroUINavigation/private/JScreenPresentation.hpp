@@ -41,6 +41,11 @@ namespace margelo::nitro::navigation {
           static const auto instance_MODAL = jni::make_global(clazz->getStaticFieldValue(field_MODAL));
           return instance_MODAL;
         }
+        case 2: {
+          static const auto field_TRANSPARENTMODAL = clazz->getStaticField<JScreenPresentation>("TRANSPARENTMODAL");
+          static const auto instance_TRANSPARENTMODAL = jni::make_global(clazz->getStaticFieldValue(field_TRANSPARENTMODAL));
+          return instance_TRANSPARENTMODAL;
+        }
         default: [[unlikely]]
           throw std::invalid_argument("Invalid ScreenPresentation value: " + std::to_string(value));
       }
