@@ -18,6 +18,8 @@
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroUIRenderer/private/JCornerCurve.hpp>
 #include <NitroUIRenderer/private/JPoint3D.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
@@ -48,6 +50,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &JHybridViewSpec::getScale);
       clazz.registerHybridProperty("rotation", &JHybridViewSpec::getRotation);
       clazz.registerHybridProperty("isUserInteractionEnabled", &JHybridViewSpec::getIsUserInteractionEnabled, &JHybridViewSpec::setIsUserInteractionEnabled);
+      clazz.registerHybridProperty("testID", &JHybridViewSpec::getTestID, &JHybridViewSpec::setTestID);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -202,6 +205,15 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setIsUserInteractionEnabled(jboolean isUserInteractionEnabled) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* isUserInteractionEnabled */)>("setUserInteractionEnabled");
     __method(_javaPart, isUserInteractionEnabled);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridViewSpec::getTestID() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JString>>()>("getTestID");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setTestID(const jni::local_ref<JOptional<jni::JString>>& testID) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* testID */)>("setTestID");
+    __method(_javaPart, testID);
   }
 
   // Methods
