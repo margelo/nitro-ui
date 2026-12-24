@@ -1,0 +1,1 @@
+bun run review_probe/order.ts 2>&1; echo "probe exit: $?"; exit 0
