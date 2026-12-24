@@ -10,6 +10,9 @@ import android.view.View
 class MaskedViewGroup(context: Context) : NitroViewGroup(context) {
   private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+  // Only drawing differs from the plain group.
+  override val placesChildrenFromFrames: Boolean get() = true
+
   init {
     maskPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
   }
