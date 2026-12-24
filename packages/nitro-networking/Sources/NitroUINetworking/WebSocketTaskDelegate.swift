@@ -8,7 +8,7 @@ final class WebSocketTaskDelegate: NSObject, URLSessionWebSocketDelegate {
     webSocketTask: URLSessionWebSocketTask,
     didOpenWithProtocol protocol: String?
   ) {
-    socket?.didOpen()
+    socket?.didOpen(protocol: `protocol`)
   }
 
   func urlSession(

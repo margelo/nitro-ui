@@ -56,6 +56,7 @@ namespace margelo::nitro::networking {
     std::string toString() override;
 
     // Properties
+    swift::String getSelectedProtocol();
     // Methods
     Promise<void> send(const ::NitroUINetworking::Variant_ArrayBuffer_String_cxx& data);
     void close();
@@ -64,7 +65,7 @@ namespace margelo::nitro::networking {
     ::NitroUINetworking::ListenerSubscription addOnClosedListener(const Callback<void()>& listener);
     ::NitroUINetworking::ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr&)>& listener);
     // Constructor
-    static ::NitroUINetworking::HybridWebSocketSpec_cxx constructor(const swift::String& url);
+    static ::NitroUINetworking::HybridWebSocketSpec_cxx constructor(const swift::String& url, const swift::Optional<swift::Array<swift::String>>& protocols);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -10,10 +10,10 @@ public import NitroModules
 /// See ``HybridWebSocketSpec``
 public protocol HybridWebSocketSpec_protocol: HybridWebSocketSpec_base, HybridObject {
   // Constructor
-  init(url: String) throws
+  init(url: String, protocols: [String]?) throws
 
   // Properties
-
+  var selectedProtocol: String { get }
 
   // Methods
   func send(data: Variant_ArrayBuffer_String) throws -> any Promise<Void>

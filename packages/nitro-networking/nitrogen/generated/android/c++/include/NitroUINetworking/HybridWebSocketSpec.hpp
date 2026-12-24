@@ -9,14 +9,16 @@
 
 #include <NitroModules/HybridObject.hpp>
 #include <NitroModules/HybridClass.hpp>
+#include <string>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
-#include <string>
 #include <variant>
 #include <NitroUINetworking/ListenerSubscription.hpp>
 #include <NitroModules/Callback.hpp>
 #include <functional>
 #include <exception>
+#include <vector>
+#include <optional>
 
 namespace margelo::nitro::networking {
 
@@ -51,7 +53,7 @@ namespace margelo::nitro::networking {
 
     public:
       // Properties
-
+      virtual std::string getSelectedProtocol() = 0;
 
     public:
       // Methods
