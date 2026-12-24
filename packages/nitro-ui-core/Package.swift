@@ -14,7 +14,8 @@ let cxxSettings: [CXXSetting] = [
   .disableWarning("nullability-extension"),
 ]
 let swiftSources = ["Sources/NitroUICore", "\(generated)/apple/swift"]
-let bridgeSources = ["c++", "NitroUICore-Swift-Cxx-Bridge.cpp", "NitroUICoreAutolinking.cpp"]
+// One translation unit that includes the generated bridge sources, written by nitro-ui-cli's swiftBridgeUnity.ts.
+let bridgeSources = ["unity"]
 
 // Bare-host integration. Nitrogen generates the bindings; this manifest owns the targets.
 let package = Package(
