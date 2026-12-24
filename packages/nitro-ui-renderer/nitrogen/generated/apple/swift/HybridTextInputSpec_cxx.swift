@@ -160,6 +160,15 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
     __implementation.placeholder = placeholder
   }
 
+  public final func getSpellCheck() -> Bool? {
+    let value = __implementation.spellCheck
+    return value
+  }
+
+  public final func setSpellCheck(spellCheck: Bool?) -> Void {
+    __implementation.spellCheck = spellCheck
+  }
+
   public final func getIsFocused() -> Bool {
     let value = __implementation.isFocused
     return value

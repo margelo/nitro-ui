@@ -51,6 +51,12 @@ abstract class HybridTextInputSpec: HybridViewSpec() {
 
   @get:DoNotStrip
   @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var spellCheck: Boolean?
+
+  @get:DoNotStrip
+  @get:Keep
   abstract val isFocused: Boolean
 
   // Methods

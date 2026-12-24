@@ -62,6 +62,8 @@ namespace margelo::nitro::renderer {
     swift::Optional<::NitroUIRenderer::TextRange> getMarkedTextRange();
     swift::Optional<swift::String> getPlaceholder();
     void setPlaceholder(const swift::Optional<swift::String>& placeholder);
+    swift::Optional<bool> getSpellCheck();
+    void setSpellCheck(const swift::Optional<bool>& spellCheck);
     bool getIsFocused();
     // Methods
     void setText(const swift::String& text);
