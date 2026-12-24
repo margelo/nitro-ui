@@ -22,6 +22,7 @@ AndroidRuntime::AndroidRuntime() {
                     .withEnableAsyncGenerators(true)
                     .withIntl(true)
                     .withMicrotaskQueue(true)
+                    .withEnableSampleProfiling(true)
                     .build();
   _runtime = facebook::hermes::makeHermesRuntime(config);
   _dispatcher = std::make_shared<AndroidDispatcher>(*_runtime);

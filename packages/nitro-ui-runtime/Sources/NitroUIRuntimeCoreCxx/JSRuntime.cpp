@@ -32,6 +32,7 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
                     .withEnableAsyncGenerators(true)
                     .withIntl(true)
                     .withMicrotaskQueue(true)
+                    .withEnableSampleProfiling(true)
                     .build();
   return facebook::hermes::makeHermesRuntime(config);
 }
