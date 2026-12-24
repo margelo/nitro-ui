@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-evidence}"; bun test review_probe/order.test.ts > "${EVIDENCE_DIR:-evidence}/bun-test.log" 2>&1; status=$?; tail -n 8 "${EVIDENCE_DIR:-evidence}/bun-test.log"; echo '--- summary ---'; cat review_probe/summary.txt; echo "bun test exit: $status"; exit $status
