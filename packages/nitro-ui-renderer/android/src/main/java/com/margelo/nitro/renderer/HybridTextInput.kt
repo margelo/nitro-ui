@@ -113,7 +113,7 @@ private constructor(
     if (change == old) return
     previous = change
     val markedChanged = change.markedTextRange != old.markedTextRange
-    if (change.text != old.text || markedChanged) {
+    if (change.text != old.text) {
       val current = textListeners.toList()
       for (listener in current) listener.callOnUI(change)
     }
