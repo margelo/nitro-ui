@@ -3,6 +3,8 @@ import type { TextInput } from '../../specs/TextInput/TextInput.nitro'
 import type { TextInputChange } from '../../specs/TextInput/TextInputChange'
 import type { TextInputEdit } from '../../specs/TextInput/TextInputEdit'
 import type { SharedViewProps } from '../View'
+import type { ColorValue } from '../../ColorValue'
+import type { FontAsset } from '../../types/FontAsset'
 
 /** Props for the TextInput component. The ref exposes the native {@linkcode TextInput}. */
 export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<TextInput> & {
@@ -10,6 +12,14 @@ export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<T
   multiline?: boolean
   /** The text displayed while empty. */
   placeholder?: string
+  /** Placeholder text color. Defaults to the system placeholder color. */
+  placeholderColor?: ColorValue
+  /** Text color. Defaults to opaque black. */
+  color?: ColorValue
+  /** Positive text size, in points. @default 17 */
+  fontSize?: number
+  /** Font face imported from a .ttf or .otf file. Omit to use the system font. */
+  font?: FontAsset
   /** Reports native text or marked-text changes, including provisional keyboard input. */
   onTextChanged?: (change: TextInputChange) => void
   /** Reports native selection or marked-text changes, including changes without a text edit. */

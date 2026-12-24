@@ -22,6 +22,18 @@ export declare class TextInput extends View {
   readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
+  /** Text color as 0xRRGGBBAA. Defaults to opaque black. */
+  color: number
+  /** Positive text size, in points. Defaults to 17. */
+  fontSize: number
+  /**
+   * Resource identifier from an imported .ttf or .otf file.
+   * The font file determines its weight. An unknown asset throws on update.
+   * Removing this property selects the system font.
+   */
+  font?: string
+  /** Placeholder text color as 0xRRGGBBAA. Undefined uses the system placeholder color. */
+  placeholderColor?: number
   /** Whether this input is the first responder. */
   readonly isFocused: boolean
 
