@@ -77,7 +77,8 @@ type TestServer = { command: string[]; port: number }
 
 async function isListening(port: number) {
   try {
-    const socket = await Bun.connect({ hostname: '127.0.0.1', port: port, socket: { data() {} } })
+    // Tests reach servers at localhost, and a server listening on localhost can bind to only ::1.
+    const socket = await Bun.connect({ hostname: 'localhost', port: port, socket: { data() {} } })
     socket.end()
     return true
   } catch {
@@ -86,7 +87,7 @@ async function isListening(port: number) {
 }
 
 // Starts the app's test servers, or reuses one that already listens on its port, and waits until each accepts connections.
-async function startTestServers(servers: TestServer[], root: string) {
+export async function startTestServers(servers: TestServer[], root: string) {
   const processes: Bun.Subprocess[] = []
   const stop = () => {
     for (const child of processes) child.kill()
