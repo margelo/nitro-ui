@@ -29,9 +29,17 @@ internal sealed interface ImageContent {
 
     override fun pixels() = readable
 
+    // Drawables of one image share its state, as resource drawables do. Views that tint or fade a drawable mutate
+    // it first, which gives it a copy. A new state makes a Paint, which costs more than the rest of a rebind.
+    private val state by lazy {
+      val prototype = BitmapDrawable(null, bitmap)
+      checkNotNull(prototype.constantState) { "A bitmap drawable has no constant state." }
+    }
+
     override fun drawable(): Drawable {
-      val drawable = BitmapDrawable(null, bitmap)
-      drawable.setTargetDensity(bitmap.density)
+      val drawable = state.newDrawable()
+      // The target density belongs to each drawable, not to the shared state.
+      if (drawable is BitmapDrawable) drawable.setTargetDensity(bitmap.density)
       return drawable
     }
   }
