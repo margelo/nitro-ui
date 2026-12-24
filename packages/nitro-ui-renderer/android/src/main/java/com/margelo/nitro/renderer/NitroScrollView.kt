@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Scrolls its content on both axes, like `UIScrollView`. `ScrollView` only scrolls vertically, so the content goes
@@ -185,6 +186,21 @@ private class HorizontalScroller(context: Context) : HorizontalScrollView(contex
   override fun onScrollChanged(left: Int, top: Int, oldLeft: Int, oldTop: Int) {
     super.onScrollChanged(left, top, oldLeft, oldTop)
     (parent as? NitroScrollView)?.horizontalOffsetChanged()
+  }
+
+  // This scroller lays the content out at its padding and ends its range at the content's far edge, and its padded height
+  // carries the vertical offset to the outer scroll view. Without padding, a content that layout placed away from the
+  // origin (a margin on it, padding on the scroll view) is moved back to the origin and the gap before it is lost. Pad by
+  // the offset instead: the content keeps its frame and both ranges reach its end. Frames are absolute, so the padding is
+  // left and top, not start. Padding cannot be negative, so a content placed before the origin starts at it.
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    val state = getChildAt(0)?.tag as? ViewState
+    if (state != null) {
+      val left = (state.layoutFrame.x * state.density).roundToInt().coerceAtLeast(0)
+      val top = (state.layoutFrame.y * state.density).roundToInt().coerceAtLeast(0)
+      if (left != paddingLeft || top != paddingTop) setPadding(left, top, 0, 0)
+    }
+    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
   }
 
   fun horizontalRange() = computeHorizontalScrollRange()
