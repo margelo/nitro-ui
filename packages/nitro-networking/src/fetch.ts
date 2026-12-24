@@ -131,14 +131,28 @@ export class FetchResponse {
   }
 }
 
+// Like the web's fetch, reject a failed request with a TypeError. Retry and error-handling code,
+// such as ky's or axios's, uses the type to tell a network failure apart from other errors.
+function networkError(error: unknown): TypeError {
+  if (error instanceof TypeError) return error
+  const message = error instanceof Error ? error.message : String(error)
+  return new TypeError(message, {cause: error})
+}
+
 export async function fetch(input: string | {readonly href: string}, init?: FetchOptions | null): Promise<FetchResponse> {
   const signal = init?.signal
   if (signal?.aborted) throw abortReason(signal)
   const url = typeof input === 'string' ? input : input.href
   const options = init != null ? requestOptions(init) : undefined
   const cancellation = signal == null ? undefined : fetchCancellation(signal)
-  const operation = Networking.fetch(url, options, cancellation?.native)
-  const response = cancellation ? await cancellation.observe(operation) : await operation
+  let response: NativeResponse
+  try {
+    const operation = Networking.fetch(url, options, cancellation?.native)
+    response = cancellation ? await cancellation.observe(operation) : await operation
+  } catch (error) {
+    if (signal?.aborted) throw abortReason(signal)
+    throw networkError(error)
+  }
   cancellation?.throwIfAborted()
   const status = response.status
   const hasBody = options?.method !== RequestMethod.HEAD && status !== 101 && status !== 103 &&

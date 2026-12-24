@@ -167,6 +167,15 @@ describe('Fetch - body on GET and HEAD', () => {
   }
 })
 
+describe('Fetch - network failure', () => {
+  // Retry code, such as ky's and axios's, tells a network failure from other errors by its type.
+  it('rejects with a TypeError when the host does not resolve', async () => {
+    // The .invalid top-level domain never resolves.
+    const error = await rejectionOf(fetch('http://nitro.invalid/'))
+    expect(error).toBeInstanceOf(TypeError)
+  })
+})
+
 describe('Response - bodyUsed tracking', () => {
   it('bodyUsed is false before consumption', async () => {
     const res = await fetch(`${BASE}/get`)
