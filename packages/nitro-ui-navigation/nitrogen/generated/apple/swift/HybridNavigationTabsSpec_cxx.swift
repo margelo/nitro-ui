@@ -171,6 +171,15 @@ public final class HybridNavigationTabsSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarBackgroundColor = tabBarBackgroundColor
   }
 
+  public final func getTabBarLabelFont() -> String? {
+    let value = __implementation.tabBarLabelFont
+    return value
+  }
+
+  public final func setTabBarLabelFont(tabBarLabelFont: String?) -> Void {
+    __implementation.tabBarLabelFont = tabBarLabelFont
+  }
+
   public final func getTabBarActiveIndicatorColor() -> Double? {
     let value = __implementation.tabBarActiveIndicatorColor
     return value

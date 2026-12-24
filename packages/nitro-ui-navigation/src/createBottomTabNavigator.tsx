@@ -62,7 +62,7 @@ function BottomTabNavigator(props: NavigatorProps) {
   if (focusedDescriptor === undefined) {
     throw new Error(`Missing descriptor for ${focusedRoute.name}`)
   }
-  const { tabBarActiveTintColor, tabBarInactiveTintColor, tabBarBackgroundColor, tabBarActiveIndicatorColor } = focusedDescriptor.options
+  const { tabBarActiveTintColor, tabBarInactiveTintColor, tabBarBackgroundColor, tabBarActiveIndicatorColor, tabBarLabelStyle } = focusedDescriptor.options
 
   const screens = state.routes.map((route) => {
     const descriptor = descriptors[route.key]
@@ -86,7 +86,7 @@ function BottomTabNavigator(props: NavigatorProps) {
       </StackScreen>
     )
   })
-  const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} tabBarActiveTintColor={tabBarActiveTintColor} tabBarInactiveTintColor={tabBarInactiveTintColor} tabBarBackgroundColor={tabBarBackgroundColor} tabBarActiveIndicatorColor={tabBarActiveIndicatorColor} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
+  const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} tabBarActiveTintColor={tabBarActiveTintColor} tabBarInactiveTintColor={tabBarInactiveTintColor} tabBarBackgroundColor={tabBarBackgroundColor} tabBarActiveIndicatorColor={tabBarActiveIndicatorColor} tabBarLabelFont={tabBarLabelStyle?.font} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
   return render(content)
 }
 

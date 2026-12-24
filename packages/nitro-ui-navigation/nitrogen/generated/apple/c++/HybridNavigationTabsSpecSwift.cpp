@@ -50,6 +50,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarBackgroundColor(tabBarBackgroundColor);
   }
 
+  swift::Optional<swift::String> HybridNavigationTabsSpecSwift::getTabBarLabelFont() {
+    return _swiftPart.getTabBarLabelFont();
+  }
+
+  void HybridNavigationTabsSpecSwift::setTabBarLabelFont(const swift::Optional<swift::String>& tabBarLabelFont) {
+    return _swiftPart.setTabBarLabelFont(tabBarLabelFont);
+  }
+
   swift::Optional<double> HybridNavigationTabsSpecSwift::getTabBarActiveIndicatorColor() {
     return _swiftPart.getTabBarActiveIndicatorColor();
   }
@@ -102,6 +110,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarActiveTintColor", &HybridNavigationTabsSpecSwift::getTabBarActiveTintColor, &HybridNavigationTabsSpecSwift::setTabBarActiveTintColor);
       clazz.registerHybridProperty("tabBarInactiveTintColor", &HybridNavigationTabsSpecSwift::getTabBarInactiveTintColor, &HybridNavigationTabsSpecSwift::setTabBarInactiveTintColor);
       clazz.registerHybridProperty("tabBarBackgroundColor", &HybridNavigationTabsSpecSwift::getTabBarBackgroundColor, &HybridNavigationTabsSpecSwift::setTabBarBackgroundColor);
+      clazz.registerHybridProperty("tabBarLabelFont", &HybridNavigationTabsSpecSwift::getTabBarLabelFont, &HybridNavigationTabsSpecSwift::setTabBarLabelFont);
       clazz.registerHybridProperty("tabBarActiveIndicatorColor", &HybridNavigationTabsSpecSwift::getTabBarActiveIndicatorColor, &HybridNavigationTabsSpecSwift::setTabBarActiveIndicatorColor);
       clazz.registerHybridMethod("attachTo", &HybridNavigationTabsSpecSwift::attachTo);
       clazz.registerHybridMethod("removeFromParent", &HybridNavigationTabsSpecSwift::removeFromParent);

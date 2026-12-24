@@ -8,6 +8,7 @@ interface NativeTabsHostProps extends SharedViewProps {
   tabBarInactiveTintColor: ColorValue | undefined
   tabBarBackgroundColor: ColorValue | undefined
   tabBarActiveIndicatorColor: ColorValue | undefined
+  tabBarLabelFont: string | undefined
 }
 
 declare module 'nitro-ui-renderer' {
@@ -23,4 +24,5 @@ export const NativeTabsHost = registerView('NavigationTabs', (props) => props.ta
   tabBarInactiveTintColor: (tabs, color) => { tabs.tabBarInactiveTintColor = color === undefined ? undefined : processColor(color) },
   tabBarBackgroundColor: (tabs, color) => { tabs.tabBarBackgroundColor = color === undefined ? undefined : processColor(color) },
   tabBarActiveIndicatorColor: (tabs, color) => { tabs.tabBarActiveIndicatorColor = color === undefined ? undefined : processColor(color) },
+  tabBarLabelFont: (tabs, font) => { tabs.tabBarLabelFont = font },
 })

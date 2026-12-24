@@ -64,6 +64,8 @@ namespace margelo::nitro::navigation {
     void setTabBarInactiveTintColor(const swift::Optional<double>& tabBarInactiveTintColor);
     swift::Optional<double> getTabBarBackgroundColor();
     void setTabBarBackgroundColor(const swift::Optional<double>& tabBarBackgroundColor);
+    swift::Optional<swift::String> getTabBarLabelFont();
+    void setTabBarLabelFont(const swift::Optional<swift::String>& tabBarLabelFont);
     swift::Optional<double> getTabBarActiveIndicatorColor();
     void setTabBarActiveIndicatorColor(const swift::Optional<double>& tabBarActiveIndicatorColor);
     // Methods

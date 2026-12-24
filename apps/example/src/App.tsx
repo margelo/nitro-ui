@@ -39,6 +39,7 @@ import { LinkingScreen } from './LinkingScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
+import abel from './assets/fonts/Abel-Regular.ttf';
 
 type Routes = {
   Home: undefined
@@ -224,6 +225,7 @@ export function App({ onReady }: { onReady: () => void }) {
     tabBarInactiveTintColor: '#d1d5db',
     tabBarBackgroundColor: '#132238',
     tabBarActiveIndicatorColor: '#334155',
+    tabBarLabelStyle: { font: abel },
   } : {};
   const splitColors = customTabColors ? { tabBarActiveTintColor: '#22c55e' } : {};
   const scene = useWindowScene();

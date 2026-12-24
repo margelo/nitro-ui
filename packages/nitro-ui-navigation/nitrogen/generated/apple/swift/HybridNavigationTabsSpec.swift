@@ -18,6 +18,7 @@ public protocol HybridNavigationTabsSpec_protocol: HybridNavigationTabsSpec_base
   var tabBarActiveTintColor: Double? { get set }
   var tabBarInactiveTintColor: Double? { get set }
   var tabBarBackgroundColor: Double? { get set }
+  var tabBarLabelFont: String? { get set }
   var tabBarActiveIndicatorColor: Double? { get set }
 
   // Methods

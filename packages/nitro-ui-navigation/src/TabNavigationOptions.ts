@@ -1,4 +1,4 @@
-import type { ColorValue, MaterialSymbolSource, SFSymbolSource } from 'nitro-ui-renderer'
+import type { ColorValue, FontAsset, MaterialSymbolSource, SFSymbolSource } from 'nitro-ui-renderer'
 import type { createBottomTabNavigator } from './createBottomTabNavigator'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
 
@@ -28,6 +28,8 @@ export interface TabNavigationOptions {
   tabBarActiveTintColor?: ColorValue
   /** Unselected icon and label color. Defaults to the platform color. On iOS 26 and later, the system keeps its own unselected icon color, and may ignore the label color too. */
   tabBarInactiveTintColor?: ColorValue
+  /** The font of the tab labels. Defaults to the platform font. */
+  tabBarLabelStyle?: { font?: FontAsset }
   /** The native tab bar background color. Ignored on iOS 26 and later, which use the system glass background. */
   tabBarBackgroundColor?: ColorValue
   /**
