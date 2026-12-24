@@ -1,0 +1,1 @@
+bun test review_probe/order.test.ts 2>&1 | tee "${EVIDENCE_DIR:-evidence}/bun-test.log"; exit ${PIPESTATUS[0]}
