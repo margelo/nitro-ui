@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
 import { envDefines } from 'nitro-ui-bundler/env'
-import { appPlugins, inlinePlatform, nativeAssets, publicEnvWrites, reactCompiler, resolveOptions, shareMemoCache, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
+import { appPlugins, encodeModules, inlinePlatform, nativeAssets, publicEnvWrites, reactCompiler, resolveOptions, shareMemoCache, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -159,6 +159,8 @@ export async function startHarnessServer(options: HarnessServerOptions): Promise
   const sourceMaps = new SourceMaps(options.root)
   const assets: DevServerAssets = { images: new Map(), fonts: new Map() }
   const code = await bundleTests(options, sourceMaps, assets)
+  // The whole test bundle is one module. It is sent as JavaScript, so Hermes compiles it on the device.
+  const modules = encodeModules([new TextEncoder().encode(code)])
   const pending: HarnessConnection[] = []
   let waiter: ((connection: HarnessConnection) => void) | undefined
   const noStore = { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' }
@@ -169,12 +171,15 @@ export async function startHarnessServer(options: HarnessServerOptions): Promise
       const url = new URL(request.url)
       const platform = url.searchParams.get('platform')
       if (url.pathname === '/client.js') {
-        // The app runs this before app.js. The test bundle installs everything itself.
-        return new Response('// NitroUI Harness loads its runtime in app.js.\n', { headers: noStore })
+        // The app runs this before the test bundle, which installs everything itself.
+        return new Response('// NitroUI Harness loads its runtime in the test bundle.\n', { headers: noStore })
       }
-      if (url.pathname === '/app.js') {
+      if (url.pathname === '/app.modules') {
         if (platform !== options.platform) return new Response(`This harness serves ${options.platform} tests.`, { status: 400 })
-        return new Response(code, { headers: noStore })
+        return new Response('tests', { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain' } })
+      }
+      if (url.pathname === '/modules' && request.method === 'POST') {
+        return new Response(modules, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/octet-stream' } })
       }
       if (url.pathname === '/harness') {
         if (server.upgrade(request, { data: { connection: undefined } })) return

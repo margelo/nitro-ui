@@ -74,7 +74,8 @@ internal object DevServerStart {
 
   private fun runApp(activity: NitroActivity, runtime: JSRuntime, load: DevBundleLoad.Ready) {
     try {
-      runtime.evaluateFile(load.app.absolutePath, "${load.serverURL}/app.js")
+      // Each module's stack frames name the URL its bytecode holds, which the server maps to the source.
+      runtime.evaluateFiles(load.moduleFiles.map { file -> file.absolutePath })
     } catch (error: CppException) {
       // The dev client stays connected and reloads once the app is fixed.
       DevErrors.show(checkNotNull(error.message), "Bundle Error")
