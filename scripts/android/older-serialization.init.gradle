@@ -1,0 +1,11 @@
+// Adds what an app module can bring through its nitro-ui.gradle: a library that depends on an
+// older kotlinx-serialization-json than the runtime compiles against (margelo/nitro-ui#943).
+allprojects {
+  afterEvaluate {
+    if (path == ':runtime') {
+      dependencies {
+        implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3'
+      }
+    }
+  }
+}
