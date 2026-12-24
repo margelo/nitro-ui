@@ -253,11 +253,16 @@ int nitroWsCallback(lws* wsi, enum lws_callback_reasons reason,
 WebSocketConnection::WebSocketConnection() {}
 
 void WebSocketConnection::validateUrl(const std::string& url) {
-  if (url.starts_with("ws://") || url.starts_with("wss://")) {
+  // Like iOS and the web's WebSocket constructor, accept the scheme in any case and reject a fragment.
+  const size_t schemeEnd = url.find("://");
+  std::string scheme = schemeEnd == std::string::npos ? std::string() : url.substr(0, schemeEnd);
+  std::transform(scheme.begin(), scheme.end(), scheme.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  if ((scheme == "ws" || scheme == "wss") && url.find('#') == std::string::npos) {
     parseUrl(url);
     return;
   }
-  throw std::invalid_argument("Expected an absolute ws:// or wss:// URL.");
+  throw std::invalid_argument("Expected an absolute ws:// or wss:// URL without a fragment.");
 }
 
 

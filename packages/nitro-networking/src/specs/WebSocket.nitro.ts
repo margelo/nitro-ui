@@ -23,8 +23,8 @@ export * from '#nitro/WebSocket'
 })
 export declare class WebSocket extends HybridObject {
   /**
-   * Starts connecting to an absolute `ws://` or `wss://` URL.
-   * Throws for invalid URLs. Connection failures are delivered to the socket's error listeners.
+   * Starts connecting to an absolute `ws://` or `wss://` URL. The scheme can use any letter case.
+   * Throws for invalid URLs, including a URL with a fragment. Connection failures are delivered to the socket's error listeners.
    */
   public constructor(url: string)
 
