@@ -32,6 +32,12 @@ abstract class HybridListViewSpec: HybridViewSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var scrollEnabled: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var showsVerticalScrollIndicator: Boolean
 
   @get:DoNotStrip
