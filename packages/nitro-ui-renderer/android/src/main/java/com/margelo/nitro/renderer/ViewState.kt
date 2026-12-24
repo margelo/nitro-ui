@@ -192,6 +192,7 @@ class ViewState(
     val drawable = LayerDrawable(layers)
     gradientBackground = next
     backgroundColorValue = null
+    BackdropUnderlay.backgroundChanged()
     updateBorder()
     updateCorners()
     showBackground(drawable)
@@ -518,6 +519,7 @@ class ViewState(
   private fun updateSolidColor(color: Int?) {
     if (color == null) background.setColor(null)
     else background.setColor(color)
+    BackdropUnderlay.backgroundChanged()
   }
 
   internal fun applyAnimatedBorder(color: Int, width: Double) {

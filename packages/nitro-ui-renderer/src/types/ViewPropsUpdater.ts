@@ -13,11 +13,16 @@ import type { TextInputHostProps } from "../components/TextInput/TextInputHost";
 import type { ListView } from "../specs/ListView.nitro";
 import type { ListHostProps } from "../components/List/ListHost";
 import type { MaskedView } from "../specs/MaskedView.nitro";
+import type { NativeBlurView } from "../specs/NativeBlurView.nitro";
+import type { NativeBlurTargetView } from "../specs/NativeBlurTargetView.nitro";
+import type { BlurForegroundHostProps } from "../components/Blur";
 
 /** Each host name determines its native view and _public_ props. */
 export interface ViewDefinitionMap {
   View: { view: ContainerView; props: ViewProps };
   MaskedView: { view: MaskedView; props: SharedViewProps };
+  "Blur.Foreground": { view: NativeBlurView; props: BlurForegroundHostProps };
+  "Blur.Background": { view: NativeBlurTargetView; props: SharedViewProps };
   Text: { view: Label; props: TextProps };
   ScrollView: { view: ScrollView; props: ScrollViewProps };
   ScrollViewContent: { view: ScrollViewContent; props: ScrollViewContentProps };
