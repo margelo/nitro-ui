@@ -34,6 +34,7 @@ import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { InitialSheetScreen, consumeInitialSheet, restoreSheetOnNextLaunch } from './InitialSheetScreen';
 import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
+import { BorderOrderScreen } from './BorderOrderScreen';
 import { PlatformScreen } from './PlatformScreen';
 import { LinkingScreen } from './LinkingScreen';
 import { ShadowsScreen } from './ShadowsScreen';
@@ -57,6 +58,7 @@ type Routes = {
   MaskedView: undefined
   RestoredSheet: undefined
   ScrollContentOffset: undefined
+  BorderOrder: undefined
   Linking: undefined
   Platform: undefined
   Modal: undefined
@@ -183,6 +185,7 @@ function HomeScreen() {
             setRestoreReady(true);
           }} />
           <Item text="Scroll content offsets" onTap={() => navigation.push('ScrollContentOffset')} />
+          <Item text="Border under children" onTap={() => navigation.push('BorderOrder')} />
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
@@ -290,6 +293,7 @@ function ExamplesTab() {
             }}
           />
           <Stack.Screen name="RestoredSheet" component={InitialSheetScreen} options={{ title: 'Restored sheet', presentation: 'modal' }} />
+          <Stack.Screen name="BorderOrder" component={BorderOrderScreen} options={{ title: 'Border under children' }} />
           <Stack.Screen name="Linking" component={LinkingScreen} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
