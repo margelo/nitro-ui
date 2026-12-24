@@ -1,4 +1,4 @@
-export { BaseNavigationContainer as NavigationContainer, useNavigation, useRoute } from '@react-navigation/core'
+export { BaseNavigationContainer as NavigationContainer, useNavigation, usePreventRemove, useRoute } from '@react-navigation/core'
 export { createBottomTabNavigator } from './createBottomTabNavigator'
 export { createSplitNavigator } from './createSplitNavigator'
 export { createStackNavigator } from './createStackNavigator'

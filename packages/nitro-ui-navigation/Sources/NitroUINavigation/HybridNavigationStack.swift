@@ -13,7 +13,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
-  private let navigationController = UINavigationController()
+  private let navigationController = StackNavigationController()
   private let delegate = NavigationControllerDelegate()
   private let modalDelegate = ModalPresentationDelegate()
   private var screens: [HybridNavigationScreen] = []
@@ -37,7 +37,9 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       updateBarTint(for: controller)
     }
     delegate.onDidShow = { [weak self] in self?.didShow() }
+    navigationController.shouldPop = { [weak self] count in self?.shouldPop(count) ?? true }
     modalDelegate.onDidDismiss = { [weak self] controller in self?.didDismissModal(controller) }
+    modalDelegate.onDidAttemptToDismiss = { [weak self] controller in self?.didAttemptToDismissModal(controller) }
   }
 
   func attachTo(parent: any HybridViewControllerSpec) throws {
@@ -186,6 +188,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       let controller = UINavigationController(rootViewController: screen.viewController.viewController)
       controller.setNavigationBarHidden(!screen.headerShown, animated: false)
       controller.presentationController?.delegate = modalDelegate
+      controller.isModalInPresentation = screen.preventNativeDismiss
       let sheet = controller.sheetPresentationController!
       screen.applySheetOptions(to: sheet)
       sheet.selectedDetentIdentifier = screen.initialSheetDetent()
@@ -205,7 +208,40 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     notifyPop(removed.count)
   }
 
+  /// Updates the native controls that could remove a screen after it starts or stops preventing its removal.
+  func preventNativeDismissChanged(in screen: HybridNavigationScreen) {
+    presentedModals.first { $0.screen === screen }?.controller.isModalInPresentation = screen.preventNativeDismiss
+    updatePopGesturesEnabled()
+  }
+
+  // The back swipes can't wait for React to decide, so they're off while the top screen prevents its removal.
+  private func updatePopGesturesEnabled() {
+    let top = navigationController.topViewController
+    let enabled = !screens.contains { $0.preventNativeDismiss && $0.viewController.viewController === top }
+    navigationController.interactivePopGestureRecognizer?.isEnabled = enabled
+    if #available(iOS 26.0, *) {
+      navigationController.interactiveContentPopGestureRecognizer?.isEnabled = enabled
+    }
+  }
+
+  // A screen that prevents its removal stays, and React removes it unless something stops it.
+  private func shouldPop(_ count: Int) -> Bool {
+    let leaving = navigationController.viewControllers.suffix(count)
+    let prevented = screens.contains { screen in
+      screen.preventNativeDismiss && leaving.contains { $0 === screen.viewController.viewController }
+    }
+    if prevented { notifyPop(count) }
+    return !prevented
+  }
+
+  private func didAttemptToDismissModal(_ controller: UIViewController) {
+    guard let modal = presentedModals.first(where: { $0.controller === controller }),
+          let position = screens.firstIndex(where: { $0 === modal.screen }) else { return }
+    notifyPop(screens.count - position)
+  }
+
   private func didShow() {
+    updatePopGesturesEnabled()
     let controllers = navigationController.viewControllers
     // Only the back button and the back swipe take screens off the top without React asking for it.
     let removedCount = shownControllers.count - controllers.count
