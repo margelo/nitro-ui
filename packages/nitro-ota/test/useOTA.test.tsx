@@ -225,6 +225,33 @@ test('a noop check keeps a staged update ready until it is cleared', async () =>
   expect(latestStatus).toBe('up-to-date')
 })
 
+test('a noop check is up to date while the running release is still staged', async () => {
+  const stub = makeStubBridge()
+  const state = stub.bridge.getState()
+  if (state === undefined) throw new Error('Missing fixture state')
+  // The store keeps a release that booted staged until the app confirms it.
+  state.stagedReleaseId = state.runningReleaseId
+  stub.bridge.getState = () => state
+  const client = new OTAClient()
+  client.configure({
+    driver: { name: 'stub', checkForUpdate: async () => ({ kind: 'noop' }) },
+    platform: 'ios',
+    nativeBridge: stub.bridge,
+  })
+  let latestStatus = ''
+  function Harness() {
+    const ota = useOTA({ client: client, checkOnMount: true })
+    latestStatus = ota.status
+    return null
+  }
+
+  const controller = new StubViewController()
+  await act(async () => {
+    renderRoot(<Harness />, controller)
+  })
+  expect(latestStatus).toBe('up-to-date')
+})
+
 test('state lookup failures emit check errors before channel selection', async () => {
   const stub = makeStubBridge()
   stub.bridge.getState = () => {
