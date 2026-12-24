@@ -29,6 +29,7 @@ import { ViewSizeScreen } from './ViewSizeScreen';
 import { ColorsScreen } from './ColorsScreen';
 import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
+import { HapticsScreen } from './HapticsScreen';
 import { ApplicationStateScreen } from './ApplicationStateScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
@@ -52,6 +53,7 @@ type Routes = {
   ViewSize: undefined
   Colors: undefined
   Appearance: undefined
+  Haptics: undefined
   ApplicationState: undefined
   Shadows: undefined
   MaskedView: undefined
@@ -192,6 +194,7 @@ function HomeScreen() {
           {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
+          <Item text="Haptics" onTap={() => navigation.push('Haptics')} />
           <Item text="App state" onTap={() => navigation.push('ApplicationState')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
@@ -274,6 +277,7 @@ function ExamplesTab() {
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
+          <Stack.Screen name="Haptics" component={HapticsScreen} />
           <Stack.Screen name="ApplicationState" component={ApplicationStateScreen} options={{ title: 'App state' }} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
