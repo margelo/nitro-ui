@@ -4,6 +4,7 @@ import {
   ScrollViewContent,
   TapGestureRecognizer,
   View,
+  useSafeAreaInsets,
   type ContentInsetAdjustmentBehavior,
 } from 'nitro-ui-renderer'
 import { Platform } from 'nitro-ui-core'
@@ -18,6 +19,7 @@ const tableColumns = ['Name', 'Platform', 'Axis', 'Indicator', 'Nested', 'Insets
 const columnWidth = 140
 
 export function ScrollViewScreen() {
+  const insets = useSafeAreaInsets()
   const [mode, setMode] = useState<Mode>('vertical')
   const [showsVerticalIndicator, setShowsVerticalIndicator] = useState(true)
   const [showsHorizontalIndicator, setShowsHorizontalIndicator] = useState(true)
@@ -31,9 +33,9 @@ export function ScrollViewScreen() {
 
   return (
     <View layout={{ flex: 1 }}>
-      {/* Above the scroll view, so the settings stay reachable in a half-height sheet. */}
+      {/* Above the scroll view, so the settings stay reachable in a half-height sheet. It starts below the header. */}
       <View
-        layout={{ padding: 12, gap: 8 }}
+        layout={{ padding: 12, paddingTop: 12 + insets.top, gap: 8 }}
         style={{ background: 'rgba(120, 120, 128, 0.12)' }}
       >
         <View layout={{ flexDirection: 'row', gap: 8 }}>
