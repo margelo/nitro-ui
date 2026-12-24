@@ -5,11 +5,11 @@ import type { ViewController } from 'nitro-ui-renderer/hybrids'
 export function useViewControllerSize(controller: ViewController) {
   const store = useMemo(() => {
     const view = controller.view
-    const initial = view.getFrame()
+    const initial = view.frame
     let snapshot = { width: initial.width, height: initial.height }
     return {
       getSnapshot: () => {
-        const frame = view.getFrame()
+        const frame = view.frame
         if (frame.width === snapshot.width && frame.height === snapshot.height) {
           return snapshot
         }

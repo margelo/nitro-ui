@@ -91,6 +91,7 @@ namespace margelo::nitro::renderer {
     jni::local_ref<JPoint3D> getTranslation();
     jni::local_ref<JPoint3D> getScale();
     jdouble getRotation();
+    jni::local_ref<JFrame> getFrame();
     jboolean getIsUserInteractionEnabled();
     void setIsUserInteractionEnabled(jboolean isUserInteractionEnabled);
 
@@ -102,7 +103,6 @@ namespace margelo::nitro::renderer {
     void setTranslation(jdouble x, jdouble y, jdouble z);
     void setScale(jdouble x, jdouble y, jdouble z);
     void setRotation(jdouble degrees);
-    jni::local_ref<JFrame> getFrame();
     jni::local_ref<JFrame> getFrameInWindow();
     void setFrame(const jni::local_ref<JFrame>& frame);
     void appendChild(const jni::local_ref<JHybridViewSpecJavaPart>& child);

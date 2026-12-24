@@ -35,7 +35,7 @@ export declare class ViewController extends HybridObject {
   /**
    * Observes changes to this controller's root view size, in points.
    * Remove the returned subscription when observation is no longer needed.
-   * Read the initial size through {@linkcode View.getFrame}.
+   * Read the initial size through {@linkcode View.frame}.
    */
   addOnSizeChangedListener(listener: (size: Size) => void): ListenerSubscription
   present(other: ViewController, animated: boolean, completion: () => void): void

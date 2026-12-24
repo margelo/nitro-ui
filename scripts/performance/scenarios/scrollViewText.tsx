@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { expect, render } from 'nitro-ui-harness'
 import { ScrollView, ScrollViewContent, Text, type ViewDefinitionMap } from 'nitro-ui-renderer'
+import { readFrame } from './readFrame'
 
 type TextRef = ViewDefinitionMap['Text']['view']
 
@@ -44,7 +45,8 @@ export async function prepareScrollViewTextMount() {
         const label = ref.current
         if (label === null || label.parent === undefined) throw new Error('Did not mount a paragraph')
         expect(label.text).toBe(paragraph)
-        expect(label.getFrame().width).toBeGreaterThan(0)
+        const frame = readFrame(label)
+        expect(frame.width).toBeGreaterThan(0)
         // The paragraph wraps at words. A layout without a width would hold one character on each line.
         expect(label.lineCount).toBeGreaterThan(1)
         expect(label.lineCount).toBeLessThanOrEqual(sentences * wordsPerSentence)

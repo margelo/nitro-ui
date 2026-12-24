@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { expect, render } from 'nitro-ui-harness'
 import { View, type ViewRef } from 'nitro-ui-renderer'
+import { readFrame } from './readFrame'
 
 const shadowStyle = {
   background: '#ffffff',
@@ -41,7 +42,7 @@ export async function prepareBoxShadowMount() {
       for (const card of cards) {
         const view = card.view.current
         if (view === null || view.parent === undefined) throw new Error(`Missing native shadow card ${card.key}`)
-        const frame = view.getFrame()
+        const frame = readFrame(view)
         expect(frame.width).toBe(card.width)
         expect(frame.height).toBe(24)
         expect(view.cornerRadius).toBe(shadowStyle.cornerRadius)
