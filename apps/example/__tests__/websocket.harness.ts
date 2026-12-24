@@ -3,12 +3,11 @@
 // See THIRD_PARTY_LICENSES.md.
 //
 // nitro-networking's WebSocket reports events through listeners and does not expose
-// readyState, close codes, subprotocols or handshake headers, so these tests check the events
-// themselves. Upstream's echo tests use wss://echo.websocket.org; these use the local test server.
+// readyState, subprotocols or handshake headers, so these tests check the events themselves. Upstream's echo tests use wss://echo.websocket.org; these use the local test server.
 // Left out: subprotocols, handshake headers, redirects, fragmented and burst messages,
 // a paused server, garbage collection, and reconnecting a socket.
 import { afterAll, beforeAll, describe, expect, it } from 'nitro-ui-harness'
-import { WebSocket } from 'nitro-networking'
+import { WebSocket, type WebSocketCloseEvent } from 'nitro-networking'
 import { WS_BASE } from './testServer'
 
 const TIMEOUT_MS = 10_000
@@ -56,8 +55,8 @@ function nextMessage(socket: WebSocket): Promise<string | ArrayBuffer> {
   }), TIMEOUT_MS, 'waiting for a message')
 }
 
-function closeAndWait(socket: WebSocket): Promise<void> {
-  return withTimeout(new Promise<void>((resolve) => {
+function closeAndWait(socket: WebSocket): Promise<WebSocketCloseEvent> {
+  return withTimeout(new Promise<WebSocketCloseEvent>((resolve) => {
     socket.addOnClosedListener(resolve)
     socket.close()
   }), TIMEOUT_MS, 'closing')
@@ -154,9 +153,10 @@ describe('WebSocket - Binary Messages', () => {
 })
 
 describe('WebSocket - Close', () => {
-  it('close() fires the closed listener', async () => {
+  it('close() fires the closed listener with a normal closure', async () => {
     const socket = await openWebSocket()
-    await closeAndWait(socket)
+    const event = await closeAndWait(socket)
+    expect(event).toEqual({ code: 1000, reason: '' })
   })
 
   it('closed listener fires exactly once', async () => {
@@ -186,22 +186,24 @@ describe('WebSocket - Close', () => {
 })
 
 describe('WebSocket - Server-initiated close', () => {
-  it('server close(1011, reason) fires the closed listener and no message', async () => {
+  it('server close(1011, reason) fires the closed listener with its code and reason, and no message', async () => {
     const messages: (string | ArrayBuffer)[] = []
-    await withTimeout(new Promise<void>((resolve, reject) => {
+    const event = await withTimeout(new Promise<WebSocketCloseEvent>((resolve, reject) => {
       const socket = new WebSocket(`${WS_BASE}/ws/close?code=1011&reason=server%20shutdown&delay=200`)
       socket.addOnMessageReceivedListener((data) => messages.push(data))
       socket.addOnErrorListener((error) => reject(new Error(`Unexpected error: ${error.message}`)))
       socket.addOnClosedListener(resolve)
     }), 5_000, 'server-initiated close')
     expect(messages).toEqual([])
+    expect(event).toEqual({ code: 1011, reason: 'server shutdown' })
   })
 
-  it('server drops the connection without a close frame → closed listener fires', async () => {
-    await withTimeout(new Promise<void>((resolve) => {
+  it('server drops the connection without a close frame → closed listener fires with 1006', async () => {
+    const event = await withTimeout(new Promise<WebSocketCloseEvent>((resolve) => {
       const socket = new WebSocket(`${WS_BASE}/ws/kill?delay=200`)
       socket.addOnClosedListener(resolve)
     }), 10_000, 'abrupt server drop')
+    expect(event.code).toBe(1006)
   })
 })
 
