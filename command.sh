@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-/tmp/evidence}"; cd packages/bundler && bun test test/reviewNavigationCoreStrict.test.ts > "${EVIDENCE_DIR:-/tmp/evidence}/bun-test.log" 2>&1; status=$?; echo "bun test exit=$status"; grep -E 'OBS |\(pass\)|\(fail\)|Expected|Received|error:| pass$| fail$' "${EVIDENCE_DIR:-/tmp/evidence}/bun-test.log" | cut -c1-400 | head -n 60; exit $status
