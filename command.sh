@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/reviewNavigationCore5.test.ts 2>&1 | grep -E 'OBS |pass|fail|error' | head -n 40; echo done
