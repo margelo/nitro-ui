@@ -1,7 +1,7 @@
 export { afterAll, afterEach, beforeAll, beforeEach, describe, it, test } from './collect'
 export type { Describe, HookFunction, Test, TestFunction } from './collect'
 export { Assertion, AssertionError, expect } from './expect'
-export type { Expect } from './expect'
+export type { CustomMatcher, CustomMatcherContext, CustomMatchers, Expect, MatchResult } from './expect'
 export { AsymmetricMatcher } from './asymmetric'
 export { fn, isMock, spyOn } from './mock'
 export type { Mock, MockControls, MockResult, MockState } from './mock'

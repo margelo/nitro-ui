@@ -84,4 +84,30 @@ Failure stack traces map back to your source files. Errors thrown from timers, a
 - `render(element)` renders into the app's window and resolves after React commits. It returns `rerender` and `unmount`. The harness unmounts after each test.
 - `waitFor(callback, { timeout, interval })` retries until the callback stops throwing.
 
+### Custom matchers
+
+`expect.extend` adds matchers for the rest of the test file. A matcher returns `pass` and a `message` for failures. `this` has `isNot`, `promise`, `equals`, and `utils.printExpected` and `utils.printReceived`. Matchers must be synchronous.
+
+```ts
+import { expect } from 'nitro-ui-harness'
+
+declare module 'nitro-ui-harness' {
+  interface CustomMatchers<R> {
+    toBeEven(): R
+  }
+}
+
+expect.extend({
+  toBeEven(received: number) {
+    return {
+      pass: received % 2 === 0,
+      message: () => `Expected ${received} ${this.isNot ? 'not ' : ''}to be even`,
+    }
+  },
+})
+
+expect(2).toBeEven()
+await expect(Promise.resolve(3)).resolves.not.toBeEven()
+```
+
 Snapshots and module mocking are not supported.
