@@ -14,7 +14,7 @@ The binaries contain no native views. The repository has two kinds of benchmark,
 
 ## Adding a case
 
-Each area of framework code has one file in [`cases`](cases). Add cases to an existing area, or create `cases/<name>.ts` with a default export and register it under the same name in [`cases/index.ts`](cases/index.ts). The runner needs no changes. [`cases/list.ts`](cases/list.ts) is the model.
+Each area of framework code has one file in [`cases`](cases). Add cases to an existing area, or create `cases/<name>.ts` with a default export. The runner needs no changes. [`cases/list.ts`](cases/list.ts) is the model.
 
 A case must follow these rules:
 
@@ -42,5 +42,7 @@ Then compare this checkout against a checkout of the base revision.
 git worktree add ../js-performance-base origin/main
 bun scripts/performance/js/run.ts --base ../js-performance-base --shermes ../hermes-host/bin/shermes
 ```
+
+Use `--full` to include additional sizes and controls marked `extended: true`. Keep a representative default case for each change.
 
 `--rounds` sets the number of runs per binary and `--threshold` the accepted increase in percent.
