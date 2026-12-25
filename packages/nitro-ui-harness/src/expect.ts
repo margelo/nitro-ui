@@ -11,7 +11,6 @@ export class AssertionError extends Error {
 type Constructor = abstract new (...args: never[]) => unknown
 type PromiseMode = 'resolves' | 'rejects' | undefined
 type MatcherContext = { name: string; isNot: boolean; promise: PromiseMode }
-/** The result of a matcher. `message` is only called when the assertion fails. */
 export type MatchResult = { pass: boolean; message: () => string }
 type Check = (received: unknown, context: MatcherContext) => MatchResult
 type Runner<R> = (name: string, isNot: boolean, check: Check) => R
@@ -22,7 +21,6 @@ export interface CustomMatcherContext {
   readonly isNot: boolean
   /** Set after `.resolves` or `.rejects`. The matcher gets the settled value. */
   readonly promise: PromiseMode
-  /** Compares recursively like `toEqual`, including asymmetric matchers. */
   equals(received: unknown, expected: unknown): boolean
   readonly utils: {
     printExpected(value: unknown): string
@@ -30,22 +28,12 @@ export interface CustomMatcherContext {
   }
 }
 
-/** A matcher for {@linkcode Expect.extend}. Declared as a method so matchers can narrow their parameters. */
+/** A matcher for {@linkcode Expect.extend}. The method type lets matchers narrow their parameters. */
 export type CustomMatcher = {
   match(this: CustomMatcherContext, received: unknown, ...args: unknown[]): MatchResult
 }['match']
 
-/**
- * The types of matchers added with {@linkcode Expect.extend}. Return `R` from each one, so it is
- * a promise after `.resolves` and `.rejects`.
- * @example
- * declare module 'nitro-ui-harness' {
- *   interface CustomMatchers<R> {
- *     toBeEven(): R
- *   }
- * }
- */
-// The empty Record only uses R, which TypeScript would report as unused.
+/** Declare the types of custom matchers here, with `R` as the return type. The empty Record only marks `R` as used. */
 export interface CustomMatchers<R> extends Record<never, R> {}
 
 const customMatchers = new Set<string>()
@@ -547,7 +535,7 @@ export interface Expect {
   /** Matches a number within `10 ** -digits / 2` of `expected`. */
   closeTo(expected: number, digits?: number): AsymmetricMatcher
   /**
-   * Adds matchers, for the rest of the test file. Declare their types in {@linkcode CustomMatchers}.
+   * Adds matchers for the rest of the test file. Declare their types in {@linkcode CustomMatchers}.
    * @example
    * expect.extend({
    *   toBeEven(received: number) {
