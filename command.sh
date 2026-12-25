@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun test test/reviewNavigationCore.test.ts test/otaStaticFramework.test.ts > "$EVIDENCE_DIR/bun-test.log" 2>&1; echo "exit=$?"; grep -E 'OBS|\(pass\)|\(fail\)|error:' "$EVIDENCE_DIR/bun-test.log" | head -60
