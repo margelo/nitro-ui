@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/reviewNavigationCore2.test.ts 2>&1 | tail -n 40; echo "bun_exit=${PIPESTATUS[0]}"
