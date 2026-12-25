@@ -17,9 +17,7 @@ type Runner<R> = (name: string, isNot: boolean, check: Check) => R
 
 /** The `this` value of a matcher added with {@linkcode Expect.extend}. */
 export interface CustomMatcherContext {
-  /** Whether the matcher was called after `.not`. The harness inverts `pass` itself. */
   readonly isNot: boolean
-  /** Set after `.resolves` or `.rejects`. The matcher gets the settled value. */
   readonly promise: PromiseMode
   equals(received: unknown, expected: unknown): boolean
   readonly utils: {
@@ -28,12 +26,12 @@ export interface CustomMatcherContext {
   }
 }
 
-/** A matcher for {@linkcode Expect.extend}. The method type lets matchers narrow their parameters. */
+// A method type, so matchers can narrow their parameters.
 export type CustomMatcher = {
   match(this: CustomMatcherContext, received: unknown, ...args: unknown[]): MatchResult
 }['match']
 
-/** Declare the types of custom matchers here, with `R` as the return type. The empty Record only marks `R` as used. */
+/** Declare the types of custom matchers here, with `R` as the return type. */
 export interface CustomMatchers<R> extends Record<never, R> {}
 
 const customMatchers = new Set<string>()
@@ -139,7 +137,6 @@ export class Assertion<R> {
     return this.runner(name, this.isNot, check)
   }
 
-  /** @internal Use {@linkcode Expect.extend}. */
   static addMatcher(name: string, matcher: CustomMatcher): void {
     if (name in Assertion.prototype && customMatchers.has(name) === false) {
       throw new Error(`expect.extend cannot replace the built-in "${name}".`)
@@ -534,15 +531,7 @@ export interface Expect {
   stringMatching(expected: string | RegExp): AsymmetricMatcher
   /** Matches a number within `10 ** -digits / 2` of `expected`. */
   closeTo(expected: number, digits?: number): AsymmetricMatcher
-  /**
-   * Adds matchers for the rest of the test file. Declare their types in {@linkcode CustomMatchers}.
-   * @example
-   * expect.extend({
-   *   toBeEven(received: number) {
-   *     return { pass: received % 2 === 0, message: () => `Expected ${received} ${this.isNot ? 'not ' : ''}to be even` }
-   *   },
-   * })
-   */
+  /** Adds matchers for the rest of the test file. Declare their types in {@linkcode CustomMatchers}. */
   extend(matchers: Record<string, CustomMatcher>): void
   /** Fails the test unless exactly this many assertions run. */
   assertions(count: number): void
