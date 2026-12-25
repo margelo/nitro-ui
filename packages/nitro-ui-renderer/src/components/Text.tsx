@@ -1,5 +1,5 @@
 import { Label } from "../hybrids";
-import { registerView } from "../ViewRegistry";
+import { registerView, type ViewPropSetters } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { FontAsset } from "../types/FontAsset";
 import type { SharedViewProps } from "./View";
@@ -59,45 +59,47 @@ function updateInteraction(view: Label, change: Partial<TextInteraction>) {
   view.isUserInteractionEnabled = next.explicit ?? next.hasGestures;
 }
 
+export const textPropSetters = {
+  ...viewPropsSetters,
+  text: (view, newText) => {
+    view.text = newText;
+  },
+  children: (view, childrenAsText) => {
+    let text = childrenAsText;
+    if (Array.isArray(text)) {
+      text = text.join('');
+    }
+    view.text = text;
+  },
+  color(view, value) { view.color = value === undefined ? 0x000000ff : processColor(value); },
+  fontSize(view, value) { view.fontSize = value ?? 17; },
+  fontWeight(view, value) { view.fontWeight = value ?? "regular"; },
+  font(view, value) { view.font = value; },
+  textAlign(view, value) { view.textAlign = value; },
+  lineHeight(view, value) { view.lineHeight = value; },
+  numberOfLines(view, value) { view.numberOfLines = value ?? 0; },
+  ellipsizeMode(view, value) { view.ellipsizeMode = value ?? "tail"; },
+  iosRenderer(view, value) {
+    // The native label picks its renderer when it is created.
+    if (__DEV__ && (value ?? "label") !== view.iosRenderer) {
+      throw new Error(
+        `Text cannot change iosRenderer from "${view.iosRenderer}" to "${value ?? "label"}" after it mounts. ` +
+        "Give the Text a different key to create it again with the new renderer.",
+      );
+    }
+  },
+  isUserInteractionEnabled(view, value) {
+    updateInteraction(view, { explicit: value });
+  },
+  gestureRecognizers(view, propValue) {
+    updateInteraction(view, { hasGestures: propValue != null && propValue.length > 0 });
+    // super:
+    viewPropsSetters.gestureRecognizers?.(view, propValue)
+  },
+} satisfies ViewPropSetters<"Text">;
+
 export const Text = registerView(
   "Text",
   (props) => new Label(props.iosRenderer),
-  {
-    ...viewPropsSetters,
-    text: (view, newText) => {
-      view.text = newText;
-    },
-    children: (view, childrenAsText) => {
-      let text = childrenAsText;
-      if (Array.isArray(text)) {
-        text = text.join('');
-      }
-      view.text = text;
-    },
-    color(view, value) { view.color = value === undefined ? 0x000000ff : processColor(value); },
-    fontSize(view, value) { view.fontSize = value ?? 17; },
-    fontWeight(view, value) { view.fontWeight = value ?? "regular"; },
-    font(view, value) { view.font = value; },
-    textAlign(view, value) { view.textAlign = value; },
-    lineHeight(view, value) { view.lineHeight = value; },
-    numberOfLines(view, value) { view.numberOfLines = value ?? 0; },
-    ellipsizeMode(view, value) { view.ellipsizeMode = value ?? "tail"; },
-    iosRenderer(view, value) {
-      // The native label picks its renderer when it is created.
-      if (__DEV__ && (value ?? "label") !== view.iosRenderer) {
-        throw new Error(
-          `Text cannot change iosRenderer from "${view.iosRenderer}" to "${value ?? "label"}" after it mounts. ` +
-          "Give the Text a different key to create it again with the new renderer.",
-        );
-      }
-    },
-    isUserInteractionEnabled(view, value) {
-      updateInteraction(view, { explicit: value });
-    },
-    gestureRecognizers(view, propValue) {
-      updateInteraction(view, { hasGestures: propValue != null && propValue.length > 0 });
-      // super:
-      viewPropsSetters.gestureRecognizers?.(view, propValue)
-    },
-  },
+  textPropSetters,
 );
