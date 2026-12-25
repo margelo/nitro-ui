@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/reviewNavigationCore.test.ts test/otaStaticFramework.test.ts 2>&1 | tail -n 80; echo "bun_exit=${PIPESTATUS[0]}"
