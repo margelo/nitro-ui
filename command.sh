@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; bun run probe/extend-fields.ts > "$EVIDENCE_DIR/probe.log" 2>&1; status=$?; cat "$EVIDENCE_DIR/probe.log"; echo "probe exit $status"; exit $status
