@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; bun run probe/field-collision.ts 2>&1 | tee "$EVIDENCE_DIR/probe.log"; status=${PIPESTATUS[0]}; echo "probe exit $status"; exit $status
