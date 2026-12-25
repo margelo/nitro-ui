@@ -12,7 +12,8 @@ import androidx.annotation.RequiresApi
 internal class VisibleImageView(context: Context) :
   ImageView(context),
   ViewTreeObserver.OnScrollChangedListener,
-  ViewTreeObserver.OnGlobalLayoutListener {
+  ViewTreeObserver.OnGlobalLayoutListener,
+  ViewTreeObserver.OnPreDrawListener {
   private var shadows: DropShadowRenderer? = null
   internal val hasDropShadows: Boolean get() = shadows != null
   private var contentClip: ContentClip? = null
@@ -71,12 +72,14 @@ internal class VisibleImageView(context: Context) :
     super.onAttachedToWindow()
     viewTreeObserver.addOnScrollChangedListener(this)
     viewTreeObserver.addOnGlobalLayoutListener(this)
+    viewTreeObserver.addOnPreDrawListener(this)
     updateVisibility()
   }
 
   override fun onDetachedFromWindow() {
     viewTreeObserver.removeOnScrollChangedListener(this)
     viewTreeObserver.removeOnGlobalLayoutListener(this)
+    viewTreeObserver.removeOnPreDrawListener(this)
     setVisible(false)
     super.onDetachedFromWindow()
   }
@@ -99,6 +102,14 @@ internal class VisibleImageView(context: Context) :
   override fun onScrollChanged() = updateVisibility()
 
   override fun onGlobalLayout() = updateVisibility()
+
+  // Moving a view with a translation (a sheet sliding up, say) triggers no layout or scroll
+  // callback, so an image that started off screen would never load. Check again before each
+  // frame until it is visible.
+  override fun onPreDraw(): Boolean {
+    if (!visible) updateVisibility()
+    return true
+  }
 
   private fun updateVisibility() {
     val next =
