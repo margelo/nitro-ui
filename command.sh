@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/reviewNavigationCore6.test.ts 2>&1 | grep -E 'OBS |\(pass\)|\(fail\)|error:|Expected|Received| pass| fail' | head -n 60; exit ${PIPESTATUS[0]}
