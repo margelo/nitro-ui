@@ -1,0 +1,1 @@
+cd packages/bundler && bun test test/reviewNavigationCore3.test.ts > "${EVIDENCE_DIR:-/tmp}/review3.log" 2>&1; code=$?; grep -E '^OBS |\(pass\)|\(fail\)|^ *[0-9]+ (pass|fail)' "${EVIDENCE_DIR:-/tmp}/review3.log"; echo "bun_exit=$code"
