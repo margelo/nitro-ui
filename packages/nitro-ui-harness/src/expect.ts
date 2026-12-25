@@ -11,9 +11,44 @@ export class AssertionError extends Error {
 type Constructor = abstract new (...args: never[]) => unknown
 type PromiseMode = 'resolves' | 'rejects' | undefined
 type MatcherContext = { name: string; isNot: boolean; promise: PromiseMode }
-type MatchResult = { pass: boolean; message: () => string }
+/** The result of a matcher. `message` is only called when the assertion fails. */
+export type MatchResult = { pass: boolean; message: () => string }
 type Check = (received: unknown, context: MatcherContext) => MatchResult
 type Runner<R> = (name: string, isNot: boolean, check: Check) => R
+
+/** The `this` value of a matcher added with {@linkcode Expect.extend}. */
+export interface CustomMatcherContext {
+  /** Whether the matcher was called after `.not`. The harness inverts `pass` itself. */
+  readonly isNot: boolean
+  /** Set after `.resolves` or `.rejects`. The matcher gets the settled value. */
+  readonly promise: PromiseMode
+  /** Compares recursively like `toEqual`, including asymmetric matchers. */
+  equals(received: unknown, expected: unknown): boolean
+  readonly utils: {
+    printExpected(value: unknown): string
+    printReceived(value: unknown): string
+  }
+}
+
+/** A matcher for {@linkcode Expect.extend}. Declared as a method so matchers can narrow their parameters. */
+export type CustomMatcher = {
+  match(this: CustomMatcherContext, received: unknown, ...args: unknown[]): MatchResult
+}['match']
+
+/**
+ * The types of matchers added with {@linkcode Expect.extend}. Return `R` from each one, so it is
+ * a promise after `.resolves` and `.rejects`.
+ * @example
+ * declare module 'nitro-ui-harness' {
+ *   interface CustomMatchers<R> {
+ *     toBeEven(): R
+ *   }
+ * }
+ */
+// The empty Record only uses R, which TypeScript would report as unused.
+export interface CustomMatchers<R> extends Record<never, R> {}
+
+const customMatchers = new Set<string>()
 
 const assertions: { count: number; expected: number | undefined; required: boolean } = { count: 0, expected: undefined, required: false }
 
@@ -87,6 +122,8 @@ function thrownMatches(thrown: unknown, expected: string | RegExp | Error | Cons
   return thrown instanceof expected
 }
 
+export interface Assertion<R> extends CustomMatchers<R> {}
+
 /** The matchers of {@linkcode expect}. Each returns a promise after `.resolves` or `.rejects`. */
 export class Assertion<R> {
   constructor(
@@ -112,6 +149,31 @@ export class Assertion<R> {
 
   private check(name: string, check: Check): R {
     return this.runner(name, this.isNot, check)
+  }
+
+  /** @internal Use {@linkcode Expect.extend}. */
+  static addMatcher(name: string, matcher: CustomMatcher): void {
+    if (name in Assertion.prototype && customMatchers.has(name) === false) {
+      throw new Error(`expect.extend cannot replace the built-in "${name}".`)
+    }
+    customMatchers.add(name)
+    Object.defineProperty(Assertion.prototype, name, {
+      configurable: true,
+      value: function (this: Assertion<unknown>, ...args: unknown[]) {
+        return this.check(name, (received, context) => {
+          const result = matcher.call({
+            isNot: context.isNot,
+            promise: context.promise,
+            equals: (a, b) => equals(a, b),
+            utils: { printExpected: format, printReceived: format },
+          }, received, ...args)
+          if (isPromiseLike(result)) {
+            throw new AssertionError(`${hint(context, '')}\n\nMatchers added with expect.extend must be synchronous. Await the value first, or use .resolves.`)
+          }
+          return result
+        })
+      },
+    })
   }
 
   /** Compares with `Object.is`. */
@@ -484,6 +546,16 @@ export interface Expect {
   stringMatching(expected: string | RegExp): AsymmetricMatcher
   /** Matches a number within `10 ** -digits / 2` of `expected`. */
   closeTo(expected: number, digits?: number): AsymmetricMatcher
+  /**
+   * Adds matchers, for the rest of the test file. Declare their types in {@linkcode CustomMatchers}.
+   * @example
+   * expect.extend({
+   *   toBeEven(received: number) {
+   *     return { pass: received % 2 === 0, message: () => `Expected ${received} ${this.isNot ? 'not ' : ''}to be even` }
+   *   },
+   * })
+   */
+  extend(matchers: Record<string, CustomMatcher>): void
   /** Fails the test unless exactly this many assertions run. */
   assertions(count: number): void
   /** Fails the test unless at least one assertion runs. */
@@ -513,6 +585,9 @@ export const expect: Expect = Object.assign((received: unknown) => new Assertion
   closeTo: (expected: number, digits = 2) => new AsymmetricMatcher(`NumberCloseTo ${expected} (${digits} digits)`, (received) => {
     return typeof received === 'number' && Math.abs(expected - received) < 10 ** -digits / 2
   }),
+  extend: (matchers: Record<string, CustomMatcher>) => {
+    for (const [name, matcher] of Object.entries(matchers)) Assertion.addMatcher(name, matcher)
+  },
   assertions: (count: number) => {
     assertions.expected = count
   },
