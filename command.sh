@@ -1,0 +1,1 @@
+mkdir -p "${EVIDENCE_DIR:-/tmp/ev}"; cd packages/bundler; bun test test/reviewNavigationCore4.test.ts > "${EVIDENCE_DIR:-/tmp/ev}/review4.log" 2>&1; code=$?; grep -E 'OBS |\(pass\)|\(fail\)|[0-9]+ (pass|fail)' "${EVIDENCE_DIR:-/tmp/ev}/review4.log" || tail -n 40 "${EVIDENCE_DIR:-/tmp/ev}/review4.log"; echo "bun_exit=$code"; exit 0
