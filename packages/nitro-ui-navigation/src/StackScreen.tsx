@@ -3,7 +3,7 @@ import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
-import { NavigationScreen, type ScreenPresentation, type TabBarImage } from './specs/NavigationScreen.nitro'
+import { NavigationScreen, type ScreenPresentation, type TabBarImage, type TabBarRole } from './specs/NavigationScreen.nitro'
 
 export function StackScreen({
   children,
@@ -21,6 +21,7 @@ export function StackScreen({
   tabBarImage,
   tabBarSFSymbol,
   tabBarBadge,
+  tabBarRole,
 }: {
   children: ReactNode
   title: string
@@ -37,6 +38,7 @@ export function StackScreen({
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  tabBarRole: TabBarRole | undefined
 }) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
@@ -66,6 +68,7 @@ export function StackScreen({
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
         tabBarBadge={tabBarBadge}
+        tabBarRole={tabBarRole}
         layout={{ position: 'absolute', top: 0, left: 0, width: size.width, height: size.height }}
       >
         {children}

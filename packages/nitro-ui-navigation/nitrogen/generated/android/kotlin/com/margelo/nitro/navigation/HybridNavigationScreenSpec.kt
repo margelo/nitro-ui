@@ -100,6 +100,12 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var tabBarRole: TabBarRole?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var sheetAllowedDetents: DoubleArray?
 
   @get:DoNotStrip

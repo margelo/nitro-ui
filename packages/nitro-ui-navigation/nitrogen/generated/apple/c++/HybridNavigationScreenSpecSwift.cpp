@@ -102,6 +102,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarBadge(tabBarBadge);
   }
 
+  swift::Optional<::NitroUINavigation::TabBarRole> HybridNavigationScreenSpecSwift::getTabBarRole() {
+    return _swiftPart.getTabBarRole();
+  }
+
+  void HybridNavigationScreenSpecSwift::setTabBarRole(const swift::Optional<::NitroUINavigation::TabBarRole>& tabBarRole) {
+    return _swiftPart.setTabBarRole(tabBarRole);
+  }
+
   swift::Optional<swift::Array<double>> HybridNavigationScreenSpecSwift::getSheetAllowedDetents() {
     return _swiftPart.getSheetAllowedDetents();
   }
@@ -159,6 +167,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
+      clazz.registerHybridProperty("tabBarRole", &HybridNavigationScreenSpecSwift::getTabBarRole, &HybridNavigationScreenSpecSwift::setTabBarRole);
       clazz.registerHybridProperty("sheetAllowedDetents", &HybridNavigationScreenSpecSwift::getSheetAllowedDetents, &HybridNavigationScreenSpecSwift::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);

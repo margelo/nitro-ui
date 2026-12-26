@@ -24,6 +24,7 @@
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
+#include <NitroUINavigation/private/JTabBarRole.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <memory>
@@ -51,6 +52,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &JHybridNavigationScreenSpec::getTabBarBadge, &JHybridNavigationScreenSpec::setTabBarBadge);
+      clazz.registerHybridProperty("tabBarRole", &JHybridNavigationScreenSpec::getTabBarRole, &JHybridNavigationScreenSpec::setTabBarRole);
       clazz.registerHybridProperty("sheetAllowedDetents", &JHybridNavigationScreenSpec::getSheetAllowedDetents, &JHybridNavigationScreenSpec::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &JHybridNavigationScreenSpec::getSheetInitialDetentIndex, &JHybridNavigationScreenSpec::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
@@ -188,6 +190,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarBadge */)>("setTabBarBadge");
     __method(_javaPart, CxxPart::getClass(), tabBarBadge);
+  }
+  jni::local_ref<JOptional<JTabBarRole>> JHybridNavigationScreenSpec::getTabBarRole() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JTabBarRole>>()>("getTabBarRole");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarRole(const jni::local_ref<JOptional<JTabBarRole>>& tabBarRole) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JTabBarRole>> /* tabBarRole */)>("setTabBarRole");
+    __method(_javaPart, CxxPart::getClass(), tabBarRole);
   }
   jni::local_ref<JOptional<jni::JArrayDouble>> JHybridNavigationScreenSpec::getSheetAllowedDetents() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayDouble>>()>("getSheetAllowedDetents");

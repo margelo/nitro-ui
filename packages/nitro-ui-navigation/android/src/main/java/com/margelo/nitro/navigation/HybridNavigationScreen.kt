@@ -86,6 +86,9 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   internal var onTabBarItemChanged: (() -> Unit)? = null
 
+  // Tab roles are iOS only.
+  override var tabBarRole: TabBarRole? = null
+
   private var needsTabBarIconUpdate = false
   private val handler = createMainHandler()
 

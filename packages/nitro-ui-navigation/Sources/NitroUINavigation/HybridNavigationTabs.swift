@@ -19,6 +19,8 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
   private var originalScrollEdgeAppearance: UITabBarAppearance?
   private var screens: [HybridNavigationScreen] = []
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
+  // UIKit reports a tab chosen here in code the same way as a tapped one.
+  private var isSelectingInCode = false
 
   var selectedIndex: Double = 0 {
     didSet { updateSelection() }
@@ -156,20 +158,80 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     return ListenerSubscription(remove: remove)
   }
 
+  /// Rebuilds the tabs after a screen's tab role changes.
+  func tabBarRoleChanged() throws {
+    try updateControllers()
+  }
+
   private func updateControllers() throws {
-    let controllers = screens.map { $0.viewController.viewController }
-    tabBarController.setViewControllers(controllers, animated: false)
+    // A search tab and the prominent tab are `UITab`s, which only the controller's `tabs` list holds.
+    if #available(iOS 26, *) {
+      let tabs = try screens.map(tab(for:))
+      isSelectingInCode = true
+      tabBarController.tabs = tabs
+      isSelectingInCode = false
+      if #available(iOS 27, *) {
+        tabBarController.prominentTabIdentifier = screens.firstIndex { $0.tabBarRole == .prominent }.map { tabs[$0].identifier }
+      }
+    } else {
+      let controllers = screens.map { $0.viewController.viewController }
+      tabBarController.setViewControllers(controllers, animated: false)
+    }
     try updateColors()
     updateSelection()
   }
 
+  /// The tab that shows the screen. UIKit links a tab to its controller once the tabs are set.
+  @available(iOS 26, *)
+  private func tab(for screen: HybridNavigationScreen) throws -> UITab {
+    let controller = screen.viewController.viewController
+    let search = screen.tabBarRole == .search
+    if let tab = controller.tab {
+      // UIKit doesn't let two tabs show the same controller, so the first tab stays and keeps its kind.
+      guard (tab is UISearchTab) == search else {
+        throw RuntimeError("tabBarRole can't change to or from 'search' once the tab is shown.")
+      }
+      return tab
+    }
+    let tab: UITab
+    if search {
+      tab = UISearchTab { _ in controller }
+    } else {
+      tab = UITab(title: "", image: nil, identifier: UUID().uuidString) { _ in controller }
+    }
+    updateTab(tab, in: controller)
+    return tab
+  }
+
+  /// Copies the controller's title, icon and badge to its tab. The tab replaces them when UIKit links it, and ignores later title changes.
+  func tabBarItemChanged(in controller: UIViewController) {
+    guard #available(iOS 26, *), let tab = controller.tab else { return }
+    updateTab(tab, in: controller)
+  }
+
+  @available(iOS 26, *)
+  private func updateTab(_ tab: UITab, in controller: UIViewController) {
+    let item: UITabBarItem = controller.tabBarItem
+    tab.title = controller.title ?? ""
+    // A search tab starts with the system's search image, so it keeps it when the screen sets none.
+    if tab is UISearchTab {
+      if let image = item.image { tab.image = image }
+    } else {
+      tab.image = item.image
+    }
+    tab.badgeValue = item.badgeValue
+  }
+
   private func updateSelection() {
+    isSelectingInCode = true
     tabBarController.selectedIndex = Int(selectedIndex)
+    isSelectingInCode = false
   }
 
   private func didSelect(_ controller: UIViewController) {
+    guard !isSelectingInCode else { return }
     // UIKit's More tab, shown past five tabs, is not one of the screens.
-    guard let index = tabBarController.viewControllers?.firstIndex(of: controller) else { return }
+    guard let index = screens.firstIndex(where: { $0.viewController.viewController === controller }) else { return }
     let currentListeners = Array(listeners.values)
     let indexValue = Double(index)
     for listener in currentListeners {

@@ -30,6 +30,7 @@
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpecJavaPart.hpp>
+#include <NitroUINavigation/private/JTabBarRole.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <NitroUINavigation/private/JHybridNavigationScreenSpec.hpp>
@@ -103,6 +104,8 @@ namespace margelo::nitro::navigation {
     void setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol);
     jni::local_ref<JOptional<jni::JString>> getTabBarBadge();
     void setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge);
+    jni::local_ref<JOptional<JTabBarRole>> getTabBarRole();
+    void setTabBarRole(const jni::local_ref<JOptional<JTabBarRole>>& tabBarRole);
     jni::local_ref<JOptional<jni::JArrayDouble>> getSheetAllowedDetents();
     void setSheetAllowedDetents(const jni::local_ref<JOptional<jni::JArrayDouble>>& sheetAllowedDetents);
     jni::local_ref<JOptional<jni::JDouble>> getSheetInitialDetentIndex();

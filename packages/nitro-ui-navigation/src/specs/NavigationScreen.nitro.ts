@@ -10,6 +10,9 @@ export type TabBarImage = Image | ImageLoader
 /** How a stack shows a screen: pushed onto it, or presented as a sheet over the screens below. */
 export type ScreenPresentation = 'card' | 'modal'
 
+/** The search tab, or the tab iOS 27 and later show in its own circle beside the tab bar. */
+export type TabBarRole = 'search' | 'prominent'
+
 /** A React host view whose native placement is managed by the stack controller. */
 @Android({
   language: 'kotlin',
@@ -43,6 +46,8 @@ export declare class NavigationScreen extends View {
   tabBarSFSymbol: string | undefined
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge: string | undefined
+  /** What the native tab is for. Used on iOS 26 and later only. */
+  tabBarRole: TabBarRole | undefined
   /** Heights a modal sheet can rest at, as fractions of the screen height, from lowest to highest. Android allows at most 3. */
   sheetAllowedDetents: number[] | undefined
   /** The height a modal sheet opens at: an index into {@linkcode sheetAllowedDetents}, or -1 for the highest. */

@@ -229,6 +229,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarBadge = tabBarBadge
   }
 
+  public final func getTabBarRole() -> TabBarRole? {
+    let value = __implementation.tabBarRole
+    return value
+  }
+
+  public final func setTabBarRole(tabBarRole: TabBarRole?) -> Void {
+    __implementation.tabBarRole = tabBarRole
+  }
+
   public final func getSheetAllowedDetents() -> [Double]? {
     let value = __implementation.sheetAllowedDetents
     return value
