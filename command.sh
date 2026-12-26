@@ -1,0 +1,1 @@
+rm -f probe/assertion-count.probe.ts; mkdir -p "$EVIDENCE_DIR"; bun run probe/run.ts 2>&1 | tee "$EVIDENCE_DIR/probe.log"
