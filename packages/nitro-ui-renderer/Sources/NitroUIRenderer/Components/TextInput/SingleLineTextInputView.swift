@@ -4,6 +4,32 @@ final class SingleLineTextInputView: UITextField, NativeTextInput, UITextFieldDe
   var contentInsets: UIEdgeInsets = .zero
   var onBeforeTextChange: ((NSRange, String) -> Bool)?
   private var onChange: (() -> Void)?
+  private var customPlaceholderColor: UIColor?
+
+  override var placeholder: String? {
+    didSet { applyPlaceholderColor() }
+  }
+
+  var placeholderColor: UIColor? {
+    get { return customPlaceholderColor }
+    set {
+      customPlaceholderColor = newValue
+      applyPlaceholderColor()
+    }
+  }
+
+  private func applyPlaceholderColor() {
+    guard let placeholder else {
+      attributedPlaceholder = nil
+      return
+    }
+    guard let customPlaceholderColor else {
+      attributedPlaceholder = nil
+      super.placeholder = placeholder
+      return
+    }
+    attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [.foregroundColor: customPlaceholderColor])
+  }
 
   var inputText: String {
     get { return text ?? "" }

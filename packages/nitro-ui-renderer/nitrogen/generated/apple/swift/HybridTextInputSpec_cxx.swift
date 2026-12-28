@@ -160,6 +160,42 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
     __implementation.placeholder = placeholder
   }
 
+  public final func getColor() -> Double {
+    let value = __implementation.color
+    return value
+  }
+
+  public final func setColor(color: Double) -> Void {
+    __implementation.color = color
+  }
+
+  public final func getFontSize() -> Double {
+    let value = __implementation.fontSize
+    return value
+  }
+
+  public final func setFontSize(fontSize: Double) -> Void {
+    __implementation.fontSize = fontSize
+  }
+
+  public final func getFont() -> String? {
+    let value = __implementation.font
+    return value
+  }
+
+  public final func setFont(font: String?) -> Void {
+    __implementation.font = font
+  }
+
+  public final func getPlaceholderColor() -> Double? {
+    let value = __implementation.placeholderColor
+    return value
+  }
+
+  public final func setPlaceholderColor(placeholderColor: Double?) -> Void {
+    __implementation.placeholderColor = placeholderColor
+  }
+
   public final func getIsFocused() -> Bool {
     let value = __implementation.isFocused
     return value

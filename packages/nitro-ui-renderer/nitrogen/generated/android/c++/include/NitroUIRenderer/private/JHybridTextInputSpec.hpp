@@ -74,6 +74,14 @@ namespace margelo::nitro::renderer {
     jni::local_ref<JOptional<JTextRange>> getMarkedTextRange();
     jni::local_ref<JOptional<jni::JString>> getPlaceholder();
     void setPlaceholder(const jni::local_ref<JOptional<jni::JString>>& placeholder);
+    jdouble getColor();
+    void setColor(jdouble color);
+    jdouble getFontSize();
+    void setFontSize(jdouble fontSize);
+    jni::local_ref<JOptional<jni::JString>> getFont();
+    void setFont(const jni::local_ref<JOptional<jni::JString>>& font);
+    jni::local_ref<JOptional<jni::JDouble>> getPlaceholderColor();
+    void setPlaceholderColor(const jni::local_ref<JOptional<jni::JDouble>>& placeholderColor);
     jboolean getIsFocused();
 
   public:

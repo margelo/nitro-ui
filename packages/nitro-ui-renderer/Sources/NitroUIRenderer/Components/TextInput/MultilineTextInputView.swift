@@ -18,6 +18,11 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
     }
   }
 
+  var placeholderColor: UIColor? {
+    get { return placeholderLabel.textColor }
+    set { placeholderLabel.textColor = newValue ?? .placeholderText }
+  }
+
   var contentInsets: UIEdgeInsets {
     get { return textContainerInset }
     set { textContainerInset = newValue }
