@@ -41,6 +41,7 @@ DIAGNOSTICS += [case + suffix for case in ("panInScroll", "panWithScroll") for s
 DIAGNOSTICS += ["boxShadowMount" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["scrollViewTextMountElapsedMs", "scrollViewTextMountThreadCpuMs"]
 DIAGNOSTICS += ["scrollViewContentUpdateElapsedMs", "scrollViewContentUpdateThreadCpuMs"]
+DIAGNOSTICS += ["haptics" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["memoizedRerenderElapsedMs", "memoizedRerenderThreadCpuMs"]
 DIAGNOSTICS += ["viewSize" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]

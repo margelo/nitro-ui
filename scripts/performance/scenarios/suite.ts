@@ -4,6 +4,7 @@ import type { WindowScene } from 'nitro-ui-renderer'
 import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
+import { prepareHaptics } from './haptics'
 import { prepareImageCacheRebind } from './imageCache'
 import { preparePanInScroll, preparePanWithScroll, prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
@@ -36,6 +37,11 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined,
     ['memoized-rerender', prepareMemoizedRerender],
     ['ota-native-bridge', prepareOTANativeBridge],
     ['linkingCanOpenURL', prepareLinkingCanOpenURL],
+    ['haptics', () => prepareHaptics(async () => {
+      await post('/haptics-history', { nonce: nonce })
+    }, async (rounds) => {
+      await post('/verify-haptics', { nonce: nonce, rounds: rounds })
+    })],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     if (name === 'view-size' && !viewSize) continue
