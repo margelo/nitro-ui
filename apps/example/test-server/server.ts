@@ -146,6 +146,13 @@ function delayed(request: Request, url: URL, seconds: number) {
   })
 }
 
+// A cache may store the response, but has to check with the server before it reuses it, as Rails answers by default.
+function entityTagged(request: Request) {
+  const headers = { ETag: '"v1"', 'Cache-Control': 'max-age=0' }
+  if (request.headers.get('If-None-Match') === headers.ETag) return new Response(null, { status: 304, headers: headers })
+  return Response.json({ version: 1 }, { headers: headers })
+}
+
 const server = Bun.serve<SocketData>({
   port: port,
   hostname: '0.0.0.0',
@@ -161,6 +168,7 @@ const server = Bun.serve<SocketData>({
     }
     if (path === '/get') return Response.json(baseInfo(request, url))
     if (path === '/headers') return Response.json({ headers: headerRecord(request) })
+    if (path === '/etag') return entityTagged(request)
     if (['post', 'put', 'patch', 'delete', 'anything'].includes(first ?? '')) return echoBody(request, url)
     if (first === 'status' && second !== undefined) {
       const status = Number.parseInt(second, 10)

@@ -13,6 +13,12 @@ final class HybridNetworking: HybridNetworkingSpec {
     let method = options?.method ?? .get
     request.httpMethod = method.stringValue
     request.allHTTPHeaderFields = options?.headers
+    // URLCache answers a request the app made conditional with the response it stored, so a 304 would reach the app as
+    // that 200. The app holds the stored copy itself, as the Fetch standard and Android's cache expect.
+    let conditionalHeaders = ["If-None-Match", "If-Modified-Since", "If-Match", "If-Unmodified-Since", "If-Range"]
+    if conditionalHeaders.contains(where: { request.value(forHTTPHeaderField: $0) != nil }) {
+      request.cachePolicy = .reloadIgnoringLocalCacheData
+    }
     request.httpShouldHandleCookies = options?.handleCookies ?? true
     let hasBody = options?.body != nil || options?.bodyFormData != nil
     if hasBody && (method == .get || method == .head) {

@@ -311,6 +311,21 @@ describe('Fetch - Redirects', () => {
   })
 })
 
+describe('Fetch - Conditional requests', () => {
+  it('passes a 304 through for a request that sets If-None-Match', async () => {
+    // A new URL each run, so a response stored by an earlier run doesn't count.
+    const url = `${BASE}/etag?run=${Date.now()}`
+    const first = await fetch(url)
+    expect(first.status).toBe(200)
+    await first.text()
+    const tag = first.headers.get('etag')
+    expect(tag).toBe('"v1"')
+    const second = await fetch(url, { headers: { 'If-None-Match': tag ?? '' } })
+    expect(second.status).toBe(304)
+    expect(second.ok).toBe(false)
+  })
+})
+
 describe('Fetch - AbortController', () => {
   it('pre-aborted signal throws AbortError synchronously', async () => {
     const controller = new AbortController()
