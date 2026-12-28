@@ -55,7 +55,7 @@ Use it from your app:
 import { Greeter } from 'app-greeter'
 
 const greeter = new Greeter()
-const message = greeter.getMessage()
+const message = greeter.message
 ```
 
 `bun install`, `bun run ios` and `bun run android` prepare the app. After changing specs or module configuration, run `bun run nitro-ui prepare` before building directly in Xcode or Android Studio. The CLI runs the pinned Nitrogen generator when inputs change, links the module's source directories, and generates startup registration. Swift and Kotlin edits compile directly from the module folder. Generated bindings stay in the module's ignored `nitrogen/generated/` directory.
