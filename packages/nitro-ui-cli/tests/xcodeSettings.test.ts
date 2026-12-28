@@ -47,15 +47,24 @@ test('Release values are the default and Debug gets its own', async () => {
   ])
 })
 
+test('runs of slashes stay intact', async () => {
+  const root = await createRoot({ '.env': 'NITRO_PUBLIC_FILE_URL=file:///var/data\nNITRO_PUBLIC_PATH=a////b' })
+  expect(xcconfigEnvSettings(root, undefined)).toEqual([
+    'NITRO_ENV_FILE = ',
+    'NITRO_PUBLIC_FILE_URL = file:/$()/$()/var/data',
+    'NITRO_PUBLIC_PATH = a/$()/$()/$()/b',
+  ])
+})
+
 test('values an xcconfig file cannot hold are left out with a warning', async () => {
   const warn = spyOn(console, 'warn').mockImplementation(() => {})
   try {
     const root = await createRoot({
-      '.env': 'NITRO_PUBLIC_DOLLAR=a$b\nNITRO_PUBLIC_PADDED=" padded "\nNITRO_PUBLIC_LINES="a\\nb"\nNITRO_PUBLIC_PLAIN=ok',
+      '.env': 'NITRO_PUBLIC_DOLLAR=a$b\nNITRO_PUBLIC_PADDED=" padded "\nNITRO_PUBLIC_LINES="a\\nb"\nNITRO_PUBLIC_DIR=C:\\Data\\\nNITRO_PUBLIC_PLAIN=ok',
     })
     expect(xcconfigEnvSettings(root, undefined)).toEqual(['NITRO_ENV_FILE = ', 'NITRO_PUBLIC_PLAIN = ok'])
     const warned = warn.mock.calls.map(([message]) => String(message).split(' ')[0])
-    expect(warned.sort()).toEqual(['NITRO_PUBLIC_DOLLAR', 'NITRO_PUBLIC_LINES', 'NITRO_PUBLIC_PADDED'])
+    expect(warned.sort()).toEqual(['NITRO_PUBLIC_DIR', 'NITRO_PUBLIC_DOLLAR', 'NITRO_PUBLIC_LINES', 'NITRO_PUBLIC_PADDED'])
   } finally {
     warn.mockRestore()
   }

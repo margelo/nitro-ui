@@ -7,8 +7,11 @@ import { writeChanged } from './files'
 /** The declarations for `process.env`, in the app root so the app's tsconfig can include it. */
 export const envTypesFile = 'nitro-env.d.ts'
 
-/** xcconfig files have no escape for `$` and line breaks, and they trim spaces at either end of a value. */
-const unsupportedValue = /[$\r\n]|^\s|\s$/
+/**
+ * xcconfig files have no escape for `$` and line breaks, they trim spaces at either end of a value, and a backslash at
+ * the end continues the value on the next line.
+ */
+const unsupportedValue = /[$\r\n]|^\s|\s$|\\$/
 
 /**
  * Formats the public environment as xcconfig build settings: Release values by default, Debug values for the Debug
@@ -22,13 +25,13 @@ export function xcconfigEnvSettings(root: string, envFile: string | undefined): 
   // Leaving out the whole key keeps Debug from silently getting the Release value.
   const skipped = new Set([...production, ...development].filter(([, value]) => unsupportedValue.test(value)).map(([key]) => key))
   for (const key of skipped) {
-    console.warn(`${key} has $, a line break or spaces at either end, which xcconfig files cannot hold. iOS build settings leave it out; JavaScript still gets it.`)
+    console.warn(`${key} has $, a line break, spaces at either end or a backslash at the end, which xcconfig files cannot hold. iOS build settings leave it out; JavaScript still gets it.`)
   }
   let selectedFile: string
   if (envFile === undefined) {
     selectedFile = ''
   } else if (unsupportedValue.test(envFile)) {
-    console.warn('The --env-file path has $, a line break or spaces at either end, which xcconfig files cannot hold. Builds started from Xcode use the app root\'s .env files.')
+    console.warn('The --env-file path has $, a line break, spaces at either end or a backslash at the end, which xcconfig files cannot hold. Builds started from Xcode use the app root\'s .env files.')
     selectedFile = ''
   } else {
     selectedFile = xcconfigValue(envFile)
@@ -47,8 +50,8 @@ export function xcconfigEnvSettings(root: string, envFile: string | undefined): 
 }
 
 function xcconfigValue(value: string): string {
-  // `//` starts a comment, and an empty substitution between the slashes keeps URLs intact.
-  return value.replaceAll('//', '/$()/')
+  // `//` starts a comment, so an empty substitution goes between every two slashes, as in `file:///`.
+  return value.replace(/\/(?=\/)/g, '/$()')
 }
 
 /**
