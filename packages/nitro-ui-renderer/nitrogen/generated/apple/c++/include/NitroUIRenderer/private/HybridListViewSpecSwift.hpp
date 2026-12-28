@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    bool getScrollEnabled();
+    void setScrollEnabled(bool scrollEnabled);
     bool getShowsVerticalScrollIndicator();
     void setShowsVerticalScrollIndicator(bool showsVerticalScrollIndicator);
     bool getShowsHorizontalScrollIndicator();

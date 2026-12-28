@@ -81,6 +81,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
+    jboolean getScrollEnabled();
+    void setScrollEnabled(jboolean scrollEnabled);
     jboolean getShowsVerticalScrollIndicator();
     void setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator);
     jboolean getShowsHorizontalScrollIndicator();
