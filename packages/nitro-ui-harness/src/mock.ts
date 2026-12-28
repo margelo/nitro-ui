@@ -5,7 +5,7 @@ export type MockResult<Return> = { type: 'return'; value: Return } | { type: 'th
 export interface MockState<Args extends unknown[], Return> {
   /** The arguments of each call, in order. */
   calls: Args[]
-  /** The outcome of each call, in order. */
+  /** The outcomes of completed calls, in call order. */
   results: MockResult<Return>[]
   /** The arguments of the most recent call. */
   lastCall: Args | undefined
@@ -48,12 +48,15 @@ function createMock<Args extends unknown[], Return>(initial: (...args: Args) => 
     state.calls.push(args)
     state.lastCall = args
     const next = once.shift() ?? implementation
+    // Recursive calls can finish before this one, or clear the history while it runs.
+    const results = state.results
+    const resultIndex = results.length
     try {
       const value = next.apply(this, args)
-      state.results.push({ type: 'return', value: value })
+      results.splice(resultIndex, 0, { type: 'return', value: value })
       return value
     } catch (error) {
-      state.results.push({ type: 'throw', value: error })
+      results.splice(resultIndex, 0, { type: 'throw', value: error })
       throw error
     }
   }
