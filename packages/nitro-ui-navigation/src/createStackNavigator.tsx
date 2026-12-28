@@ -48,9 +48,7 @@ function StackNavigator(props: NavigatorProps) {
     const title = descriptor.options.title ?? route.name
     const headerShown = descriptor.options.headerShown ?? true
     const presentation = descriptor.options.presentation ?? 'card'
-    const { sheetAllowedDetents, sheetGrabberVisible, sheetCornerRadius } = descriptor.options
-    // Native code only takes numbers, so 'last' is sent as -1.
-    const sheetInitialDetentIndex = descriptor.options.sheetInitialDetentIndex === 'last' ? -1 : descriptor.options.sheetInitialDetentIndex
+    const { modalPresentationStyle, sheetPresentationController, bottomSheetBehavior, sheetGrabberVisible, sheetCornerRadius } = descriptor.options
     const element = descriptor.render()
     const androidBackTransition = descriptor.options.androidBackTransition ?? defaultBackTransition
     return (
@@ -63,8 +61,9 @@ function StackNavigator(props: NavigatorProps) {
         onAndroidBackPress={descriptor.options.onAndroidBackPress}
         androidBackTransition={androidBackTransition}
         sharedElementId={descriptor.options.sharedElementId}
-        sheetAllowedDetents={sheetAllowedDetents}
-        sheetInitialDetentIndex={sheetInitialDetentIndex}
+        modalPresentationStyle={modalPresentationStyle}
+        sheetPresentationController={sheetPresentationController}
+        bottomSheetBehavior={bottomSheetBehavior}
         sheetGrabberVisible={sheetGrabberVisible}
         sheetCornerRadius={sheetCornerRadius}
         tabBarImage={undefined}

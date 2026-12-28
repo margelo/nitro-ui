@@ -34,6 +34,7 @@ class ModalSheet : BottomSheetDialogFragment() {
   private lateinit var toolbar: Toolbar
   private lateinit var content: FragmentContainerView
   private var defaultShape: ShapeAppearanceModel? = null
+  private var appliedState: BottomSheetState? = null
   private val back =
     object : OnBackPressedCallback(false) {
       override fun handleOnBackPressed() {
@@ -105,52 +106,28 @@ class ModalSheet : BottomSheetDialogFragment() {
       it.elevation = 0f
     }
     updateSheet()
-    dialog.behavior.state = openingState()
   }
 
-  /** Applies the screen's sheet heights, grabber and corners. */
+  /** Applies the screen's bottom sheet settings, drag handle and corners. Unset settings go back to Material's defaults. */
   fun updateSheet() {
     val dialog = requireDialog() as BottomSheetDialog
     val behavior = dialog.behavior
-    val window = requireActivity().window.decorView
-    val detents = screen.sheetDetents
-    val heights = detents.map { (window.height * it).toInt() }
-    // Material adds the navigation bar's height to the lowest stop, so it's taken off here to stop where asked.
-    val navigationBar = ViewCompat.getRootWindowInsets(window)!!.getInsets(WindowInsetsCompat.Type.navigationBars())
-    val lowest = heights.first() - navigationBar.bottom
-    behavior.maxHeight = heights.last()
-    when (heights.size) {
-      1 -> {
-        behavior.isFitToContents = true
-        behavior.skipCollapsed = true
-      }
-      2 -> {
-        behavior.isFitToContents = true
-        behavior.skipCollapsed = false
-        behavior.peekHeight = lowest
-      }
-      else -> {
-        behavior.isFitToContents = false
-        behavior.skipCollapsed = false
-        behavior.peekHeight = lowest
-        behavior.halfExpandedRatio = detents[1].toFloat()
-        behavior.expandedOffset = window.height - heights[2]
-      }
+    val options = screen.bottomSheetBehavior
+    val density = resources.displayMetrics.density
+    behavior.peekHeight = options?.peekHeight?.let { (it * density).toInt() } ?: BottomSheetBehavior.PEEK_HEIGHT_AUTO
+    behavior.halfExpandedRatio = options?.halfExpandedRatio?.toFloat() ?: 0.5f
+    behavior.expandedOffset = ((options?.expandedOffset ?: 0.0) * density).toInt()
+    behavior.isFitToContents = options?.fitToContents ?: true
+    behavior.skipCollapsed = options?.skipCollapsed ?: false
+    // Setting the state again would move a sheet the user dragged, so it's only set when it changes.
+    val state = options?.state
+    if (state != appliedState) {
+      appliedState = state
+      if (state != null) behavior.state = state.behaviorState
     }
     handle.visibility = if (screen.sheetGrabberVisible ?: true) View.VISIBLE else View.GONE
     val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)!!
     sheet.doOnLayout { updateCorners(it.background as MaterialShapeDrawable) }
-  }
-
-  private fun openingState(): Int {
-    val count = screen.sheetDetents.size
-    val index = screen.sheetInitialDetentIndex?.toInt() ?: 0
-    val position = if (index == -1) count - 1 else index
-    return when (position) {
-      count - 1 -> BottomSheetBehavior.STATE_EXPANDED
-      0 -> BottomSheetBehavior.STATE_COLLAPSED
-      else -> BottomSheetBehavior.STATE_HALF_EXPANDED
-    }
   }
 
   private fun updateCorners(background: MaterialShapeDrawable) {
@@ -180,3 +157,10 @@ class ModalSheet : BottomSheetDialogFragment() {
     back.isEnabled = screen.onAndroidBackPress != null
   }
 }
+
+private val BottomSheetState.behaviorState: Int
+  get() = when (this) {
+    BottomSheetState.COLLAPSED -> BottomSheetBehavior.STATE_COLLAPSED
+    BottomSheetState.HALFEXPANDED -> BottomSheetBehavior.STATE_HALF_EXPANDED
+    BottomSheetState.EXPANDED -> BottomSheetBehavior.STATE_EXPANDED
+  }

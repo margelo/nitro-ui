@@ -1,5 +1,5 @@
 import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
-import type { NavigationScreen, ScreenPresentation, TabBarImage } from './specs/NavigationScreen.nitro'
+import type { BottomSheetBehaviorOptions, ModalPresentationStyle, NavigationScreen, ScreenPresentation, SheetPresentationControllerOptions, TabBarImage } from './specs/NavigationScreen.nitro'
 
 interface NativeScreenHostProps extends SharedViewProps {
   screen: NavigationScreen
@@ -8,8 +8,9 @@ interface NativeScreenHostProps extends SharedViewProps {
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
   sharedElementId: string | undefined
-  sheetAllowedDetents: number[] | undefined
-  sheetInitialDetentIndex: number | undefined
+  modalPresentationStyle: ModalPresentationStyle | undefined
+  sheetPresentationController: SheetPresentationControllerOptions | undefined
+  bottomSheetBehavior: BottomSheetBehaviorOptions | undefined
   sheetGrabberVisible: boolean | undefined
   sheetCornerRadius: number | undefined
   tabBarImage: TabBarImage | undefined
@@ -30,8 +31,9 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   title: (screen, title) => { screen.title = title },
   headerTintColor: (screen, color) => { screen.headerTintColor = color === undefined ? undefined : processColor(color) },
   sharedElementId: (screen, id) => { screen.sharedElementId = id },
-  sheetAllowedDetents: (screen, detents) => { screen.sheetAllowedDetents = detents },
-  sheetInitialDetentIndex: (screen, index) => { screen.sheetInitialDetentIndex = index },
+  modalPresentationStyle: (screen, style) => { screen.modalPresentationStyle = style },
+  sheetPresentationController: (screen, options) => { screen.sheetPresentationController = options },
+  bottomSheetBehavior: (screen, options) => { screen.bottomSheetBehavior = options },
   sheetGrabberVisible: (screen, visible) => { screen.sheetGrabberVisible = visible },
   sheetCornerRadius: (screen, radius) => { screen.sheetCornerRadius = radius },
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
