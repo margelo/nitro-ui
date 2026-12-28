@@ -1,3 +1,8 @@
+// JSON.stringify writes an object shared by several branches once per path to it, so a graph with shared
+// branches, like a React fiber tree, can grow exponentially. Stop after writing this many values instead.
+const MAX_VALUES = 1_000_000
+const TOO_LARGE = Symbol('too large')
+
 function formatValue(value: unknown): string {
   try {
     if (typeof value === 'bigint') return `${value}n`
@@ -6,7 +11,9 @@ function formatValue(value: unknown): string {
     if (value === null || typeof value !== 'object') return String(value)
 
     const ancestors: object[] = []
+    let values = 0
     return JSON.stringify(value, function (_key, item: unknown) {
+      if (++values > MAX_VALUES) throw TOO_LARGE
       if (typeof item === 'bigint') return `${item}n`
       if (typeof item === 'function' || typeof item === 'symbol' || item instanceof Error) {
         return formatValue(item)
@@ -21,7 +28,8 @@ function formatValue(value: unknown): string {
       }
       return item
     }) ?? String(value)
-  } catch {
+  } catch (error) {
+    if (error === TOO_LARGE) return `[Object too large to log: over ${MAX_VALUES} values]`
     // A throwing getter, toJSON(), or Proxy must not break logging.
     return '[Unserializable value]'
   }
