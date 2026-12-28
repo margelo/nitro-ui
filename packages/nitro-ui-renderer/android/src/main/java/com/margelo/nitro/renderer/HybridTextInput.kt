@@ -46,13 +46,14 @@ private constructor(
     editor.onNativeChange = ::didChange
     editor.onReturn = ::handleReturn
     editor.submitsOnReturn = multiline == false
-    // Hardware Enter sends key down and up. Submit once and consume both.
+    // A hardware Enter submits on key up. Moving focus on key down hands the key up to the newly
+    // focused field, and a single-line one then moves focus again.
     editor.setOnEditorActionListener { _, actionId, event ->
       when {
         event == null -> handleImeAction(actionId)
-        advancesOnEnter() -> submitAndAdvance(event)
-        event.action != KeyEvent.ACTION_DOWN -> consumesReturn()
-        event.repeatCount > 0 -> consumesReturn()
+        event.action != KeyEvent.ACTION_UP || event.isCanceled -> consumesReturn()
+        // Returning false lets Android move focus.
+        advancesOnEnter() -> emitSubmit()
         else -> handleReturn()
       }
     }
@@ -159,12 +160,6 @@ private constructor(
       enterKeyHint == null &&
       submitBehavior == null &&
       editor.focusSearch(View.FOCUS_DOWN) != null
-
-  // Android moves focus on key up. Moving it on key down sends that key up to the next field, which moves again.
-  private fun submitAndAdvance(event: KeyEvent): Boolean {
-    if (event.action != KeyEvent.ACTION_UP) return true
-    return emitSubmit()
-  }
 
   // Next and Previous can be separate keyboard controls rather than the field's own key. They move focus.
   private fun navigates(actionId: Int): Boolean {

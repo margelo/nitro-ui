@@ -412,6 +412,28 @@ class TextInputSubmitTest {
     assertFalse(next.isFocused)
   }
 
+  @Test fun hardwareEnterDoesNotSkipSingleLineFieldFocusedBySubmit() {
+    next.setSingleLine()
+    root.addView(EditText(activity))
+    mount(multiline = false)
+    input.enterKeyHint = TextInputEnterKeyHint.NEXT
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    onSubmit { next.requestFocus() }
+    pressEnter()
+    assertEquals(1, submitted.size)
+    assertTrue(next.isFocused)
+  }
+
+  // Outside touch mode, the blur hands focus to the first field, which must not see the key up.
+  @Test fun hardwareEnterBlurDoesNotAdvanceFromFirstField() {
+    previous.setSingleLine()
+    mount(multiline = false)
+    input.enterKeyHint = TextInputEnterKeyHint.SEARCH
+    pressEnter()
+    assertEquals(1, submitted.size)
+    assertTrue(previous.isFocused)
+  }
+
   @Test fun previousDoesNotSubmitDefaultSingleLineField() {
     mount(multiline = false)
     input.setText("query")
