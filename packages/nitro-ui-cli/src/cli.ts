@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { diskCasing } from './diskCasing'
 
 try {
   const { values, positionals } = parseArgs({
@@ -46,7 +47,8 @@ try {
     },
   })
   const workingDirectory = process.cwd()
-  const root = resolve(values.root ?? workingDirectory)
+  // On a case-insensitive disk, a root typed with another casing would give the bundle two copies of each shared package.
+  const root = diskCasing(resolve(values.root ?? workingDirectory))
   // Like other path options, a relative env file is resolved against the app root.
   const envFileOption = values['env-file']
   const envFile = envFileOption === undefined ? undefined : resolve(root, envFileOption)
