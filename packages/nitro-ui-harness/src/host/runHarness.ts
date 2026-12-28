@@ -1,18 +1,16 @@
 import type { BundlePlatform, PluginEntry } from 'nitro-ui-bundler/internal'
 import type { ConsoleMessage, SerializedError, TestResultMessage } from '../protocol'
-import { findTestFiles, type TestFile } from './findTestFiles'
+import type { TestFile } from './findTestFiles'
 import { startHarnessServer, type HarnessConnection, type HarnessServer } from './server'
 
 export type RunHarnessOptions = {
-  /** The project folder to search for `*.harness.ts(x)` files. */
+  /** The project folder that holds the test files. */
   root: string
   /** The app's entry file, which resolves packages for bundled assets. */
   entry: string
   platform: BundlePlatform
-  /** Runs only files whose relative path matches one of these regular expressions. */
-  patterns: string[]
-  /** Absolute folders to leave out of the search, such as the native projects. */
-  ignored: string[]
+  /** The test files to run, from `findTestFiles`. */
+  files: TestFile[]
   /** Runs only tests whose full name matches this regular expression. */
   testNamePattern: string | undefined
   /** Default timeout in milliseconds for each test and hook. */
@@ -196,11 +194,7 @@ function summaryLine(label: string, counts: [string, number, (text: string) => s
  */
 export async function runHarness(options: RunHarnessOptions): Promise<RunSummary> {
   const summary: RunSummary = { files: { passed: 0, failed: 0 }, tests: { passed: 0, failed: 0, skipped: 0, todo: 0 } }
-  const files = await findTestFiles(options.root, options.platform, options.patterns, options.ignored)
-  if (files.length === 0) {
-    const filter = options.patterns.length === 0 ? '' : ` matching ${options.patterns.join(', ')}`
-    throw new Error(`No *.harness.ts or *.harness.tsx files${filter} found for ${options.platform}.`)
-  }
+  const files = options.files
   const start = performance.now()
   console.log(dim(`Bundling ${files.length} test file${files.length === 1 ? '' : 's'} for ${options.platform}…`))
   const server = await startHarnessServer({ root: options.root, entry: options.entry, platform: options.platform, files: files, reactCompiler: options.reactCompiler, plugins: options.plugins, envFile: options.envFile })
