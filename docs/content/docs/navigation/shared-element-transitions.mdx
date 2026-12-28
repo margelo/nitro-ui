@@ -25,6 +25,8 @@ const covers = {
   coast: { title: 'Coast', color: 0x265876ff },
   meadow: { title: 'Meadow', color: 0x46724aff },
 }
+const thumbnailSize = 72
+const thumbnailCornerRadius = 8
 
 type CoverId = keyof typeof covers
 type Routes = { Shelf: undefined; Notebook: { coverId: CoverId } }
@@ -32,20 +34,23 @@ const Stack = createStackNavigator<Routes>()
 
 function Cover({ id, size }: { id: CoverId; size: number }) {
   const cover = covers[id]
+  const scale = size / thumbnailSize
   return (
     <SharedElement id={id}>
       <View
         layout={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}
-        style={{ background: cover.color, cornerRadius: 8 }}
+        style={{ background: cover.color, cornerRadius: thumbnailCornerRadius * scale }}
       >
-        <Text color={0xffffffff}>{cover.title}</Text>
+        <View style={{ scale: scale }}>
+          <Text color={0xffffffff}>{cover.title}</Text>
+        </View>
       </View>
     </SharedElement>
   )
 }
 ```
 
-Each wrapper takes one native child. Here that child is the colored `View`, so its label travels with it. For a photo transition, place the `Image` directly inside the wrapper.
+Each wrapper takes one native child. Here that child is the colored `View`, so its label travels with it. Scaling the corner radius and label with the cover keeps both shapes aligned during the iOS zoom. For a photo transition, place the `Image` directly inside the wrapper.
 
 ## Pass the selected ID through the route
 
@@ -63,7 +68,7 @@ function Thumbnail({ id }: { id: CoverId }) {
 
   return (
     <View gestureRecognizers={[tap]} layout={{ margin: 8 }}>
-      <Cover id={id} size={72} />
+      <Cover id={id} size={thumbnailSize} />
     </View>
   )
 }
