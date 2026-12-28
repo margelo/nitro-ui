@@ -15,9 +15,8 @@ let cxxSettings: [CXXSetting] = [
 ]
 let swiftSources = ["Sources/NitroUIDev", "\(generated)/apple/swift"]
 // The generated Objective-C++ file registers DevBundles when the app loads.
-let bridgeSources = [
-  "c++", "NitroUIDev-Swift-Cxx-Bridge.cpp", "NitroUIDevAutolinking.cpp", "NitroUIDevAutolinking.mm",
-]
+// One translation unit that includes the generated bridge sources, written by nitro-ui-cli's swiftBridgeUnity.ts.
+let bridgeSources = ["unity", "NitroUIDevAutolinking.mm"]
 
 // Bare-host integration. Nitrogen generates the bindings; this manifest owns the targets.
 let package = Package(

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "specs": "bun run --bun nitrogen"
+    "specs": "bun run --bun nitrogen && bun ../nitro-ui-cli/src/swiftBridgeUnity.ts"
   },
   "publishConfig": {
     "tag": "latest",
