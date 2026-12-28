@@ -70,9 +70,10 @@ class NitroUIAppPlugin : Plugin<Project> {
         source.parameters.production.set(bundlesForProduction(android, variant.buildType, variant.debuggable))
         if (config.envFile != null) source.parameters.envFile.set(config.envFile)
       }
-      // Gson writes JSON string literals, which are also valid Java string literals.
-      val literals = GsonBuilder().disableHtmlEscaping().create()
       val fields = environment.map { values ->
+        // Gson writes JSON string literals, which are also valid Java string literals.
+        // The configuration cache stores what this lambda captures, and it can't load a Gson again.
+        val literals = GsonBuilder().disableHtmlEscaping().create()
         values.mapValues { (_, value) ->
           val field: BuildConfigField<out Serializable> = BuildConfigField("String", literals.toJson(value), null)
           field
