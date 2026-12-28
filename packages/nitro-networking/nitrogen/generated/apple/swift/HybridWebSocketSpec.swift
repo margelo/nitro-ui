@@ -20,7 +20,7 @@ public protocol HybridWebSocketSpec_protocol: HybridWebSocketSpec_base, HybridOb
   func close() throws -> Void
   func addOnOpenedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
   func addOnMessageReceivedListener(listener: any Callback<(/* data */ Variant_ArrayBuffer_String), Void>) throws -> ListenerSubscription
-  func addOnClosedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
+  func addOnClosedListener(listener: any Callback<(/* event */ WebSocketCloseEvent), Void>) throws -> ListenerSubscription
   func addOnErrorListener(listener: any Callback<(/* error */ any Error), Void>) throws -> ListenerSubscription
 
   // Static Properties

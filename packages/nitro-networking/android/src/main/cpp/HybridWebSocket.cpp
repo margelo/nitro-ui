@@ -42,11 +42,11 @@ HybridWebSocket::addOnOpenedListener(const Callback<void()> &listener) {
   return state->subscribe(&WebSocketState::openedListeners, listener);
 }
 
-ListenerSubscription
-HybridWebSocket::addOnClosedListener(const Callback<void()> &listener) {
+ListenerSubscription HybridWebSocket::addOnClosedListener(
+    const Callback<void(const WebSocketCloseEvent &)> &listener) {
   auto state = _state;
-  if (state->closed)
-    WebSocketState::invoke(listener);
+  if (state->closeEvent.has_value())
+    WebSocketState::invoke(listener, *state->closeEvent);
   return state->subscribe(&WebSocketState::closedListeners, listener);
 }
 

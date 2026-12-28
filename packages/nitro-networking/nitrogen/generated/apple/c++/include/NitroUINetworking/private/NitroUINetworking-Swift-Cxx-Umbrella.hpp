@@ -56,4 +56,5 @@
 #include <NitroUINetworking/private/HybridWebSocketSpec_cxx-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroUINetworking/private/ListenerSubscription-Swift.hpp>
+#include <NitroUINetworking/private/WebSocketCloseEvent-Swift.hpp>
 #include <exception>

@@ -13,6 +13,7 @@
 #include <NitroUINetworking/ListenerSubscription.hpp>
 #include <NitroModules/Callback.hpp>
 #include <functional>
+#include <NitroUINetworking/WebSocketCloseEvent.hpp>
 #include <exception>
 #include <utility>
 #include <NitroUINetworking/HybridWebSocket.hpp>

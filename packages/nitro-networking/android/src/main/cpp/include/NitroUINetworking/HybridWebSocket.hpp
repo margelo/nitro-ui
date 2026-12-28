@@ -20,8 +20,8 @@ public:
   ListenerSubscription addOnMessageReceivedListener(
       const Callback<void(const std::variant<ArrayBuffer, std::string> &)>
           &listener) override;
-  ListenerSubscription
-  addOnClosedListener(const Callback<void()> &listener) override;
+  ListenerSubscription addOnClosedListener(
+      const Callback<void(const WebSocketCloseEvent &)> &listener) override;
   ListenerSubscription addOnErrorListener(
       const Callback<void(const std::exception_ptr &)> &listener) override;
 
