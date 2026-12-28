@@ -1,0 +1,306 @@
+diff --git a/include/hermes/VM/AlignedHeapSegment.h b/include/hermes/VM/AlignedHeapSegment.h
+index ca1b8b9..ef19b88 100644
+--- a/include/hermes/VM/AlignedHeapSegment.h
++++ b/include/hermes/VM/AlignedHeapSegment.h
+@@ -118,6 +118,10 @@ class AlignedHeapSegment {
+     friend struct RuntimeOffsets;
+ 
+     enum class CardStatus : char { Clean = 0, Dirty = 1 };
++    // _sh_write_barrier_inline() in static_h.h dirties a card by writing 1.
++    static_assert(
++        static_cast<char>(CardStatus::Dirty) == 1,
++        "static_h.h must agree with the VM on the dirty card value");
+ 
+     /// Pass segment size to CardBoundaryTable constructor to allocate its data
+     /// separately if \p sz > kSegmentUnitSize.
+diff --git a/include/hermes/VM/HadesGC.h b/include/hermes/VM/HadesGC.h
+index 0d4d8e4..c2ad3cd 100644
+--- a/include/hermes/VM/HadesGC.h
++++ b/include/hermes/VM/HadesGC.h
+@@ -1555,6 +1555,15 @@ class HadesGC final : public GCBase {
+   /// which assumes the old symbol was reachable at the start of the collection.
+   void snapshotWriteBarrierInternal(SymbolID symbol);
+ 
++  /// Publish to SHRuntime whether stores into the old generation need the
++  /// out-of-line write barrier. Call after changing ogMarkingBarriers_ or the
++  /// compactee. Only the mutator changes and reads this state.
++  void updateInlineBarrierState() {
++    getPointerBase().gcOldGenBarriersActive = ogMarkingBarriers_ ||
++        compactee_.start !=
++            reinterpret_cast<void *>(CompacteeState::kInvalidCompacteeStart);
++  }
++
+   /// Common logic for doing the relocation write barrier for detecting
+   /// pointers into YG and for tracking newly created pointers into the
+   /// compactee.
+diff --git a/include/hermes/VM/sh_runtime.h b/include/hermes/VM/sh_runtime.h
+index e22589c..6788fb4 100644
+--- a/include/hermes/VM/sh_runtime.h
++++ b/include/hermes/VM/sh_runtime.h
+@@ -102,6 +102,16 @@ typedef struct SHRuntime {
+   /// the native stack is not checked.
+   SHOverflowGuard overflowGuard;
+ 
++  /// Start address of the young generation segment. The GC keeps it up to
++  /// date, so that compiled code can inline the fast path of a write barrier:
++  /// a store into the young generation needs no barrier.
++  void *gcYoungGenStart;
++
++  /// Non-zero while every store into the old generation must take the
++  /// out-of-line write barrier: the old generation is being marked, or a
++  /// segment has been chosen for compaction.
++  uintptr_t gcOldGenBarriersActive;
++
+ #define SHRUNTIME_HV_FIELD(name) SHLegacyValue name;
+ #include "hermes/VM/SHRuntimeHermesValueFields.def"
+ } SHRuntime;
+diff --git a/include/hermes/VM/static_h.h b/include/hermes/VM/static_h.h
+index ac59cef..4d02e77 100644
+--- a/include/hermes/VM/static_h.h
++++ b/include/hermes/VM/static_h.h
+@@ -755,8 +755,18 @@ _sh_prload(SHRuntime *shr, SHLegacyValue source, uint32_t propIndex) {
+     return _sh_prload_direct(shr, source, propIndex);
+ #endif
+   } else {
++#ifndef HERMESVM_BOXED_DOUBLES
++    // The slot holds the value as is, so there is nothing to unbox and the
++    // load is cheaper than a call.
++    SHCompressedPointer propStoragePtr = {
++        .raw = ((SHJSObject *)_sh_ljs_get_pointer(source))->propStorage};
++    SHArrayStorageSmall *propStorage =
++        (SHArrayStorageSmall *)_sh_cp_decode_non_null(shr, propStoragePtr);
++    return propStorage->storage[propIndex - HERMESVM_DIRECT_PROPERTY_SLOTS];
++#else
+     return _sh_prload_indirect(
+         shr, source, propIndex - HERMESVM_DIRECT_PROPERTY_SLOTS);
++#endif
+   }
+ }
+ 
+@@ -1711,12 +1721,83 @@ SHERMES_EXPORT void _sh_prstore_indirect(
+ 
+ SHERMES_EXPORT SH_ATTRIBUTE_NORETURN void _sh_unreachable();
+ 
++#ifndef HERMESVM_BOXED_DOUBLES
++/// Property slots hold values as is, so a store can be inlined together with
++/// the fast paths of its write barrier.
++#define SH_INLINE_PRSTORE 1
++
++/// \return the address of property slot \p propIndex of \p target.
++static inline SHGCSmallHermesValue *
++_sh_prslot(SHRuntime *shr, SHLegacyValue target, uint32_t propIndex) {
++  if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
++    return &((SHJSObjectAndDirectProps *)_sh_ljs_get_pointer(target))
++                ->directProps[propIndex];
++  }
++  SHCompressedPointer propStoragePtr = {
++      .raw = ((SHJSObject *)_sh_ljs_get_pointer(target))->propStorage};
++  SHArrayStorageSmall *propStorage =
++      (SHArrayStorageSmall *)_sh_cp_decode_non_null(shr, propStoragePtr);
++  return &propStorage->storage[propIndex - HERMESVM_DIRECT_PROPERTY_SLOTS];
++}
++
++/// Log2 of the number of heap bytes one card table entry covers. Must match
++/// CardBoundaryTable::kLogCardSize.
++#define SH_LOG_HEAP_CARD_SIZE 9
++
++/// Run the write barrier for storing \p value at the heap location \p loc of
++/// a normal (not large) object, if that can be done without the VM. This
++/// mirrors HadesGC::writeBarrier(): a location in the young generation needs
++/// nothing, and outside of marking and compaction a location in the old
++/// generation only needs its card dirtied for a pointer into the young
++/// generation.
++/// \return false if the out-of-line barrier is needed; nothing was done then.
++static inline bool _sh_write_barrier_inline(
++    SHRuntime *shr,
++    const SHGCSmallHermesValue *loc,
++    SHLegacyValue value) {
++  const uintptr_t segmentMask =
++      ~(((uintptr_t)1 << HERMESVM_LOG_HEAP_SEGMENT_SIZE) - 1);
++  uintptr_t youngGenStart = (uintptr_t)shr->gcYoungGenStart;
++  uintptr_t segmentStart = (uintptr_t)loc & segmentMask;
++  if (SH_LIKELY(segmentStart == youngGenStart))
++    return true;
++  if (SH_UNLIKELY(shr->gcOldGenBarriersActive))
++    return false;
++  if (_sh_ljs_is_pointer(value) &&
++      ((uintptr_t)_sh_ljs_get_pointer(value) & segmentMask) == youngGenStart) {
++    // The card table is at the start of the segment, one byte per card.
++    ((uint8_t *)segmentStart)
++        [((uintptr_t)loc - segmentStart) >> SH_LOG_HEAP_CARD_SIZE] = 1;
++  }
++  return true;
++}
++
++/// Store \p value into property slot \p propIndex of \p target if its write
++/// barrier can run inline. \return whether the value was stored.
++static inline bool _sh_prstore_try_inline(
++    SHRuntime *shr,
++    SHLegacyValue *target,
++    uint32_t propIndex,
++    SHLegacyValue *value) {
++  SHGCSmallHermesValue *loc = _sh_prslot(shr, *target, propIndex);
++  if (SH_LIKELY(_sh_write_barrier_inline(shr, loc, *value))) {
++    *loc = *value;
++    return true;
++  }
++  return false;
++}
++#endif
++
+ /// Store a property into direct or indirect storage depending on its index.
+ static inline void _sh_prstore(
+     SHRuntime *shr,
+     SHLegacyValue *target,
+     uint32_t propIndex,
+     SHLegacyValue *value) {
++#ifdef SH_INLINE_PRSTORE
++  if (_sh_prstore_try_inline(shr, target, propIndex, value))
++    return;
++#endif
+   if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
+     _sh_prstore_direct(shr, target, propIndex, value);
+   } else {
+@@ -1733,17 +1814,17 @@ static inline void _sh_prstore_bool(
+     uint32_t propIndex,
+     SHLegacyValue *value) {
+   assert(_sh_ljs_is_bool(*value));
+-  if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
+-#ifndef HERMESVM_BOXED_DOUBLES
+-    ((SHJSObjectAndDirectProps *)_sh_ljs_get_pointer(*target))
+-        ->directProps[propIndex] = *value;
++#ifdef SH_INLINE_PRSTORE
++  // The slot never holds a pointer, so no write barrier applies.
++  *_sh_prslot(shr, *target, propIndex) = *value;
+ #else
++  if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
+     _sh_prstore_direct_bool(shr, target, propIndex, value);
+-#endif
+   } else {
+     _sh_prstore_indirect(
+         shr, target, propIndex - HERMESVM_DIRECT_PROPERTY_SLOTS, value);
+   }
++#endif
+ }
+ 
+ /// Store a number property into direct or indirect storage depending on its
+@@ -1754,17 +1835,17 @@ static inline void _sh_prstore_number(
+     uint32_t propIndex,
+     SHLegacyValue *value) {
+   assert(_sh_ljs_is_double(*value));
+-  if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
+-#ifndef HERMESVM_BOXED_DOUBLES
+-    ((SHJSObjectAndDirectProps *)_sh_ljs_get_pointer(*target))
+-        ->directProps[propIndex] = *value;
++#ifdef SH_INLINE_PRSTORE
++  // The slot never holds a pointer, so no write barrier applies.
++  *_sh_prslot(shr, *target, propIndex) = *value;
+ #else
++  if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
+     _sh_prstore_direct_number(shr, target, propIndex, value);
+-#endif
+   } else {
+     _sh_prstore_indirect(
+         shr, target, propIndex - HERMESVM_DIRECT_PROPERTY_SLOTS, value);
+   }
++#endif
+ }
+ 
+ /// Store an object property into direct or indirect storage depending on its
+@@ -1775,6 +1856,10 @@ static inline void _sh_prstore_object(
+     uint32_t propIndex,
+     SHLegacyValue *value) {
+   assert(_sh_ljs_is_object(*value));
++#ifdef SH_INLINE_PRSTORE
++  if (_sh_prstore_try_inline(shr, target, propIndex, value))
++    return;
++#endif
+   if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
+     _sh_prstore_direct_object(shr, target, propIndex, value);
+   } else {
+@@ -1791,6 +1876,10 @@ static inline void _sh_prstore_string(
+     uint32_t propIndex,
+     SHLegacyValue *value) {
+   assert(_sh_ljs_is_string(*value));
++#ifdef SH_INLINE_PRSTORE
++  if (_sh_prstore_try_inline(shr, target, propIndex, value))
++    return;
++#endif
+   if (propIndex < HERMESVM_DIRECT_PROPERTY_SLOTS) {
+     _sh_prstore_direct_string(shr, target, propIndex, value);
+   } else {
+diff --git a/lib/VM/Runtime.cpp b/lib/VM/Runtime.cpp
+index bad7149..1b2f76f 100644
+--- a/lib/VM/Runtime.cpp
++++ b/lib/VM/Runtime.cpp
+@@ -262,6 +262,8 @@ RuntimeBase::RuntimeBase() {
+   currentFrame = nullptr;
+   shLocals = nullptr;
+   sh_overflow_guard_clear(&overflowGuard);
++  gcYoungGenStart = nullptr;
++  gcOldGenBarriersActive = 0;
+ }
+ 
+ void RuntimeBase::registerHeapSegment(unsigned idx, void *lowLim) {
+diff --git a/lib/VM/StaticH.cpp b/lib/VM/StaticH.cpp
+index af3e12d..e124793 100644
+--- a/lib/VM/StaticH.cpp
++++ b/lib/VM/StaticH.cpp
+@@ -35,6 +35,13 @@
+ using namespace hermes;
+ using namespace hermes::vm;
+ 
++#ifdef SH_INLINE_PRSTORE
++// _sh_write_barrier_inline() in static_h.h hardcodes the card table layout.
++static_assert(
++    SH_LOG_HEAP_CARD_SIZE == CardBoundaryTable::kLogCardSize,
++    "static_h.h must agree with the VM on the card size");
++#endif
++
+ extern "C" void _SH_MODEL(void) {}
+ 
+ namespace {
+diff --git a/lib/VM/gcs/HadesGC.cpp b/lib/VM/gcs/HadesGC.cpp
+index d9bb230..901a07d 100644
+--- a/lib/VM/gcs/HadesGC.cpp
++++ b/lib/VM/gcs/HadesGC.cpp
+@@ -1773,6 +1773,7 @@ void HadesGC::oldGenCollection(std::string cause, bool forceCompaction) {
+   // Before the thread starts up, make sure that any write barriers are aware
+   // that concurrent marking is happening.
+   ogMarkingBarriers_ = true;
++  updateInlineBarrierState();
+   // prepareCompactee must be called before the new thread is spawned, in order
+   // to ensure that write barriers start operating immediately, and that any
+   // objects promoted during an intervening YG collection are correctly scanned.
+@@ -1950,6 +1951,7 @@ void HadesGC::prepareCompactee(bool forceCompaction) {
+     compactee_.startCP = CompressedPointer::encodeNonNull(
+         reinterpret_cast<GCCell *>(compactee_.segment->lowLim()),
+         getPointerBase());
++    updateInlineBarrierState();
+   }
+ }
+ 
+@@ -2009,6 +2011,7 @@ void HadesGC::finalizeCompactee() {
+   removeSegmentExtentFromCrashManager(std::to_string(segIdx));
+   removeSegmentExtentFromCrashManager(kCompacteeNameForCrashMgr);
+   compactee_ = {};
++  updateInlineBarrierState();
+ }
+ 
+ void HadesGC::updateOldGenThreshold() {
+@@ -2111,6 +2114,7 @@ void HadesGC::completeMarking() {
+   // the concurrently marked bytes are part of the calculation.
+   updateOldGenThreshold();
+   ogMarkingBarriers_ = false;
++  updateInlineBarrierState();
+   // No locks are needed here because the world is stopped and there is only 1
+   // active thread.
+   flushPendingBarrierPushChunk();
+@@ -3154,6 +3158,7 @@ FixedSizeHeapSegment HadesGC::setYoungGen(FixedSizeHeapSegment seg) {
+   std::swap(youngGen_, seg);
+   youngGenCP_ = CompressedPointer::encodeNonNull(
+       reinterpret_cast<GCCell *>(youngGen_.lowLim()), getPointerBase());
++  getPointerBase().gcYoungGenStart = youngGen_.lowLim();
+   return seg;
+ }
+ 
