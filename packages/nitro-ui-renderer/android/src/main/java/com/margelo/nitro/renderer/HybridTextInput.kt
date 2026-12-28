@@ -163,8 +163,7 @@ private constructor(
   // Android moves focus on key up. Moving it on key down sends that key up to the next field, which moves again.
   private fun submitAndAdvance(event: KeyEvent): Boolean {
     if (event.action != KeyEvent.ACTION_UP) return true
-    emitSubmit()
-    return false
+    return emitSubmit()
   }
 
   // Next and Previous can be separate keyboard controls rather than the field's own key. They move focus.
@@ -179,17 +178,19 @@ private constructor(
   private fun handleImeAction(actionId: Int): Boolean {
     if (navigates(actionId)) return false
     if (actionId == EditorInfo.IME_ACTION_NEXT && enterKeyHint == null && submitBehavior == null) {
-      emitSubmit()
-      return false
+      return emitSubmit()
     }
     return handleReturn()
   }
 
-  private fun emitSubmit() {
+  // True when a listener moved focus or blurred. Consuming the action then stops Android from moving it again.
+  private fun emitSubmit(): Boolean {
     editor.finishComposition()
     val change = snapshot()
+    val losses = editor.focusLosses
     val current = submitListeners.toList()
     for (listener in current) listener.callOnUI(change)
+    return editor.focusLosses != losses
   }
 
   private fun snapshot() = TextInputChange(text, selectedTextRange, markedTextRange)

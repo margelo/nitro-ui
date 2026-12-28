@@ -77,7 +77,7 @@ class TextInputSubmitTest {
     if (::editor.isInitialized) root.removeView(editor)
     input = HybridTextInput.create(multiline)
     editor = input.nativeState.view as EditText
-    root.addView(editor, 1)
+    root.addView(editor, root.indexOfChild(next))
     val size = MeasureSpec.makeMeasureSpec(900, MeasureSpec.EXACTLY)
     root.measure(size, size)
     root.layout(0, 0, 900, 900)
@@ -372,6 +372,44 @@ class TextInputSubmitTest {
     pressEnter()
     assertEquals(listOf("query"), submitted)
     assertFalse(editor.isFocused)
+  }
+
+  private fun onSubmit(action: () -> Unit) {
+    val callback = Callback.native { _: TextInputChange ->
+      action()
+      Unit
+    }
+    input.addOnSubmitEditingListener(callback)
+  }
+
+  @Test fun nextKeepsFocusThatSubmitMovedElsewhere() {
+    mount(multiline = false)
+    onSubmit { previous.requestFocus() }
+    connection().performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertTrue(previous.isFocused)
+  }
+
+  @Test fun nextKeepsBlurFromSubmit() {
+    mount(multiline = false)
+    onSubmit { input.blur() }
+    connection().performEditorAction(EditorInfo.IME_ACTION_NEXT)
+    assertFalse(next.isFocused)
+  }
+
+  @Test fun hardwareEnterKeepsFocusThatSubmitMovedElsewhere() {
+    mount(multiline = false)
+    onSubmit { previous.requestFocus() }
+    pressEnter()
+    assertTrue(previous.isFocused)
+  }
+
+  // Outside touch mode, clearing focus hands it to the first focusable view, here the same field.
+  @Test fun hardwareEnterDoesNotAdvanceAfterSubmitBlursFirstField() {
+    root.removeView(previous)
+    mount(multiline = false)
+    onSubmit { input.blur() }
+    pressEnter()
+    assertFalse(next.isFocused)
   }
 
   @Test fun previousDoesNotSubmitDefaultSingleLineField() {

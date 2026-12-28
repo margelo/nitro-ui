@@ -1,6 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.content.Context
+import android.graphics.Rect
 import android.text.Editable
 import android.text.Selection
 import android.text.SpannableStringBuilder
@@ -18,6 +19,9 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
   var onReturn: (() -> Boolean)? = null
   var submitsOnReturn = false
   var applyingText = false
+  // Counted because a blur outside touch mode can hand focus straight back to this field.
+  var focusLosses = 0
+    private set
   private var mutationDepth = 0
   private var compositionStart: String? = null
   private var restartPending = false
@@ -59,6 +63,11 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
     val proposed = text?.toString() ?: ""
     val accepted = acceptedText(current, proposed)
     super.setText(accepted, type)
+  }
+
+  override fun onFocusChanged(focused: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+    super.onFocusChanged(focused, direction, previouslyFocusedRect)
+    if (focused == false) focusLosses++
   }
 
   override fun onSelectionChanged(selStart: Int, selEnd: Int) {
