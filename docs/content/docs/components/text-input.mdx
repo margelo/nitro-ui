@@ -56,6 +56,78 @@ export function NoteCode() {
 
 The decision runs synchronously. The keyboard can finish composing a character before the field validates the committed edit. For a programmatic reset, call `setText('')` on a `TextInputRef`. Programmatic changes bypass the edit callbacks, so update any separate React preview in the same action.
 
+## Format a value and place the caret
+
+The edit also carries `range`, the UTF-16 range it replaces, `insertedText`, and `selection`, the selection before the edit. Return `{ text, selection }` to place the caret. Without a selection the caret follows the edit, shifted by however much the returned text grew or shrank. Selection offsets must be integers and are clamped to the accepted text.
+
+`inputType` says what caused the edit, using the HTML `InputEvent.inputType` names: `insertText`, `insertLineBreak`, `insertFromPaste`, `insertCompositionText`, `insertReplacementText`, `deleteContentBackward`, `deleteContentForward` or `deleteByCut`. A formatter can use it to skip a separator in the direction of a delete. iOS reports a forward delete only from a hardware keyboard and does not report `insertReplacementText`.
+
+```tsx
+import { TextInput } from 'nitro-ui-renderer'
+
+const suffix = ' EUR'
+
+export function AmountField({ format }: { format: (text: string) => string }) {
+  return (
+    <TextInput
+      inputMode="decimal"
+      onBeforeTextChange={(edit) => {
+        const text = format(edit.proposedText)
+        const caret = text.length - suffix.length
+        return { text: text, selection: { start: caret, end: caret } }
+      }}
+    />
+  )
+}
+```
+
+`maxLength` limits the text in UTF-16 code units. It cuts inserted text before `onBeforeTextChange` sees the edit and never splits a surrogate pair. Text from the callback or from `setText` is not limited.
+
+## Keyboard, autofill and submit
+
+The keyboard props use the HTML attribute names.
+
+| Prop | Values | iOS | Android |
+| --- | --- | --- | --- |
+| `inputMode` | `text`, `decimal`, `numeric`, `tel`, `search`, `email`, `url`, `none` | Keyboard type | Input type class |
+| `enterKeyHint` | `enter`, `done`, `go`, `next`, `previous`, `search`, `send` | Return key | IME action |
+| `autoCapitalize` | `none`, `sentences`, `words`, `characters` | Defaults to `sentences` | Text flags |
+| `autoCorrect`, `spellCheck` | `boolean` | Separate switches | One shared switch: either `false` turns suggestions off |
+| `autoComplete` | `email`, `tel`, `username`, `current-password`, `new-password`, `one-time-code`, address, name, card and birthday tokens, `off` | Text content type | Autofill hints |
+| `secureTextEntry` | `boolean` | Single-line only | Single-line only |
+
+`inputMode="none"` and `readOnly` keep the keyboard hidden. A read-only field can still take focus and select text, and it rejects every edit. iOS 16 ignores the `cc-exp`, `cc-csc` and `bday` tokens. On iOS, `previous` and `enter` show the default return key.
+
+`onSubmitEditing` runs when the return key is pressed and receives the current text and selection. `submitBehavior` decides what happens next: `submit` keeps focus, `blurAndSubmit` submits and then blurs, and `newline` inserts a line break in a multiline field without submitting. Single-line fields default to `submit`, and multiline fields default to `newline`.
+
+```tsx
+import { useRef } from 'react'
+import { TextInput, type TextInputRef } from 'nitro-ui-renderer'
+
+export function SignInFields({ onSignIn }: { onSignIn: () => void }) {
+  const password = useRef<TextInputRef>(null)
+  return (
+    <>
+      <TextInput
+        inputMode="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        enterKeyHint="next"
+        onSubmitEditing={() => password.current?.focus()}
+      />
+      <TextInput
+        ref={password}
+        secureTextEntry
+        autoComplete="current-password"
+        enterKeyHint="go"
+        submitBehavior="blurAndSubmit"
+        onSubmitEditing={onSignIn}
+      />
+    </>
+  )
+}
+```
+
 ## Props
 
 | Prop | Type | Use |
@@ -63,11 +135,27 @@ The decision runs synchronously. The keyboard can finish composing a character b
 | `defaultValue` | `string` | Set the initial text. Defaults to an empty string. |
 | `placeholder` | `string` | Hint shown while the field is empty. |
 | `multiline` | `boolean` | Allow line breaks and vertical scrolling. Defaults to `false`. Changing modes requires a new React key. |
-| `onBeforeTextChange` | `(edit: TextInputEdit) => string` | Return the accepted text synchronously. Composing keyboards call this when an edit is confirmed. |
+| `onBeforeTextChange` | `(edit: TextInputEdit) => string \| TextInputEditResult` | Return the accepted text, or `{ text, selection }` to also place the caret. Runs synchronously. Composing keyboards call this when an edit is confirmed. |
 | `onTextChanged` | `(change: TextInputChange) => void` | Receive text changes, including provisional keyboard input. |
 | `onSelectionChanged` | `(change: TextInputChange) => void` | Receive selection and marked-text changes, including caret moves. |
+| `onFocus`, `onBlur` | `() => void` | Receive focus changes. |
+| `onSubmitEditing` | `(change: TextInputChange) => void` | Receive a return key press. |
+| `submitBehavior` | `'submit' \| 'blurAndSubmit' \| 'newline'` | Choose what the return key does. |
+| `inputMode` | `InputMode` | Choose the keyboard. `none` hides it. |
+| `enterKeyHint` | `EnterKeyHint` | Choose the return key label. |
+| `autoCapitalize` | `AutoCapitalize` | Choose automatic capitalization. |
+| `autoCorrect`, `spellCheck` | `boolean` | Turn suggestions and spell checking on or off. |
+| `autoComplete` | `AutoComplete` | Tell the platform which autofill value fits the field. |
+| `secureTextEntry` | `boolean` | Hide the text of a single-line password field. |
+| `readOnly` | `boolean` | Allow focus and selection, reject edits, and hide the keyboard. |
+| `maxLength` | `number` | Limit typed and pasted text in UTF-16 code units. |
+| `autoFocus` | `boolean` | Focus the field once it is in a window. |
+| `selectTextOnFocus` | `boolean` | Select all text whenever the field gains focus. |
+| `caretHidden` | `boolean` | Hide the caret and keep selection. |
+| `color`, `placeholderColor`, `selectionColor` | `ColorValue` | Color the text, the placeholder, and the caret and selection. |
+| `fontSize`, `fontWeight`, `font`, `textAlign` | Same as [Text](/docs/components/text) | Set the font and alignment. Defaults to the 17 point system font. |
 | `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
 | `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
 | `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |
-| `ref` | React ref | Access the native `TextInputRef` to focus, blur or replace the text. |
+| `ref` | React ref | Access the native `TextInputRef` to focus, blur, replace the text with `setText(text, selection?)` or move the selection with `setSelection(start, end)`. A `focus()` call before the field is in a window runs once it is. |
