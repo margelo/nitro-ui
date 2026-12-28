@@ -43,7 +43,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   var title: String? {
     get { return viewController.viewController.title }
-    set { viewController.viewController.title = newValue }
+    set {
+      viewController.viewController.title = newValue
+      needsTabBarItemUpdate = true
+    }
   }
 
   var headerTintColor: Double? {
@@ -74,8 +77,22 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   var tabBarBadge: String? {
     get { return viewController.viewController.tabBarItem.badgeValue }
-    set { viewController.viewController.tabBarItem.badgeValue = newValue }
+    set {
+      viewController.viewController.tabBarItem.badgeValue = newValue
+      needsTabBarItemUpdate = true
+    }
   }
+
+  private var needsTabBarItemUpdate = false
+
+  var tabBarRole: TabBarRole? {
+    didSet {
+      guard tabBarRole != oldValue else { return }
+      needsTabsUpdate = true
+    }
+  }
+
+  private var needsTabsUpdate = false
 
   var sheetAllowedDetents: [Double]? {
     didSet { needsSheetUpdate = true }
@@ -107,6 +124,15 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     if needsTabBarIconUpdate {
       needsTabBarIconUpdate = false
       try updateTabBarIcon()
+      needsTabBarItemUpdate = true
+    }
+    if needsTabsUpdate {
+      needsTabsUpdate = false
+      try (parentReference as? HybridNavigationTabs)?.tabBarRoleChanged()
+    }
+    if needsTabBarItemUpdate {
+      needsTabBarItemUpdate = false
+      (parentReference as? HybridNavigationTabs)?.tabBarItemChanged(in: viewController.viewController)
     }
   }
 
@@ -202,6 +228,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
         let image = try await promise.await()
         guard let self, self.isTabBarIcon(loader) else { return }
         item.image = image.uiImage
+        (self.parentReference as? HybridNavigationTabs)?.tabBarItemChanged(in: self.viewController.viewController)
       } catch {
         UncaughtErrorReporter.reportAssetFailure(error)
       }
