@@ -18,7 +18,7 @@ import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
 import { prepareViewSize } from './viewSize'
 
-export function registerSuite(nonce: string, linkScene: WindowScene | undefined, viewSize: boolean) {
+export function registerSuite(nonce: string, linkScene: WindowScene | undefined, viewSize: boolean, submitEditing: boolean) {
   const measuredScenarios = [
     ['mount', prepareMount],
     ['update', prepareUpdate],
@@ -66,6 +66,7 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined,
     ['hardware-images', prepareHardwareImages],
   ] as const
   for (const [name, prepare] of interactions) {
+    if (name === 'submit-editing' && !submitEditing) continue
     it(name, async () => {
       const scenario = await prepare(drive, verifyPhotos)
       await scenario.run()

@@ -98,10 +98,15 @@ def main():
     lease = os.environ["ADC_LEASE_ID"]
     builds = {variant: getattr(args, variant) for variant in VARIANTS}
     if args.suite and args.staged_fixture is None:
-        # Both APKs must run the same workload, including when the base predates useViewSize.
-        hook = Path("packages/nitro-ui-renderer/src/hooks/useViewSize.ts")
-        if all((root / hook).is_file() for root, _ in builds.values()):
-            os.environ["NITRO_BENCHMARK_VIEW_SIZE"] = "1"
+        # Both APKs must run the same scenarios, so skip a feature that the base predates.
+        features = {
+            "NITRO_BENCHMARK_VIEW_SIZE": "src/hooks/useViewSize.ts",
+            "NITRO_BENCHMARK_SUBMIT_EDITING":
+                "nitrogen/generated/android/kotlin/com/margelo/nitro/renderer/TextInputSubmitBehavior.kt",
+        }
+        for variable, source in features.items():
+            if all((root / "packages/nitro-ui-renderer" / source).is_file() for root, _ in builds.values()):
+                os.environ[variable] = "1"
     try:
         arms = describe_apks(builds, args.staged_fixture, suite=args.suite)
     except ValueError as error:
