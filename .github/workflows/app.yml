@@ -185,6 +185,10 @@ jobs:
         working-directory: apps/example/android
         run: ./gradlew :runtime:testDebugUnitTest
 
+      - name: Build the runtime with a module that brings an older kotlinx-serialization-json
+        working-directory: apps/example/android
+        run: ./gradlew --init-script ../../../scripts/android/older-serialization.init.gradle :runtime:compileDebugKotlin
+
   harness:
     name: Android functional tests (ADC)
     needs: [changes, android]
