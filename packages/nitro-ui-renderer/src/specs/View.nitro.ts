@@ -123,6 +123,11 @@ export declare class View extends HybridObject {
 
   setGestureRecognizers(gestureRecognizers?: GestureRecognizer[]): void
   isUserInteractionEnabled: boolean
+  /**
+   * Finds this view in UI tests and automation tools. Users never see or hear it.
+   * Maps to `accessibilityIdentifier` on iOS and the accessibility node's resource ID on Android.
+   */
+  testID?: string
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

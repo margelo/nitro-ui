@@ -17,6 +17,11 @@ export type ViewProps<Background = ColorValue> = ViewPropsExtension & {
   /** Recognizers attached to this view. Each callback receives the view as its second argument. */
   gestureRecognizers?: GestureRecognizer[];
   isUserInteractionEnabled?: boolean
+  /**
+   * Finds this view in UI tests and automation tools such as XCUITest, UI Automator, Maestro and Appium.
+   * Android reports it as the accessibility node's resource ID, which Espresso's `withId` does not read.
+   */
+  testID?: string
 }
 
 export const viewPropsSetters: {
@@ -35,5 +40,8 @@ export const viewPropsSetters: {
   },
   isUserInteractionEnabled: (view: View, value?: boolean) => {
     view.isUserInteractionEnabled = value ?? true
+  },
+  testID: (view, value) => {
+    view.testID = value
   },
 };

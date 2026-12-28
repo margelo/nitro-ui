@@ -101,6 +101,12 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var isUserInteractionEnabled: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var testID: String?
+
   // Methods
   @DoNotStrip
   @Keep

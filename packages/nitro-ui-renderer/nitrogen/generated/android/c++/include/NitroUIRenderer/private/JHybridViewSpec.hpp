@@ -24,6 +24,8 @@
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroUIRenderer/private/JCornerCurve.hpp>
 #include <NitroUIRenderer/private/JPoint3D.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpecJavaPart.hpp>
@@ -93,6 +95,8 @@ namespace margelo::nitro::renderer {
     jdouble getRotation();
     jboolean getIsUserInteractionEnabled();
     void setIsUserInteractionEnabled(jboolean isUserInteractionEnabled);
+    jni::local_ref<JOptional<jni::JString>> getTestID();
+    void setTestID(const jni::local_ref<JOptional<jni::JString>>& testID);
 
   public:
     // Methods
