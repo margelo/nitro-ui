@@ -42,6 +42,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setPlaceholder(placeholder);
   }
 
+  swift::Optional<bool> HybridTextInputSpecSwift::getSpellCheck() {
+    return _swiftPart.getSpellCheck();
+  }
+
+  void HybridTextInputSpecSwift::setSpellCheck(const swift::Optional<bool>& spellCheck) {
+    return _swiftPart.setSpellCheck(spellCheck);
+  }
+
   bool HybridTextInputSpecSwift::getIsFocused() {
     return _swiftPart.getIsFocused();
   }
@@ -121,6 +129,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &HybridTextInputSpecSwift::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &HybridTextInputSpecSwift::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &HybridTextInputSpecSwift::getPlaceholder, &HybridTextInputSpecSwift::setPlaceholder);
+      clazz.registerHybridProperty("spellCheck", &HybridTextInputSpecSwift::getSpellCheck, &HybridTextInputSpecSwift::setSpellCheck);
       clazz.registerHybridProperty("isFocused", &HybridTextInputSpecSwift::getIsFocused);
       clazz.registerHybridMethod("setText", &HybridTextInputSpecSwift::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &HybridTextInputSpecSwift::setOnBeforeTextChange);

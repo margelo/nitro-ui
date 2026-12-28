@@ -11,6 +11,8 @@ export type TextInputHostProps = Omit<SharedViewProps, 'children'> & {
   initialText: string
   /** The text displayed while empty. */
   placeholder?: string
+  /** Whether misspelled words are marked. */
+  spellCheck?: boolean
 }
 
 /** Internal host for the React TextInput component. */
@@ -22,5 +24,8 @@ export const TextInputHost = registerView('TextInput', (props) => {
   ...viewPropsSetters,
   placeholder(input, value) {
     input.placeholder = value
+  },
+  spellCheck(input, value) {
+    input.spellCheck = value
   },
 })

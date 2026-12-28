@@ -10,6 +10,11 @@ export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<T
   multiline?: boolean
   /** The text displayed while empty. */
   placeholder?: string
+  /**
+   * Whether misspelled words are marked. Undefined uses the platform default.
+   * On Android, false also turns off keyboard suggestions.
+   */
+  spellCheck?: boolean
   /** Reports native text or marked-text changes, including provisional keyboard input. */
   onTextChanged?: (change: TextInputChange) => void
   /** Reports native selection or marked-text changes, including changes without a text edit. */
