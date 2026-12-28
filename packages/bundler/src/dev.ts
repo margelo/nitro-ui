@@ -254,6 +254,8 @@ const server = serve<Client>({
       const output = bundle.output
       if (output instanceof Promise) return Response.json(await output, { status: 500 })
       if (output === undefined) return new Response('The app bundle has not been built.', { status: 503 })
+      // The app runs this bundle until it loads another, however many hot updates follow.
+      sourceMaps.retain(platform, output.code)
       // The app stores the bundle under this ID, which can be newer than the manifest it asked for first.
       return new Response(output.code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript', ETag: entityTag(output.id) },
@@ -272,8 +274,11 @@ const server = serve<Client>({
       // and reports errors. The client doesn't depend on the build, so it is always listed.
       const manifest: Manifest = { versions: { 'client.js': clientID } }
       const id = await currentBundleID(bundle)
-      if (id !== undefined) {
+      const built = builtBundle(bundle)
+      if (id !== undefined && built !== undefined) {
         manifest.versions['app.js'] = id
+        // An app that already stores this bundle runs it without downloading /app.js.
+        sourceMaps.retain(platform, built.code)
         headers.ETag = entityTag(id)
         if (request.headers.get('If-None-Match') === headers.ETag) return new Response(null, { status: 304, headers: headers })
       }
