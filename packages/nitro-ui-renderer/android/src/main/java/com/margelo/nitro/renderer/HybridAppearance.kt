@@ -39,8 +39,20 @@ class HybridAppearance : HybridAppearanceSpec(), ActivityAttachment {
   }
 
   // Switching dark mode recreates the Activity, so the new Activity carries the new scheme.
-  override fun onActivityAttached(activity: FragmentActivity) {
-    val colorScheme = colorScheme(activity)
+  override fun onActivityAttached(activity: FragmentActivity) = notifyIfChanged(colorScheme(activity))
+
+  // An Activity that declares uiMode in android:configChanges stays alive when dark mode switches.
+  override fun onConfigurationChanged(configuration: Configuration) {
+    // A system switch arrives with the system's scheme before AppCompat puts a forced scheme back.
+    val colorScheme = when (AppCompatDelegate.getDefaultNightMode()) {
+      AppCompatDelegate.MODE_NIGHT_NO -> ColorSchemeName.LIGHT
+      AppCompatDelegate.MODE_NIGHT_YES -> ColorSchemeName.DARK
+      else -> colorScheme(configuration)
+    }
+    notifyIfChanged(colorScheme)
+  }
+
+  private fun notifyIfChanged(colorScheme: ColorSchemeName) {
     if (colorScheme == lastColorScheme) return
     lastColorScheme = colorScheme
     val current = listeners.toList()
@@ -54,7 +66,9 @@ class HybridAppearance : HybridAppearanceSpec(), ActivityAttachment {
   }
 }
 
-private fun colorScheme(context: Context): ColorSchemeName {
-  val nightMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+private fun colorScheme(context: Context) = colorScheme(context.resources.configuration)
+
+private fun colorScheme(configuration: Configuration): ColorSchemeName {
+  val nightMode = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
   return if (nightMode == Configuration.UI_MODE_NIGHT_YES) ColorSchemeName.DARK else ColorSchemeName.LIGHT
 }
