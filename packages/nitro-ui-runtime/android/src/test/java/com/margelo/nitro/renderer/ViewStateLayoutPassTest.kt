@@ -75,18 +75,18 @@ class ViewStateLayoutPassTest {
     assertFalse(child.nativeState.view.isLayoutRequested)
   }
 
-  @Test fun defaultSubclassRequestsLayoutPassOnChildResize() {
-    class CustomLayoutGroup(context: Context) : NitroViewGroup(context)
-    val child = mountAndResizeChild(createView(CustomLayoutGroup(activity)))
-    assertTrue(child.nativeState.view.isLayoutRequested)
+  @Test fun subclassSkipsLayoutPassOnChildResize() {
+    class DrawingOnlyGroup(context: Context) : NitroViewGroup(context)
+    val child = mountAndResizeChild(createView(DrawingOnlyGroup(activity)))
+    assertFalse(child.nativeState.view.isLayoutRequested)
   }
 
-  @Test fun optedInSubclassSkipsLayoutPassOnChildResize() {
-    class FrameLayoutOnlyGroup(context: Context) : NitroViewGroup(context) {
-      override val placesChildrenFromFrames: Boolean get() = true
+  @Test fun subclassThatAsksForItRequestsLayoutPassOnChildResize() {
+    class ChildFrameReadingGroup(context: Context) : NitroViewGroup(context) {
+      override val needsLayoutOnChildFrameChange: Boolean get() = true
     }
-    val child = mountAndResizeChild(createView(FrameLayoutOnlyGroup(activity)))
-    assertFalse(child.nativeState.view.isLayoutRequested)
+    val child = mountAndResizeChild(createView(ChildFrameReadingGroup(activity)))
+    assertTrue(child.nativeState.view.isLayoutRequested)
   }
 
   @Test fun nativeHostRequestsLayoutPassOnChildResize() {

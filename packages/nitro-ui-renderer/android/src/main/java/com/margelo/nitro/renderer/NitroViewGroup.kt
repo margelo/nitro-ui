@@ -100,11 +100,11 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
   internal open val hasPendingLayout: Boolean get() = false
 
   /**
-   * Whether this group measures and places its children from their Nitro frames alone, as [onMeasure] and [onLayout]
-   * here do. A child whose frame changed then needs no Android layout pass. A subclass counts as a native host until it
-   * says that it keeps this class's measuring and layout.
+   * Whether this group needs an Android layout pass after a child's Nitro frame changed. [onMeasure] and [onLayout]
+   * here take everything from the Nitro frames, so they need none. A subclass whose own layout reads its children's
+   * frames returns true.
    */
-  open val placesChildrenFromFrames: Boolean get() = javaClass == NitroViewGroup::class.java
+  open val needsLayoutOnChildFrameChange: Boolean get() = false
 
   override var observeTouch: ((MotionEvent) -> Unit)? = null
 

@@ -346,10 +346,14 @@ class ViewState(
     // The local measure skipped Nitro descendants. Keep any pending Android traversal for them.
     val needsDescendantLayout = group != null && layoutRequested
     val parent = view.parent
-    // A Nitro parent that places its children from these frames needs no pass. Native hosts and subclasses with a
-    // layout of their own can size themselves from their children.
-    val parentUsesNativeLayout = parent != null && (parent as? NitroViewGroup)?.placesChildrenFromFrames != true
-    if (needsDescendantLayout || parentUsesNativeLayout && (boundsChanged || measuredSizeChanged)) {
+    // A Nitro parent places its children from these frames and needs no pass, unless its own layout reads them.
+    // Native hosts can size themselves from their children.
+    val parentNeedsLayout = when (parent) {
+      null -> false
+      is NitroViewGroup -> parent.needsLayoutOnChildFrameChange
+      else -> true
+    }
+    if (needsDescendantLayout || parentNeedsLayout && (boundsChanged || measuredSizeChanged)) {
       view.requestLayout()
     }
   }
