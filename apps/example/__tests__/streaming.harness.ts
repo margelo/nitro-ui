@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'nitro-ui-harness'
 import { Platform } from 'nitro-ui-core'
 import { Networking } from 'nitro-networking'
-import { BASE, rejectionOf } from './testServer'
+import { BASE, RAW_HEADERS_BASE, rejectionOf } from './testServer'
 
 const readerOf = (body: ReadableStream<Uint8Array>) => body.getReader()
 type Reader = ReturnType<typeof readerOf>
@@ -10,6 +10,16 @@ function bodyOf(response: { body: ReadableStream<Uint8Array> | null }) {
   const body = response.body
   if (body === null) throw new Error('Expected a body')
   return body
+}
+
+async function collectGarbage() {
+  const gc = (globalThis as { gc?: () => void }).gc
+  if (gc === undefined) throw new Error('This test needs Hermes gc().')
+  // Hermes keeps WeakRef targets alive until the current microtask checkpoint ends.
+  for (let round = 0; round < 3; round++) {
+    await sleep(0)
+    gc()
+  }
 }
 
 async function readAll(reader: Reader) {
@@ -336,6 +346,56 @@ describe('Streaming - Exclusive body use', () => {
     bodyOf(res).getReader()
     expect(await rejectionOf(res.text())).toBeInstanceOf(TypeError)
   })
+
+  it('leaves the unread stream alone when the signal aborts after text()', async () => {
+    const controller = new AbortController()
+    const res = await fetch(`${BASE}/bytes/100`, { signal: controller.signal })
+    const body = bodyOf(res)
+    await res.text()
+    controller.abort(new Error('stop'))
+    expect(await rejectionOf(body.getReader().read())).toBeInstanceOf(TypeError)
+  })
+
+  it('leaves a stream made after text() alone when the signal aborts', async () => {
+    const controller = new AbortController()
+    const res = await fetch(`${BASE}/bytes/100`, { signal: controller.signal })
+    await res.text()
+    const body = bodyOf(res)
+    controller.abort(new Error('stop'))
+    expect(await rejectionOf(body.getReader().read())).toBeInstanceOf(TypeError)
+  })
+
+  it('frees a response whose body was accessed before arrayBuffer() while its signal lives', async () => {
+    const controller = new AbortController()
+    const read = async (touchBody: boolean) => {
+      const res = await fetch(`${BASE}/bytes/1000`, { signal: controller.signal })
+      if (touchBody) bodyOf(res)
+      await res.arrayBuffer()
+      return new WeakRef(res)
+    }
+    const touched = await read(true)
+    const untouched = await read(false)
+    await collectGarbage()
+    expect(untouched.deref()).toBeUndefined()
+    expect(touched.deref()).toBeUndefined()
+    expect(controller.signal.aborted).toBe(false)
+  })
+
+  for (const source of ['response', 'clone']) {
+    it(`frees a ${source} whose stream failed while its signal lives`, async () => {
+      const controller = new AbortController()
+      const read = async () => {
+        const res = await fetch(`${RAW_HEADERS_BASE}/cut-short`, { signal: controller.signal })
+        const streamed = source === 'clone' ? res.clone() : res
+        expect(await rejectionOf(readAll(bodyOf(streamed).getReader()))).toBeInstanceOf(Error)
+        return new WeakRef(streamed)
+      }
+      const failed = await read()
+      await collectGarbage()
+      expect(failed.deref()).toBeUndefined()
+      expect(controller.signal.aborted).toBe(false)
+    })
+  }
 
   it('rejects clone() while the stream is locked', async () => {
     const res = await fetch(`${BASE}/bytes/100`)
