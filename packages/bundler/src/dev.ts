@@ -122,9 +122,11 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       const recovering = bundle.output instanceof Promise
       const chunk = result.output[0]
       if (chunk?.map == null) throw new Error('App bundle has no source map.')
-      // The bundle ID, as protocol.ts describes for Manifest.
-      const id = createHash('sha256').update(clientID).update('\0').update(chunk.code).digest('hex')
-      bundle.output = { code: sourceMaps.add(chunk.code, chunk.map), id: id }
+      const code = sourceMaps.add(chunk.code, chunk.map)
+      // The bundle ID, as protocol.ts describes for Manifest. It hashes the code the server sends, whose sourceURL
+      // names its source map, so an edit that only changes the map, such as a new comment line, gets a new ID.
+      const id = createHash('sha256').update(clientID).update('\0').update(code).digest('hex')
+      bundle.output = { code: code, id: id }
       // A failed first build needs a full bundle before HMR can work.
       if (recovering === true) broadcast(bundle, fullReload)
     },
