@@ -279,3 +279,37 @@ test('leaves the app bundle out until a failed hot update is fixed', async () =>
     for (const open of sockets) open.close()
   }
 }, 15000)
+
+test('keeps running when an app plugin keeps a platform from building', async () => {
+  await writeFile(join(app, 'broken-plugin.ts'), "export default function brokenPlugin() { throw new Error('This plugin is broken.') }\n")
+  const probe = Bun.serve({ port: 0, fetch: () => new Response() })
+  const port = probe.port
+  await probe.stop()
+  if (port === undefined) throw new Error('The port probe has no port.')
+  const brokenURL = `http://localhost:${port}`
+  const broken = Bun.spawn([
+    process.execPath, devServerPath, join(app, 'src/index.ts'),
+    '--ios-project', join(app, 'ios/App.xcodeproj'),
+    '--ios-scheme', 'App',
+    '--react-compiler', 'false',
+    '--root', app,
+    '--plugins', '["./broken-plugin.ts"]',
+  ], {
+    cwd: app,
+    env: { ...process.env, NITRO_DEV_SERVER_URL: brokenURL },
+    stdin: 'ignore',
+    stdout: 'pipe',
+    stderr: 'ignore',
+  })
+  try {
+    await printed(broken.stdout, `NitroUI waiting on ${brokenURL}`)
+    // An app asks for the manifest first, which starts the engine without waiting for it.
+    expect((await fetch(`${brokenURL}/manifest?platform=ios`)).status).toBe(200)
+    await Bun.sleep(1000)
+    expect((await fetch(`${brokenURL}/client.js`)).status).toBe(200)
+    expect((await fetch(`${brokenURL}/app.js?platform=ios`)).status).toBe(500)
+  } finally {
+    broken.kill('SIGTERM')
+    await broken.exited
+  }
+}, 30000)

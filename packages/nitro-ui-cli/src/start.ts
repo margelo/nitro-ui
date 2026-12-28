@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path'
+import { readEnvFiles } from 'nitro-ui-bundler/env'
 import { readAppConfig } from './appConfig'
 import { writeEnvTypes } from './env'
 import { packageDirectory } from './packageDirectory'
@@ -7,6 +8,8 @@ const stopSignals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const
 
 export async function start(root: string, envFile: string | undefined): Promise<void> {
   const config = await readAppConfig(root)
+  // A missing or malformed env file fails here, as in prepare, instead of when the app first asks for its bundle.
+  if (envFile !== undefined) readEnvFiles(root, 'development', envFile)
   await writeEnvTypes(root)
   const bundler = packageDirectory('nitro-ui-bundler', resolve(import.meta.dir, '..'))
   const command = [
