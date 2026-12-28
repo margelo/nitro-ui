@@ -448,7 +448,7 @@ leaves the measurement unchanged.
 See the [resizable chart](../../apps/example/src/ViewSizeScreen.tsx).
 
 `ViewController.addOnSizeChangedListener(listener)` observes native content-size
-changes in points. Read the initial dimensions with `view.getFrame()`; remove the
+changes in points. Read the initial dimensions from `view.frame` and remove the
 returned subscription when finished. React roots and navigation screens use this
 listener to update their layout dimensions after resizing.
 

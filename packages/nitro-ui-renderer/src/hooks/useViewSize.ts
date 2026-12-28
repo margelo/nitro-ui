@@ -24,7 +24,7 @@ export function useViewSize() {
 
     // The renderer applies layout before attaching refs. Publish the first measurement
     // in the layout phase, without waiting for React's passive store subscription.
-    const { width, height } = view.getFrame()
+    const { width, height } = view.frame
     let size: Size = { width: width, height: height }
     let notify: (() => void) | undefined
     const subscription = ViewSizeObserver.subscribe(view, next => {

@@ -1,6 +1,7 @@
 import { createRef, type RefObject } from 'react'
 import { expect, render } from 'nitro-ui-harness'
 import { View, useViewSize, type ViewRef } from 'nitro-ui-renderer'
+import { readFrame } from './readFrame'
 
 function Bar({ bar }: { bar: RefObject<ViewRef | null> }) {
   const { ref, size } = useViewSize()
@@ -18,7 +19,7 @@ export async function prepareViewSize() {
   const mounted = bars.map(bar => {
     const view = bar.current
     if (view === null) throw new Error('Missing initial bar')
-    const frame = view.getFrame()
+    const frame = readFrame(view)
     expect(frame.width).toBe(64)
     return { bar: bar, view: view }
   })
@@ -33,7 +34,7 @@ export async function prepareViewSize() {
     verify() {
       for (const { bar, view } of mounted) {
         expect(bar.current).toBe(view)
-        const frame = view.getFrame()
+        const frame = readFrame(view)
         expect(frame.width).toBe(96)
       }
     },

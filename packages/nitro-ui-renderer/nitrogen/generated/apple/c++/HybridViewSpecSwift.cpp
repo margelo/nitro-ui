@@ -98,6 +98,10 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getRotation();
   }
 
+  ::NitroUIRenderer::Frame HybridViewSpecSwift::getFrame() {
+    return _swiftPart.getFrame();
+  }
+
   bool HybridViewSpecSwift::getIsUserInteractionEnabled() {
     return _swiftPart.getIsUserInteractionEnabled();
   }
@@ -148,16 +152,6 @@ namespace margelo::nitro::renderer {
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-  }
-
-  ::NitroUIRenderer::Frame HybridViewSpecSwift::getFrame() {
-    auto __result = receiveSwiftResult<::NitroUIRenderer::Frame>([&](const void* __onResult) {
-      return _swiftPart.getFrame(__onResult);
-    });
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return std::move(__result.value());
   }
 
   ::NitroUIRenderer::Frame HybridViewSpecSwift::getFrameInWindow() {
@@ -248,6 +242,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("translation", &HybridViewSpecSwift::getTranslation);
       clazz.registerHybridProperty("scale", &HybridViewSpecSwift::getScale);
       clazz.registerHybridProperty("rotation", &HybridViewSpecSwift::getRotation);
+      clazz.registerHybridProperty("frame", &HybridViewSpecSwift::getFrame);
       clazz.registerHybridProperty("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled, &HybridViewSpecSwift::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
@@ -255,7 +250,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setTranslation", &HybridViewSpecSwift::setTranslation);
       clazz.registerHybridMethod("setScale", &HybridViewSpecSwift::setScale);
       clazz.registerHybridMethod("setRotation", &HybridViewSpecSwift::setRotation);
-      clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame);
       clazz.registerHybridMethod("getFrameInWindow", &HybridViewSpecSwift::getFrameInWindow);
       clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame);
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild);

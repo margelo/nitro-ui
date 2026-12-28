@@ -237,7 +237,7 @@ public extension View {
     view.transform3D = transformLayer.transform
   }
 
-  func getFrame() -> Frame {
+  var frame: Frame {
     let size = view.bounds.size
     let center = view.center
     return Frame(x: center.x - size.width / 2,

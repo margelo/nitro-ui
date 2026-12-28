@@ -289,7 +289,8 @@ class HybridListView private constructor(
     scheduleApply()
   }
 
-  override fun getFrame(): Frame = nativeState.layoutFrame
+  override val frame: Frame
+    get() = nativeState.layoutFrame
 
   override fun setFrame(frame: Frame) {
     if (nativeState.layoutFrame == frame) return

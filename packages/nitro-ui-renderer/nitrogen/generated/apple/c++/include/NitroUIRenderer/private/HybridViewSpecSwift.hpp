@@ -76,6 +76,7 @@ namespace margelo::nitro::renderer {
     ::NitroUIRenderer::Point3D getTranslation();
     ::NitroUIRenderer::Point3D getScale();
     double getRotation();
+    ::NitroUIRenderer::Frame getFrame();
     bool getIsUserInteractionEnabled();
     void setIsUserInteractionEnabled(bool isUserInteractionEnabled);
     // Methods
@@ -85,7 +86,6 @@ namespace margelo::nitro::renderer {
     void setTranslation(double x, double y, double z);
     void setScale(double x, double y, double z);
     void setRotation(double degrees);
-    ::NitroUIRenderer::Frame getFrame();
     ::NitroUIRenderer::Frame getFrameInWindow();
     void setFrame(const ::NitroUIRenderer::Frame& frame);
     void appendChild(const ::NitroUIRenderer::HybridViewSpec_cxx& child);

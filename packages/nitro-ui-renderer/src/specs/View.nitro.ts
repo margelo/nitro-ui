@@ -103,7 +103,9 @@ export declare class View extends HybridObject {
   /** Applied rotation in degrees. iOS reports an equivalent angle between -180 and 180. */
   readonly rotation: number
 
-  getFrame(): Frame
+  /** The current layout frame in points relative to the parent, before transforms. */
+  readonly frame: Frame
+
   /**
    * The view's frame in its window's coordinates, in points. It includes the transforms of the view and its
    * ancestors and the scroll offsets of scroll views, so a scaled or rotated view returns its bounding box.

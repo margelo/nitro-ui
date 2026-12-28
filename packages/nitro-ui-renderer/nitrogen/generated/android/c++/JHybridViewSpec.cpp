@@ -47,6 +47,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("translation", &JHybridViewSpec::getTranslation);
       clazz.registerHybridProperty("scale", &JHybridViewSpec::getScale);
       clazz.registerHybridProperty("rotation", &JHybridViewSpec::getRotation);
+      clazz.registerHybridProperty("frame", &JHybridViewSpec::getFrame);
       clazz.registerHybridProperty("isUserInteractionEnabled", &JHybridViewSpec::getIsUserInteractionEnabled, &JHybridViewSpec::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
@@ -54,7 +55,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setTranslation", &JHybridViewSpec::setTranslation);
       clazz.registerHybridMethod("setScale", &JHybridViewSpec::setScale);
       clazz.registerHybridMethod("setRotation", &JHybridViewSpec::setRotation);
-      clazz.registerHybridMethod("getFrame", &JHybridViewSpec::getFrame);
       clazz.registerHybridMethod("getFrameInWindow", &JHybridViewSpec::getFrameInWindow);
       clazz.registerHybridMethod("setFrame", &JHybridViewSpec::setFrame);
       clazz.registerHybridMethod("appendChild", &JHybridViewSpec::appendChild);
@@ -194,6 +194,11 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart);
     return __result;
   }
+  jni::local_ref<JFrame> JHybridViewSpec::getFrame() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JFrame>()>("getFrame");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
   jboolean JHybridViewSpec::getIsUserInteractionEnabled() {
     static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("isUserInteractionEnabled");
     auto __result = __method(_javaPart);
@@ -228,11 +233,6 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setRotation(jdouble degrees) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jdouble /* degrees */)>("setRotation");
     __method(_javaPart, degrees);
-  }
-  jni::local_ref<JFrame> JHybridViewSpec::getFrame() {
-    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JFrame>()>("getFrame");
-    auto __result = __method(_javaPart);
-    return __result;
   }
   jni::local_ref<JFrame> JHybridViewSpec::getFrameInWindow() {
     static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JFrame>()>("getFrameInWindow");

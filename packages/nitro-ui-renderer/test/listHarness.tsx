@@ -76,7 +76,6 @@ class FakeView implements NativeView {
     this.children = this.children.filter(candidate => candidate !== child)
     child.parent = undefined
   }
-  getFrame() { return this.frame }
   getFrameInWindow() { return this.frame }
   setFrame(value: Frame) { this.frame = value }
   setHidden(_hidden: boolean) {}

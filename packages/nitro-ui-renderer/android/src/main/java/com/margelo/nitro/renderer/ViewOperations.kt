@@ -17,6 +17,7 @@ interface ViewOperations {
   val translation: Point3D
   val scale: Point3D
   val rotation: Double
+  val frame: Frame
   var isUserInteractionEnabled: Boolean
 
   fun setBackgroundColor(color: Double?)
@@ -30,8 +31,6 @@ interface ViewOperations {
   fun setScale(x: Double, y: Double, z: Double)
 
   fun setRotation(degrees: Double)
-
-  fun getFrame(): Frame
 
   fun getFrameInWindow(): Frame
 

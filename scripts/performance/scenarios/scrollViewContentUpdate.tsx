@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { expect, render } from 'nitro-ui-harness'
 import { ScrollView, ScrollViewContent, View, type ViewDefinitionMap, type ViewRef } from 'nitro-ui-renderer'
+import { readFrame } from './readFrame'
 
 type ScrollViewRef = ViewDefinitionMap['ScrollView']['view']
 type ContentRef = ViewDefinitionMap['ScrollViewContent']['view']
@@ -49,8 +50,8 @@ export async function prepareScrollViewContentUpdate(verifyNative: (contentHeigh
   if (mountedOuter === null || mountedScrollView === null || mountedContent === null) {
     throw new Error('Did not mount the scroll view')
   }
-  const outerFrame = mountedOuter.getFrame()
-  const scrollViewFrame = mountedScrollView.getFrame()
+  const outerFrame = readFrame(mountedOuter)
+  const scrollViewFrame = readFrame(mountedScrollView)
   expect(scrollViewFrame.height).toBe(viewportHeight)
   const screens = Array.from({ length: updates }, (_, index) => screen(index + 1))
 
@@ -68,9 +69,12 @@ export async function prepareScrollViewContentUpdate(verifyNative: (contentHeigh
       expect(scrollView.current).toBe(mountedScrollView)
       expect(content.current).toBe(mountedContent)
       const contentHeight = (initialRows + updates * rowsPerUpdate) * rowHeight
-      expect(mountedContent.getFrame().height).toBe(contentHeight)
-      expect(mountedScrollView.getFrame()).toEqual(scrollViewFrame)
-      expect(mountedOuter.getFrame()).toEqual(outerFrame)
+      const contentFrame = readFrame(mountedContent)
+      const currentScrollViewFrame = readFrame(mountedScrollView)
+      const currentOuterFrame = readFrame(mountedOuter)
+      expect(contentFrame.height).toBe(contentHeight)
+      expect(currentScrollViewFrame).toEqual(scrollViewFrame)
+      expect(currentOuterFrame).toEqual(outerFrame)
       await verifyNative(contentHeight)
     },
   }

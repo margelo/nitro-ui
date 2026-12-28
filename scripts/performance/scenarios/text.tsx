@@ -1,6 +1,7 @@
 import { createRef, type RefObject } from 'react'
 import { expect, render } from 'nitro-ui-harness'
 import { Text, View, type IOSTextRenderer, type ViewDefinitionMap } from 'nitro-ui-renderer'
+import { readFrame } from './readFrame'
 
 type TextRef = ViewDefinitionMap['Text']['view']
 
@@ -58,7 +59,7 @@ export async function prepareTextUpdate(renderer: IOSTextRenderer) {
         expect(ref.current).toBe(original)
         const final = price(key, REVISIONS)
         expect(original.text).toBe(final)
-        const frame = original.getFrame()
+        const frame = readFrame(original)
         expect(frame.width).toBeGreaterThan(0)
         expect(frame.height).toBeGreaterThan(0)
       }

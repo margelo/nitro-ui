@@ -219,6 +219,11 @@ open class HybridViewSpec_cxx {
     return value
   }
 
+  public final func getFrame() -> Frame {
+    let value = __implementation.frame
+    return value
+  }
+
   public final func getIsUserInteractionEnabled() -> Bool {
     let value = __implementation.isUserInteractionEnabled
     return value
@@ -278,18 +283,6 @@ open class HybridViewSpec_cxx {
   public final func setRotation(degrees: Double) -> bridge.Result_void {
     do {
       try __implementation.setRotation(degrees: degrees)
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  public final func getFrame(__onResult: UnsafeRawPointer) -> bridge.Result_void {
-    do {
-      let value = try __implementation.getFrame()
-      withUnsafePointer(to: value) { pointer in
-        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
-      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

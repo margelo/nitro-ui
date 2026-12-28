@@ -30,7 +30,7 @@ export declare class TextInput extends View {
    * Preserves the selection within the new text's bounds and defers replacement
    * until keyboard composition finishes.
    * Outside a React update the input lays itself out before the next draw, so
-   * {@linkcode View.getFrame} still returns the previous frame right after this call.
+   * {@linkcode View.frame} still holds the previous frame right after this call.
    */
   setText(text: string): void
   /**

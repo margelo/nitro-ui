@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { expect, render, waitFor } from 'nitro-ui-harness'
 import { List, ListDataSource, Text, type ListItem, type ListRenderers, type ViewDefinitionMap } from 'nitro-ui-renderer'
+import { readFrame } from './readFrame'
 
 type Rows = { row: { title: string; revision: number } }
 
@@ -65,7 +66,7 @@ export async function prepareListEquivalentUpdate() {
         const view = label.current
         if (view === null || view.parent === undefined) throw new Error('Did not mount the updated list row')
         expect(view.text).toBe(title)
-        const frame = view.parent.getFrame()
+        const frame = readFrame(view.parent)
         expect(frame.height).toBe(64)
       })
     },

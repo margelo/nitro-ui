@@ -333,7 +333,7 @@ export function createNitroRenderer(rootView: View) {
   function performLayout() {
     isLayoutPending = false;
     const node = getViewLayoutNode(rootView);
-    const { width, height } = rootView.getFrame();
+    const { width, height } = rootView.frame;
     nitroLayout.NLSolve(node, width, height);
     nitroLayout.NLApplyLayout(node);
   }

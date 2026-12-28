@@ -97,6 +97,10 @@ abstract class HybridViewSpec: HybridObject() {
 
   @get:DoNotStrip
   @get:Keep
+  abstract val frame: Frame
+
+  @get:DoNotStrip
+  @get:Keep
   @set:DoNotStrip
   @set:Keep
   abstract var isUserInteractionEnabled: Boolean
@@ -125,10 +129,6 @@ abstract class HybridViewSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun setRotation(degrees: Double): Unit
-
-  @DoNotStrip
-  @Keep
-  abstract fun getFrame(): Frame
 
   @DoNotStrip
   @Keep

@@ -4,6 +4,7 @@ import { Image, TapGestureRecognizer, View, type ViewDefinitionMap } from 'nitro
 import { ImageLoader } from 'nitro-ui-renderer/hybrids'
 import photo from '../assets/photo.jpg'
 import type { DriveInteraction, PhotoAction, VerifyPhotos } from './interactionTypes'
+import { readFrame } from './readFrame'
 
 // The native driver taps once per round and waits for this many photos. Keep both in step with BenchmarkInteraction.kt.
 const rounds = 6
@@ -82,7 +83,7 @@ async function preparePhotos(action: PhotoAction, drive: DriveInteraction, verif
       for (const item of shown) {
         const view = item.view.current
         if (view === null || view.parent === undefined) throw new Error('A photo of the last round is not mounted')
-        const frame = view.getFrame()
+        const frame = readFrame(view)
         expect(frame.width).toBeGreaterThan(0)
         expect(frame.height).toBeGreaterThan(0)
         // An image view of a revision without the prop ignores it and keeps its photo on the heap.

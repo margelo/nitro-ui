@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { expect, render, waitFor } from 'nitro-ui-harness'
 import { AnimationCurve, Text, View, type ViewDefinitionMap, type ViewRef } from 'nitro-ui-renderer'
+import { readFrame } from './readFrame'
 
 type TextRef = ViewDefinitionMap['Text']['view']
 
@@ -32,8 +33,8 @@ export async function prepareAndroidViewLayout() {
     if (box === null || label === null || label.parent === undefined) {
       throw new Error(`Missing native views for ${row.title}`)
     }
-    const boxFrame = box.getFrame()
-    const labelFrame = label.getFrame()
+    const boxFrame = readFrame(box)
+    const labelFrame = readFrame(label)
     expect(boxFrame.width).toBe(144)
     expect(boxFrame.height).toBe(16)
     expect(labelFrame.height).toBe(16)
@@ -56,8 +57,8 @@ export async function prepareAndroidViewLayout() {
         expect(row.box.current).toBe(box)
         expect(row.label.current).toBe(label)
         expect(label.text).toBe(row.title)
-        const currentBoxFrame = box.getFrame()
-        const currentLabelFrame = label.getFrame()
+        const currentBoxFrame = readFrame(box)
+        const currentLabelFrame = readFrame(label)
         expect(currentBoxFrame).toEqual(boxFrame)
         expect(currentLabelFrame).toEqual(labelFrame)
       }
@@ -70,7 +71,7 @@ export async function prepareAndroidViewLayout() {
       })
       animator.startAnimation()
       await waitFor(() => {
-        const actual = first.box.getFrame()
+        const actual = readFrame(first.box)
         expect(actual.width).toBe(width)
         expect(actual.height).toBe(first.boxFrame.height)
       })
