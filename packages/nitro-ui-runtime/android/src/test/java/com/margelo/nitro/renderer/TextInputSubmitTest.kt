@@ -224,6 +224,27 @@ class TextInputSubmitTest {
     assertEquals("", sent)
   }
 
+  @Test fun sendInsideBatchReportsCommittedTextBeforeSubmit() {
+    val connection = composer()
+    val events = mutableListOf<String>()
+    val onChange = Callback.native { change: TextInputChange ->
+      events += "changed ${change.text}"
+    }
+    input.addOnTextChangedListener(onChange)
+    val clear = Callback.native { change: TextInputChange ->
+      events += "submitted ${change.text}"
+      input.setText("")
+    }
+    input.addOnSubmitEditingListener(clear)
+    connection.beginBatchEdit()
+    connection.commitText(" hello", 1)
+    connection.performEditorAction(EditorInfo.IME_ACTION_SEND)
+    connection.endBatchEdit()
+    assertEquals("", input.text)
+    val expected = listOf("changed draft hello", "submitted draft hello")
+    assertEquals(expected, events)
+  }
+
   @Test fun sendInsideBatchDecidesOnce() {
     val connection = startRejectedEdit()
     val edits = mutableListOf<TextInputEdit>()

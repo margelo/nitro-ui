@@ -100,10 +100,9 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
 
   internal fun finishComposition() {
     val editable = text ?: return
-    // Inside a batch edit, the composition can end before its edit is decided.
     val composing = markedRange != null
-    if (composing == false && compositionStart == null) return
     BaseInputConnection.removeComposingSpans(editable)
+    // A batch edit holds back the edit decision and the change report. Deliver both before submit.
     decideComposition()
     onNativeChange?.invoke()
     if (composing) context.getSystemService(InputMethodManager::class.java).restartInput(this)
