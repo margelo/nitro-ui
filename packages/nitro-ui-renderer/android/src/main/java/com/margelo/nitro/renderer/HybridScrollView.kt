@@ -1,5 +1,6 @@
 package com.margelo.nitro.renderer
 
+import android.content.Context
 import com.margelo.nitro.core.Callback
 
 class HybridScrollView private constructor(
@@ -48,8 +49,17 @@ class HybridScrollView private constructor(
   }
 
   companion object : HybridScrollViewSpec.Companion {
+    /** Scroll views for the first frame, which [StartupViews] makes in advance. */
+    val startupViews =
+      object : StartupViews.Kind<NitroScrollView>("scrollViews") {
+        override fun make(context: Context, need: Int, ready: (NitroScrollView) -> Unit) {
+          repeat(minOf(need, 8)) { ready(NitroScrollView(context)) }
+        }
+      }
+
     override fun constructor(): HybridScrollView {
-      val view = NitroScrollView(AndroidHost.context)
+      StartupViews.needs(startupViews)
+      val view = startupViews.take() ?: NitroScrollView(AndroidHost.context)
       view.clipChildren = false
       view.clipToPadding = false
       val state = ViewState(view)

@@ -47,6 +47,14 @@ object AndroidHost {
     attachments.remove(attachment)
   }
 
+  /** Returns the context that views of [activity] use, before the Activity is attached. */
+  fun viewContext(activity: FragmentActivity): Context {
+    val wrapper = viewContext
+    if (wrapper == null) viewContext = MutableContextWrapper(activity)
+    else if (currentActivity == null) wrapper.baseContext = activity
+    return checkNotNull(viewContext)
+  }
+
   fun attach(activity: FragmentActivity, reload: () -> Unit) {
     check(currentActivity == null || currentActivity === activity) {
       "NitroUI currently supports one Activity per process."
