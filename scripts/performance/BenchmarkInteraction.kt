@@ -205,6 +205,8 @@ private fun submitEdits(root: View): Gesture {
   val text = editor.text.toString()
   return Gesture(24, { _ ->
     check(connection.performEditorAction(EditorInfo.IME_ACTION_SEND)) { "Native editor action failed" }
+    // Submitting changes nothing on screen, and the SDK only counts frames that draw.
+    editor.invalidate()
   }, {
     connection.closeConnection()
     check(editor.hasFocus()) { "Submitting ended editing" }
