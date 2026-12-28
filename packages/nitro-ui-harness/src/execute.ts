@@ -111,8 +111,6 @@ export async function execute(root: SuiteNode, options: ExecuteOptions): Promise
     if (setUp) {
       try {
         await withTimeout(fn, timeout, 'Test')
-        const assertionError = verifyAssertionCount()
-        if (assertionError !== undefined) errors.push(serializeError(assertionError))
       } catch (error) {
         errors.push(serializeError(error))
       }
@@ -125,6 +123,11 @@ export async function execute(root: SuiteNode, options: ExecuteOptions): Promise
           errors.push(serializeError(error))
         }
       }
+    }
+    // Like Jest, count the assertions of afterEach hooks too. An earlier failure can leave the count short, so it's reported alone.
+    if (errors.length === 0) {
+      const assertionError = verifyAssertionCount()
+      if (assertionError !== undefined) errors.push(serializeError(assertionError))
     }
     try {
       await options.afterEachTest()
