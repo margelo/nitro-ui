@@ -16,6 +16,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUINavigation/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JHybridViewControllerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -80,6 +82,8 @@ namespace margelo::nitro::navigation {
     void setTabBarInactiveTintColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarInactiveTintColor);
     jni::local_ref<JOptional<jni::JDouble>> getTabBarBackgroundColor();
     void setTabBarBackgroundColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarBackgroundColor);
+    jni::local_ref<JOptional<jni::JString>> getTabBarLabelFont();
+    void setTabBarLabelFont(const jni::local_ref<JOptional<jni::JString>>& tabBarLabelFont);
     jni::local_ref<JOptional<jni::JDouble>> getTabBarActiveIndicatorColor();
     void setTabBarActiveIndicatorColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarActiveIndicatorColor);
 

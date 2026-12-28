@@ -27,6 +27,8 @@ export declare class NavigationTabs extends View {
   tabBarInactiveTintColor: number | undefined
   /** The bar's background color, or `undefined` for the platform default. */
   tabBarBackgroundColor: number | undefined
+  /** The name of a bundled or over-the-air font asset the tab titles use. Defaults to the system font. */
+  tabBarLabelFont: string | undefined
   /**
    * The selected item's indicator color, or `undefined` for the platform default.
    *

@@ -37,13 +37,13 @@ internal object AssetFonts {
     updateWaitingLabels(name)
   }
 
-  /** Returns null while the font is still downloading, and updates [label] once it arrives. */
-  fun load(name: String, label: HybridLabel): Typeface? {
+  /** Returns null while the font is still downloading, and updates [label], if any, once it arrives. */
+  fun load(name: String, label: HybridLabel?): Typeface? {
     registered[name]?.let { return it }
     rejected[name]?.let { reason -> throw IllegalStateException(reason) }
     val labels = waiting[name]
     if (labels != null) {
-      labels[label] = Unit
+      if (label != null) labels[label] = Unit
       return null
     }
     val id = resourceId(name)

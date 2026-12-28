@@ -40,15 +40,15 @@ enum AssetFonts {
     updateWaitingLabels(name: name)
   }
 
-  /// Returns nil while the font is still downloading, and updates `label` once it arrives.
-  static func load(name: String, size: CGFloat, label: HybridLabel) throws -> UIFont? {
+  /// Returns nil while the font is still downloading, and updates `label`, if any, once it arrives.
+  static func load(name: String, size: CGFloat, label: HybridLabel?) throws -> UIFont? {
     let descriptor: CTFontDescriptor
     if let cached = descriptors[name] {
       descriptor = cached
     } else if let reason = rejected[name] {
       throw RuntimeError(reason)
     } else if let labels = waiting[name] {
-      labels.add(label)
+      if let label { labels.add(label) }
       return nil
     } else if let asset = NSDataAsset(name: name) {
       let data = asset.data as CFData

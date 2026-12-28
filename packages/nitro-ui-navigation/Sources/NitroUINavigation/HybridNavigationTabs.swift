@@ -25,40 +25,44 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
   }
 
   var tabBarActiveTintColor: Double? {
-    didSet { needsColorsUpdate = true }
+    didSet { needsAppearanceUpdate = true }
   }
 
   var tabBarInactiveTintColor: Double? {
-    didSet { needsColorsUpdate = true }
+    didSet { needsAppearanceUpdate = true }
   }
 
   var tabBarBackgroundColor: Double? {
-    didSet { needsColorsUpdate = true }
+    didSet { needsAppearanceUpdate = true }
   }
 
   var tabBarActiveIndicatorColor: Double?
 
-  private var needsColorsUpdate = false
+  var tabBarLabelFont: String? {
+    didSet { needsAppearanceUpdate = true }
+  }
+
+  private var needsAppearanceUpdate = false
 
   func afterUpdate() throws {
-    if needsColorsUpdate {
-      needsColorsUpdate = false
-      try updateColors()
+    if needsAppearanceUpdate {
+      needsAppearanceUpdate = false
+      try updateAppearance()
     }
   }
 
-  private func updateColors() throws {
+  private func updateAppearance() throws {
     let active = try color(tabBarActiveTintColor)
     let inactive = try color(tabBarInactiveTintColor)
     let background = try color(tabBarBackgroundColor)
     let bar = tabBarController.tabBar
     tabBarController.view.tintColor = active
-    if background != nil || active != nil || inactive != nil {
-      bar.standardAppearance = appearance(originalAppearance, active: active, inactive: inactive, background: background)
+    if background != nil || active != nil || inactive != nil || tabBarLabelFont != nil {
+      bar.standardAppearance = try appearance(originalAppearance, active: active, inactive: inactive, background: background)
       if let originalScrollEdgeAppearance {
-        bar.scrollEdgeAppearance = appearance(originalScrollEdgeAppearance, active: active, inactive: inactive, background: background)
-      } else if background != nil {
-        bar.scrollEdgeAppearance = appearance(originalAppearance, active: active, inactive: inactive, background: background)
+        bar.scrollEdgeAppearance = try appearance(originalScrollEdgeAppearance, active: active, inactive: inactive, background: background)
+      } else if background != nil || tabBarLabelFont != nil {
+        bar.scrollEdgeAppearance = try appearance(originalAppearance, active: active, inactive: inactive, background: background)
       } else {
         bar.scrollEdgeAppearance = nil
       }
@@ -73,10 +77,17 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     return try UIColor(rgba: value)
   }
 
-  private func appearance(_ original: UITabBarAppearance, active: UIColor?, inactive: UIColor?, background: UIColor?) -> UITabBarAppearance {
+  private func appearance(_ original: UITabBarAppearance, active: UIColor?, inactive: UIColor?, background: UIColor?) throws -> UITabBarAppearance {
     let appearance = UITabBarAppearance(barAppearance: original)
     if let background { appearance.backgroundColor = background }
-    for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+    // UIKit's label sizes: 10 pt under the icon, 13 pt beside it.
+    let layouts = [(appearance.stackedLayoutAppearance, 10.0), (appearance.inlineLayoutAppearance, 13.0), (appearance.compactInlineLayoutAppearance, 13.0)]
+    for (item, size) in layouts {
+      // A font that is still downloading leaves the system font until the next update.
+      if let name = tabBarLabelFont, let font = try FontAssets.font(named: name, size: size) {
+        item.normal.titleTextAttributes[.font] = font
+        item.selected.titleTextAttributes[.font] = font
+      }
       if let inactive {
         item.normal.iconColor = inactive
         var attributes = item.normal.titleTextAttributes

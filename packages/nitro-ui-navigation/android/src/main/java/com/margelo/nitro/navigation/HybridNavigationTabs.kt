@@ -8,6 +8,7 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
@@ -54,6 +55,13 @@ private constructor(
     set(value) {
       field = value
       updateColors()
+    }
+
+  override var tabBarLabelFont: String? = null
+    set(value) {
+      if (value == field) return
+      field = value
+      updateLabelFont()
     }
 
   private fun updateColors() {
@@ -254,6 +262,27 @@ private constructor(
       updateBadge(index, screen.tabBarBadge)
     }
     updateBarSelection()
+    updateLabelFont()
+  }
+
+  // Material's bar has no typeface setting: each item view holds a small and a large label, which both take the font.
+  private fun updateLabelFont() {
+    val name = tabBarLabelFont
+    if (name == null) {
+      // Applying the text appearances again restores the theme's typeface.
+      bar.itemTextAppearanceInactive = bar.itemTextAppearanceInactive
+      bar.itemTextAppearanceActive = bar.itemTextAppearanceActive
+      return
+    }
+    // A font that is still downloading leaves the theme's typeface until the next update.
+    val font = FontAssets.font(name) ?: return
+    fun apply(view: View) {
+      when (view) {
+        is TextView -> view.typeface = font
+        is ViewGroup -> for (index in 0 until view.childCount) apply(view.getChildAt(index))
+      }
+    }
+    apply(bar)
   }
 
   private fun updateBadge(itemId: Int, badge: String?) {
