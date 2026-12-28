@@ -21,7 +21,7 @@ Declare a `Tab.Screen` inside the `Tab.Navigator` returned by `createBottomTabNa
 
 ## Tab roles
 
-Set `tabBarRole: 'search'` on one screen to make it the search tab. On iOS 26, the tab bar shows it in its own circle beside the other tabs. On iOS 27 and later, it stays in the bar. Without a `tabBarIcon`, it shows the system's search icon.
+Set `tabBarRole: 'search'` on one screen to make it the search tab. On iOS 26, the tab bar shows it in its own circle beside the other tabs. On iOS 27 and later, it stays in the bar. Without a `tabBarIcon`, it shows the system's search icon. On iOS 26 and later, a screen can't switch to or from `'search'` once its tab is shown.
 
 Set `tabBarRole: 'prominent'` on one screen to show it in its own circle on iOS 27 and later.
 
