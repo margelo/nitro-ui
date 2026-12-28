@@ -33,6 +33,22 @@ The event passed to `onTextChanged` contains `text`, `selectedTextRange`, and `m
 
 To keep a bottom-aligned field above the keyboard, adjust the screen's bottom padding with the keyboard inset. [useKeyboardInset](/docs/keyboard/use-keyboard-inset)
 
+## Grow with the text
+
+A field is 44 points tall, or 120 with `multiline`, until its layout sets `height`, `minHeight` or `maxHeight`. With only a minimum and a maximum, a multiline field fits its text between them and scrolls once it reaches the maximum.
+
+```tsx
+import { TextInput, View } from 'nitro-ui-renderer'
+
+export function Composer() {
+  return (
+    <View layout={{ flexDirection: 'row' }}>
+      <TextInput multiline placeholder="Message" layout={{ flex: 1, minHeight: 44, maxHeight: 130 }} />
+    </View>
+  )
+}
+```
+
 ## Limit a short code
 
 `onBeforeTextChange` receives both the previous and proposed text. Return the proposed text to accept it, the previous text to reject it, or a replacement string to transform it. This field accepts up to six ASCII letters or digits and displays them in uppercase.
