@@ -2,13 +2,48 @@
 #include <NitroUINetworking/HybridWebSocket.hpp>
 #include <NitroUINetworking/WebSocketRuntime.hpp>
 
+#include <algorithm>
+#include <stdexcept>
+#include <string_view>
+#include <unordered_set>
+
 namespace margelo::nitro::networking {
-HybridWebSocket::HybridWebSocket(const std::string &url) {
+namespace {
+// Checks subprotocols the way `new WebSocket(url, protocols)` does on the web:
+// each must be a non-empty RFC 7230 token and appear once.
+std::vector<std::string>
+validateProtocols(const std::optional<std::vector<std::string>> &protocols) {
+  if (!protocols.has_value())
+    return {};
+  constexpr std::string_view tokenSymbols = "!#$%&'*+-.^_`|~";
+  const auto isTokenChar = [tokenSymbols](unsigned char c) {
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
+           (c >= 'A' && c <= 'Z') ||
+           tokenSymbols.find(static_cast<char>(c)) != std::string_view::npos;
+  };
+  std::unordered_set<std::string> seen;
+  for (const auto &value : *protocols) {
+    if (value.empty() ||
+        !std::all_of(value.begin(), value.end(), isTokenChar))
+      throw std::invalid_argument("Invalid WebSocket subprotocol: \"" + value +
+                                  "\". Expected a non-empty HTTP token.");
+    if (!seen.insert(value).second)
+      throw std::invalid_argument("Duplicate WebSocket subprotocol: \"" +
+                                  value + "\".");
+  }
+  return *protocols;
+}
+} // namespace
+
+HybridWebSocket::HybridWebSocket(
+    const std::string &url,
+    const std::optional<std::vector<std::string>> &protocols) {
   nitrofetchwebsockets::WebSocketConnection::validateUrl(url);
+  auto validProtocols = validateProtocols(protocols);
   auto dispatcher = WebSocketRuntime::dispatcher();
   _state = std::make_shared<WebSocketState>(dispatcher);
   WebSocketRuntime::track(_state);
-  _state->connect(url);
+  _state->connect(url, validProtocols);
 }
 
 HybridWebSocket::~HybridWebSocket() {
@@ -31,6 +66,10 @@ Promise<void> HybridWebSocket::send(const WebSocketMessage &message) {
 }
 
 void HybridWebSocket::dispose() { close(); }
+
+std::string HybridWebSocket::getSelectedProtocol() {
+  return _state->selectedProtocol;
+}
 
 void HybridWebSocket::close() { _state->shutdown(true); }
 

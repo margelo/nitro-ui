@@ -20,12 +20,13 @@ class WebSocketState final
     : public std::enable_shared_from_this<WebSocketState> {
 public:
   explicit WebSocketState(const std::shared_ptr<Dispatcher> &dispatcher);
-  void connect(const std::string &url);
+  void connect(const std::string &url,
+               const std::vector<std::string> &protocols);
   Promise<void> send(const WebSocketMessage &message);
   void finish(const std::exception_ptr &error = nullptr, bool notify = true);
   void shutdown(bool notify);
   void receive(WebSocketMessage message);
-  void didOpen();
+  void didOpen(const std::string &selected);
 
   template <typename Signature>
   ListenerSubscription
@@ -62,6 +63,8 @@ public:
 
   std::weak_ptr<Dispatcher> dispatcher;
   std::shared_ptr<nitrofetchwebsockets::WebSocketConnection> connection;
+  std::vector<std::string> requestedProtocols;
+  std::string selectedProtocol;
   bool opened = false;
   bool closed = false;
   bool observedMessages = false;

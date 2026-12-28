@@ -8,14 +8,23 @@ WebSocketState::WebSocketState(const std::shared_ptr<Dispatcher> &owner)
       connection(
           std::make_shared<nitrofetchwebsockets::WebSocketConnection>()) {}
 
-void WebSocketState::connect(const std::string &url) {
+void WebSocketState::connect(const std::string &url,
+                             const std::vector<std::string> &protocols) {
+  requestedProtocols = protocols;
   auto weak = weak_from_this();
   auto owner = dispatcher;
-  connection->setOnOpen([weak, owner] {
+  // The transport records the server's choice on its service thread before
+  // reporting the open, so read it there.
+  std::weak_ptr<nitrofetchwebsockets::WebSocketConnection> transport =
+      connection;
+  connection->setOnOpen([weak, owner, transport] {
+    auto selected = std::string();
+    if (auto source = transport.lock())
+      selected = source->protocol();
     if (auto target = owner.lock())
-      target->runAsync([weak] {
+      target->runAsync([weak, selected = std::move(selected)] {
         if (auto self = weak.lock())
-          self->didOpen();
+          self->didOpen(selected);
       });
   });
   connection->setOnMessage([weak, owner](const uint8_t *data, size_t size,
@@ -53,12 +62,23 @@ void WebSocketState::connect(const std::string &url) {
           self->finish();
       });
   });
-  connection->connect(url, {}, {});
+  connection->connect(url, protocols, {});
 }
 
-void WebSocketState::didOpen() {
+void WebSocketState::didOpen(const std::string &selected) {
   if (closed)
     return;
+  // Like the web: a server that ignores the offered subprotocols fails the
+  // connection. libwebsockets already rejects one that wasn't offered.
+  if (!requestedProtocols.empty()) {
+    if (selected.empty()) {
+      finish(std::make_exception_ptr(std::runtime_error(
+          "The server did not select any of the requested WebSocket "
+          "subprotocols.")));
+      return;
+    }
+    selectedProtocol = selected;
+  }
   opened = true;
   emit(openedListeners);
   auto waiting = std::move(pending);

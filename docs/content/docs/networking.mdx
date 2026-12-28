@@ -67,4 +67,6 @@ export function useLatestMessage(url: string) {
 }
 ```
 
+To request subprotocols, pass them as the second argument, in order of preference: `new WebSocket(url, ['chat.v2', 'chat.v1'])`. After the socket opens, `selectedProtocol` holds the one the server selected. As in a browser, the connection fails if the server selects none of them or one you didn't offer.
+
 `send()` accepts a string or an `ArrayBuffer`. Await each send when message order matters. A resolved send means the transport accepted the message. If the sender needs to know that the other device processed it, include an acknowledgement in your application's protocol.
