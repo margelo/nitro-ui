@@ -51,7 +51,7 @@ final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSp
       return Double(gestureRecognizer.numberOfTapsRequired)
     }
     set {
-      gestureRecognizer.numberOfTapsRequired = Int(newValue)
+      gestureRecognizer.numberOfTapsRequired = gestureCount(newValue)
     }
   }
 
@@ -60,7 +60,7 @@ final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSp
       return Double(gestureRecognizer.numberOfTouchesRequired)
     }
     set {
-      gestureRecognizer.numberOfTouchesRequired = Int(newValue)
+      gestureRecognizer.numberOfTouchesRequired = gestureCount(newValue)
     }
   }
 
