@@ -85,8 +85,12 @@ async function isListening(port: number) {
   }
 }
 
+/** Tells test servers which device runs the tests, so they can change its settings. */
+type TestDevice = { platform: z.infer<typeof platformSchema>; id: string }
+
 // Starts the app's test servers, or reuses one that already listens on its port, and waits until each accepts connections.
-async function startTestServers(servers: TestServer[], root: string) {
+// A reused server does not learn the test device.
+async function startTestServers(servers: TestServer[], device: TestDevice, root: string) {
   const processes: Bun.Subprocess[] = []
   const stop = () => {
     for (const child of processes) child.kill()
@@ -97,7 +101,8 @@ async function startTestServers(servers: TestServer[], root: string) {
         console.log(`Using the server already listening on port ${server.port}.`)
         continue
       }
-      const child = Bun.spawn(server.command, { cwd: root, stdin: 'ignore', stdout: 'ignore', stderr: 'inherit' })
+      const env = { ...process.env, NITRO_UI_TEST_PLATFORM: device.platform, NITRO_UI_TEST_DEVICE: device.id }
+      const child = Bun.spawn(server.command, { cwd: root, env: env, stdin: 'ignore', stdout: 'ignore', stderr: 'inherit' })
       processes.push(child)
       const deadline = Date.now() + 30_000
       while (await isListening(server.port) === false) {
@@ -132,12 +137,14 @@ export async function test(options: {
   const config = await readAppConfig(root)
   const ignored = [resolve(root, config.ios.project), resolve(root, config.android.project), resolve(root, '.nitro')]
   let launch: (serverURL: string, port: number) => Promise<void>
+  let testDevice: TestDevice
 
   const iPhone = platform === 'ios' && options.device !== undefined ? await findIOSDevice(options.device, root) : undefined
   if (iPhone?.physical === true) {
     if (config.harness.servers.length > 0) {
       throw new Error('An iPhone can\'t reach the test servers in app.json, because they listen on the Mac\'s localhost. Run these tests on a simulator.')
     }
+    testDevice = { platform: platform, id: iPhone.udid }
     const app = await buildIOSApp({ root: root, release: false, device: iPhone, build: build, envFile: options.envFile })
     await quiet(['xcrun', 'devicectl', 'device', 'install', 'app', '--device', iPhone.udid, app.path], root)
     const host = await localHostName(root)
@@ -150,6 +157,7 @@ export async function test(options: {
     }
   } else if (platform === 'ios') {
     const device = await selectSimulator(options.device, root)
+    testDevice = { platform: platform, id: device }
     const app = await buildIOSApp({ root: root, release: false, device: { udid: device, physical: false }, build: build, envFile: options.envFile })
     await quiet(['xcrun', 'simctl', 'install', device, app.path], root)
     launch = async (serverURL) => {
@@ -159,6 +167,7 @@ export async function test(options: {
   } else {
     const adb = findAdb()
     const device = options.device ?? await connectedAndroidDevice(adb, root)
+    testDevice = { platform: platform, id: device }
     const app = await buildAndroidApp({ root: root, release: false, device: device, abi: undefined, variant: undefined, build: build, envFile: options.envFile })
     await installAndroidApp(adb, device, app.apk, app.applicationId, root)
     const component = await launcherActivity(adb, device, app.applicationId, root)
@@ -172,7 +181,7 @@ export async function test(options: {
     }
   }
 
-  const stopServers = await startTestServers(config.harness.servers, root)
+  const stopServers = await startTestServers(config.harness.servers, testDevice, root)
   let summary: RunSummary
   try {
     summary = await runHarness({

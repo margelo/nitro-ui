@@ -62,7 +62,9 @@ Tests that need a host server, such as a local HTTP server for networking tests,
 }
 ```
 
-The example app's `__tests__` folder uses this for its networking tests.
+A server the command starts gets `NITRO_UI_TEST_PLATFORM` (`ios` or `android`) and `NITRO_UI_TEST_DEVICE` (the simulator UDID or the adb serial) in its environment, so it can change device settings for a test, such as the text size. A reused server does not get them.
+
+The example app's `__tests__` folder uses this for its networking tests and its iOS Dynamic Type test.
 
 ## How it works
 

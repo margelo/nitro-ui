@@ -3,6 +3,7 @@
 // react-native-nitro-fetch (MIT, see __tests__/THIRD_PARTY_LICENSES.md).
 // `nitro-ui test` starts it through `harness.servers` in app.json and forwards its port to Android devices.
 import { Buffer } from 'node:buffer'
+import { setTextSize } from './textSize'
 
 const port = Number(process.env.PORT ?? 9876)
 
@@ -185,6 +186,7 @@ const server = Bun.serve<SocketData>({
     if (path === '/drip/aborted') return Response.json({ aborted: dripAborted.get(url.searchParams.get('id') ?? '') ?? null })
     if (path === '/trickle') return trickle(url)
     if (first === 'delay') return delayed(request, url, Math.min(60, Math.max(0, Number.parseInt(second ?? '0', 10) || 0)))
+    if (first === 'text-size' && second !== undefined && request.method === 'POST') return setTextSize(second)
     return new Response('Not found', { status: 404 })
   },
   websocket: {

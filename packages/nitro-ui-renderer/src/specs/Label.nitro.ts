@@ -35,7 +35,10 @@ export declare class Label extends View {
   text?: string
   /** Text color as 0xRRGGBBAA. Defaults to opaque black. */
   color: number
-  /** Positive text size, in points on iOS and scaled pixels on Android. Defaults to 17. */
+  /**
+   * Positive text size, in points on iOS and scaled pixels on Android. Defaults to 17.
+   * It follows the Dynamic Type setting on iOS and the font size setting on Android.
+   */
   fontSize: number
   /** System font weight. Non-regular weights require Android 9+. Defaults to regular. */
   fontWeight: FontWeight
