@@ -86,7 +86,7 @@ private constructor(
       if (field == value) return
       field = value
       editor.imeOptions = imeAction(value)
-      restartInput()
+      editor.restartInput()
     }
 
   override var submitBehavior: TextInputSubmitBehavior? = null
@@ -96,7 +96,7 @@ private constructor(
       val submits = consumesReturn()
       if (editor.submitsOnReturn == submits) return
       editor.submitsOnReturn = submits
-      restartInput()
+      editor.restartInput()
     }
 
   override val isFocused: Boolean
@@ -135,12 +135,6 @@ private constructor(
     val keyboard = editor.context.getSystemService(InputMethodManager::class.java)
     keyboard.hideSoftInputFromWindow(editor.windowToken, 0)
     return !editor.hasFocus()
-  }
-
-  private fun restartInput() {
-    if (editor.hasFocus() == false) return
-    val keyboard = editor.context.getSystemService(InputMethodManager::class.java)
-    keyboard.restartInput(editor)
   }
 
   private fun resolvedSubmitBehavior(): TextInputSubmitBehavior =

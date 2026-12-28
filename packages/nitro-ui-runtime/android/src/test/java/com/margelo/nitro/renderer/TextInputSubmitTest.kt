@@ -1,8 +1,10 @@
 package com.margelo.nitro.renderer
 
+import android.view.View
 import android.view.View.MeasureSpec
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.fragment.app.FragmentActivity
@@ -17,8 +19,28 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.annotation.LooperMode
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowInputMethodManager
+
+// Android opens the new connection, then closes the old one, which drops its composition.
+@Implements(InputMethodManager::class)
+class ShadowRestartingInput : ShadowInputMethodManager() {
+  var connection: InputConnection? = null
+  var info = EditorInfo()
+
+  @Implementation
+  public override fun restartInput(view: View) {
+    val previous = connection
+    info = EditorInfo()
+    connection = view.onCreateInputConnection(info)
+    previous?.closeConnection()
+  }
+}
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], shadows = [ShadowLayoutNode::class])
@@ -95,6 +117,70 @@ class TextInputSubmitTest {
     connection.setComposingText("blocked", 1)
     assertEquals("blocked", input.text)
     return connection
+  }
+
+  private fun startKeyboard(): ShadowRestartingInput {
+    val manager = activity.getSystemService(InputMethodManager::class.java)
+    val keyboard = Shadow.extract<ShadowRestartingInput>(manager)
+    manager.restartInput(editor)
+    return keyboard
+  }
+
+  private fun idle() = shadowOf(activity.mainLooper).idle()
+
+  @Config(shadows = [ShadowRestartingInput::class])
+  @Test fun enterKeyHintChangeKeepsComposingSyllable() {
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    val edits = mutableListOf<TextInputEdit>()
+    val accept = Callback.native { edit: TextInputEdit ->
+      edits += edit
+      edit.proposedText
+    }
+    input.setOnBeforeTextChange(accept)
+    val keyboard = startKeyboard()
+    keyboard.connection?.setComposingText("ㅎ", 1)
+    input.enterKeyHint = TextInputEnterKeyHint.SEND
+    idle()
+    keyboard.connection?.setComposingText("하", 1)
+    assertEquals("하", input.text)
+    assertEquals(0, edits.size)
+
+    keyboard.connection?.finishComposingText()
+    idle()
+    val expected = listOf(TextInputEdit("", "하"))
+    assertEquals(expected, edits)
+    val action = keyboard.info.imeOptions and EditorInfo.IME_MASK_ACTION
+    assertEquals(EditorInfo.IME_ACTION_SEND, action)
+  }
+
+  @Config(shadows = [ShadowRestartingInput::class])
+  @Test fun submitBehaviorChangeWaitsForNextComposition() {
+    val keyboard = startKeyboard()
+    val connection = keyboard.connection
+    connection?.setComposingText("하", 1)
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    connection?.commitText("하", 1)
+    connection?.setComposingText("ㄴ", 1)
+    idle()
+    assertEquals("하ㄴ", input.text)
+    assertEquals(TextRange(1.0, 2.0), input.markedTextRange)
+
+    connection?.finishComposingText()
+    idle()
+    val enterFlag = keyboard.info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION
+    assertEquals(0, enterFlag)
+  }
+
+  @Config(shadows = [ShadowRestartingInput::class])
+  @Test fun submitBehaviorChangeAppliesDeferredTextWhenCompositionEnds() {
+    val keyboard = startKeyboard()
+    keyboard.connection?.setComposingText("하", 1)
+    input.setText("draft")
+    input.submitBehavior = TextInputSubmitBehavior.SUBMIT
+    assertEquals("하", input.text)
+    assertEquals(TextRange(0.0, 1.0), input.markedTextRange)
+    keyboard.connection?.finishComposingText()
+    assertEquals("draft", input.text)
   }
 
   @Test fun sendAfterCompositionUsesAcceptedText() {

@@ -20,6 +20,10 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
   var applyingText = false
   private var mutationDepth = 0
   private var compositionStart: String? = null
+  private var restartPending = false
+
+  private val isComposing: Boolean
+    get() = compositionStart != null || markedRange != null
 
   init {
     val factory =
@@ -66,6 +70,24 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
     if (applyingText || mutationDepth > 0) return
     if (markedRange == null) decideComposition()
     onNativeChange?.invoke()
+    if (restartPending && isComposing == false) post(::restartPendingInput)
+  }
+
+  // Restarting drops the composition without reporting it, so wait until it ends.
+  internal fun restartInput() {
+    if (hasFocus() == false) return
+    if (isComposing) {
+      restartPending = true
+      return
+    }
+    context.getSystemService(InputMethodManager::class.java).restartInput(this)
+  }
+
+  // Posted, so keyboard calls that follow the end of a composition still reach this connection.
+  private fun restartPendingInput() {
+    if (restartPending == false) return
+    restartPending = false
+    restartInput()
   }
 
   private fun decideComposition() {
@@ -98,7 +120,7 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
   }
 
   internal fun acceptedText(current: String, proposed: String): String {
-    if (applyingText || compositionStart != null || markedRange != null) return proposed
+    if (applyingText || isComposing) return proposed
     return decideEdit?.invoke(current, proposed) ?: proposed
   }
 
@@ -121,6 +143,7 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
   }
 
   override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
+    restartPending = false
     val connection = super.onCreateInputConnection(outAttrs) ?: return null
     if (submitsOnReturn) {
       outAttrs.imeOptions = outAttrs.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION.inv()
