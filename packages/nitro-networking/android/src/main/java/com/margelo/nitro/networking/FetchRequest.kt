@@ -104,6 +104,8 @@ internal class FetchRequest(
     for ((name, value) in data.headers) {
       builder.addHeader(name, value)
     }
+    // Cronet adds no Accept header, while fetch sends `*/*` when the request has none, as URLSession does on iOS.
+    if (data.headers.keys.none { it.equals("Accept", ignoreCase = true) }) builder.addHeader("Accept", "*/*")
     if (data.upload != null) {
       val provider = UploadDataProviders.create(data.upload)
       builder.setUploadDataProvider(provider, CronetTransport.directExecutor)
