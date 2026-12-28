@@ -34,9 +34,10 @@ open class NitroActivity : AppCompatActivity() {
       splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
     }
     for (initializer in activityInitializers) initializer.onCreate(this)
-    // Library loads are serialized, so this starts after the initializers have loaded theirs.
-    RuntimeLibrary.preload()
     session = ViewModelProvider(this)[NitroSession::class.java]
+    // Library loads are serialized, so this starts after the initializers have loaded theirs. A Release build without
+    // a retained runtime also makes its runtime on the library's thread, while this thread starts the Activity.
+    RuntimeLibrary.preload(this, prepareRuntime = BuildConfig.DEBUG == false && session.window == null)
     val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
     if (savedInstanceState == null && lastNonConfigurationInstance == null && !fromHistory) {
       session.receiveIntent(intent)
@@ -81,7 +82,7 @@ open class NitroActivity : AppCompatActivity() {
           OTAAssetRegistry.clearCaches()
         },
       ) { descriptor ->
-        val runtime = JSRuntime(this)
+        val runtime = RuntimeLibrary.takePreparedRuntime() ?: JSRuntime(this)
         session.runtime = runtime
         val filePath = descriptor.filePath
         if (filePath != null) {

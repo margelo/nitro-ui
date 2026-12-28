@@ -75,6 +75,9 @@ std::string AndroidRuntime::evaluateAssetNative(
 void AndroidRuntime::setActiveNative(bool active) {
   _dispatcher->setActive(active);
 }
+void AndroidRuntime::adoptNative() {
+  _dispatcher->moveToCurrentThread();
+}
 void AndroidRuntime::handleMemoryPressureNative() {
   _dispatcher->runAsync([runtime = _runtime.get()] { runtime->instrumentation().collectGarbage("memory-pressure"); });
 }
@@ -83,6 +86,7 @@ void AndroidRuntime::registerNatives() {
                   makeNativeMethod("evaluateFileNative", AndroidRuntime::evaluateFileNative),
                   makeNativeMethod("evaluateAssetNative", AndroidRuntime::evaluateAssetNative),
                   makeNativeMethod("setActiveNative", AndroidRuntime::setActiveNative),
+                  makeNativeMethod("adoptNative", AndroidRuntime::adoptNative),
                   makeNativeMethod("handleMemoryPressureNative", AndroidRuntime::handleMemoryPressureNative)});
 }
 } // namespace margelo::nitro::runtime

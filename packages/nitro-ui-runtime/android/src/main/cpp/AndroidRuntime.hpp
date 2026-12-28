@@ -18,6 +18,7 @@ private:
   AndroidRuntime();
   static facebook::jni::local_ref<jhybriddata> initHybrid(facebook::jni::alias_ref<jhybridobject>);
   void setActiveNative(bool active);
+  void adoptNative();
   void handleMemoryPressureNative();
   std::string evaluateFileNative(const std::string& path, const std::string& sourceURL);
   std::string evaluateAssetNative(
