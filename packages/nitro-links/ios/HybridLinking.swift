@@ -4,8 +4,8 @@ internal import UIKit
 
 final class HybridLinking: HybridLinkingSpec {
   static func canOpenURL(url: String) throws -> any Promise<Bool> {
-    try MainActor.assumeIsolated {
-      let target = try targetURL(url)
+    MainActor.assumeIsolated {
+      guard let target = targetURL(url) else { return .rejected(with: invalidURL(url)) }
       let supported = UIApplication.shared.canOpenURL(target)
       return .resolved(with: supported)
     }
@@ -16,7 +16,7 @@ final class HybridLinking: HybridLinkingSpec {
   }
 
   static func openURL(url: String) throws -> any Promise<Void> {
-    let target = try targetURL(url)
+    guard let target = targetURL(url) else { return .rejected(with: invalidURL(url)) }
     let promise: any Promise<Void> = .pending()
     UIApplication.shared.open(target) { opened in
       if opened {
@@ -29,10 +29,13 @@ final class HybridLinking: HybridLinkingSpec {
     return promise
   }
 
-  private static func targetURL(_ url: String) throws -> URL {
-    guard !url.isEmpty, let target = URL(string: url) else {
-      throw RuntimeError("\(url) is not a valid URL.")
-    }
-    return target
+  // Invalid URLs reject the returned promise, as on Android, so a `.catch()` handler sees them.
+  private static func targetURL(_ url: String) -> URL? {
+    if url.isEmpty { return nil }
+    return URL(string: url)
+  }
+
+  private static func invalidURL(_ url: String) -> RuntimeError {
+    RuntimeError("\(url) is not a valid URL.")
   }
 }

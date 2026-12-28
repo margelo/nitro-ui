@@ -22,10 +22,7 @@ class HybridLinking : HybridLinkingSpec() {
     }
 
     override fun canOpenURL(url: String): Promise<Boolean> {
-      if (url.isEmpty()) {
-        val error = IllegalArgumentException("Expected a non-empty URL.")
-        return Promise.rejected(error)
-      }
+      if (url.isEmpty()) return Promise.rejected(emptyURL())
       val intent = viewIntent(url)
       val handler = intent.resolveActivity(context.packageManager)
       return Promise.resolved(handler != null)
@@ -38,9 +35,12 @@ class HybridLinking : HybridLinkingSpec() {
     }
 
     override fun openURL(url: String): Promise<Unit> {
+      if (url.isEmpty()) return Promise.rejected(emptyURL())
       val intent = viewIntent(url)
       return launch(intent, "No app could open $url.")
     }
+
+    private fun emptyURL() = IllegalArgumentException("Expected a non-empty URL.")
 
     private fun launch(intent: Intent, message: String): Promise<Unit> {
       // The application context has no task of its own.
@@ -51,6 +51,9 @@ class HybridLinking : HybridLinkingSpec() {
       } catch (error: ActivityNotFoundException) {
         val failure = IllegalArgumentException(message, error)
         Promise.rejected(failure)
+      } catch (error: RuntimeException) {
+        // Such as the FileUriExposedException a file:// URL causes, which would otherwise throw into JavaScript.
+        Promise.rejected(error)
       }
     }
   }
