@@ -7,6 +7,22 @@ final class LiquidGlassEffectView: UIVisualEffectView {
   var animatesChanges = true
   var animationDuration: TimeInterval?
 
+  var requestedCornerRadius: CGFloat = 0 {
+    didSet { updateCornerRadius() }
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    updateCornerRadius()
+  }
+
+  // Glass draws a radius above half the shorter side as a lens, or not at all.
+  private func updateCornerRadius() {
+    let radius = min(requestedCornerRadius, min(bounds.width, bounds.height) / 2)
+    guard layer.cornerRadius != radius else { return }
+    layer.cornerRadius = radius
+  }
+
   func updateEffect() {
     let effect = makeEffect()
     guard animatesChanges, #available(iOS 26.0, *) else {

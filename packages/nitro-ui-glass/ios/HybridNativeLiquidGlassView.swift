@@ -10,6 +10,11 @@ final class HybridNativeLiquidGlassView: HybridNativeLiquidGlassViewSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
+  var cornerRadius: Double {
+    get { view.requestedCornerRadius }
+    set { view.requestedCornerRadius = newValue }
+  }
+
   override init() throws {
     try super.init()
     view.updateEffect()
