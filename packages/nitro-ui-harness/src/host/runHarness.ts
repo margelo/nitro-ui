@@ -208,14 +208,26 @@ export async function runHarness(options: RunHarnessOptions): Promise<RunSummary
     console.log(dim(`Launching the app with ${server.url}…\n`))
     await options.launch(server.url, server.port)
     let connected: Connected | undefined
+    let reloaded = false
     for (const [index, file] of files.entries()) {
-      connected ??= await connect(server, options.launchTimeout)
+      if (connected === undefined) {
+        try {
+          connected = await connect(server, options.launchTimeout)
+        } catch (error) {
+          if (reloaded === false) throw error
+          // The app can stop while it reloads, so it starts again for the next file.
+          console.log(dim('The app did not come back after reloading. Restarting it…\n'))
+          await options.launch(server.url, server.port)
+          connected = await connect(server, options.launchTimeout)
+        }
+      }
       const report = await runFile(connected, file, options)
       await printReport(server, report)
       const failed = report.errors.length > 0 || report.results.some((result) => result.status === 'failed')
       summary.files[failed ? 'failed' : 'passed']++
       for (const result of report.results) summary.tests[result.status]++
       if (index === files.length - 1) break
+      reloaded = report.crashed === false
       if (report.crashed) {
         connected.connection.close()
         await options.launch(server.url, server.port)
