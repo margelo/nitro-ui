@@ -21,6 +21,10 @@ class HybridScrollView private constructor(
   // Android does not add system insets to a scroll view's content.
   override var contentInsetAdjustmentBehavior = ContentInsetAdjustmentBehavior.AUTOMATIC
 
+  // iOS Specific
+  override var alwaysBounceVertical = false
+  override var alwaysBounceHorizontal = false
+
   override var isNestedScrollingEnabled: Boolean? = null
     set(value) {
       field = value
