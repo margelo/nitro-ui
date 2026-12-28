@@ -76,7 +76,8 @@ export async function buildIOSApp(options: { root: string; release: boolean; dev
   return { path: path, bundleIdentifier: bundleIdentifier }
 }
 
-function xcodebuildArguments(root: string, config: AppConfig, release: boolean, destination: string) {
+/** The xcodebuild command for the app, up to its action. */
+export function xcodebuildArguments(root: string, config: AppConfig, release: boolean, destination: string) {
   return [
     'xcodebuild', '-project', resolve(root, config.ios.project), '-scheme', config.ios.scheme,
     '-configuration', release ? 'Release' : 'Debug', '-destination', destination,

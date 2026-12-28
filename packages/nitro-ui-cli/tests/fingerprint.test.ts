@@ -75,7 +75,7 @@ test('Gradle receives the OTA opt-in and the configured Android project for its 
     const file = Bun.file(metadata)
     const shape = z.object({ otaEnabled: z.boolean(), androidProject: z.string() })
     for (const enabled of [true, false]) {
-      await prepareAndroid(root, framework, [], layout, undefined, android, enabled)
+      await prepareAndroid(root, framework, [], layout, undefined, android, enabled, new Set())
       const json: unknown = await file.json()
       const inputs = shape.parse(json)
       expect(inputs).toEqual({ otaEnabled: enabled, androidProject: android })

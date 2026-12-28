@@ -29,7 +29,7 @@ test('an app installing nitro-ota links Quick Crypto once and registers both nat
     const registration = await readFile(source, 'utf8')
     expect(registration).toContain('std::call_once(once, nitroOTAInstallHost)')
     const android = join(root, 'android')
-    await prepareAndroid(root, framework, modules, root, undefined, android, true)
+    await prepareAndroid(root, framework, modules, root, undefined, android, true, new Set())
     const kotlin = join(root, '.nitro/android/kotlin/NitroUIActivityInitializers.kt')
     const initializers = await readFile(kotlin, 'utf8')
     expect(initializers).toContain('`ota`.`OTAModule`')

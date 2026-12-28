@@ -1,6 +1,13 @@
 // swift-tools-version: 6.4
 
+import Foundation
 import PackageDescription
+
+// `scripts/prebuild-apple.ts` compiles the targets below once and archives them into
+// Prebuilt/apple/NitroHermes.xcframework. A build that links it skips the Hermes sources. `nitro-ui prepare` turns
+// this on in an app's copy of the manifest when it has the XCFramework for these sources. SwiftPM reuses a manifest's
+// evaluation until its text or environment changes, so a check for the file here would keep its first answer.
+let usesPrebuilt = ProcessInfo.processInfo.environment["NITRO_HERMES_PREBUILT"] == "1"
 
 // Sources and settings match the pinned Hermes static_h revision. Review them when
 // updating the submodule; scripts/generate.py only refreshes generated inputs.
@@ -720,3 +727,30 @@ let package = Package(
     // Hermes' bundled LLVM headers require C++17 with current libc++.
     cxxLanguageStandard: .cxx17
 )
+
+if usesPrebuilt {
+    // The header targets keep their names, modules and include paths, so dependents build unchanged.
+    let prebuiltTargets: [Target] = [
+        .binaryTarget(name: "NitroHermesPrebuilt", path: "Prebuilt/apple/NitroHermes.xcframework"),
+        .target(
+            name: "Hermes",
+            dependencies: ["HermesJSI", "NitroHermesPrebuilt"],
+            path: ".",
+            sources: ["Prebuilt/Hermes.c"],
+            publicHeadersPath: "Modules/Hermes",
+            linkerSettings: hermesLinkerSettings
+        ),
+        .target(
+            name: "HermesJSI",
+            dependencies: ["NitroHermesPrebuilt"],
+            path: ".",
+            // TODO: Remove this source-discovery exclusion after SwiftPM releases
+            // a fix for https://github.com/swiftlang/swift-package-manager/issues/10767.
+            exclude: ["Modules/HermesJSI"],
+            sources: ["Prebuilt/HermesJSI.c"],
+            publicHeadersPath: "Modules/HermesJSI",
+            linkerSettings: hermesLinkerSettings
+        ),
+    ]
+    package.targets = prebuiltTargets + package.targets.filter { $0.name == "HermesSmokeTest" }
+}

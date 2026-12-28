@@ -11,7 +11,7 @@ if(TARGET hermesvm)
     Sources/NitroUILayout/InstallHermesBindings.cpp
   )
   target_include_directories(NitroUILayout PUBLIC Sources/NitroUILayout/include
-    PRIVATE Generated "${NITRO_HERMES}/hermes/include" "${CMAKE_BINARY_DIR}/hermes/lib/config")
+    PRIVATE Generated "${NITRO_HERMES}/hermes/include" "${NITRO_HERMES_CONFIG}")
   target_compile_definitions(NitroUILayout PRIVATE STATIC_HERMES)
   target_compile_options(NitroUILayout PRIVATE -fno-strict-aliasing -fno-strict-overflow)
   target_link_libraries(NitroUILayout PUBLIC NitroLayout hermesvm)

@@ -114,6 +114,11 @@ apps/*/.harness/
 /packages/nitro-core/native
 /packages/nitro-ui-cli/native/
 /packages/nitro-hermes/compilers/*/bin/
+# Prebuilt native code that a script built here or `nitro-ui prepare` downloaded.
+/packages/nitro-hermes/Prebuilt/apple/
+/packages/nitro-hermes/Prebuilt/android/
+/packages/nitro-hermes/Prebuilt/.download-*/
+/packages/nitro-ui-runtime/Prebuilt/
 .release/
 .nitro/
 

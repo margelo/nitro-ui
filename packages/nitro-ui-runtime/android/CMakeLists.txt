@@ -6,26 +6,7 @@ include("${NITRO_UI_CONFIG_DIRECTORY}/config.cmake")
 set(NITRO "${NITRO_CORE}/native")
 find_package(fbjni REQUIRED CONFIG)
 
-set(HERMES_ENABLE_NAPI OFF CACHE BOOL "" FORCE)
-set(HERMES_ENABLE_TOOLS OFF CACHE BOOL "" FORCE)
-set(HERMES_ENABLE_TEST_SUITE OFF CACHE BOOL "" FORCE)
-set(HERMES_ENABLE_INTL ON CACHE BOOL "" FORCE)
-set(HERMES_ENABLE_DEBUGGER OFF CACHE BOOL "" FORCE)
-set(HERMES_ALLOW_BOOST_CONTEXT 0 CACHE STRING "" FORCE)
-set(HERMESVM_ALLOW_JIT 0 CACHE STRING "" FORCE)
-set(HERMESVM_INTERNAL_JAVASCRIPT_NATIVE ON CACHE BOOL "" FORCE)
-set(HERMES_BUILD_SHARED_JSI ON CACHE BOOL "" FORCE)
-set(HERMES_IS_ANDROID ON CACHE BOOL "" FORCE)
-set(HERMES_SLOW_DEBUG OFF CACHE BOOL "" FORCE)
-set(IMPORT_HOST_COMPILERS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImportHostCompilers.cmake" CACHE FILEPATH "" FORCE)
-# Keep the Hermes optimization flags local to the engine in Debug builds.
-set(NITRO_UI_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
-set(NITRO_UI_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
-string(APPEND CMAKE_C_FLAGS_DEBUG " -O3 -DNDEBUG")
-string(APPEND CMAKE_CXX_FLAGS_DEBUG " -O3 -DNDEBUG")
-add_subdirectory("${NITRO_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
-set(CMAKE_C_FLAGS_DEBUG "${NITRO_UI_C_FLAGS_DEBUG}")
-set(CMAKE_CXX_FLAGS_DEBUG "${NITRO_UI_CXX_FLAGS_DEBUG}")
+include(cmake/Hermes.cmake)
 # Only Android calls into libNitroUIRuntime.so, through JNI_OnLoad and JNIEXPORT functions. Exporting the rest of its
 # C++ symbols made the dynamic linker read and resolve tens of thousands of them on every cold start, before the app's
 # JavaScript could run.
@@ -112,7 +93,7 @@ if(NITRO_UI_FRAMEWORK_SOURCE)
     GENERATED TRUE
     COMPILE_DEFINITIONS "STATIC_HERMES;NDEBUG"
     COMPILE_OPTIONS "-std=gnu11;-fno-strict-aliasing;-fno-strict-overflow"
-    INCLUDE_DIRECTORIES "${NITRO_HERMES}/hermes/include;${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config"
+    INCLUDE_DIRECTORIES "${NITRO_HERMES}/hermes/include;${NITRO_HERMES_CONFIG}"
   )
   target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_FRAMEWORK_SOURCE}")
   target_compile_definitions(NitroUIRuntime PRIVATE NITRO_UI_STATIC_FRAMEWORK)
@@ -132,6 +113,8 @@ target_link_libraries(NitroUIRuntime PRIVATE jnigraphics android)
 # Android reads packed relocations since API 23.
 target_link_options(NitroUIRuntime PRIVATE "-Wl,--pack-dyn-relocs=android")
 
+# Before the app's modules, so the static libraries it finds are the SDK's.
+include(cmake/PrebuiltLibraries.cmake)
 include("${NITRO_UI_CONFIG_DIRECTORY}/modules.cmake")
 target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}/NitroUIAppOnLoad.cpp")
 target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}")

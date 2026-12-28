@@ -1,0 +1,153 @@
+name: Prebuilt native code
+
+on:
+  pull_request:
+    paths:
+      - packages/nitro-hermes/scripts/prebuild-apple.ts
+      - packages/nitro-hermes/Package.swift
+      - packages/nitro-hermes/Prebuilt/**
+      - packages/nitro-ui-runtime/android/cmake/**
+      - packages/nitro-ui-cli/src/prebuilt.ts
+      - scripts/prebuildAndroid.ts
+      - scripts/prebuilt.ts
+      - .github/workflows/prebuilt.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the archives as a GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prebuilt-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUN_VERSION: 1.4.4
+
+jobs:
+  apple:
+    name: Build for Apple platforms
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile
+
+      - name: Build the Hermes XCFramework
+        run: bun packages/nitro-hermes/scripts/prebuild-apple.ts
+
+      - name: Run the Hermes smoke test against the XCFramework
+        working-directory: packages/nitro-hermes
+        env:
+          NITRO_HERMES_PREBUILT: '1'
+        run: swift run HermesSmokeTest
+
+      - name: Build the example app with the XCFramework
+        working-directory: apps/example
+        run: bun run nitro-ui ios --build-only
+
+      - run: bun scripts/prebuilt.ts --pack "$RUNNER_TEMP/prebuilt"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prebuilt-apple
+          path: ${{ runner.temp }}/prebuilt/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  android:
+    name: Build for Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CC: clang
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+
+      - name: Install Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;29.0.14206865' 'cmake;3.22.1'
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - run: bun install --frozen-lockfile
+
+      - name: Use Google's Maven Central mirror
+        run: bash scripts/android/setup-maven-mirror.sh
+
+      - name: Build Hermes and the NitroUI libraries
+        run: bun scripts/prebuildAndroid.ts
+
+      - name: Build the example app with the prebuilt libraries
+        working-directory: apps/example
+        run: bun run android --build-only
+
+      - run: bun scripts/prebuilt.ts --pack "$RUNNER_TEMP/prebuilt"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prebuilt-android
+          path: ${{ runner.temp }}/prebuilt/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: Publish the GitHub release
+    needs: [apple, android]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The release and its tag are written with this job's token.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile --ignore-scripts
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: prebuilt-*
+          path: ${{ runner.temp }}/prebuilt
+          merge-multiple: true
+
+      - name: Publish the units that prebuilt.json does not list yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun scripts/prebuilt.ts --publish "$RUNNER_TEMP/prebuilt"

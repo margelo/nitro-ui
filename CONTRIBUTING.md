@@ -92,6 +92,37 @@ On an Apple Silicon Mac, `bun run release --publish` checks that the approved Li
 
 If a staged version cannot be approved before the release, pass its package to `--pending-compiler`, for example `bun run release --publish --pending-compiler nitro-hermes-darwin-x64`. The release goes out without it, and that host cannot build apps on the new SDK version until the package is published. The SDK already pins the version, so stage and approve it from `main` before the Hermes pin or the compiler build recipe changes.
 
+### Prebuilt native code
+
+`nitro-ui prepare` can link prebuilt native code so an app build skips those sources. There are three units:
+
+- `hermes-apple`: Hermes as a static XCFramework for iOS, the simulator and macOS.
+- `hermes-android`: `libhermesvm.so` and `libjsi.so` for each ABI, with the headers Hermes' CMake generates.
+- `libraries-android`: the SDK's static libraries for each ABI, in Debug and Release. App modules and the runtime's own sources still compile and link against them.
+
+Swift targets and the C++ that bridges to them always compile. A Swift module built with C++ interop is tied to the compiler that built it. A SwiftPM binary target is also the same in Debug and Release, so a prebuilt would drop the checks that only Debug builds have.
+
+`packages/nitro-ui-cli/prebuilt.json` lists each published unit with the version of its inputs, its GitHub release and its SHA-256. The version is a hash of every file the unit is built from, as Git sees them, including uncommitted changes. In a checkout, `prepare` downloads a unit when its listed version matches the sources and compiles it otherwise, so a branch that changes native code builds its own sources. `prepare` checks the archive against the SHA-256 and keeps its contents under `Prebuilt/` in the package. If the download fails, it prints a warning and the build compiles the sources. A published SDK carries a copy of the file that lists only the units built from that release, and `prepare` trusts it without Git.
+
+`NITRO_UI_PREBUILT=0` compiles everything. `NITRO_UI_PREBUILT_URL` points the downloads at a mirror that serves the same `<tag>/<file>` paths as the GitHub releases.
+
+To build the units yourself:
+
+```sh
+bun packages/nitro-hermes/scripts/prebuild-apple.ts
+bun scripts/prebuildAndroid.ts
+```
+
+`prepare` links a local build until one of its inputs changes.
+
+To publish, run the Prebuilt native code workflow on `main` with `publish` checked. It builds the units, creates a `prebuilt-<id>` release with the ones `prebuilt.json` does not list at their current version, and marks it as not the latest release. Then record the release and commit the file:
+
+```sh
+bun scripts/prebuilt.ts --adopt prebuilt-<id>
+```
+
+The package versions are inputs of `libraries-android`, so publish it after a release's version bump lands and before `bun run release --publish`. The release leaves out any unit whose listed version does not match, and apps on that SDK version compile it from source.
+
 ### Cutting a release
 
 Prepare it on the Mac:
@@ -101,6 +132,8 @@ bun run release --version <version>
 ```
 
 This updates the package versions and lockfile and writes `.release/*.tgz` with native sources, materialized headers and exact dependency versions, including the host compiler packages. Test the archives in a separate app, then land the version bump on `main`.
+
+To ship [prebuilt native code](#prebuilt-native-code) with the release, publish it from `main` once the version bump has landed, and land the updated `prebuilt.json` before you publish the SDK.
 
 The GitHub release groups Conventional Commits since the last release tag by type, with a bold area label for each commit scope. A scope like `renderer/list` puts the commit under a List subarea of Renderer. Commits whose type or area is `chore`, `ci`, `docs`, `release`, `test` or `triage` are left out, such as `ci: ...`, `fix(ci): ...`, `docs(navigation): ...` and `test(performance): ...`. Commits marked with `!` or a `BREAKING CHANGE:` footer go under breaking changes. For upgrade notes specific to a release, add `scripts/release-notes/<version>.md` in the version bump. To exclude specific pull requests from that release's generated notes, list their numbers in `omitPullRequests` in `scripts/release-notes/<version>.json`.
 

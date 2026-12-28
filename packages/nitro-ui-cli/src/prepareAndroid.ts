@@ -4,6 +4,7 @@ import { writeChanged } from './files'
 import { nativePackages } from './nativePackages'
 import type { NativeModule } from './nativeModules'
 import { packageDirectory, readPackageManifest } from './packageDirectory'
+import { prebuiltDirectory, prebuiltHermesAbis, type PrebuiltUnit } from './prebuilt'
 
 const versionSchema = z.object({ version: z.string() })
 const initializerName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/, 'Use the fully qualified name of a Kotlin object.')
@@ -20,7 +21,7 @@ function cmakeString(value: string): string {
   return dollars.replaceAll(';', '\\;')
 }
 
-export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string, envFile: string | undefined, androidProject: string, otaEnabled: boolean): Promise<void> {
+export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string, envFile: string | undefined, androidProject: string, otaEnabled: boolean, prebuilt: ReadonlySet<PrebuiltUnit>): Promise<void> {
   const { hermescPath, shermesPath } = await import('nitro-hermes')
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
@@ -99,6 +100,24 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
   const hermesc = cmakeString(hermescPath)
   const shermes = cmakeString(shermesPath)
   configuration.push(`set(NITRO_HERMESC "${hermesc}")`, `set(NITRO_SHERMES "${shermes}")`)
+  // CMake configures again when this file changes, so a prebuilt that appears or goes away takes effect.
+  let hermesAbis: string[] = []
+  if (prebuilt.has('hermes-android')) {
+    const hermes = prebuiltDirectory('hermes-android', frameworkDirectory)
+    hermesAbis = await prebuiltHermesAbis(hermes)
+  }
+  configuration.push(`set(NITRO_HERMES_PREBUILT_ABIS "${hermesAbis.join(';')}")`)
+  let libraries = ''
+  let prebuiltProvider = 'OFF'
+  if (prebuilt.has('libraries-android')) {
+    const directory = prebuiltDirectory('libraries-android', frameworkDirectory)
+    libraries = cmakeString(directory)
+    // The prebuilt layout provider is the SDK's default one. An app that names its own compiles that.
+    const defaultProvider = packageDirectory('nitro-ui-layout-starlight', frameworkDirectory)
+    if (layoutProvider === defaultProvider) prebuiltProvider = 'ON'
+  }
+  configuration.push(`set(NITRO_UI_PREBUILT_LIBRARIES "${libraries}")`)
+  configuration.push(`set(NITRO_UI_PREBUILT_LAYOUT_PROVIDER ${prebuiltProvider})`)
   const provider = cmakeString(layoutProvider)
   configuration.push(`set(NITRO_UI_LAYOUT_PROVIDER "${provider}")`)
   const sourceLines: string[] = []

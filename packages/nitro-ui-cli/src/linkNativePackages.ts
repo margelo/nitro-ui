@@ -3,14 +3,17 @@ import { join } from 'node:path'
 import { linkPath, writeChanged } from './files'
 import { nativePackages } from './nativePackages'
 import { packageDirectory } from './packageDirectory'
+import { hermesManifest } from './prebuilt'
 import { prepareNitroCore } from './prepareNitroCore'
 
 export async function linkNativePackages(options: {
   directory: string
   frameworkDirectory: string
   moduleNames: string[]
+  /** Links the prebuilt Hermes XCFramework in place of compiling the Hermes sources. */
+  prebuiltHermes: boolean
 }): Promise<void> {
-  const { directory, frameworkDirectory, moduleNames } = options
+  const { directory, frameworkDirectory, moduleNames, prebuiltHermes } = options
   await mkdir(directory, { recursive: true })
   const expected = new Set(['nitro-core', ...moduleNames])
   for (const item of nativePackages) {
@@ -20,7 +23,8 @@ export async function linkNativePackages(options: {
       const sourcePath = join(source, file)
       const destination = join(directory, item.name, file)
       if (file === 'Package.swift') {
-        const contents = await readFile(sourcePath, 'utf8')
+        const manifest = await readFile(sourcePath, 'utf8')
+        const contents = item.name === 'nitro-hermes' ? hermesManifest(manifest, prebuiltHermes) : manifest
         await writeChanged(destination, contents)
       } else {
         await linkPath(destination, sourcePath)

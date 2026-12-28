@@ -9,6 +9,7 @@ import { prepareAppGroup, prepareURLScheme } from './iosWidgetsProject'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
+import { appPrebuilt, type PrebuiltUnit } from './prebuilt'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
 import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules } from './widgets'
@@ -28,7 +29,14 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
   await generateModules({ root: root, frameworkDirectory: frameworkDirectory, modules: modules, clean: clean })
   const ios = resolve(root, config.ios.project)
   // Xcode doesn't run on Windows, and the Swift package links include file links that need Developer Mode there.
-  if (process.platform !== 'win32' && await directoryExists(ios)) {
+  const hasIOS = process.platform !== 'win32' && await directoryExists(ios)
+  const android = resolve(root, config.android.project)
+  const hasAndroid = await directoryExists(android)
+  const units: PrebuiltUnit[] = []
+  if (hasIOS) units.push('hermes-apple')
+  if (hasAndroid) units.push('hermes-android', 'libraries-android')
+  const prebuilt = await appPrebuilt(frameworkDirectory, units)
+  if (hasIOS) {
     const iosModules: NativeModule[] = []
     for (const module of modules) {
       const header = join(module.directory, 'nitrogen/generated/apple/c++/include', module.name, `${module.name}Autolinking.hpp`)
@@ -37,7 +45,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     const nativeDirectory = join(root, '.nitro/native')
     const moduleNames = iosModules.map((module) => module.wrapper)
     moduleNames.push('layout-provider')
-    await linkNativePackages({ directory: nativeDirectory, frameworkDirectory: frameworkDirectory, moduleNames: moduleNames })
+    await linkNativePackages({ directory: nativeDirectory, frameworkDirectory: frameworkDirectory, moduleNames: moduleNames, prebuiltHermes: prebuilt.has('hermes-apple') })
     const linkedProvider = join(nativeDirectory, 'layout-provider')
     await linkSwiftPackage(linkedProvider, provider, true)
     await linkIOSModules(root, iosModules)
@@ -59,8 +67,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
     await prepareURLScheme(root, config)
     await writeXcodeSettings(root, envFile)
   }
-  const android = resolve(root, config.android.project)
-  if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider, envFile, android, config.ota.enabled)
+  if (hasAndroid) await prepareAndroid(root, frameworkDirectory, modules, provider, envFile, android, config.ota.enabled, prebuilt)
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
   const contents = JSON.stringify(status, undefined, 2)

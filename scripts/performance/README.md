@@ -8,6 +8,8 @@ The repository has two kinds of benchmark. Use this harness for anything that in
 
 For the peak RSS of a full OTA download and a patch on a low-memory device, run the [OTA memory comparison](ota-memory/README.md). It uses a fresh Android process for each transfer.
 
+For the time a clean native build of an app takes, run `bun scripts/performance/buildTime.ts --platform ios` or `--platform android` on your machine. Each run deletes the app's build outputs, prepares the app outside the measured time and waits for the machine to be idle. The script prints every build and the median. `--source` compiles every source, and without it the build links the [prebuilt native code](../../CONTRIBUTING.md#prebuilt-native-code) that `nitro-ui prepare` finds, so the two runs show what the prebuilts save. `--release`, `--runs`, `--abi` and `--arch` choose the build, and `--max-load` sets how idle the machine has to be.
+
 ## Running the comparison
 
 The comparison runs automatically when a same-repository PR opens, reopens, or receives new commits. Each comparison runs on its own GitHub-hosted runner and leases its own phone, so comparisons of different PRs run in parallel. A newer push cancels the comparison still queued or running for the same PR. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. The npm SDK depends on `com.callstack:performance-analytics-android:0.2.1`. Gradle resolves it from Maven Central. ADC uses its own device credential. The run uploads its readings and SDK sessions as a workflow artifact that GitHub keeps for 30 days.

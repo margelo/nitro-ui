@@ -1,0 +1,39 @@
+# `scripts/prebuildAndroid.ts` collects libhermesvm.so, libjsi.so and the generated headers of an ABI.
+# `nitro-ui prepare` lists the ABIs it has those for. The runtime links them, so the app build skips the Hermes sources.
+set(NITRO_HERMES_SOURCE "${NITRO_HERMES}/hermes")
+if(ANDROID_ABI IN_LIST NITRO_HERMES_PREBUILT_ABIS)
+  set(NITRO_HERMES_PREBUILT "${NITRO_HERMES}/Prebuilt/android/${ANDROID_ABI}")
+  set(NITRO_HERMES_CONFIG "${NITRO_HERMES_PREBUILT}/include")
+  add_library(jsi SHARED IMPORTED GLOBAL)
+  set_target_properties(jsi PROPERTIES
+    IMPORTED_LOCATION "${NITRO_HERMES_PREBUILT}/libjsi.so"
+    INTERFACE_INCLUDE_DIRECTORIES "${NITRO_HERMES_SOURCE}/API/jsi")
+  # The include directories Hermes' own CMake exports from hermesvm.
+  add_library(hermesvm SHARED IMPORTED GLOBAL)
+  set_target_properties(hermesvm PROPERTIES
+    IMPORTED_LOCATION "${NITRO_HERMES_PREBUILT}/libhermesvm.so"
+    INTERFACE_INCLUDE_DIRECTORIES "${NITRO_HERMES_SOURCE}/public;${NITRO_HERMES_SOURCE}/API;${NITRO_HERMES_SOURCE}/include;${NITRO_HERMES_CONFIG};${NITRO_HERMES_SOURCE}/external;${NITRO_HERMES_SOURCE}/external/llvh/include;${NITRO_HERMES_SOURCE}/external/llvh/gen/include;${NITRO_HERMES_SOURCE}/API/jsi"
+    INTERFACE_LINK_LIBRARIES jsi)
+else()
+  set(NITRO_HERMES_CONFIG "${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config")
+  set(HERMES_ENABLE_NAPI OFF CACHE BOOL "" FORCE)
+  set(HERMES_ENABLE_TOOLS OFF CACHE BOOL "" FORCE)
+  set(HERMES_ENABLE_TEST_SUITE OFF CACHE BOOL "" FORCE)
+  set(HERMES_ENABLE_INTL ON CACHE BOOL "" FORCE)
+  set(HERMES_ENABLE_DEBUGGER OFF CACHE BOOL "" FORCE)
+  set(HERMES_ALLOW_BOOST_CONTEXT 0 CACHE STRING "" FORCE)
+  set(HERMESVM_ALLOW_JIT 0 CACHE STRING "" FORCE)
+  set(HERMESVM_INTERNAL_JAVASCRIPT_NATIVE ON CACHE BOOL "" FORCE)
+  set(HERMES_BUILD_SHARED_JSI ON CACHE BOOL "" FORCE)
+  set(HERMES_IS_ANDROID ON CACHE BOOL "" FORCE)
+  set(HERMES_SLOW_DEBUG OFF CACHE BOOL "" FORCE)
+  set(IMPORT_HOST_COMPILERS "${CMAKE_CURRENT_LIST_DIR}/ImportHostCompilers.cmake" CACHE FILEPATH "" FORCE)
+  # Keep the Hermes optimization flags local to the engine in Debug builds.
+  set(NITRO_UI_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
+  set(NITRO_UI_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
+  string(APPEND CMAKE_C_FLAGS_DEBUG " -O3 -DNDEBUG")
+  string(APPEND CMAKE_CXX_FLAGS_DEBUG " -O3 -DNDEBUG")
+  add_subdirectory("${NITRO_HERMES_SOURCE}" hermes EXCLUDE_FROM_ALL)
+  set(CMAKE_C_FLAGS_DEBUG "${NITRO_UI_C_FLAGS_DEBUG}")
+  set(CMAKE_CXX_FLAGS_DEBUG "${NITRO_UI_CXX_FLAGS_DEBUG}")
+endif()

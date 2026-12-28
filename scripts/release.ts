@@ -3,6 +3,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { nativePackages } from '../packages/nitro-ui-cli/src/nativePackages'
+import { prebuiltLockSchema, prebuiltUnits, prebuiltVersion, type PrebuiltLock } from '../packages/nitro-ui-cli/src/prebuilt'
 import { run } from '../packages/nitro-ui-cli/src/run'
 import { writeDocsMarkdown } from './docsMarkdown'
 import { checkGitHubRelease, checkReleaseSource, publishGitHubRelease, releaseNotes } from './releaseGitHub'
@@ -124,7 +125,7 @@ for (const item of packages) {
   if (native !== undefined) files.push(...native.files)
   switch (manifest.name) {
     case 'nitro-ui-cli':
-      files.push('ios', 'android', 'native', 'templates', 'skills', 'upgrades', 'native-project.json', 'tsconfig.json')
+      files.push('ios', 'android', 'native', 'templates', 'skills', 'upgrades', 'native-project.json', 'prebuilt.json', 'tsconfig.json')
       break
     case 'create-nitro-ui':
       files.push('template')
@@ -178,6 +179,11 @@ for (const item of packages) {
             return directory || topLevelFile || entry === 'LICENSE'
           }
         }
+        if (manifest.name === 'nitro-hermes' && file === 'Prebuilt') {
+          // Apps download the prebuilt Hermes. The package carries only the sources its header targets compile.
+          const relativePath = relative(sourcePath, path)
+          return relativePath === '' || relativePath.endsWith('.c')
+        }
         if (manifest.name === 'nitro-hermes' && file === 'hermes') {
           const relativePath = relative(sourcePath, path)
           if (relativePath === '') return true
@@ -199,6 +205,24 @@ for (const item of packages) {
     await cp(readme, readmeDestination)
   }
   if (manifest.name === 'nitro-ui-cli') {
+    // An installed SDK has no Git history to compare a prebuilt with, so the package names the ones built from
+    // exactly these sources.
+    const lockPath = join(source, 'prebuilt.json')
+    const lockContents: unknown = await Bun.file(lockPath).json()
+    const lock = prebuiltLockSchema.parse(lockContents)
+    const sealed: PrebuiltLock = { sealed: true, units: {} }
+    for (const unit of prebuiltUnits) {
+      const entry = lock.units[unit]
+      const version = await prebuiltVersion(unit, source)
+      if (entry !== undefined && entry.version === version) {
+        sealed.units[unit] = entry
+      } else {
+        console.log(`Apps on this SDK version compile ${unit} from source: prebuilt.json does not list it for these sources.`)
+      }
+    }
+    const serializedLock = JSON.stringify(sealed, undefined, 2)
+    const sealedPath = join(destination, 'prebuilt.json')
+    await writeFile(sealedPath, `${serializedLock}\n`)
     const docsDestination = join(destination, 'docs')
     const sections = await writeDocsMarkdown(docsContent, docsDestination)
     const guides = sections.map((section) => {
