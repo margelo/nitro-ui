@@ -6,12 +6,6 @@ import android.graphics.RectF
 import kotlin.math.abs
 import kotlin.math.pow
 
-internal fun requireShadowCanvas(canvas: Canvas) {
-  if (!canvas.isHardwareAccelerated) {
-    throw UnsupportedOperationException("Android shadows require a hardware-accelerated Canvas.")
-  }
-}
-
 internal fun shadowPixels(value: Double, density: Float): Float {
   val pixels = (value * density).toFloat()
   require(pixels.isFinite()) { "Shadow lengths must be finite." }
