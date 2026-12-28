@@ -46,10 +46,19 @@ public enum DevBundleLoader {
       versions[file.rawValue] != nil && versions[file.rawValue] == stored?.versions[file.rawValue]
     }
     if let stored, unchanged.count == DevBundleFile.allCases.count {
-      return .ready(client: stored.file(.client), app: stored.file(.app), origin: .stored(stored))
+      let files = moduleFiles(of: stored)
+      // The system can delete cached files. The download fetches the missing modules.
+      if files.allSatisfy({ FileManager.default.fileExists(atPath: $0.path) }) {
+        return .ready(client: stored.file(.client), moduleFiles: files, origin: .stored(stored))
+      }
     }
     // The server answered, so a failed download is reported instead of running the stored bundle.
-    return try await download(from: server, reusing: unchanged, of: stored)
+    return try await download(from: server, as: serverURL, reusing: unchanged, of: stored)
+  }
+
+  private static func moduleFiles(of bundle: StoredBundle) -> [URL] {
+    let storedModules = store.modulesFolder(bundle.source)
+    return bundle.moduleIDs.map { storedModules.appendingPathComponent($0) }
   }
 
   /// Stores downloaded files after Hermes has run the app successfully. A stored bundle that ran is marked as
@@ -66,7 +75,10 @@ public enum DevBundleLoader {
       guard let bundleID = load.bundleID,
             DevBundleFile.allCases.allSatisfy({ download.versions[$0.rawValue] != nil }) else { return }
       try await Task.detached {
-        try store.install(download.staging, as: bundleID, from: serverURL, versions: download.versions, linking: download.reused)
+        try store.install(
+          download.staging, as: bundleID, from: serverURL, versions: download.versions, linking: download.reused,
+          moduleIDs: download.moduleIDs
+        )
       }.value
     }
   }
@@ -98,7 +110,7 @@ public enum DevBundleLoader {
   }
 
   private static func download(
-    from server: URL, reusing unchanged: [DevBundleFile], of stored: StoredBundle?
+    from server: URL, as source: String, reusing unchanged: [DevBundleFile], of stored: StoredBundle?
   ) async throws -> DevBundleLoad {
     let staging = try store.makeStagingFolder()
     var reused: [DevBundleFile: URL] = [:]
@@ -125,20 +137,56 @@ public enum DevBundleLoader {
     }
     if let app = responses[.app], app.statusCode != 200 { throw URLError(.badServerResponse) }
 
+    let moduleIDs = try String(contentsOf: location(of: .app), encoding: .utf8).split(separator: "\n").map(String.init)
+    let storedModules = store.modulesFolder(source)
+    // The folder doesn't exist before the first download.
+    let storedModuleIDs = Set((try? FileManager.default.contentsOfDirectory(atPath: storedModules.path)) ?? [])
+    let missingModuleIDs = moduleIDs.filter { id in storedModuleIDs.contains(id) == false }
+    let staged = store.stagedModulesFolder(in: staging)
+    if missingModuleIDs.isEmpty == false { try await fetchModules(missingModuleIDs, from: server, to: staged) }
+
     var versions: [String: String] = [:]
     for file in reused.keys { versions[file.rawValue] = stored?.versions[file.rawValue] }
     for (file, response) in responses { versions[file.rawValue] = version(of: response) }
     let download = DevBundleDownload(
       staging: staging, versions: versions,
-      reused: Dictionary(uniqueKeysWithValues: reused.map { file, url in (file.rawValue, url) })
+      reused: Dictionary(uniqueKeysWithValues: reused.map { file, url in (file.rawValue, url) }), moduleIDs: moduleIDs
     )
-    return .ready(client: location(of: .client), app: location(of: .app), origin: .downloaded(download))
+    let downloaded = Set(missingModuleIDs)
+    let moduleFiles = moduleIDs.map { id in
+      downloaded.contains(id) ? staged.appendingPathComponent(id) : storedModules.appendingPathComponent(id)
+    }
+    return .ready(client: location(of: .client), moduleFiles: moduleFiles, origin: .downloaded(download))
+  }
+
+  /// Downloads the modules in one request. The answer holds each module after its length, as protocol.ts describes.
+  private static func fetchModules(_ ids: [String], from server: URL, to folder: URL) async throws {
+    var request = URLRequest(
+      url: server.appendingPathComponent("modules"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60
+    )
+    request.httpMethod = "POST"
+    request.httpBody = Data(ids.joined(separator: "\n").utf8)
+    let (temporary, response) = try await URLSession.shared.download(for: request)
+    defer { try? FileManager.default.removeItem(at: temporary) }
+    try Task.checkCancellation()
+    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    // A large app's first download is tens of megabytes, which the mapped file keeps out of memory.
+    let data = try Data(contentsOf: temporary, options: .alwaysMapped)
+    var offset = data.startIndex
+    for id in ids {
+      let header = data[offset..<offset + 4].withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }
+      let length = Int(UInt32(littleEndian: header))
+      let start = offset + 4
+      try data[start..<start + length].write(to: folder.appendingPathComponent(id))
+      offset = start + length
+    }
   }
 
   /// Runs the stored bundle when the server can't be reached and the bundle runs on this build.
   private static func openOffline(_ stored: StoredBundle?, after error: any Error) throws -> DevBundleLoad {
     guard Task.isCancelled == false, isUnreachable(error), let stored, stored.runsOnThisBuild else { throw error }
-    return .ready(client: stored.file(.client), app: stored.file(.app), origin: .offline(stored))
+    return .ready(client: stored.file(.client), moduleFiles: moduleFiles(of: stored), origin: .offline(stored))
   }
 
   private static func isUnreachable(_ error: any Error) -> Bool {

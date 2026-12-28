@@ -15,7 +15,21 @@ export type Update = Patch | Extract<HmrUpdate, { type: 'FullReload' }> | BuildE
 export type ConsoleLog = { level: 'log' | 'info' | 'debug' | 'warn' | 'error'; message: string }
 
 // GET /manifest lists the version of each file the server would send now, which is also its ETag, so the app
-// downloads only what changed. app.js is missing while the server has no current, successful build.
+// downloads only what changed. app.modules is missing while the server has no current, successful build.
 // The app bundle's version is the bundle ID: Connected reports it, and the app stores bundles under it. It covers the
-// dev client too, which runs with the app bundle.
-export type Manifest = { versions: { 'client.js': string; 'app.js'?: string } }
+// dev client too, which runs with the app bundle, and the Hermes compiler that compiled its modules.
+export type Manifest = { versions: { 'client.js': string; 'app.modules'?: string } }
+
+// GET /app.modules lists module IDs in run order.
+// POST /modules returns the requested ones, each after its 32-bit little-endian length.
+export function encodeModules(modules: Uint8Array[]) {
+  const body = new Uint8Array(modules.reduce((size, module) => size + 4 + module.length, 0))
+  const view = new DataView(body.buffer)
+  let offset = 0
+  for (const module of modules) {
+    view.setUint32(offset, module.length, true)
+    body.set(module, offset + 4)
+    offset += 4 + module.length
+  }
+  return body
+}

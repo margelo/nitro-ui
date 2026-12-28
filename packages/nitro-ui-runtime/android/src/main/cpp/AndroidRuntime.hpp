@@ -20,6 +20,7 @@ private:
   void setActiveNative(bool active);
   void handleMemoryPressureNative();
   std::string evaluateFileNative(const std::string& path, const std::string& sourceURL);
+  void evaluateFilesNative(facebook::jni::alias_ref<facebook::jni::JArrayClass<facebook::jni::JString>> paths);
   std::string evaluateAssetNative(
       facebook::jni::alias_ref<AssetManager> assets,
       const std::string& name,

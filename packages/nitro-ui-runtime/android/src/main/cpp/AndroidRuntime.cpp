@@ -58,6 +58,18 @@ std::string AndroidRuntime::evaluateFileNative(const std::string& path, const st
     }
   });
 }
+void AndroidRuntime::evaluateFilesNative(alias_ref<JArrayClass<JString>> paths) {
+  _dispatcher->withJSEntry(*_runtime, [&] {
+    try {
+      for (size_t index = 0; index < paths->size(); ++index) {
+        auto path = paths->getElement(index)->toStdString();
+        _runtime->evaluateJavaScript(std::make_shared<MappedFileBuffer>(path), path);
+      }
+    } catch (const jsi::JSError& error) {
+      throw withStackAsText(*_runtime, error);
+    }
+  });
+}
 std::string AndroidRuntime::evaluateAssetNative(
     alias_ref<AssetManager> assets,
     const std::string& name,
@@ -81,6 +93,7 @@ void AndroidRuntime::handleMemoryPressureNative() {
 void AndroidRuntime::registerNatives() {
   registerHybrid({makeNativeMethod("initHybrid", AndroidRuntime::initHybrid),
                   makeNativeMethod("evaluateFileNative", AndroidRuntime::evaluateFileNative),
+                  makeNativeMethod("evaluateFilesNative", AndroidRuntime::evaluateFilesNative),
                   makeNativeMethod("evaluateAssetNative", AndroidRuntime::evaluateAssetNative),
                   makeNativeMethod("setActiveNative", AndroidRuntime::setActiveNative),
                   makeNativeMethod("handleMemoryPressureNative", AndroidRuntime::handleMemoryPressureNative)});

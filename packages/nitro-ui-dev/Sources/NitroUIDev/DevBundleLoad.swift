@@ -1,12 +1,12 @@
 import Foundation
 import NitroUIRuntime
 
-/// The scripts of a Debug bundle.
+/// The files of a Debug bundle: the client script, and the list of the app's modules.
 enum DevBundleFile: String, CaseIterable {
   case client = "client.js"
-  case app = "app.js"
+  case app = "app.modules"
 
-  /// The bundle's ID is its app script's version, which also covers the client.
+  /// The bundle's ID is its module list's version, which also covers the client.
   static func bundleID(of versions: [String: String]) -> String? {
     versions[app.rawValue]
   }
@@ -18,9 +18,10 @@ extension StoredBundle {
   }
 }
 
-/// The scripts a Debug runtime runs, from the server or from the bundle stored for it.
+/// The scripts a Debug runtime runs, from the server or from the bundle stored for it. `moduleFiles` holds the app's
+/// modules as Hermes bytecode, in the order they run.
 public enum DevBundleLoad: Sendable {
-  case ready(client: URL, app: URL, origin: DevBundleOrigin)
+  case ready(client: URL, moduleFiles: [URL], origin: DevBundleOrigin)
   case buildError(client: URL, title: String, message: String)
 
   var client: URL {
@@ -64,4 +65,6 @@ public struct DevBundleDownload: Sendable {
   let versions: [String: String]
   /// Files the download skipped because the stored bundle has them.
   let reused: [String: URL]
+  /// The IDs of the app's modules, in the order they run.
+  let moduleIDs: [String]
 }

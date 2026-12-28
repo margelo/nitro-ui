@@ -134,6 +134,24 @@ nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& f
   }
 }
 
+nitro::Result<void> JSRuntime::runJavaScriptFiles(const FilePaths& filePaths) {
+  try {
+    _dispatcher->withJSEntry(*_runtime, [&] {
+      try {
+        installStaticFramework();
+        for (const auto& filePath : filePaths) {
+          _runtime->evaluateJavaScript(loadFile(filePath), filePath);
+        }
+      } catch (const jsi::JSError& error) {
+        throw withStackAsText(*_runtime, error);
+      }
+    });
+    return nitro::Result<void>::withValue();
+  } catch (...) {
+    return nitro::Result<void>::withError(std::current_exception());
+  }
+}
+
 std::shared_ptr<jsi::Buffer> JSRuntime::loadFile(const std::string& filePath) {
   return std::make_shared<MappedFileBuffer>(filePath);
 }

@@ -21,7 +21,9 @@ struct DebugStoreTests {
         let client = staging.appendingPathComponent("client.js")
         try data.write(to: client)
       }
-      try store.install(staging, as: id, from: server, versions: ["app.js": id, "client.js": "one"], linking: reused)
+      try store.install(
+        staging, as: id, from: server, versions: ["app.js": id, "client.js": "one"], linking: reused, moduleIDs: []
+      )
       let restored = BundleStore(root: root)
       guard let bundle = restored.current(for: server) else { fatalError("Missing bundle") }
       precondition(bundle.runsOnThisBuild && bundle.id == id)

@@ -64,6 +64,18 @@ public final class JSRuntime {
     return String(result.copyValue())
   }
 
+  /// Executes local JavaScript files in order. Promise callbacks run after the last file, as if the files were one
+  /// script.
+  public func runJavaScriptFiles(_ fileURLs: [URL]) throws {
+    var filePaths = margelo.nitro.runtime.FilePaths()
+    filePaths.reserve(fileURLs.count)
+    for fileURL in fileURLs { filePaths.push_back(std.string(fileURL.path)) }
+    let result = self.runtime.runJavaScriptFiles(filePaths)
+    if result.hasError() {
+      throw RuntimeError.from(cppError: result.error())
+    }
+  }
+
   private func resolveFilePath(_ path: String) -> String {
     return bundle.bundleURL.appendingPathComponent(path).path
   }
