@@ -5,6 +5,7 @@ protocol NativeTextInput: UITextInput {
   var inputText: String { get set }
   var placeholder: String? { get set }
   var font: UIFont? { get set }
+  var autocorrectionType: UITextAutocorrectionType { get set }
   var contentInsets: UIEdgeInsets { get set }
   var onBeforeTextChange: ((NSRange, String) -> Bool)? { get set }
 

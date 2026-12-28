@@ -22,6 +22,8 @@ export declare class TextInput extends View {
   readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
+  /** Whether the keyboard autocorrects typed text. Undefined uses the platform default. */
+  autoCorrect?: boolean
   /** Whether this input is the first responder. */
   readonly isFocused: boolean
 
