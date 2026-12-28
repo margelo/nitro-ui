@@ -1,6 +1,7 @@
 import {
   createNavigatorFactory,
   useNavigationBuilder,
+  usePreventRemoveContext,
   type DefaultNavigatorOptions,
   type ParamListBase,
   type TypedNavigator,
@@ -20,11 +21,15 @@ type NavigatorProps = DefaultNavigatorOptions<
   StackNavigationOptions, {}, StackNavigationProp<ParamListBase>
 > & StackRouterOptions
 
-function StackNavigator(props: NavigatorProps) {
-  const { state, navigation, descriptors, render } = useNavigationBuilder<
+function useStackBuilder(props: NavigatorProps) {
+  return useNavigationBuilder<
     StackNavigationState<ParamListBase>, StackRouterOptions,
     StackActionHelpers<ParamListBase>, StackNavigationOptions, {}
   >(StackRouter, props)
+}
+
+function StackNavigator(props: NavigatorProps) {
+  const { state, navigation, descriptors, render } = useStackBuilder(props)
   const parent = useRootContext()
   const [stack] = useState(() => new NavigationStack())
 
@@ -40,7 +45,18 @@ function StackNavigator(props: NavigatorProps) {
     }
   }, [stack, parent, navigation, state.key])
 
-  const screens = state.routes.map((route) => {
+  const content = (
+    <NativeStackHost stack={stack} layout={{ flex: 1 }}>
+      <StackScreens state={state} descriptors={descriptors} />
+    </NativeStackHost>
+  )
+  return render(content)
+}
+
+// Rendered inside the navigator's content, which provides the routes that prevent their removal.
+function StackScreens({ state, descriptors }: Pick<ReturnType<typeof useStackBuilder>, 'state' | 'descriptors'>) {
+  const { preventedRoutes } = usePreventRemoveContext()
+  return state.routes.map((route) => {
     const descriptor = descriptors[route.key]
     if (descriptor === undefined) {
       throw new Error(`Missing descriptor for ${route.name}`)
@@ -60,6 +76,7 @@ function StackNavigator(props: NavigatorProps) {
         headerShown={headerShown}
         headerTintColor={descriptor.options.headerTintColor}
         presentation={presentation}
+        preventNativeDismiss={preventedRoutes[route.key]?.preventRemove ?? false}
         onAndroidBackPress={descriptor.options.onAndroidBackPress}
         androidBackTransition={androidBackTransition}
         sharedElementId={descriptor.options.sharedElementId}
@@ -75,8 +92,6 @@ function StackNavigator(props: NavigatorProps) {
       </StackScreen>
     )
   })
-  const content = <NativeStackHost stack={stack} layout={{ flex: 1 }}>{screens}</NativeStackHost>
-  return render(content)
 }
 
 type StackTypeBag<ParamList extends ParamListBase> = {

@@ -38,6 +38,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setPresentation(presentation);
   }
 
+  bool HybridNavigationScreenSpecSwift::getPreventNativeDismiss() {
+    return _swiftPart.getPreventNativeDismiss();
+  }
+
+  void HybridNavigationScreenSpecSwift::setPreventNativeDismiss(bool preventNativeDismiss) {
+    return _swiftPart.setPreventNativeDismiss(preventNativeDismiss);
+  }
+
   swift::Optional<Callback<void()>> HybridNavigationScreenSpecSwift::getOnAndroidBackPress() {
     return _swiftPart.getOnAndroidBackPress();
   }
@@ -151,6 +159,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("viewController", &HybridNavigationScreenSpecSwift::getViewController);
       clazz.registerHybridProperty("headerShown", &HybridNavigationScreenSpecSwift::getHeaderShown, &HybridNavigationScreenSpecSwift::setHeaderShown);
       clazz.registerHybridProperty("presentation", &HybridNavigationScreenSpecSwift::getPresentation, &HybridNavigationScreenSpecSwift::setPresentation);
+      clazz.registerHybridProperty("preventNativeDismiss", &HybridNavigationScreenSpecSwift::getPreventNativeDismiss, &HybridNavigationScreenSpecSwift::setPreventNativeDismiss);
       clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &HybridNavigationScreenSpecSwift::getAndroidBackTransition, &HybridNavigationScreenSpecSwift::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);

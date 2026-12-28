@@ -20,6 +20,25 @@ Given a `Stack` with `Notes` and `Editor` routes, choose the first screen with `
 
 A push adds the destination to the stack. A completed native back action pops it. [Stack.Screen](/docs/navigation/components/stack-screen) · [Navigation](/docs/navigation)
 
+## Preventing removal
+
+Call `usePreventRemove` from `nitro-ui-navigation` in a screen that must not leave yet, such as an editor with unsaved changes. While it prevents removal, the native back button, the back swipe and Android's Back leave the screen in place, and so does dragging its sheet down. The callback receives the action the user tried, so it can ask first and then send it with `navigation.dispatch(data.action)`.
+
+```tsx
+function Editor() {
+  const navigation = useNavigation()
+  const [hasChanges, setHasChanges] = useState(false)
+  usePreventRemove(hasChanges, ({ data }) => {
+    confirmDiscard().then((discard) => {
+      if (discard) navigation.dispatch(data.action)
+    })
+  })
+  // …
+}
+```
+
+On iOS the back swipe is off while the screen prevents its removal.
+
 ## Props
 
 | Prop | Type | Use |

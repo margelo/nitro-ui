@@ -61,6 +61,8 @@ namespace margelo::nitro::navigation {
     void setHeaderShown(bool headerShown);
     ::NitroUINavigation::ScreenPresentation getPresentation();
     void setPresentation(::NitroUINavigation::ScreenPresentation presentation);
+    bool getPreventNativeDismiss();
+    void setPreventNativeDismiss(bool preventNativeDismiss);
     swift::Optional<Callback<void()>> getOnAndroidBackPress();
     void setOnAndroidBackPress(const swift::Optional<Callback<void()>>& onAndroidBackPress);
     swift::Optional<Callback<::NitroUINavigation::AndroidBackTransitionFrame(const ::NitroUINavigation::AndroidBackTransitionInput&)>> getAndroidBackTransition();

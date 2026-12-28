@@ -19,6 +19,9 @@ export declare class NavigationStack extends View {
   attachTo(parent: ViewController): void
   /** Removes the stack controller from its parent. */
   removeFromParent(): void
-  /** Observes the number of screens removed by a completed native back action. */
+  /**
+   * Observes native back actions with the number of screens they remove. The screens are already gone, unless one
+   * of them sets `preventNativeDismiss`: then they stay until React removes them.
+   */
   addOnPopListener(listener: (count: number) => void): ListenerSubscription
 }

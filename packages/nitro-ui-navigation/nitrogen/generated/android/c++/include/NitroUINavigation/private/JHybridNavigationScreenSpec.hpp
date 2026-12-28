@@ -87,6 +87,8 @@ namespace margelo::nitro::navigation {
     void setHeaderShown(jboolean headerShown);
     jni::local_ref<JScreenPresentation> getPresentation();
     void setPresentation(const jni::local_ref<JScreenPresentation>& presentation);
+    jboolean getPreventNativeDismiss();
+    void setPreventNativeDismiss(jboolean preventNativeDismiss);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>> getOnAndroidBackPress();
     void setOnAndroidBackPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>& onAndroidBackPress);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>> getAndroidBackTransition();
