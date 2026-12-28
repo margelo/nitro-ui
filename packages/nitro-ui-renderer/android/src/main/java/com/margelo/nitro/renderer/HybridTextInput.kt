@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.text.InputType
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import com.margelo.nitro.core.Callback
@@ -49,6 +50,7 @@ private constructor(
     editor.setOnEditorActionListener { _, actionId, event ->
       when {
         event == null -> handleImeAction(actionId)
+        advancesOnEnter() -> submitAndAdvance(event)
         event.action != KeyEvent.ACTION_DOWN -> consumesReturn()
         event.repeatCount > 0 -> consumesReturn()
         else -> handleReturn()
@@ -149,6 +151,20 @@ private constructor(
     emitSubmit()
     if (resolvedSubmitBehavior() == TextInputSubmitBehavior.BLURANDSUBMIT && editor.hasFocus()) blur()
     return true
+  }
+
+  // A default single-line field moves focus on a hardware Enter, like its on-screen Next key.
+  private fun advancesOnEnter(): Boolean =
+    multiline == false &&
+      enterKeyHint == null &&
+      submitBehavior == null &&
+      editor.focusSearch(View.FOCUS_DOWN) != null
+
+  // Android moves focus on key up. Moving it on key down sends that key up to the next field, which moves again.
+  private fun submitAndAdvance(event: KeyEvent): Boolean {
+    if (event.action != KeyEvent.ACTION_UP) return true
+    emitSubmit()
+    return false
   }
 
   // Next and Previous can be separate keyboard controls rather than the field's own key. They move focus.

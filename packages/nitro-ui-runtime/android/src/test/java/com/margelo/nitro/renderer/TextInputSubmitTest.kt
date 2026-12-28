@@ -1,5 +1,6 @@
 package com.margelo.nitro.renderer
 
+import android.view.KeyEvent
 import android.view.View
 import android.view.View.MeasureSpec
 import android.view.inputmethod.EditorInfo
@@ -13,6 +14,7 @@ import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.navigation.ShadowLayoutNode
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -124,6 +126,14 @@ class TextInputSubmitTest {
     val keyboard = Shadow.extract<ShadowRestartingInput>(manager)
     manager.restartInput(editor)
     return keyboard
+  }
+
+  private fun pressEnter(repeats: Int = 0) {
+    val code = KeyEvent.KEYCODE_ENTER
+    for (repeat in 0..repeats) {
+      root.dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, code, repeat))
+    }
+    root.dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_UP, code, 0))
   }
 
   private fun idle() = shadowOf(activity.mainLooper).idle()
@@ -311,6 +321,36 @@ class TextInputSubmitTest {
     connection.performEditorAction(EditorInfo.IME_ACTION_NEXT)
     assertEquals(listOf("query"), submitted)
     assertTrue(next.isFocused)
+  }
+
+  @Test fun hardwareEnterSubmitsAndMovesFocusInDefaultSingleLineField() {
+    mount(multiline = false)
+    input.setText("query")
+    pressEnter(repeats = 1)
+    assertEquals(listOf("query"), submitted)
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun hardwareEnterKeepsFocusThatSubmitMovedToNextField() {
+    next.setSingleLine()
+    root.addView(EditText(activity))
+    mount(multiline = false)
+    val focusNext = Callback.native { _: TextInputChange ->
+      next.requestFocus()
+      Unit
+    }
+    input.addOnSubmitEditingListener(focusNext)
+    pressEnter()
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun hardwareEnterSubmitsAndBlursLastDefaultSingleLineField() {
+    root.removeView(next)
+    mount(multiline = false)
+    input.setText("query")
+    pressEnter()
+    assertEquals(listOf("query"), submitted)
+    assertFalse(editor.isFocused)
   }
 
   @Test fun previousDoesNotSubmitDefaultSingleLineField() {
