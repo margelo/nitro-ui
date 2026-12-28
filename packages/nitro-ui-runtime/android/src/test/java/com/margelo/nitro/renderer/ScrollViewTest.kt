@@ -3,6 +3,7 @@ package com.margelo.nitro.renderer
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.fragment.app.FragmentActivity
 import com.margelo.nitro.core.Callback
@@ -33,6 +34,7 @@ class ScrollViewTest {
   private val drag = 200f
   private val offsets = mutableListOf<Point>()
   private lateinit var scrollView: HybridScrollView
+  private lateinit var content: HybridScrollViewContent
 
   @Before fun attachHost() {
     activity.setTheme(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
@@ -50,12 +52,12 @@ class ScrollViewTest {
     RuntimeResources.close()
   }
 
-  private fun mount(contentWidth: Double, contentHeight: Double) {
+  private fun mount(contentWidth: Double, contentHeight: Double, contentX: Double = 0.0, contentY: Double = 0.0) {
     scrollView = HybridScrollView.constructor()
-    val content = HybridScrollViewContent.constructor()
+    content = HybridScrollViewContent.constructor()
     scrollView.appendChild(content)
     root.addView(scrollView.nativeState.view)
-    content.setFrame(Frame(0.0, 0.0, contentWidth, contentHeight))
+    content.setFrame(Frame(contentX, contentY, contentWidth, contentHeight))
     scrollView.setFrame(Frame(0.0, 0.0, viewport, viewport))
     val onScroll = Callback.native { event: ScrollEvent ->
       offsets += event.contentOffset
@@ -132,5 +134,42 @@ class ScrollViewTest {
     mount(contentWidth = viewport, contentHeight = 900.0)
     dragBy(-drag, 0f)
     assertTrue("Expected no scroll events, but got $offsets", offsets.isEmpty())
+  }
+
+  /** Checks that the content sits at its frame and that both axes scroll exactly to its far edges. */
+  private fun assertContentAt(x: Double, y: Double, width: Double, height: Double) {
+    shadowOf(Looper.getMainLooper()).idle()
+    val view = content.nativeState.view
+    assertTrue("Expected the content to be laid out", !view.isLayoutRequested)
+    val density = scrollView.nativeState.density.toDouble()
+    assertEquals(x, view.left / density, 0.5)
+    assertEquals(y, view.top / density, 0.5)
+
+    val vertical = scrollView.nativeState.view as ViewGroup
+    val horizontal = vertical.getChildAt(0)
+    // Far past the end, but not so far that the scroll views' clamping overflows.
+    vertical.scrollTo(0, 1_000_000)
+    horizontal.scrollTo(1_000_000, 0)
+    assertEquals(x + width - vertical.width / density, horizontal.scrollX / density, 0.5)
+    assertEquals(y + height - vertical.height / density, vertical.scrollY / density, 0.5)
+  }
+
+  @Test fun contentAwayFromTheOriginKeepsItsFrameAndScrollsToItsEnd() {
+    mount(contentWidth = 600.0, contentHeight = 600.0, contentX = 40.0, contentY = 128.0)
+    assertContentAt(40.0, 128.0, 600.0, 600.0)
+  }
+
+  @Test fun contentMovedAwayFromTheOriginAndBackKeepsItsFrame() {
+    mount(contentWidth = 600.0, contentHeight = 600.0)
+    assertContentAt(0.0, 0.0, 600.0, 600.0)
+    content.setFrame(Frame(40.0, 128.0, 600.0, 600.0))
+    assertContentAt(40.0, 128.0, 600.0, 600.0)
+    content.setFrame(Frame(0.0, 0.0, 600.0, 600.0))
+    assertContentAt(0.0, 0.0, 600.0, 600.0)
+  }
+
+  @Test fun contentAtTheOriginStillScrollsToItsEnd() {
+    mount(contentWidth = 600.0, contentHeight = 600.0)
+    assertContentAt(0.0, 0.0, 600.0, 600.0)
   }
 }
