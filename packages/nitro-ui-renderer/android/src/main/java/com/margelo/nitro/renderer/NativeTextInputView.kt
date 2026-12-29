@@ -86,6 +86,24 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
     return decideEdit?.invoke(current, proposed) ?: proposed
   }
 
+  /**
+   * Changes the input type without treating it as an edit. EditText reapplies its
+   * text, which would move the caret, and switches password types to monospace.
+   */
+  fun replaceInputType(type: Int) {
+    val previousStart = selectionStart
+    val previousEnd = selectionEnd
+    val previousTypeface = typeface
+    applyingText = true
+    try {
+      inputType = type
+      typeface = previousTypeface
+      if (previousStart >= 0 && previousEnd >= 0) setSelection(previousStart, previousEnd)
+    } finally {
+      applyingText = false
+    }
+  }
+
   fun replaceText(value: String, caret: Int? = null) {
     val previousStart = selectionStart
     val previousEnd = selectionEnd

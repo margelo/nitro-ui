@@ -160,6 +160,15 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
     __implementation.placeholder = placeholder
   }
 
+  public final func getSecureTextEntry() -> Bool? {
+    let value = __implementation.secureTextEntry
+    return value
+  }
+
+  public final func setSecureTextEntry(secureTextEntry: Bool?) -> Void {
+    __implementation.secureTextEntry = secureTextEntry
+  }
+
   public final func getIsFocused() -> Bool {
     let value = __implementation.isFocused
     return value
