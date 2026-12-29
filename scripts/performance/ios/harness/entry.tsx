@@ -10,6 +10,7 @@ import { BenchmarkInteraction, type InteractionReading } from 'app-benchmarkdriv
 import { prepareSelfSizingInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
+import { prepareScreenRemount } from './screenRemount'
 import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareSymbolUpdate } from './symbols'
@@ -35,6 +36,7 @@ async function run() {
     ['text-update-label', () => prepareTextUpdate('label')],
     ['text-update-core-text', () => prepareTextUpdate('core-text')],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['screen-remount', prepareScreenRemount],
     ['symbol-update', prepareSymbolUpdate],
   ] as const
   for (const [name, prepare] of workloads) {

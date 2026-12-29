@@ -11,6 +11,7 @@ import { prepareHardwareImages, prepareImages } from './images'
 import { prepareLinkingCanOpenURL } from './linking'
 import { prepareLinks } from './links'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
+import { prepareScreenRemount } from './screenRemount'
 import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareOTANativeBridge } from './otaNativeBridge'
 import { prepareMount, prepareUpdate } from './render'
@@ -34,6 +35,7 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined,
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
     ['memoized-rerender', prepareMemoizedRerender],
+    ['screen-remount', prepareScreenRemount],
     ['ota-native-bridge', prepareOTANativeBridge],
     ['linkingCanOpenURL', prepareLinkingCanOpenURL],
   ] as const

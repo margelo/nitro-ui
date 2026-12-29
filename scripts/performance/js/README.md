@@ -44,3 +44,15 @@ bun scripts/performance/js/run.ts --base ../js-performance-base --shermes ../her
 ```
 
 `--rounds` sets the number of runs per binary and `--threshold` the accepted increase in percent.
+
+## Comparing Hermes enumeration policies
+
+The standalone enumeration benchmark compares two engine builds. The regular PR suite uses one engine for both checkouts, so it cannot measure an allocator change. Build the same input once and run it with each host compiler.
+
+```sh
+bun build scripts/performance/js/enumeration.ts --outfile /tmp/nitro-enumeration.js
+../hermes-base/bin/shermes -O -exec /tmp/nitro-enumeration.js
+../hermes-head/bin/shermes -O -exec /tmp/nitro-enumeration.js
+```
+
+Each row reports elapsed milliseconds for 100,000 iterations after warmup. The benchmark checks the sum and runs the cases in both orders. It covers dense arrays and plain objects with zero, one or six own keys. Use the Release screen replacement scenario on Android to measure contention with concurrent GC under native memory pressure.
