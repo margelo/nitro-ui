@@ -137,3 +137,19 @@ into `libNitroUIRuntime.so` and packages the app components as Hermes
 bytecode. Imported PNG and JPEG variants become native bitmap resources;
 SVGs are converted to native VectorDrawable resources at build time. The same JS
 entry point runs on iOS and Android.
+
+### Android Baseline Profile
+
+Gradle merges the runtime's [startup rules](android/src/main/baseline-prof.txt)
+with the app's own Baseline Profile and those of its dependencies.
+`nitro-ui android --release --device <serial>` installs the APK with Gradle's
+matching dex metadata file when available. On Android 14 or newer, run
+`adb shell pm art dump <applicationId>` and look for `speed-profile` and
+`install-dm` to verify that Android compiled the profile at install time.
+
+To refresh the rules, start with a clean Android 16 emulator. In a temporary
+checkout, remove the existing `baseline-prof.txt` and turn off both minification
+and resource shrinking in the example's Release build. Build and install that
+APK, then run `scripts/android/generate-baseline-profile.sh` from the repo root.
+Keep only the regenerated profile. R8 rewrites its rules when an app enables
+minification.

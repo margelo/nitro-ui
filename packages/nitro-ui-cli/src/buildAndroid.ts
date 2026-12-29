@@ -1,4 +1,4 @@
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { devServerPort } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import { readAppConfig } from './appConfig'
@@ -14,6 +14,14 @@ const artifactSchema = z.object({
   })),
 })
 
+const outputMetadataSchema = z.object({
+  baselineProfiles: z.array(z.object({
+    minApi: z.number(),
+    maxApi: z.number(),
+    baselineProfiles: z.array(z.string()),
+  })).optional(),
+})
+
 export async function deviceOutput(command: string[], root: string): Promise<string> {
   const query = Bun.spawn(command, { cwd: root, stdout: 'pipe', stderr: 'inherit' })
   const response = new Response(query.stdout)
@@ -25,6 +33,23 @@ export async function deviceOutput(command: string[], root: string): Promise<str
 
 /** A built APK for the selected device ABI. */
 export type AndroidApp = { apk: string; applicationId: string }
+
+/** Gradle emits a different dex metadata file for each Android version range. */
+async function baselineProfile(apk: string, adb: string, device: string, root: string): Promise<string | undefined> {
+  const directory = dirname(apk)
+  const metadata = Bun.file(join(directory, 'output-metadata.json'))
+  if (await metadata.exists() === false) return undefined
+  const contents: unknown = await metadata.json()
+  const profiles = outputMetadataSchema.safeParse(contents).data?.baselineProfiles
+  if (profiles === undefined || profiles.length === 0) return undefined
+  const sdk = Number(await deviceOutput([adb, '-s', device, 'shell', 'getprop', 'ro.build.version.sdk'], root))
+  const range = profiles.find((entry) => entry.minApi <= sdk && sdk <= entry.maxApi)
+  const filename = basename(apk, '.apk') + '.dm'
+  const profile = range?.baselineProfiles.find((path) => basename(path) === filename)
+  if (profile === undefined) return undefined
+  const path = resolve(directory, profile)
+  return await Bun.file(path).exists() ? path : undefined
+}
 
 /** Finds adb on PATH. */
 export function findAdb(): string {
@@ -108,7 +133,11 @@ export async function buildAndroid(options: {
   if (launchOnly === false) console.log(`Built ${app.applicationId}: ${app.apk}`)
   if (buildOnly || device === undefined) return
   const adb = findAdb()
-  if (launchOnly === false) await run([adb, '-s', device, 'install', '-r', app.apk], root)
+  if (launchOnly === false) {
+    const profile = release ? await baselineProfile(app.apk, adb, device, root) : undefined
+    const install = profile === undefined ? ['install', '-r', app.apk] : ['install-multiple', '-r', app.apk, profile]
+    await run([adb, '-s', device, ...install], root)
+  }
   const component = await launcherActivity(adb, device, app.applicationId, root)
   const launch = [adb, '-s', device, 'shell', 'am', 'start', '-n', component]
   if (release === false) {
