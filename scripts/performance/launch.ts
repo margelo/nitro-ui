@@ -199,7 +199,7 @@ const viewSize = process.env.NITRO_BENCHMARK_VIEW_SIZE === '1'
 const sizeScenarios: 'view-size'[] = viewSize ? ['view-size'] : []
 const measuredScenarioNames = [
   'mount', 'update', 'android-view-layout', ...sizeScenarios, 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount',
-  'scroll-view-content-update', 'memoized-rerender', 'ota-native-bridge', 'linkingCanOpenURL',
+  'scroll-view-content-update', 'memoized-rerender', 'screen-remount', 'ota-native-bridge', 'linkingCanOpenURL',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
 // The comparison runs the same suite on both revisions. Only opt in when both have scene URL delivery.
@@ -239,6 +239,7 @@ function suiteMetrics() {
     else if (name === 'scroll-view-text-mount') key = 'scrollViewTextMount'
     else if (name === 'scroll-view-content-update') key = 'scrollViewContentUpdate'
     else if (name === 'memoized-rerender') key = 'memoizedRerender'
+    else if (name === 'screen-remount') key = 'screenRemount'
     else if (name === 'hardware-images') key = 'hardwareImages'
     else key = name
     const window = sample.window

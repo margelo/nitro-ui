@@ -30,6 +30,8 @@ The `box-shadow-mount` scenario mounts 48 views across four widths using the def
 
 The `scroll-view-text-mount` scenario mounts a scroll view around four paragraphs of 2,880 characters each. The scroll view gets its frame before the text below it, so the scenario covers the first layout of content that has no frame of its own yet. It checks afterwards that every paragraph has a width and wraps at words. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
 
+The `screen-remount` scenario replaces a keyed screen of 300 rows eight times without waiting for drawing. It checks the last native label and its parent after timing. This exercises repeated prop enumeration and native allocation. Its timings and hardware counters are diagnostic.
+
 The `scroll-view-content-update` scenario adds two rows to a scroll view in each of 24 updates, one per frame. Every update also gives the view around the scroll view a new frame, while the scroll view keeps its own. Afterwards the host asks the app whether the native scroll view scrolls over all 56 rows. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
 
 The `memoized-rerender` scenario renders 256 mounted cells 64 times with a prop that changes nothing they show. The React Compiler memoizes each cell, so every render reads the component's memo cache and returns the elements of the render before, and no native view receives a property. It measures what React spends on a render of memoized components. Afterwards it checks that a revision the cells do show reaches every native view, and that the compiler kept the cells' children from rendering again. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
