@@ -20,9 +20,16 @@ public struct LayoutNode: ~Copyable {
   private let measureContext: MeasureContext?
   private let sizeObserver = nitroui.CallbackStorage()
 
+  /// Layout rounds frames to the screen's pixels.
+  /// A node keeps the scale it was created with, also when its view moves to a screen with another scale.
+  private static var pixelsPerPoint: Float {
+    let scale = UITraitCollection.current.displayScale
+    return scale > 0 ? Float(scale) : 1
+  }
+
   /// Creates a node that takes its size from the `layout` prop and its children.
   public init() {
-    ref = NLCreate(1)
+    ref = NLCreate(Self.pixelsPerPoint)
     measureContext = nil
   }
 
@@ -32,7 +39,7 @@ public struct LayoutNode: ~Copyable {
   /// and keeps the result until ``markDirty()``. The node holds `measure` for as long as it lives. Capture the
   /// UIKit view in it, not the hybrid view that owns the node.
   public init(measure: @escaping MeasureFunction) {
-    ref = NLCreate(1)
+    ref = NLCreate(Self.pixelsPerPoint)
     let context = MeasureContext(measure: measure)
     measureContext = context
     let unmanaged = Unmanaged.passUnretained(context)
