@@ -132,6 +132,52 @@ export function ScrollViewExample() {
   )
 }
 
+export function BlurExample() {
+  const [effect, setEffect] = useState<'Blur on' | 'Blur off'>('Blur on')
+  const enabled = effect === 'Blur on'
+  const code = `<Blur.Root layout={{ height: 240 }}>
+  <Blur.Background>
+    <ScrollView>
+      <ScrollViewContent>{rows}</ScrollViewContent>
+    </ScrollView>
+  </Blur.Background>
+  <Blur.Foreground
+    layout={barLayout}
+    material="${enabled ? 'systemThinMaterial' : 'none'}"
+    android={{ radius: ${enabled ? 16 : 0} }}
+  >
+    <Text>Fixed controls</Text>
+  </Blur.Foreground>
+</Blur.Root>`
+
+  return (
+    <ComponentExample
+      name="Blur"
+      title="Blur layers"
+      caption="Scroll the background and toggle Blur. The foreground stays fixed and its label stays sharp."
+      code={code}
+      highlight="<Blur.Foreground"
+    >
+      <Choices label="Backdrop blur" options={['Blur on', 'Blur off']} value={effect} onChange={setEffect} />
+      <div className={styles.blurRoot}>
+        <code>Blur.Root</code>
+        <div className={styles.blurLayers}>
+          <div className={styles.blurBackground} role="region" aria-label="Blur.Background, scrollable content" tabIndex={0}>
+            <code>Blur.Background</code>
+            <ol>
+              {stops.map(stop => <li key={stop}>{stop}</li>)}
+            </ol>
+          </div>
+          <div className={styles.blurForeground} data-blur={enabled}>
+            <code>Blur.Foreground</code>
+            <strong>Fixed controls</strong>
+          </div>
+        </div>
+      </div>
+    </ComponentExample>
+  )
+}
+
 export function ScrollViewContentExample() {
   const [spacing, setSpacing] = useState<'Compact' | 'Inset'>('Compact')
   const padding = spacing === 'Compact' ? 0 : 20

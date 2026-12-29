@@ -1,0 +1,75 @@
+---
+title: Blur
+description: Blur live content behind fixed controls while keeping the controls sharp.
+---
+
+import { BlurExample } from '@/components/figures/renderer-examples'
+
+<BlurExample />
+
+Use the three components together to place a blur behind a title, toolbar, or tab bar.
+
+| Component | What it contains |
+| --- | --- |
+| `Blur.Root` | The dashed boundary in the preview. It groups one background and its foreground layers and supplies the source automatically. |
+| `Blur.Background` | The screen content to sample, such as a scrolling list or an image. It fills the root by default. |
+| `Blur.Foreground` | The region where blur is visible and the children drawn above it. Those children stay sharp. |
+
+Place the background first and each foreground directly after it as siblings in the same root. Give the root a bounded height and position a foreground over the area you want to blur. A foreground sized to the bottom of the root makes a fixed toolbar while the list behind it scrolls.
+
+## Blur behind a fixed toolbar
+
+```tsx
+import { Blur, ScrollView, ScrollViewContent, Text } from 'nitro-ui-renderer'
+
+export function BlurredToolbar({ items }: { items: readonly string[] }) {
+  return (
+    <Blur.Root layout={{ height: 320, overflow: 'hidden' }}>
+      <Blur.Background style={{ background: '#e5eaff' }}>
+        <ScrollView>
+          <ScrollViewContent layout={{ gap: 12, padding: 16, paddingBottom: 76 }}>
+            {items.map(item => <Text key={item}>{item}</Text>)}
+          </ScrollViewContent>
+        </ScrollView>
+      </Blur.Background>
+      <Blur.Foreground
+        layout={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 60, padding: 16 }}
+        material="systemThinMaterial"
+        android={{ radius: 16 }}
+        isUserInteractionEnabled={false}
+      >
+        <Text>Fixed toolbar</Text>
+      </Blur.Foreground>
+    </Blur.Root>
+  )
+}
+```
+
+Bottom padding keeps the final row reachable above the toolbar. Set `isUserInteractionEnabled={false}` on a decorative foreground to let touches reach the content beneath it. For an interactive toolbar, keep touch interaction enabled.
+
+## Choose a material or radius
+
+On iOS, set `material` to a UIKit material such as `systemThinMaterial` or `systemChromeMaterialDark`. The default is `systemMaterial`. Use `material="none"` to turn the effect off.
+
+On Android, set `android.radius` to a number in dp for uniform blur, or give it an axis and two radii for progressive blur. The vertical axis runs from top to bottom and the horizontal axis from left to right. In this example the top starts at zero and the blur grows toward the bottom.
+
+```tsx
+<Blur.Foreground
+  layout={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 100 }}
+  android={{ radius: { axis: 'vertical', startRadius: 0, endRadius: 24 } }}
+/>
+```
+
+Use a radius of zero or omit `android` to turn off Android blur. A radius has the same strength on every Android version, and the blur always draws in the same frame as the content behind it, so it never trails a scroll.
+
+| Android version | Uniform blur | Progressive blur |
+| --- | --- | --- |
+| API 33 and later | `RenderEffect` | `RuntimeShader` effect |
+| API 31 and 32 | `RenderEffect` | Hardware layers |
+| API 26 to 30 | Hardware layers | Hardware layers |
+
+Hardware layers build the blur from scaled and shifted copies of the background that Android's render thread composites, so the UI thread only records a few small drawing commands when the background changes. A CPU fallback blurs on the UI thread instead when a view is drawn without hardware acceleration, for example into a bitmap, when the blurred area is too large for a GPU texture, or when a foreground that hardware layers would draw is itself scaled or rotated. If hardware layers misbehave on a device, set `AndroidHost.disableLayerBlur = true` in `Activity.onCreate` to use the CPU fallback in their place.
+
+Android blurs `Blur.Background` over the background colour of its ancestors: the colour of `Blur.Root`, laid over the colours of the views around it until one is opaque, or else the window's background. A background that is translucent or has no fill of its own is therefore blurred as it appears on screen. Unlike iOS, Android does not include other views that sit behind `Blur.Root`, such as an image under a transparent root: inside the foreground they are replaced by that colour. Separately composited views such as `SurfaceView` fall outside the captured background too.
+
+For rounded edges, set `style.cornerRadius` and `layout.overflow: 'hidden'` on the foreground. Use a translucent `style.background` to tint the result. [ScrollView](/docs/components/scroll-view) · [Layout properties](/docs/layout#layout-properties)

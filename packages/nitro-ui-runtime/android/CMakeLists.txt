@@ -125,7 +125,10 @@ if(NITRO_UI_DEV_TOOLS)
   target_compile_definitions(NitroUIRuntime PRIVATE NITRO_UI_DEV_TOOLS)
 endif()
 
-target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
+target_sources(NitroUIRuntime PRIVATE
+  "${NITRO_UI_RENDERER}/android/src/main/cpp/BackdropBoxBlur.cpp"
+  "${NITRO_UI_RENDERER}/android/src/main/cpp/ImagePixels.cpp"
+)
 target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RENDERER}/android/src/main/cpp")
 target_link_libraries(NitroUIRuntime PRIVATE jnigraphics android)
 # The relocations the dynamic linker applies at every start take about 1 MB as plain entries and 175 KB packed.

@@ -238,6 +238,34 @@
         "language": "swift"
       }
     },
+    "NativeBlurTargetView": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeBlurTargetView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeBlurTargetView"
+        },
+        "language": "swift"
+      }
+    },
+    "NativeBlurView": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeBlurView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeBlurView"
+        },
+        "language": "swift"
+      }
+    },
     "PanGestureRecognizer": {
       "android": {
         "implementation": {

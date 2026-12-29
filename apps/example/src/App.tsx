@@ -38,6 +38,7 @@ import { PlatformScreen } from './PlatformScreen';
 import { LinkingScreen } from './LinkingScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
+import { BlurScreen } from './BlurScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
 
 type Routes = {
@@ -54,6 +55,7 @@ type Routes = {
   Appearance: undefined
   ApplicationState: undefined
   Shadows: undefined
+  Blur: undefined
   MaskedView: undefined
   RestoredSheet: undefined
   ScrollContentOffset: undefined
@@ -190,6 +192,7 @@ function HomeScreen() {
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
           <Item text="Resizable chart" onTap={() => navigation.push('ViewSize')} />
           {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
+          <Item text="Blur" onTap={() => navigation.push('Blur')} />
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="App state" onTap={() => navigation.push('ApplicationState')} />
@@ -272,6 +275,7 @@ function ExamplesTab() {
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="ViewSize" component={ViewSizeScreen} options={{ title: 'Resizable chart' }} />
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
+          <Stack.Screen name="Blur" component={BlurScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="ApplicationState" component={ApplicationStateScreen} options={{ title: 'App state' }} />
