@@ -73,14 +73,16 @@ function measureEnumeration(reverse: boolean) {
     ['singleIn', () => sumIn(single), 1],
     ['singleKeys', () => sumKeys(single), 1],
   ]
+  // The standalone Hermes CLI exposes a millisecond clock.
+  const iterations = 1_000_000
   if (reverse) tests.reverse()
   for (const [name, run, expected] of tests) {
     const warm = repeated(run, 2_000)
     if (warm !== expected * 2_000) throw new Error(name)
     const start = Date.now()
-    const result = repeated(run, 100_000)
+    const result = repeated(run, iterations)
     const duration = Date.now() - start
-    if (result !== expected * 100_000) throw new Error(name)
+    if (result !== expected * iterations) throw new Error(name)
     console.log(name, duration)
   }
 }

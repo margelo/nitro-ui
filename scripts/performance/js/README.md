@@ -55,4 +55,4 @@ bun build scripts/performance/js/enumeration.ts --outfile /tmp/nitro-enumeration
 ../hermes-head/bin/shermes -O -exec /tmp/nitro-enumeration.js
 ```
 
-Each row reports elapsed milliseconds for 100,000 iterations after warmup. The benchmark checks the sum and runs the cases in both orders. It covers dense arrays and plain objects with zero, one or six own keys. Use the Release screen replacement scenario on Android to measure contention with concurrent GC under native memory pressure.
+Each row reports elapsed milliseconds for 1,000,000 iterations after warmup. The benchmark checks the sum and runs the cases in both orders. It covers dense arrays and plain objects with zero, one or six own keys. Use the Release screen replacement scenario on Android to measure contention with concurrent GC under native memory pressure.
