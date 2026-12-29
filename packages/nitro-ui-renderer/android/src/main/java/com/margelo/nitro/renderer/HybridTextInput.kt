@@ -16,6 +16,9 @@ private constructor(
   override val multiline: Boolean,
   override val nativeState: ViewState,
 ) : HybridTextInputSpec(), NativeView, ViewOperations by nativeState {
+  override val memorySize: Long
+    get() = ViewMemory.TEXT_INPUT
+
   private var beforeChange: Callback<(TextInputEdit) -> String>? = null
   private var pendingText: String? = null
   private var previous: TextInputChange

@@ -21,6 +21,9 @@ private constructor(
   override val iosRenderer: IOSTextRenderer,
 ) :
   HybridLabelSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
+  override val memorySize: Long
+    get() = ViewMemory.LABEL
+
   init {
     nativeState.bind(this)
     AndroidHost.register(this)

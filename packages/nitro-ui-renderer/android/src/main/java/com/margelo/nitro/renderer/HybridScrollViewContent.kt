@@ -2,6 +2,9 @@ package com.margelo.nitro.renderer
 
 class HybridScrollViewContent private constructor(override val nativeState: ViewState) :
   HybridScrollViewContentSpec(), NativeView, ViewOperations by nativeState {
+  override val memorySize: Long
+    get() = ViewMemory.VIEW
+
   init {
     nativeState.bind(this)
   }

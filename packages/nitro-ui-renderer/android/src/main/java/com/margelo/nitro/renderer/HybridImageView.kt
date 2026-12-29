@@ -10,6 +10,9 @@ interface NativeImageView : NativeView {
 class HybridImageView
 private constructor(private val imageView: VisibleImageView, override val nativeState: ViewState) :
   HybridImageViewSpec(), ViewOperations by nativeState {
+  override val memorySize: Long
+    get() = ViewMemory.VIEW
+
   private var loader: HybridImageLoaderSpec? = null
   private var loadedImage: HybridImageSpec? = null
   private var visible = false

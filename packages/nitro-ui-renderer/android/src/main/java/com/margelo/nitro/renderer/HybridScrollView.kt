@@ -6,6 +6,9 @@ class HybridScrollView private constructor(
   private val scrollView: NitroScrollView,
   override val nativeState: ViewState,
 ) : HybridScrollViewSpec(), NativeView, ViewOperations by nativeState {
+  override val memorySize: Long
+    get() = ViewMemory.SCROLL_VIEW
+
   init {
     nativeState.bind(this)
   }

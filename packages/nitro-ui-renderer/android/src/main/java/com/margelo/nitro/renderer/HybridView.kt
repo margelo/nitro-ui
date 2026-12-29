@@ -2,6 +2,9 @@ package com.margelo.nitro.renderer
 
 class HybridView(override val nativeState: ViewState) :
   HybridContainerViewSpec(), NativeView, ViewOperations by nativeState {
+  override val memorySize: Long
+    get() = ViewMemory.VIEW
+
   init {
     nativeState.bind(this)
   }
