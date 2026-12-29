@@ -30,6 +30,7 @@ import android.widget.TextView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 import com.callstack.performanceanalytics.ThreadBenchmark
 import com.margelo.nitroui.runtime.NitroActivity
+import java.io.File
 import java.util.UUID
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
@@ -77,6 +78,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
     "scroll", "pan-with-scroll" -> scrollDrag(root)
     "pan-in-scroll" -> panDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
+    "screen-pressure" -> screenPressure(root, deadline)
     "links" -> linkDeliveries(root)
     else -> error("Unknown interaction")
   }
@@ -299,6 +301,48 @@ private fun photoRounds(root: View, deadline: Long): Gesture {
       put("pssBytes", memory.totalPss * 1024L)
       put("nativeHeapBytes", memory.getMemoryStat("summary.native-heap").toLong() * 1024)
       put("graphicsBytes", memory.getMemoryStat("summary.graphics").toLong() * 1024)
+    }
+  })
+}
+
+// Only the benchmark APK installs these hooks in AndroidRuntime.
+private object BenchmarkGC {
+  external fun begin()
+  external fun end(): Double
+  external fun count(): Int
+}
+
+private fun screenPressure(root: View, deadline: Long): Gesture {
+  val rounds = 12
+  val x = root.width * 0.5f
+  val y = root.height * 0.5f
+  val status = File("/proc/self/statm")
+  val pageSize = android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE)
+  fun rssBytes(): Long {
+    val fields = status.readText().trim().split(' ')
+    return fields[1].toLong() * pageSize
+  }
+  var peakBytes = rssBytes()
+  var collections = 0
+  var pauseMs = 0.0
+  return Gesture(rounds, { round ->
+    if (round == 0) BenchmarkGC.begin()
+    val now = SystemClock.uptimeMillis()
+    touch(root, now, now, MotionEvent.ACTION_DOWN, x, y, "The screen did not handle the tap")
+    touch(root, now, now, MotionEvent.ACTION_UP, x, y, "The screen did not handle the tap")
+    // The driver waits one more frame before the next tap.
+    nextFrame(deadline)
+    val bytes = rssBytes()
+    if (bytes > peakBytes) peakBytes = bytes
+  }, {
+    pauseMs = BenchmarkGC.end()
+    collections = BenchmarkGC.count()
+    check(collections > 0) { "No young collections recorded on the JS thread" }
+  }, {
+    JSONObject().apply {
+      put("peakRssBytes", peakBytes)
+      put("youngCollections", collections)
+      put("youngPauseMs", pauseMs)
     }
   })
 }

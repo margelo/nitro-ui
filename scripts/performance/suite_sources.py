@@ -16,9 +16,11 @@ def suite_digest(workload):
         app / ANDROID_SOURCES / "BenchmarkPaintActivity.kt",
         app / ANDROID_SOURCES / "BenchmarkSnapshot.kt",
     ])
+    probe = app.parents[1] / "packages/nitro-ui-runtime/android/src/main/cpp/BenchmarkGC.hpp"
+    files.append(probe)
     digest = sha256()
     for source in files:
-        digest.update(source.relative_to(app).as_posix().encode())
+        digest.update(source.relative_to(app.parents[1]).as_posix().encode())
         digest.update(b"\0")
         contents = source.read_bytes()
         digest.update(len(contents).to_bytes(8, "big"))

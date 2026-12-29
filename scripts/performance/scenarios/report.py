@@ -20,16 +20,18 @@ CPU_CASES = ("mmkv", "mount", "update", "textInput", "selfSizingInput", "panInSc
 COUNTERS = tuple(case + suffix for case in CPU_CASES for suffix in ("Cycles", "Instructions"))
 # Photos decode on worker threads and reach the GPU on others, so their CPU work is the whole process's CPU time.
 IMAGE_CPU = "imagesProcessCpuMs"
-PRIMARY = (*TIMINGS, JANK, *COUNTERS, IMAGE_CPU)
+PRESSURE = ("screenPressureThreadCpuMs", "screenPressurePeakRssBytes")
+PRIMARY = (*TIMINGS, JANK, *COUNTERS, IMAGE_CPU, *PRESSURE)
 PAINT = ("startupFcpMs", "startupLcpMs", "themeFirstDrawMs", "themeReadyMs")
 MARGIN = 5
 # A green check also needs an upper bound within the margin, but only where 64 pairs can give one. For unchanged code
 # the interval of these metrics reaches more than half the margin to either side, at least on some ADC devices, so their
 # bound crosses it by chance. Like the paint timings they fail the check only on a confirmed regression. MMKV work stays
-# bounded by its instruction count. README: "Which metrics must rule out a regression".
+# bounded by its instruction count. Screen CPU and RSS also need calibration before requiring a narrow interval.
+# README: "Which metrics must rule out a regression".
 REGRESSION_ONLY = (
     "mountElapsedMs", "updateElapsedMs", "imageCacheRebindElapsedMs", "imagesElapsedMs",
-    *(case + "Cycles" for case in CPU_CASES), IMAGE_CPU,
+    *(case + "Cycles" for case in CPU_CASES), IMAGE_CPU, *PRESSURE,
 )
 BOUNDED = tuple(name for name in PRIMARY if name not in REGRESSION_ONLY)
 FRAME_SUFFIXES = ("TotalFrames", "JankyFrames", "DroppedReports", "TotalFrameTimeMs", "DeadlineOverrunMs")
@@ -42,6 +44,9 @@ DIAGNOSTICS += ["boxShadowMount" + suffix for suffix in ("ElapsedMs", "ThreadCpu
 DIAGNOSTICS += ["scrollViewTextMountElapsedMs", "scrollViewTextMountThreadCpuMs"]
 DIAGNOSTICS += ["scrollViewContentUpdateElapsedMs", "scrollViewContentUpdateThreadCpuMs"]
 DIAGNOSTICS += ["screenRemount" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
+DIAGNOSTICS += ["screenPressure" + suffix for suffix in (
+    "ElapsedMs", "ThreadCpuMs", "PeakRssBytes", "YoungCollections", "YoungPauseMs", "JankPct", *FRAME_SUFFIXES,
+)]
 DIAGNOSTICS += ["memoizedRerenderElapsedMs", "memoizedRerenderThreadCpuMs"]
 DIAGNOSTICS += ["viewSize" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]
@@ -114,6 +119,10 @@ def analyze(folder):
     pairs = sessions[lease]
     coverage = scroll_coverage(pairs)
     launches = [metrics for pair in pairs.values() for _, metrics in pair.values()]
+    for metrics in launches:
+        for name in (*PRESSURE, "screenPressureYoungCollections", "screenPressureYoungPauseMs"):
+            if metrics[name] <= 0:
+                raise ValueError(f"expected a positive reading for {name}")
     counter_coverage = {name: sum(name in metrics for metrics in launches) for name in COUNTERS}
     unavailable = {}
     for name, complete in counter_coverage.items():
@@ -211,10 +220,12 @@ def markdown(result):
     launches = 2 * result["pairs"]
     lines.extend([
         "", f"At the fixed endpoint of {result['pairs']} pairs, each of {result['blocks']} AB/BA blocks "
-        "contributes a mean log ratio for durations and hardware counters and a mean candidate-minus-baseline difference for scroll jank. "
+        "contributes a mean log ratio for durations, memory and hardware counters and a mean candidate-minus-baseline difference for scroll jank. "
         f"Median rank intervals share the 5% error budget across {len(result['metrics'])} primary outcomes on this device, "
         "assuming independent blocks with a common median effect. Regression requires the entire interval "
-        "to exceed +5% time or CPU work, or +5 percentage points of janky frames.",
+        "to exceed +5% time, memory or CPU work, or +5 percentage points of janky frames.",
+        "", "Screen pressure measures JS thread CPU and the highest sampled process RSS over 12 screen replacements. "
+        "Young GC pause time and frames missing their Android deadline are diagnostic.",
         "", "Scroll jank is the percentage of reported frames in the scroll interaction that exceeded their Android frame deadline.",
         f"Scroll frame reports covered {coverage['completeLaunches']}/{launches} launches in full. "
         f"{coverage['emptyLaunches']} launches had zero frames and the collector dropped {coverage['droppedReports']} reports.",

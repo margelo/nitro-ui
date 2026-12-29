@@ -75,6 +75,20 @@ kotlin.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(sources / "BenchmarkSnapshot.kt", kotlin / "BenchmarkSnapshot.kt")
 shutil.copyfile(sources / "BenchmarkInteraction.kt", kotlin / "BenchmarkInteraction.kt")
 shutil.copyfile(sources / "BenchmarkPaintActivity.kt", kotlin / "BenchmarkPaintActivity.kt")
+# Only benchmark builds install the collector callback. Stage the same probe in both revisions.
+cpp = checkout / "packages/nitro-ui-runtime/android/src/main/cpp"
+shutil.copyfile(sources / "BenchmarkGC.hpp", cpp / "BenchmarkGC.hpp")
+runtime = cpp / "AndroidRuntime.cpp"
+contents = runtime.read_text()
+include = '#include "BenchmarkGC.hpp"'
+if include not in contents:
+    builder = "auto config = ::hermes::vm::RuntimeConfig::Builder()"
+    if contents.count(builder) != 1 or ".withGCConfig(" in contents:
+        raise ValueError("Check the benchmark GC callback against this runtime configuration")
+    hook = "auto gc = ::hermes::vm::GCConfig::Builder().withCallback(measureYoungPause).build();"
+    config = f"{hook}\n  {builder}\n                    .withGCConfig(gc)"
+    runtime.write_text(include + "\n" + contents.replace(builder, config))
+
 suite_sha = suite_digest(workload)
 (benchmark / "provenance.ts").write_text(
     f"export const fixtureSha256 = '{digest}'\nexport const suiteSha256 = '{suite_sha}'\n"

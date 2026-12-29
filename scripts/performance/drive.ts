@@ -6,7 +6,7 @@ const count = z.number().int().nonnegative()
 
 const reading = z.object({
   window: z.object({
-    name: z.enum(['text-input', 'self-sizing-input', 'scroll', 'pan-in-scroll', 'pan-with-scroll', 'images', 'hardware-images', 'links']),
+    name: z.enum(['text-input', 'self-sizing-input', 'scroll', 'pan-in-scroll', 'pan-with-scroll', 'images', 'hardware-images', 'screen-pressure', 'links']),
     threadId: count.positive(),
     elapsedMs: nonnegative.positive(),
     threadCpuMs: nonnegative.positive(),
