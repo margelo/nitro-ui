@@ -155,11 +155,12 @@ private constructor(
   }
 
   // A default single-line field moves focus on a hardware Enter, like its on-screen Next key.
+  // Android shows Next only when a text field follows. Any other view gets the Done behavior.
   private fun advancesOnEnter(): Boolean =
     multiline == false &&
       enterKeyHint == null &&
       submitBehavior == null &&
-      editor.focusSearch(View.FOCUS_DOWN) != null
+      editor.focusSearch(View.FOCUS_DOWN)?.onCheckIsTextEditor() == true
 
   // Next and Previous can be separate keyboard controls rather than the field's own key. They move focus.
   private fun navigates(actionId: Int): Boolean {
@@ -169,7 +170,7 @@ private constructor(
     return actionId != imeAction(hint)
   }
 
-  // With no hint or behavior set, Android shows Next when a focusable view follows. Let it move focus.
+  // With no hint or behavior set, Android shows Next when a text field follows. Let it move focus.
   private fun handleImeAction(actionId: Int): Boolean {
     if (navigates(actionId)) return false
     if (actionId == EditorInfo.IME_ACTION_NEXT && enterKeyHint == null && submitBehavior == null) {

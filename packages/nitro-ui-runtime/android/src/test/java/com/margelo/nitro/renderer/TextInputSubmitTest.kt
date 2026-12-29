@@ -6,6 +6,7 @@ import android.view.View.MeasureSpec
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.fragment.app.FragmentActivity
@@ -77,7 +78,7 @@ class TextInputSubmitTest {
     if (::editor.isInitialized) root.removeView(editor)
     input = HybridTextInput.create(multiline)
     editor = input.nativeState.view as EditText
-    root.addView(editor, root.indexOfChild(next))
+    root.addView(editor, root.indexOfChild(previous) + 1)
     val size = MeasureSpec.makeMeasureSpec(900, MeasureSpec.EXACTLY)
     root.measure(size, size)
     root.layout(0, 0, 900, 900)
@@ -372,6 +373,22 @@ class TextInputSubmitTest {
     pressEnter()
     assertEquals(listOf("query"), submitted)
     assertFalse(editor.isFocused)
+  }
+
+  @Test fun hardwareEnterEndsEditingWhenOnlyAButtonFollows() {
+    root.removeView(next)
+    val button = Button(activity)
+    button.isFocusableInTouchMode = true
+    root.addView(button)
+    mount(multiline = false)
+    input.setText("query")
+    val keyboard = shadowOf(activity.getSystemService(InputMethodManager::class.java))
+    input.focus()
+    assertTrue(keyboard.isSoftInputVisible)
+    pressEnter()
+    assertEquals(listOf("query"), submitted)
+    assertFalse(editor.isFocused)
+    assertFalse(keyboard.isSoftInputVisible)
   }
 
   private fun onSubmit(action: () -> Unit) {
