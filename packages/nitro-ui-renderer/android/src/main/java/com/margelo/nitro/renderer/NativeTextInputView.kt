@@ -6,6 +6,7 @@ import android.text.Editable
 import android.text.Selection
 import android.text.SpannableStringBuilder
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -25,6 +26,7 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
   private var mutationDepth = 0
   private var compositionStart: String? = null
   private var restartPending = false
+  private var enterDown = false
 
   private val isComposing: Boolean
     get() = compositionStart != null || markedRange != null
@@ -67,8 +69,33 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
 
   override fun onFocusChanged(focused: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
     super.onFocusChanged(focused, direction, previouslyFocusedRect)
-    if (focused == false) focusLosses++
+    if (focused) return
+    focusLosses++
+    enterDown = false
   }
+
+  override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    if (isEnter(keyCode)) {
+      // Holding Enter after it moved focus here must not add lines.
+      if (event.repeatCount > 0 && enterDown == false) return true
+      enterDown = true
+    }
+    return super.onKeyDown(keyCode, event)
+  }
+
+  // The key down can go to the field that was focused before, or to a keyboard that handles or replays
+  // it later. TextView moves focus on any Enter key up, so ignore one without its key down.
+  override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+    if (isEnter(keyCode)) {
+      val paired = enterDown
+      enterDown = false
+      if (paired == false && submitsOnReturn) return true
+    }
+    return super.onKeyUp(keyCode, event)
+  }
+
+  private fun isEnter(keyCode: Int): Boolean =
+    keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
 
   override fun onSelectionChanged(selStart: Int, selEnd: Int) {
     super.onSelectionChanged(selStart, selEnd)

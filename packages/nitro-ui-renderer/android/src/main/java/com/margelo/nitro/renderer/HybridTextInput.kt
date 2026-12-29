@@ -46,14 +46,11 @@ private constructor(
     editor.onNativeChange = ::didChange
     editor.onReturn = ::handleReturn
     editor.submitsOnReturn = multiline == false
-    // A hardware Enter submits on key up. Moving focus on key down hands the key up to the newly
-    // focused field, and a single-line one then moves focus again.
+    // A hardware Enter submits on key down. A keyboard can replay the key down after the key up.
     editor.setOnEditorActionListener { _, actionId, event ->
       when {
         event == null -> handleImeAction(actionId)
-        event.action != KeyEvent.ACTION_UP || event.isCanceled -> consumesReturn()
-        // Returning false lets Android move focus.
-        advancesOnEnter() -> emitSubmit()
+        event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0 -> consumesReturn()
         else -> handleReturn()
       }
     }
@@ -149,18 +146,20 @@ private constructor(
 
   private fun handleReturn(): Boolean {
     if (consumesReturn() == false) return false
-    emitSubmit()
-    if (resolvedSubmitBehavior() == TextInputSubmitBehavior.BLURANDSUBMIT && editor.hasFocus()) blur()
+    if (emitSubmit()) return true
+    if (resolvedSubmitBehavior() != TextInputSubmitBehavior.BLURANDSUBMIT) return true
+    val field = nextField()
+    if (field == null) blur() else field.requestFocus(View.FOCUS_DOWN)
     return true
   }
 
-  // A default single-line field moves focus on a hardware Enter, like its on-screen Next key.
-  // Android shows Next only when a text field follows. Any other view gets the Done behavior.
-  private fun advancesOnEnter(): Boolean =
-    multiline == false &&
-      enterKeyHint == null &&
-      submitBehavior == null &&
-      editor.focusSearch(View.FOCUS_DOWN)?.onCheckIsTextEditor() == true
+  // Return in a default single-line field moves focus, like the on-screen Next key. Android shows
+  // Next only when a text field follows.
+  private fun nextField(): View? {
+    if (multiline || enterKeyHint != null || submitBehavior != null) return null
+    val view = editor.focusSearch(View.FOCUS_DOWN) ?: return null
+    return if (view.onCheckIsTextEditor()) view else null
+  }
 
   // Next and Previous can be separate keyboard controls rather than the field's own key. They move focus.
   private fun navigates(actionId: Int): Boolean {

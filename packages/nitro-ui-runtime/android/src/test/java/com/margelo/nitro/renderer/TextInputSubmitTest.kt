@@ -134,7 +134,19 @@ class TextInputSubmitTest {
     for (repeat in 0..repeats) {
       root.dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, code, repeat))
     }
-    root.dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_UP, code, 0))
+    releaseEnter()
+  }
+
+  private fun replaceWithInput(field: EditText, multiline: Boolean = false): EditText {
+    val index = root.indexOfChild(field)
+    root.removeView(field)
+    val replacement = HybridTextInput.create(multiline).nativeState.view as EditText
+    root.addView(replacement, index)
+    return replacement
+  }
+
+  private fun releaseEnter() {
+    root.dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER, 0))
   }
 
   private fun idle() = shadowOf(activity.mainLooper).idle()
@@ -354,7 +366,7 @@ class TextInputSubmitTest {
   }
 
   @Test fun hardwareEnterKeepsFocusThatSubmitMovedToNextField() {
-    next.setSingleLine()
+    next = replaceWithInput(next)
     root.addView(EditText(activity))
     mount(multiline = false)
     val focusNext = Callback.native { _: TextInputChange ->
@@ -389,6 +401,55 @@ class TextInputSubmitTest {
     assertEquals(listOf("query"), submitted)
     assertFalse(editor.isFocused)
     assertFalse(keyboard.isSoftInputVisible)
+  }
+
+  // Gboard takes the key down, leaves the key up, then commits the word and a line break.
+  @Test fun hardwareEnterWhileComposingSubmitsAndMovesFocus() {
+    mount(multiline = false)
+    val connection = connection()
+    connection.setComposingText("\uD55C", 1)
+    releaseEnter()
+    assertTrue(editor.isFocused)
+    connection.commitText("\uD55C", 1)
+    connection.commitText("\n", 1)
+    assertEquals(listOf("\uD55C"), submitted)
+    assertTrue(next.isFocused)
+  }
+
+  // Gboard can also replay the key down after the key up.
+  @Test fun hardwareEnterReplayedAfterItsReleaseSubmitsOnce() {
+    mount(multiline = false)
+    input.setText("query")
+    releaseEnter()
+    root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+    assertEquals(listOf("query"), submitted)
+    assertTrue(next.isFocused)
+  }
+
+  @Test fun composerSubmitsHardwareEnterReplayedAfterItsRelease() {
+    composer()
+    releaseEnter()
+    root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+    assertEquals(listOf("draft"), submitted)
+  }
+
+  @Test fun heldHardwareEnterDoesNotAddLinesToNextField() {
+    next = replaceWithInput(next, multiline = true)
+    mount(multiline = false)
+    pressEnter(repeats = 3)
+    assertEquals(1, submitted.size)
+    assertTrue(next.isFocused)
+    assertEquals("", next.text.toString())
+  }
+
+  @Test fun hardwareEnterReleasedAfterFocusArrivesDoesNotSubmit() {
+    mount(multiline = false)
+    releaseEnter()
+    assertEquals(0, submitted.size)
+    assertTrue(editor.isFocused)
+    pressEnter()
+    assertEquals(1, submitted.size)
+    assertTrue(next.isFocused)
   }
 
   private fun onSubmit(action: () -> Unit) {
@@ -430,7 +491,7 @@ class TextInputSubmitTest {
   }
 
   @Test fun hardwareEnterDoesNotSkipSingleLineFieldFocusedBySubmit() {
-    next.setSingleLine()
+    next = replaceWithInput(next)
     root.addView(EditText(activity))
     mount(multiline = false)
     input.enterKeyHint = TextInputEnterKeyHint.NEXT
@@ -443,7 +504,7 @@ class TextInputSubmitTest {
 
   // Outside touch mode, the blur hands focus to the first field, which must not see the key up.
   @Test fun hardwareEnterBlurDoesNotAdvanceFromFirstField() {
-    previous.setSingleLine()
+    previous = replaceWithInput(previous)
     mount(multiline = false)
     input.enterKeyHint = TextInputEnterKeyHint.SEARCH
     pressEnter()
