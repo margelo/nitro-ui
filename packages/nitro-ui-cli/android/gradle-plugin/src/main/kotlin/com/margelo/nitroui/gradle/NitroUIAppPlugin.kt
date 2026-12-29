@@ -51,7 +51,8 @@ class NitroUIAppPlugin : Plugin<Project> {
     android.defaultConfig.ndk.abiFilters.addAll(abis)
     val sharedLibraries = listOf("**/libc++_shared.so", "**/libfbjni.so")
     android.packaging.jniLibs.pickFirsts.addAll(sharedLibraries)
-    android.androidResources.noCompress.add("main.js")
+    // Let Android map the JS bundle and font files directly from the APK.
+    android.androidResources.noCompress.addAll(listOf("main.js", "ttf", "otf", "ttc"))
     android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
     android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
     val kotlin = project.extensions.getByType(KotlinAndroidProjectExtension::class.java)
