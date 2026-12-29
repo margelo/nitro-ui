@@ -412,6 +412,11 @@ reports text or marked-range changes. Programmatic `setText` calls do not emit
 these native edit events. Replacements are deferred until composition ends;
 equal text updates preserve the native selection and composition.
 
+`onSubmitEditing` receives the same snapshot when Return submits. `enterKeyHint`
+sets the Return key's label, and `submitBehavior` (`blurAndSubmit`, `submit` or
+`newline`) decides what Return does.
+[Submit on Return](../../docs/content/docs/components/text-input.mdx#submit-on-return)
+
 Inputs default to 44 points high, or 120 for multiline. Override their dimensions
 with `layout`. Overflow defaults to `hidden` to keep text inside the input's
 viewport. Layout padding is applied to the text area. Unconstrained dimensions
@@ -430,7 +435,8 @@ programmatic updates. Resizing does not require React state updates.
 A ref exposes `TextInputRef`, with `text`, `selectedTextRange`, `markedTextRange`,
 `isFocused`, `setText(text)`, `focus()` and `blur()`. Focus methods return whether
 the requested state was reached; focus requires an active window.
-`addOnTextChangedListener` and `addOnSelectionChangedListener` return subscriptions
+`addOnTextChangedListener`, `addOnSelectionChangedListener` and
+`addOnSubmitEditingListener` return subscriptions
 whose `remove()` method ends observation. `setOnBeforeTextChange(callback)`
 replaces the single edit decision callback; passing `undefined` removes it.
 

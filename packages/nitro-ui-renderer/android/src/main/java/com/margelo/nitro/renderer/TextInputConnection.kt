@@ -40,6 +40,15 @@ internal class TextInputConnection(
     }
   }
 
+  // Android ignores endBatchEdit() from the keyboard after it closes the connection.
+  override fun closeConnection() {
+    super.closeConnection()
+    while (batchDepth > 0) {
+      batchDepth--
+      editor.endMutation()
+    }
+  }
+
   override fun setComposingText(text: CharSequence?, newCursorPosition: Int) =
     mutate(true) { super.setComposingText(text, newCursorPosition) }
 
@@ -48,8 +57,10 @@ internal class TextInputConnection(
 
   override fun finishComposingText() = mutate { super.finishComposingText() }
 
-  override fun commitText(text: CharSequence?, newCursorPosition: Int) = mutate {
-    super.commitText(text, newCursorPosition)
+  override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
+    // Some keyboards commit "\n" for Return instead of sending an editor action.
+    if (text?.toString() == "\n" && editor.onReturn?.invoke() == true) return true
+    return mutate { super.commitText(text, newCursorPosition) }
   }
 
   override fun deleteSurroundingText(beforeLength: Int, afterLength: Int) = mutate {
@@ -78,7 +89,10 @@ internal class TextInputConnection(
     text: CharSequence,
     newCursorPosition: Int,
     textAttribute: TextAttribute?,
-  ) = mutate { super.commitText(text, newCursorPosition, textAttribute) }
+  ): Boolean {
+    if (text.toString() == "\n" && editor.onReturn?.invoke() == true) return true
+    return mutate { super.commitText(text, newCursorPosition, textAttribute) }
+  }
 
   @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
   override fun replaceText(

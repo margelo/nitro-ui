@@ -3,6 +3,9 @@ package com.margelo.nitro.renderer
 import android.graphics.Color
 import android.text.InputType
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
@@ -22,6 +25,7 @@ private constructor(
   private val textListeners = mutableSetOf<Callback<(TextInputChange) -> Unit>>()
   private val selectionListeners = mutableSetOf<Callback<(TextInputChange) -> Unit>>()
   private val layoutListeners = mutableSetOf<Callback<() -> Unit>>()
+  private val submitListeners = mutableSetOf<Callback<(TextInputChange) -> Unit>>()
 
   init {
     nativeState.bind(this)
@@ -40,6 +44,16 @@ private constructor(
       }
     }
     editor.onNativeChange = ::didChange
+    editor.onReturn = ::handleReturn
+    editor.submitsOnReturn = multiline == false
+    // A hardware Enter submits on key down. A keyboard can replay the key down after the key up.
+    editor.setOnEditorActionListener { _, actionId, event ->
+      when {
+        event == null -> handleImeAction(actionId)
+        event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0 -> consumesReturn()
+        else -> handleReturn()
+      }
+    }
   }
 
   override val text: String
@@ -65,6 +79,24 @@ private constructor(
       if (current == value) return
       editor.hint = value
       contentSizeChanged()
+    }
+
+  override var enterKeyHint: TextInputEnterKeyHint? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      editor.imeOptions = imeAction(value)
+      editor.restartInput()
+    }
+
+  override var submitBehavior: TextInputSubmitBehavior? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      val submits = consumesReturn()
+      if (editor.submitsOnReturn == submits) return
+      editor.submitsOnReturn = submits
+      editor.restartInput()
     }
 
   override val isFocused: Boolean
@@ -105,6 +137,57 @@ private constructor(
     return !editor.hasFocus()
   }
 
+  private fun resolvedSubmitBehavior(): TextInputSubmitBehavior =
+    submitBehavior
+      ?: if (multiline) TextInputSubmitBehavior.NEWLINE else TextInputSubmitBehavior.BLURANDSUBMIT
+
+  private fun consumesReturn(): Boolean =
+    multiline == false || resolvedSubmitBehavior() != TextInputSubmitBehavior.NEWLINE
+
+  private fun handleReturn(): Boolean {
+    if (consumesReturn() == false) return false
+    if (emitSubmit()) return true
+    if (resolvedSubmitBehavior() != TextInputSubmitBehavior.BLURANDSUBMIT) return true
+    val field = nextField()
+    if (field == null) blur() else field.requestFocus(View.FOCUS_DOWN)
+    return true
+  }
+
+  // Return in a default single-line field moves focus, like the on-screen Next key. Android shows
+  // Next only when a text field follows.
+  private fun nextField(): View? {
+    if (multiline || enterKeyHint != null || submitBehavior != null) return null
+    val view = editor.focusSearch(View.FOCUS_DOWN) ?: return null
+    return if (view.onCheckIsTextEditor()) view else null
+  }
+
+  // Next and Previous can be separate keyboard controls rather than the field's own key. They move focus.
+  private fun navigates(actionId: Int): Boolean {
+    if (actionId != EditorInfo.IME_ACTION_NEXT && actionId != EditorInfo.IME_ACTION_PREVIOUS) return false
+    if (consumesReturn() == false) return true
+    val hint = enterKeyHint ?: return actionId == EditorInfo.IME_ACTION_PREVIOUS
+    return actionId != imeAction(hint)
+  }
+
+  // With no hint or behavior set, Android shows Next when a text field follows. Let it move focus.
+  private fun handleImeAction(actionId: Int): Boolean {
+    if (navigates(actionId)) return false
+    if (actionId == EditorInfo.IME_ACTION_NEXT && enterKeyHint == null && submitBehavior == null) {
+      return emitSubmit()
+    }
+    return handleReturn()
+  }
+
+  // True when a listener moved focus or blurred. Consuming the action then stops Android from moving it again.
+  private fun emitSubmit(): Boolean {
+    editor.finishComposition()
+    val change = snapshot()
+    val losses = editor.focusLosses
+    val current = submitListeners.toList()
+    for (listener in current) listener.callOnUI(change)
+    return editor.focusLosses != losses
+  }
+
   private fun snapshot() = TextInputChange(text, selectedTextRange, markedTextRange)
 
   private fun didChange() {
@@ -142,6 +225,10 @@ private constructor(
     listener: Callback<(TextInputChange) -> Unit>
   ): ListenerSubscription = subscribe(selectionListeners, listener)
 
+  override fun addOnSubmitEditingListener(
+    listener: Callback<(TextInputChange) -> Unit>
+  ): ListenerSubscription = subscribe(submitListeners, listener)
+
   override fun addOnLayoutInvalidatedListener(
     listener: Callback<() -> Unit>
   ): ListenerSubscription = subscribe(layoutListeners, listener)
@@ -160,6 +247,19 @@ private constructor(
   }
 
   companion object : HybridTextInputSpec.Companion {
+    private fun imeAction(hint: TextInputEnterKeyHint?): Int =
+      when (hint) {
+        TextInputEnterKeyHint.DONE -> EditorInfo.IME_ACTION_DONE
+        TextInputEnterKeyHint.GO -> EditorInfo.IME_ACTION_GO
+        TextInputEnterKeyHint.NEXT -> EditorInfo.IME_ACTION_NEXT
+        TextInputEnterKeyHint.PREVIOUS -> EditorInfo.IME_ACTION_PREVIOUS
+        TextInputEnterKeyHint.SEARCH -> EditorInfo.IME_ACTION_SEARCH
+        TextInputEnterKeyHint.SEND -> EditorInfo.IME_ACTION_SEND
+        // UNSPECIFIED would let single-line fields show Next or Done.
+        TextInputEnterKeyHint.ENTER -> EditorInfo.IME_ACTION_NONE
+        null -> EditorInfo.IME_ACTION_UNSPECIFIED
+      }
+
     fun create(multiline: Boolean): HybridTextInput {
       val editor = NativeTextInputView(AndroidHost.context)
       editor.setHintTextColor(Color.GRAY)

@@ -12,7 +12,10 @@ import type { TextInputProps } from './TextInputProps'
  * @see {@linkcode TextInputProps}
  */
 export function TextInput(props: TextInputProps) {
-  const { defaultValue, multiline = false, placeholder, onBeforeTextChange, onTextChanged, onSelectionChanged, ref, layout, ...viewProps } = props
+  const {
+    defaultValue, multiline = false, placeholder, enterKeyHint, submitBehavior,
+    onBeforeTextChange, onTextChanged, onSelectionChanged, onSubmitEditing, ref, layout, ...viewProps
+  } = props
   const observesSelection = onSelectionChanged !== undefined
   const inputRef = useRef<NativeTextInput | null>(null)
   const initialText = useRef(defaultValue ?? '')
@@ -31,8 +34,12 @@ export function TextInput(props: TextInputProps) {
     const subscription = input.addOnTextChangedListener((change) => {
       committedProps.current.onTextChanged?.(change)
     })
+    const submitSubscription = input.addOnSubmitEditingListener((change) => {
+      committedProps.current.onSubmitEditing?.(change)
+    })
     return () => {
       subscription.remove()
+      submitSubscription.remove()
       inputRef.current = null
     }
   }, [])
@@ -79,6 +86,8 @@ export function TextInput(props: TextInputProps) {
       multiline={multiline}
       initialText={initialText.current}
       placeholder={placeholder}
+      enterKeyHint={enterKeyHint}
+      submitBehavior={submitBehavior}
       layout={{ height: multiline ? 120 : 44, overflow: 'hidden', ...layout }}
     />
   )

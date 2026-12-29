@@ -42,6 +42,22 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setPlaceholder(placeholder);
   }
 
+  swift::Optional<::NitroUIRenderer::TextInputEnterKeyHint> HybridTextInputSpecSwift::getEnterKeyHint() {
+    return _swiftPart.getEnterKeyHint();
+  }
+
+  void HybridTextInputSpecSwift::setEnterKeyHint(const swift::Optional<::NitroUIRenderer::TextInputEnterKeyHint>& enterKeyHint) {
+    return _swiftPart.setEnterKeyHint(enterKeyHint);
+  }
+
+  swift::Optional<::NitroUIRenderer::TextInputSubmitBehavior> HybridTextInputSpecSwift::getSubmitBehavior() {
+    return _swiftPart.getSubmitBehavior();
+  }
+
+  void HybridTextInputSpecSwift::setSubmitBehavior(const swift::Optional<::NitroUIRenderer::TextInputSubmitBehavior>& submitBehavior) {
+    return _swiftPart.setSubmitBehavior(submitBehavior);
+  }
+
   bool HybridTextInputSpecSwift::getIsFocused() {
     return _swiftPart.getIsFocused();
   }
@@ -90,6 +106,18 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  ::NitroUIRenderer::ListenerSubscription HybridTextInputSpecSwift::addOnSubmitEditingListener(const Callback<void(const ::NitroUIRenderer::TextInputChange&)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnSubmitEditingListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   ::NitroUIRenderer::ListenerSubscription HybridTextInputSpecSwift::addOnSelectionChangedListener(const Callback<void(const ::NitroUIRenderer::TextInputChange&)>& listener) {
     auto __result = ([&](const void* listener) {
       return receiveSwiftResult<::NitroUIRenderer::ListenerSubscription>([&](const void* __onResult) {
@@ -121,12 +149,15 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &HybridTextInputSpecSwift::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &HybridTextInputSpecSwift::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &HybridTextInputSpecSwift::getPlaceholder, &HybridTextInputSpecSwift::setPlaceholder);
+      clazz.registerHybridProperty("enterKeyHint", &HybridTextInputSpecSwift::getEnterKeyHint, &HybridTextInputSpecSwift::setEnterKeyHint);
+      clazz.registerHybridProperty("submitBehavior", &HybridTextInputSpecSwift::getSubmitBehavior, &HybridTextInputSpecSwift::setSubmitBehavior);
       clazz.registerHybridProperty("isFocused", &HybridTextInputSpecSwift::getIsFocused);
       clazz.registerHybridMethod("setText", &HybridTextInputSpecSwift::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &HybridTextInputSpecSwift::setOnBeforeTextChange);
       clazz.registerHybridMethod("focus", &HybridTextInputSpecSwift::focus);
       clazz.registerHybridMethod("blur", &HybridTextInputSpecSwift::blur);
       clazz.registerHybridMethod("addOnTextChangedListener", &HybridTextInputSpecSwift::addOnTextChangedListener);
+      clazz.registerHybridMethod("addOnSubmitEditingListener", &HybridTextInputSpecSwift::addOnSubmitEditingListener);
       clazz.registerHybridMethod("addOnSelectionChangedListener", &HybridTextInputSpecSwift::addOnSelectionChangedListener);
       clazz.registerHybridMethod("addOnLayoutInvalidatedListener", &HybridTextInputSpecSwift::addOnLayoutInvalidatedListener);
     });

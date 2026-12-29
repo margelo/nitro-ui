@@ -1,9 +1,11 @@
 internal import UIKit
 
-final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDelegate {
+final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDelegate, UITextPasteDelegate {
   var onBeforeTextChange: ((NSRange, String) -> Bool)?
+  var onReturn: (() -> Bool)?
   private let placeholderLabel = UILabel()
   private var onChange: (() -> Void)?
+  private var isPastePending = false
 
   var inputText: String {
     get { return text ?? "" }
@@ -26,6 +28,7 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   func observeChanges(_ listener: @escaping () -> Void) {
     onChange = listener
     delegate = self
+    pasteDelegate = self
     textContainer.lineFragmentPadding = 0
     placeholderLabel.font = font
     placeholderLabel.textColor = .placeholderText
@@ -65,7 +68,24 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   }
 
   func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+    let isPaste = isPastePending
+    isPastePending = false
+    if text == "\n", isPaste == false, onReturn?() == true {
+      return false
+    }
     return onBeforeTextChange?(range, text) ?? true
+  }
+
+  // A pasted lone line break arrives like a Return press. UIKit inserts it as the next text change.
+  func textPasteConfigurationSupporting(
+    _ textPasteConfigurationSupporting: any UITextPasteConfigurationSupporting,
+    combineItemAttributedStrings itemStrings: [NSAttributedString],
+    for textRange: UITextRange
+  ) -> NSAttributedString {
+    let combined = NSMutableAttributedString()
+    itemStrings.forEach(combined.append)
+    isPastePending = combined.length > 0
+    return combined
   }
 
   func textViewDidChangeSelection(_ textView: UITextView) {

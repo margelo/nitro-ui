@@ -197,6 +197,8 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 
 const viewSize = process.env.NITRO_BENCHMARK_VIEW_SIZE === '1'
 const sizeScenarios: 'view-size'[] = viewSize ? ['view-size'] : []
+const submitEditing = process.env.NITRO_BENCHMARK_SUBMIT_EDITING === '1'
+const submitActions: 'submit-editing'[] = submitEditing ? ['submit-editing'] : []
 const measuredScenarioNames = [
   'mount', 'update', 'android-view-layout', ...sizeScenarios, 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount',
   'scroll-view-content-update', 'memoized-rerender', 'ota-native-bridge', 'linkingCanOpenURL',
@@ -205,7 +207,7 @@ const photoActions = ['images', 'hardware-images'] as const
 // The comparison runs the same suite on both revisions. Only opt in when both have scene URL delivery.
 const sceneURLs = process.env.NITRO_BENCHMARK_SCENE_URLS === '1'
 const sceneActions: 'links'[] = sceneURLs ? ['links'] : []
-const interactionNames = ['text-input', 'self-sizing-input', 'scroll', 'pan-in-scroll', 'pan-with-scroll', ...photoActions, ...sceneActions] as const
+const interactionNames = ['text-input', 'self-sizing-input', ...submitActions, 'scroll', 'pan-in-scroll', 'pan-with-scroll', ...photoActions, ...sceneActions] as const
 const scenarioNames = [...measuredScenarioNames, ...interactionNames] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
@@ -231,6 +233,7 @@ function suiteMetrics() {
     else if (name === 'self-sizing-input') key = 'selfSizingInput'
     else if (name === 'pan-in-scroll') key = 'panInScroll'
     else if (name === 'pan-with-scroll') key = 'panWithScroll'
+    else if (name === 'submit-editing') key = 'submitEditing'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'view-size') key = 'viewSize'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
@@ -272,7 +275,7 @@ const receiver = Bun.serve({
   hostname: '127.0.0.1', port: 0, idleTimeout: 60, maxRequestBodySize: 8 * 1024 * 1024,
   async fetch(request) {
     const url = new URL(request.url)
-    if (url.pathname === '/config' && request.method === 'GET') return new Response(`${nonce} ${readPasses} ${mode} ${sceneURLs} ${viewSize}`)
+    if (url.pathname === '/config' && request.method === 'GET') return new Response(`${nonce} ${readPasses} ${mode} ${sceneURLs} ${viewSize} ${submitEditing}`)
     if (request.method !== 'POST') return new Response(null, { status: 405 })
     if (url.pathname === '/api/v1/sessions') return new Response(null, { status: 201 })
     try {

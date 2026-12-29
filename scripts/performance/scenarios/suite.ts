@@ -5,7 +5,7 @@ import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
-import { preparePanInScroll, preparePanWithScroll, prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
+import { preparePanInScroll, preparePanWithScroll, prepareScroll, prepareSelfSizingInput, prepareSubmitEditing, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareLinkingCanOpenURL } from './linking'
@@ -18,7 +18,7 @@ import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
 import { prepareViewSize } from './viewSize'
 
-export function registerSuite(nonce: string, linkScene: WindowScene | undefined, viewSize: boolean) {
+export function registerSuite(nonce: string, linkScene: WindowScene | undefined, viewSize: boolean, submitEditing: boolean) {
   const measuredScenarios = [
     ['mount', prepareMount],
     ['update', prepareUpdate],
@@ -58,6 +58,7 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined,
   const interactions = [
     ['text-input', prepareTextInput],
     ['self-sizing-input', prepareSelfSizingInput],
+    ['submit-editing', prepareSubmitEditing],
     ['scroll', prepareScroll],
     ['pan-in-scroll', preparePanInScroll],
     ['pan-with-scroll', preparePanWithScroll],
@@ -65,6 +66,7 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined,
     ['hardware-images', prepareHardwareImages],
   ] as const
   for (const [name, prepare] of interactions) {
+    if (name === 'submit-editing' && !submitEditing) continue
     it(name, async () => {
       const scenario = await prepare(drive, verifyPhotos)
       await scenario.run()
