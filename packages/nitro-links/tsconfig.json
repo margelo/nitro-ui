@@ -1,4 +1,0 @@
-{
-  "extends": "../../config/tsconfig.hermes.json",
-  "include": ["src"]
-}
