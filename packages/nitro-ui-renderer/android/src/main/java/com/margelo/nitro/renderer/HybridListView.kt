@@ -19,6 +19,9 @@ class HybridListView private constructor(
   private val shell: ListViewShell,
   override val nativeState: ViewState,
 ) : HybridListViewSpec(), NativeView, ViewOperations by nativeState, AutoCloseable {
+  override val memorySize: Long
+    get() = ViewMemory.LIST_VIEW
+
   private val recyclerView = RecyclerView(shell.context)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL

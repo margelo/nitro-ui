@@ -11,6 +11,7 @@ import { prepareHardwareImages, prepareImages } from './images'
 import { prepareLinkingCanOpenURL } from './linking'
 import { prepareLinks } from './links'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
+import { prepareScreenPressure } from './screenPressure'
 import { prepareScreenRemount } from './screenRemount'
 import { prepareMemoizedRerender } from './memoizedRerender'
 import { prepareOTANativeBridge } from './otaNativeBridge'
@@ -65,6 +66,7 @@ export function registerSuite(nonce: string, linkScene: WindowScene | undefined,
     ['pan-with-scroll', preparePanWithScroll],
     ['images', prepareImages],
     ['hardware-images', prepareHardwareImages],
+    ['screen-pressure', prepareScreenPressure],
   ] as const
   for (const [name, prepare] of interactions) {
     it(name, async () => {

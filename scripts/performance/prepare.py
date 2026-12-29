@@ -12,6 +12,7 @@ from suite_sources import suite_digest
 
 
 SDK_VERSION = "0.2.1"
+SCREEN_PRESSURE_ROUNDS = 12
 
 APP_ID = """
 android.defaultConfig {
@@ -42,6 +43,19 @@ parser.add_argument("--workload", type=Path, default=default_workload,
 args = parser.parse_args()
 
 checkout = args.checkout.resolve()
+# Only benchmark builds install the collector callback. Stage the same probe in both revisions.
+cpp = checkout / "packages/nitro-ui-runtime/android/src/main/cpp"
+runtime = cpp / "AndroidRuntime.cpp"
+contents = runtime.read_text()
+include = '#include "BenchmarkGC.hpp"'
+builder = "auto config = ::hermes::vm::RuntimeConfig::Builder()"
+hook = "auto gc = ::hermes::vm::GCConfig::Builder().withCallback(measureYoungPause).build();"
+gc_config = f"{hook}\n  {builder}\n                    .withGCConfig(gc)"
+if include not in contents and contents.count(builder) == 1 and ".withGCConfig(" not in contents:
+    contents = include + "\n" + contents.replace(builder, gc_config)
+if contents.count(include) != 1 or contents.count(gc_config) != 1 or contents.count(".withGCConfig(") != 1:
+    raise ValueError("Check the benchmark GC callback against this runtime configuration")
+
 app = checkout / "apps/example"
 package = app / "package.json"
 manifest = json.loads(package.read_text())
@@ -73,10 +87,17 @@ release = app / "android/app/src/release"
 kotlin = release / "java/com/margelo/nitroui/example"
 kotlin.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(sources / "BenchmarkSnapshot.kt", kotlin / "BenchmarkSnapshot.kt")
-shutil.copyfile(sources / "BenchmarkInteraction.kt", kotlin / "BenchmarkInteraction.kt")
+driver = (sources / "BenchmarkInteraction.kt").read_text()
+(kotlin / "BenchmarkInteraction.kt").write_text(
+    driver + f"\nprivate const val SCREEN_PRESSURE_ROUNDS = {SCREEN_PRESSURE_ROUNDS}\n"
+)
 shutil.copyfile(sources / "BenchmarkPaintActivity.kt", kotlin / "BenchmarkPaintActivity.kt")
+runtime.write_text(contents)
+shutil.copyfile(sources / "BenchmarkGC.hpp", cpp / "BenchmarkGC.hpp")
+
 suite_sha = suite_digest(workload)
 (benchmark / "provenance.ts").write_text(
+    f"export const screenPressureRounds = {SCREEN_PRESSURE_ROUNDS}\n"
     f"export const fixtureSha256 = '{digest}'\nexport const suiteSha256 = '{suite_sha}'\n"
 )
 xml = release / "res/xml"

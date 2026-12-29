@@ -37,13 +37,19 @@ function Row({ index, round, label }: { index: number; round: number; label: Lab
   )
 }
 
-function Screen({ round, label }: { round: number; label: Label }) {
+export function Screen({ round, label }: { round: number; label: Label }) {
   const items = []
   for (let index = 0; index < rows; index++) {
     const ref = index === rows - 1 ? label : undefined
     items.push(<Row key={index} index={index} round={round} label={ref} />)
   }
   return <View>{items}</View>
+}
+
+export function verifyScreen(label: Label, round: number) {
+  const view = label.current
+  if (view === null || view.parent === undefined) throw new Error('Did not mount the last row')
+  if (view.text !== `Item ${rows - 1} of screen ${round}`) throw new Error(`Unexpected label ${view.text}`)
 }
 
 export async function prepareScreenRemount() {
@@ -57,9 +63,7 @@ export async function prepareScreenRemount() {
       }
     },
     verify() {
-      const view = label.current
-      if (view === null || view.parent === undefined) throw new Error('Did not mount the last row')
-      if (view.text !== `Item ${rows - 1} of screen ${rounds}`) throw new Error(`Unexpected label ${view.text}`)
+      verifyScreen(label, rounds)
     },
   }
 }
