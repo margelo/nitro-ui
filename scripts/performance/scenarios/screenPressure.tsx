@@ -1,11 +1,9 @@
 import { createRef, useMemo, useState, type RefObject } from 'react'
 import { render } from 'nitro-ui-harness'
 import { TapGestureRecognizer, View, type ViewDefinitionMap } from 'nitro-ui-renderer'
+import { screenPressureRounds } from '../provenance'
 import type { DriveInteraction } from './interactionTypes'
 import { Screen, verifyScreen } from './screenRemount'
-
-// Keep in step with screenPressure in BenchmarkInteraction.kt.
-const rounds = 12
 
 function ScreenHost({ label }: { label: RefObject<ViewDefinitionMap['Text']['view'] | null> }) {
   const [round, setRound] = useState(0)
@@ -26,6 +24,6 @@ export async function prepareScreenPressure(drive: DriveInteraction) {
   await render(<ScreenHost label={label} />)
   return {
     run: () => drive('screen-pressure'),
-    verify: () => verifyScreen(label, rounds),
+    verify: () => verifyScreen(label, screenPressureRounds),
   }
 }

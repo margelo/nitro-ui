@@ -312,9 +312,7 @@ private object BenchmarkGC {
   external fun count(): Int
 }
 
-// Keep the tap count in step with scenarios/screenPressure.tsx.
 private fun screenPressure(root: View, deadline: Long): Gesture {
-  val rounds = 12
   val x = root.width * 0.5f
   val y = root.height * 0.5f
   val status = File("/proc/self/statm")
@@ -326,7 +324,7 @@ private fun screenPressure(root: View, deadline: Long): Gesture {
   var peakBytes = rssBytes()
   var collections = 0
   var pauseMs = 0.0
-  return Gesture(rounds, { round ->
+  return Gesture(SCREEN_PRESSURE_ROUNDS, { round ->
     if (round == 0) BenchmarkGC.begin()
     val now = SystemClock.uptimeMillis()
     touch(root, now, now, MotionEvent.ACTION_DOWN, x, y, "The screen did not handle the tap")

@@ -230,7 +230,7 @@ def markdown(result):
         f"Median rank intervals share the 5% error budget across {len(result['metrics'])} primary outcomes on this device, "
         "assuming independent blocks with a common median effect. Regression requires the entire interval "
         "to exceed +5% time, memory or CPU work, or +5 percentage points of janky frames.",
-        "", "Screen pressure measures JS thread CPU and the highest sampled process RSS over 12 screen replacements. "
+        "", "Screen pressure measures JS thread CPU and the highest sampled process RSS during screen replacements. "
         "Young GC pause time and frames missing their Android deadline are diagnostic.",
         "", "Scroll jank is the percentage of reported frames in the scroll interaction that exceeded their Android frame deadline.",
         f"Scroll frame reports covered {coverage['completeLaunches']}/{launches} launches in full. "
