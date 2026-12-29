@@ -119,12 +119,18 @@ def analyze(folder):
     pairs = sessions[lease]
     coverage = scroll_coverage(pairs)
     launches = [metrics for pair in pairs.values() for _, metrics in pair.values()]
+    unavailable = {}
+    for name in PRESSURE:
+        complete = sum(name in metrics for metrics in launches)
+        if complete != 2 * count:
+            unavailable[name] = f"screen pressure readings on {complete}/{2 * count} launches"
     for metrics in launches:
-        for name in (*PRESSURE, "screenPressureYoungCollections", "screenPressureYoungPauseMs"):
-            if metrics[name] <= 0:
+        if not any(name in metrics for name in PRESSURE):
+            continue
+        for name in ("screenPressureYoungCollections", "screenPressureYoungPauseMs"):
+            if metrics.get(name, 0) <= 0:
                 raise ValueError(f"expected a positive reading for {name}")
     counter_coverage = {name: sum(name in metrics for metrics in launches) for name in COUNTERS}
-    unavailable = {}
     for name, complete in counter_coverage.items():
         if complete != 2 * count:
             unavailable[name] = f"complete PMU coverage on {complete}/{2 * count} launches"

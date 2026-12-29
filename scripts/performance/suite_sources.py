@@ -17,10 +17,13 @@ def suite_digest(workload):
         app / ANDROID_SOURCES / "BenchmarkSnapshot.kt",
     ])
     probe = app.parents[1] / "packages/nitro-ui-runtime/android/src/main/cpp/BenchmarkGC.hpp"
+    if not probe.is_file():
+        raise ValueError("Missing BenchmarkGC.hpp. Stage both benchmark builds with prepare.py before running the suite.")
     files.append(probe)
     digest = sha256()
     for source in files:
-        digest.update(source.relative_to(app.parents[1]).as_posix().encode())
+        key = probe.name if source == probe else source.relative_to(app).as_posix()
+        digest.update(key.encode())
         digest.update(b"\0")
         contents = source.read_bytes()
         digest.update(len(contents).to_bytes(8, "big"))

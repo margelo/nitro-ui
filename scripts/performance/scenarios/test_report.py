@@ -9,7 +9,7 @@ import report
 
 
 class ScreenPressureTest(unittest.TestCase):
-    def compare(self, **candidate):
+    def compare(self, *, omit=(), **candidate):
         with tempfile.TemporaryDirectory() as output:
             folder = Path(output)
             session = {"lease": "device", "pairs": 64, "completedPairs": 64, "first": "baseline",
@@ -19,6 +19,8 @@ class ScreenPressureTest(unittest.TestCase):
             metrics = dict.fromkeys(report.PRIMARY, 100)
             metrics.update(scrollTotalFrames=10, scrollJankyFrames=1, scrollJankPct=10, scrollDroppedReports=0,
                            screenPressureYoungCollections=10, screenPressureYoungPauseMs=4)
+            for name in omit:
+                del metrics[name]
             with (folder / "raw.jsonl").open("w") as stream:
                 arms = ["baseline", "candidate"]
                 for pair in range(1, 65):
@@ -43,6 +45,12 @@ class ScreenPressureTest(unittest.TestCase):
         self.assertEqual(result["verdict"], "within regression limits")
         counts = result["diagnostics"]["screenPressureYoungCollections"]
         self.assertEqual(counts["candidate"]["median"], 100)
+
+    def test_older_sessions_have_incomplete_coverage(self):
+        omitted = (*report.PRESSURE, "screenPressureYoungCollections", "screenPressureYoungPauseMs")
+        result = self.compare(omit=omitted)
+        self.assertEqual(result["verdict"], "incomplete coverage")
+        self.assertEqual(result["metrics"]["screenPressurePeakRssBytes"]["classification"], "inconclusive")
 
     def test_missing_probe_is_not_a_zero_cost_result(self):
         with self.assertRaisesRegex(ValueError, "screenPressureYoungPauseMs"):

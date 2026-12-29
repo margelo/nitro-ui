@@ -312,6 +312,7 @@ private object BenchmarkGC {
   external fun count(): Int
 }
 
+// Keep the tap count in step with scenarios/screenPressure.tsx.
 private fun screenPressure(root: View, deadline: Long): Gesture {
   val rounds = 12
   val x = root.width * 0.5f

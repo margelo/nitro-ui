@@ -81,13 +81,14 @@ shutil.copyfile(sources / "BenchmarkGC.hpp", cpp / "BenchmarkGC.hpp")
 runtime = cpp / "AndroidRuntime.cpp"
 contents = runtime.read_text()
 include = '#include "BenchmarkGC.hpp"'
-if include not in contents:
-    builder = "auto config = ::hermes::vm::RuntimeConfig::Builder()"
-    if contents.count(builder) != 1 or ".withGCConfig(" in contents:
-        raise ValueError("Check the benchmark GC callback against this runtime configuration")
-    hook = "auto gc = ::hermes::vm::GCConfig::Builder().withCallback(measureYoungPause).build();"
-    config = f"{hook}\n  {builder}\n                    .withGCConfig(gc)"
-    runtime.write_text(include + "\n" + contents.replace(builder, config))
+builder = "auto config = ::hermes::vm::RuntimeConfig::Builder()"
+hook = "auto gc = ::hermes::vm::GCConfig::Builder().withCallback(measureYoungPause).build();"
+config = f"{hook}\n  {builder}\n                    .withGCConfig(gc)"
+if include not in contents and contents.count(builder) == 1 and ".withGCConfig(" not in contents:
+    contents = include + "\n" + contents.replace(builder, config)
+    runtime.write_text(contents)
+if contents.count(include) != 1 or contents.count(config) != 1 or contents.count(".withGCConfig(") != 1:
+    raise ValueError("Check the benchmark GC callback against this runtime configuration")
 
 suite_sha = suite_digest(workload)
 (benchmark / "provenance.ts").write_text(
