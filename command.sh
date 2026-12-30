@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; (cd apps/example/android && ./gradlew :runtime:testDebugUnitTest --tests 'com.margelo.nitro.renderer.ReviewProbeTest' --tests '*NativeContainerLayoutTest*' --continue > "$EVIDENCE_DIR/gradle.log" 2>&1; echo "gradle exit=$?"); grep -E 'error:|e: |FAILED|BUILD' "$EVIDENCE_DIR/gradle.log" | head -n 20; python3 -I review/summarize.py
