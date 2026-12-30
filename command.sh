@@ -1,0 +1,1 @@
+cd packages/bundler && bun test/probeJsonRequireDev.ts 2>&1 | tee "$EVIDENCE_DIR/probe.log" | tail -20
