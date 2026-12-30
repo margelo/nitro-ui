@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
+import { devJson } from './devJson'
 import { devServerDefine } from './buildOptions'
 import { bundleDevClient } from './bundle'
 import { clientRuntime } from './clientRuntime'
@@ -79,7 +80,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'), missingCrypto(project), publicEnvWrites(),
+      clientRuntime, appPlugins(plugins, platform, 'development'), devJson, missingCrypto(project), publicEnvWrites(),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform, shareMemoCache(),
     ],
     platform: 'neutral',
