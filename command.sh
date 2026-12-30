@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; (cd apps/example/android && ./gradlew :runtime:testDebugUnitTest --continue > "$EVIDENCE_DIR/gradle.log" 2>&1; echo "gradle exit=$?"); tail -n 30 "$EVIDENCE_DIR/gradle.log" | grep -E 'FAIL|BUILD|tests completed' ; python3 -I review/summarize.py
