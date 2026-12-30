@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/bundler && bun test test/zzJsonProbe.test.ts > "$EVIDENCE_DIR/probe.log" 2>&1; echo exit=$?; grep '^OBS' "$EVIDENCE_DIR/probe.log" || tail -40 "$EVIDENCE_DIR/probe.log"
