@@ -1,0 +1,1 @@
+cd packages/bundler && mkdir -p $EVIDENCE_DIR && (bun test test/iosBuild.test.ts > $EVIDENCE_DIR/ios.log 2>&1; echo IOS_EXIT=$?) ; tail -n 8 $EVIDENCE_DIR/ios.log; bun test ./review_probe.test.ts 2>&1 | tail -n 15
