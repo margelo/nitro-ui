@@ -17,6 +17,7 @@ import {
   createStackNavigator,
   NavigationContainer,
   useNavigation,
+  useRoute,
   zoomBackTransition,
   type StackNavigationProp,
 } from 'nitro-ui-navigation';
@@ -62,6 +63,7 @@ type Routes = {
   Modal: undefined
   NestedModal: undefined
   SheetOptions: undefined
+  RapidPush: { depth: number } | undefined
 } & ImageRoutes
 
 type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: undefined }
@@ -70,6 +72,32 @@ const NestedModalStack = createStackNavigator<NestedModalRoutes>();
 const Stack = createStackNavigator<Routes>();
 const Tab = createBottomTabNavigator<{ Examples: undefined; TypographyTab: undefined; SplitTab: undefined }>();
 const TypographyStack = createStackNavigator<{ Typography: undefined }>();
+
+// Repro for margelo/nitro-ui#1251 (iOS). A push that lands while another push is still animating
+// makes HybridNavigationStack report a spurious pop, so the stack goes back on its own.
+function RapidPushScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const route = useRoute();
+  const depth = (route.params as { depth?: number } | undefined)?.depth ?? 1;
+  const push = (to: number) => navigation.push('RapidPush', { depth: to });
+  return (
+    <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+      <Text fontSize={22}>{`Depth ${depth}`}</Text>
+      <Text fontSize={14} color="gray" layout={{ marginTop: 8 }}>
+        Expected: the depth only goes up. Bug: it drops back on its own.
+      </Text>
+      <Item text="Push another" onTap={() => push(depth + 1)} />
+      <Item
+        text="Push 3 at once"
+        onTap={() => {
+          push(depth + 1);
+          push(depth + 2);
+          push(depth + 3);
+        }}
+      />
+    </View>
+  );
+}
 
 function ModalScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
@@ -201,6 +229,7 @@ function HomeScreen() {
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
+          <Item text="Rapid push (#1251)" onTap={() => navigation.push('RapidPush')} />
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
         </ScrollViewContent>
       </ScrollView>
@@ -292,6 +321,7 @@ function ExamplesTab() {
           <Stack.Screen name="RestoredSheet" component={InitialSheetScreen} options={{ title: 'Restored sheet', presentation: 'modal' }} />
           <Stack.Screen name="Linking" component={LinkingScreen} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
+          <Stack.Screen name="RapidPush" component={RapidPushScreen} options={{ title: 'Rapid push' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen
