@@ -1,0 +1,1 @@
+bun scripts/hermesProbe.ts; if [ -f scripts/hermesCompilers.test.ts ]; then bun test ./scripts/hermesCompilers.test.ts 2>&1 | tail -20; else echo 'NO TEST FILE'; fi; grep -A3 '"cpu"' packages/nitro-hermes/compilers/win32-x64/package.json
