@@ -1,0 +1,1 @@
+bun install --frozen-lockfile --ignore-scripts > "$EVIDENCE_DIR/install.log" 2>&1 || (tail -40 "$EVIDENCE_DIR/install.log"; bun install --ignore-scripts > "$EVIDENCE_DIR/install2.log" 2>&1; tail -20 "$EVIDENCE_DIR/install2.log"); ls -la node_modules | grep nitro-hermes || true
