@@ -4,12 +4,14 @@ import { dirname, resolve } from 'node:path';
 export const hermesSourceDirectory = resolve(import.meta.dir, '../hermes');
 export const hermesBuildDirectory = resolve(import.meta.dir, '../.build/hermes-cmake');
 const host = `${process.platform}-${process.arch}`;
-const packageName = host === 'win32-x64' ? 'nitro-hermes-windows64' : `nitro-hermes-${host}`;
+// Windows on ARM64 runs the x64 compilers under emulation.
+const packageName = host === 'win32-x64' || host === 'win32-arm64' ? 'nitro-hermes-windows64' : `nitro-hermes-${host}`;
 const supportedHosts = new Map([
   ['darwin-arm64', 'Apple Silicon Mac'],
   ['darwin-x64', 'Intel Mac'],
   ['linux-x64', 'x86-64 Linux'],
   ['win32-x64', 'x86-64 Windows'],
+  ['win32-arm64', 'ARM64 Windows'],
 ]);
 let manifest: string;
 try {
