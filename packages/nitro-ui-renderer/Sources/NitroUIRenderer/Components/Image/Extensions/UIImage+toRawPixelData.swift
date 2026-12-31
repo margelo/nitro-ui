@@ -66,6 +66,7 @@ extension UIImage {
 
       // Draw the Image into the CGContext
       let rect = CGRect(x: 0, y: 0, width: width, height: height)
+      ctx.clear(rect)
       ctx.draw(cg, in: rect)
 
       return RawPixelData(buffer: arrayBuffer,
