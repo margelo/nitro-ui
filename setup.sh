@@ -1,0 +1,1 @@
+git submodule update --init --recursive >/dev/null 2>&1 || true; bun install --frozen-lockfile && cd apps/example && bun run nitro-ui ios --build-only
