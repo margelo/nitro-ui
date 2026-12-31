@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; swiftc -O review_probe/nscache_probe.swift -o /tmp/nscache_probe 2>&1 | tee "$EVIDENCE_DIR/build.log"; /tmp/nscache_probe
