@@ -19,7 +19,7 @@ class HybridListView private constructor(
   private val shell: ListViewShell,
   override val nativeState: ViewState,
 ) : HybridListViewSpec(), NativeView, ViewOperations by nativeState, AutoCloseable {
-  private val recyclerView = RecyclerView(shell.context)
+  private val recyclerView = RecyclerView(shell.context, null, android.R.attr.scrollViewStyle)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
   private var onScroll: Callback<(ScrollEvent) -> Unit>? = null
