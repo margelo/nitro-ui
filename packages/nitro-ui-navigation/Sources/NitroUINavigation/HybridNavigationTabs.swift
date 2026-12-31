@@ -99,6 +99,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     originalScrollEdgeAppearance = tabBarController.tabBar.scrollEdgeAppearance
     tabBarController.delegate = delegate
     delegate.onDidSelect = { [weak self] controller in self?.didSelect(controller) }
+    delegate.onReselect = { [weak self] controller in self?.didReselect(controller) }
   }
 
   func attachTo(parent: any HybridViewControllerSpec) throws {
@@ -165,6 +166,14 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
 
   private func updateSelection() {
     tabBarController.selectedIndex = Int(selectedIndex)
+  }
+
+  private func didReselect(_ controller: UIViewController) {
+    guard let screen = screens.first(where: { $0.viewController.viewController === controller }),
+          screen.scrollToTopOnTabPress else { return }
+    // UIKit pops a stack in the tab back to its root instead, so scroll once the root is showing.
+    if containsPoppableStack(controller) { return }
+    scrollToTop(in: controller.view)
   }
 
   private func didSelect(_ controller: UIViewController) {

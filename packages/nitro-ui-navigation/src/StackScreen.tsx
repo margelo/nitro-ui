@@ -21,6 +21,7 @@ export function StackScreen({
   tabBarImage,
   tabBarSFSymbol,
   tabBarBadge,
+  scrollToTopOnTabPress,
 }: {
   children: ReactNode
   title: string
@@ -37,6 +38,7 @@ export function StackScreen({
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  scrollToTopOnTabPress: boolean
 }) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
@@ -66,6 +68,7 @@ export function StackScreen({
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
         tabBarBadge={tabBarBadge}
+        scrollToTopOnTabPress={scrollToTopOnTabPress}
         layout={{ position: 'absolute', top: 0, left: 0, width: size.width, height: size.height }}
       >
         {children}

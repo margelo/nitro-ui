@@ -77,6 +77,8 @@ namespace margelo::nitro::navigation {
     void setTabBarSFSymbol(const swift::Optional<swift::String>& tabBarSFSymbol);
     swift::Optional<swift::String> getTabBarBadge();
     void setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge);
+    bool getScrollToTopOnTabPress();
+    void setScrollToTopOnTabPress(bool scrollToTopOnTabPress);
     swift::Optional<swift::Array<double>> getSheetAllowedDetents();
     void setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents);
     swift::Optional<double> getSheetInitialDetentIndex();
