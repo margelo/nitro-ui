@@ -17,11 +17,11 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   private let allowCaching: Bool
   let decodeOnLoad: Bool
   private var sourceTask: Task<ImageLoaderSource, Error>?
-  private var cached: (
+  private let cacheID = DecodedImageCache.shared.makeLoaderID()
+  private var decoding: (
     target: ImageDecodeTarget?,
     traits: UITraitCollection,
-    result: any Promise<any HybridImageSpec>,
-    image: (any HybridImageSpec)?
+    result: any Promise<any HybridImageSpec>
   )?
   private var cacheToken = ImageRequestToken()
   private let requests = NSMapTable<UIImageView, ImageRequestToken>.weakToStrongObjects()
@@ -68,7 +68,8 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     cacheToken = ImageRequestToken()
     requests.removeAllObjects()
     sourceTask = nil
-    cached = nil
+    decoding = nil
+    DecodedImageCache.shared.removeImage(forLoader: cacheID)
   }
 
   func loadImage() throws -> any Promise<any HybridImageSpec> {
@@ -80,7 +81,10 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   @MainActor
   private func image(for target: ImageDecodeTarget?, traits: UITraitCollection) -> any Promise<any HybridImageSpec> {
-    if let cached, cached.target == target, cached.traits == traits { return cached.result }
+    if let image = DecodedImageCache.shared.image(forLoader: cacheID, target: target, traits: traits) {
+      return .resolved(with: image)
+    }
+    if let decoding, decoding.target == target, decoding.traits == traits { return decoding.result }
     let input = source()
     let token = ImageRequestToken()
     cacheToken = token
@@ -91,17 +95,22 @@ final class HybridImageLoader: HybridImageLoaderSpec {
         // Keep the selected representation of a caller-supplied image.
         if case .image = source, self?.cacheToken === token { self?.sourceTask = nil }
         let image = try await Self.decode(source, target: target, traits: traits, prepare: prepare)
-        if self?.cacheToken === token { self?.cached?.image = image }
+        if let self, self.cacheToken === token {
+          self.decoding = nil
+          if self.allowCaching {
+            DecodedImageCache.shared.insert(image, forLoader: self.cacheID, target: target, traits: traits)
+          }
+        }
         return image
       } catch {
         if self?.cacheToken === token {
           self?.sourceTask = nil
-          self?.cached = nil
+          self?.decoding = nil
         }
         throw error
       }
     }
-    if allowCaching { cached = (target, traits, result, nil) }
+    if allowCaching { decoding = (target, traits, result) }
     return result
   }
 
@@ -179,7 +188,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
       target = ImageDecodeTarget(width: width, height: height, contain: view.resizeMode == .contain)
     }
     let traits = imageView.traitCollection
-    if let cached, cached.target == target, cached.traits == traits, let image = cached.image {
+    if let image = DecodedImageCache.shared.image(forLoader: cacheID, target: target, traits: traits) {
       cancelRequest(forView: view)
       imageView.image = image.uiImage
       return
