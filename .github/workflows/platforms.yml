@@ -48,6 +48,9 @@ jobs:
             runner: ubuntu-latest
           - name: macOS
             runner: xcode-27
+          - name: 32-bit ARM
+            runner: ubuntu-latest
+            flags: --release --abi armeabi-v7a
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
@@ -88,13 +91,13 @@ jobs:
       - name: Use Google's Maven Central mirror
         run: bash scripts/android/setup-maven-mirror.sh
 
-      - name: Build Debug APK
+      - name: Build APK
         working-directory: apps/example
         env:
           CMAKE_C_COMPILER_LAUNCHER: sccache
           CMAKE_CXX_COMPILER_LAUNCHER: sccache
           SCCACHE_GHA_ENABLED: 'true'
-        run: bun run android --build-only
+        run: bun run android --build-only ${{ matrix.flags }}
 
   example-ipa:
     name: Example IPA (macOS)

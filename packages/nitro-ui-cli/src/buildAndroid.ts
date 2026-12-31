@@ -5,7 +5,7 @@ import { readAppConfig } from './appConfig'
 import { prepare } from './prepare'
 import { run } from './run'
 
-const abiSchema = z.enum(['arm64-v8a', 'x86_64'])
+const abiSchema = z.enum(['arm64-v8a', 'x86_64', 'armeabi-v7a'])
 const artifactSchema = z.object({
   applicationId: z.string().min(1),
   elements: z.array(z.object({

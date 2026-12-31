@@ -120,7 +120,9 @@ Android SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun. From
 ```
 
 The default ABIs are `arm64-v8a` and `x86_64`. Use
-`-PnitroUIAbis=arm64-v8a` to build only that architecture. `JSRuntime` evaluates
+`-PnitroUIAbis=arm64-v8a` to build only that architecture. To support 32-bit
+ARM phones, add `armeabi-v7a`, for example
+`nitroUIAbis=arm64-v8a,armeabi-v7a,x86_64` in `gradle.properties`. `JSRuntime` evaluates
 a JavaScript file or asset and must be accessed and closed on the main Looper.
 
 Subclass `com.margelo.nitroui.runtime.NitroActivity` to host the application.

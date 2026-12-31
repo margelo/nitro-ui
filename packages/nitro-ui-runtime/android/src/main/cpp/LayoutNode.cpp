@@ -20,8 +20,8 @@ local_ref<LayoutNode::jhybriddata> LayoutNode::initHybrid(alias_ref<jhybridobjec
   return makeCxxInstance(scale, measure, owner);
 }
 double LayoutNode::pointerNative() {
-  static_assert(sizeof(uintptr_t) == sizeof(double));
-  const auto pointer = reinterpret_cast<uintptr_t>(_node);
+  // Widened so that 32-bit pointers also fill a double. NLNodeFromHandle narrows it again.
+  const uint64_t pointer = reinterpret_cast<uintptr_t>(_node);
   return std::bit_cast<double>(pointer);
 }
 void LayoutNode::markDirtyNative() {

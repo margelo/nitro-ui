@@ -1,6 +1,6 @@
 # NitroUI MMKV
 
-Use `nitro-mmkv` to persist settings and cached data across app launches. The module uses MMKV on iOS and 64-bit Android.
+Use `nitro-mmkv` to persist settings and cached data across app launches. The module uses MMKV on iOS and Android.
 
 Install the package as an app dependency.
 

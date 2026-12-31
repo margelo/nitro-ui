@@ -1,3 +1,4 @@
 dependencies {
-  implementation("com.tencent:mmkv-shared:2.4.2")
+  // Tencent's MMKV 2.x is 64-bit only. react-native-mmkv maintains this fork, which also ships armeabi-v7a and x86.
+  implementation("io.github.zhongwuzw:mmkv:2.4.2")
 }
