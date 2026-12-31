@@ -67,7 +67,10 @@ android {
   defaultConfig {
     minSdk = 26
     ndk { abiFilters += supportedAbis }
-    consumerProguardFiles("consumer-rules.pro")
+    consumerProguardFiles(
+      "consumer-rules.pro",
+      packageDirectory("nitro-core").resolve("native/android/src/main/consumer-rules.pro"),
+    )
     externalNativeBuild {
       cmake {
         arguments += listOf(
