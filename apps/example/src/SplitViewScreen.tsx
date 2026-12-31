@@ -58,6 +58,8 @@ function NoteScreen({ route }: { route: { params: SplitRoutes['Note'] } }) {
       <Text fontSize={14} color="gray" layout={{ marginTop: 8, marginBottom: 12 }}>
         {isCollapsed ? 'One stack: Back returns to the notes.' : 'Two columns: the notes stay beside this one.'}
       </Text>
+      {/* Repro for #1203: open the details, switch to another tab and back, or narrow the window until the column is gone and widen it again. The details should still be open; if this reads closed, UIKit's transient didHide(.inspector) was treated as a user close. */}
+      <Text fontSize={14} color="gray" layout={{ marginBottom: 12 }}>{`Inspector state (React): ${isInspectorVisible ? 'open' : 'closed'}`}</Text>
       <Row text="Push its info" onTap={() => navigation.push('NoteInfo', { title: title })} />
       <Row text={isInspectorVisible ? 'Hide its details' : 'Show its details'} onTap={isInspectorVisible ? hideInspector : showInspector} />
       {!isCollapsed && (
