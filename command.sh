@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; swiftc -O review_probe/nscache_probe2.swift -o /tmp/nscache_probe2 > "$EVIDENCE_DIR/build.log" 2>&1 || { cat "$EVIDENCE_DIR/build.log"; exit 1; }; /tmp/nscache_probe2
