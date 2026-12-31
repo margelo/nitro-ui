@@ -18,10 +18,12 @@ type ViewPropSetterMap = {
   };
 };
 
+export type ViewPropSetters<Type extends ReconcilerElementType> = Partial<ViewPropSetterMap[Type]>;
+
 export const viewRegistry: {
   factories: Partial<ViewFactoryMap>;
   propSetters: {
-    [Type in ReconcilerElementType]?: Partial<ViewPropSetterMap[Type]>;
+    [Type in ReconcilerElementType]?: ViewPropSetters<Type>;
   };
 } = {
   factories: {},
@@ -35,7 +37,7 @@ type HostComponent<Type extends ReconcilerElementType> = ComponentType<
 export function registerView<Type extends ReconcilerElementType>(
   type: Type,
   factory: ViewFactoryMap[NoInfer<Type>],
-  propSetters?: Partial<ViewPropSetterMap[NoInfer<Type>]>,
+  propSetters?: ViewPropSetters<NoInfer<Type>>,
 ): HostComponent<Type> {
   viewRegistry.factories[type] = factory;
   if (propSetters != null) {

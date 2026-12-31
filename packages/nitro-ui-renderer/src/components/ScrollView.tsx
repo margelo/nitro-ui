@@ -5,7 +5,7 @@ import type { LayoutStyleProps } from "../types/LayoutStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
 import { viewPropsSetters } from "../ViewPropSetters";
-import { registerView } from "../ViewRegistry";
+import { registerView, type ViewPropSetters } from "../ViewRegistry";
 import type { SharedViewProps } from "./View";
 
 export type { ContentInsetAdjustmentBehavior };
@@ -29,24 +29,26 @@ export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollVi
   isNestedScrollingEnabled?: boolean;
 }
 
+export const scrollViewPropSetters = {
+  ...viewPropsSetters,
+  showsVerticalScrollIndicator(view, propValue) {
+    view.showsVerticalScrollIndicator = propValue ?? true;
+  },
+  showsHorizontalScrollIndicator(view, propValue) {
+    view.showsHorizontalScrollIndicator = propValue ?? true;
+  },
+  contentInsetAdjustmentBehavior(view, propValue) {
+    view.contentInsetAdjustmentBehavior = propValue ?? "automatic";
+  },
+  isNestedScrollingEnabled(view, propValue) {
+    view.isNestedScrollingEnabled = propValue;
+  },
+} satisfies ViewPropSetters<"ScrollView">;
+
 const ScrollViewHostComponent = registerView(
   "ScrollView",
   () => new ScrollViewHybrid(),
-  {
-    ...viewPropsSetters,
-    showsVerticalScrollIndicator(view, propValue) {
-      view.showsVerticalScrollIndicator = propValue ?? true;
-    },
-    showsHorizontalScrollIndicator(view, propValue) {
-      view.showsHorizontalScrollIndicator = propValue ?? true;
-    },
-    contentInsetAdjustmentBehavior(view, propValue) {
-      view.contentInsetAdjustmentBehavior = propValue ?? "automatic";
-    },
-    isNestedScrollingEnabled(view, propValue) {
-      view.isNestedScrollingEnabled = propValue;
-    },
-  },
+  scrollViewPropSetters,
 );
 
 const defaultLayout: LayoutStyleProps = {
