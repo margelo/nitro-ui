@@ -58,6 +58,8 @@ namespace margelo::nitro::navigation {
     // Properties
     double getSelectedIndex();
     void setSelectedIndex(double selectedIndex);
+    bool getTabBarHidden();
+    void setTabBarHidden(bool tabBarHidden);
     swift::Optional<double> getTabBarActiveTintColor();
     void setTabBarActiveTintColor(const swift::Optional<double>& tabBarActiveTintColor);
     swift::Optional<double> getTabBarInactiveTintColor();

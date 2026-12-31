@@ -2,12 +2,13 @@ import {
   createNavigatorFactory,
   useNavigationBuilder,
   type DefaultNavigatorOptions,
+  type NavigationHelpers,
   type ParamListBase,
   type TypedNavigator,
 } from '@react-navigation/core'
 import { TabActions, TabRouter, type TabActionHelpers, type TabNavigationState, type TabRouterOptions } from '@react-navigation/routers'
 import { useLayoutEffect, useState } from 'react'
-import { throwUnbundledMaterialSymbol, useRootContext } from 'nitro-ui-renderer'
+import { throwUnbundledMaterialSymbol, useRootContext, View } from 'nitro-ui-renderer'
 import { NativeTabsHost } from './NativeTabsHost'
 import { StackScreen } from './StackScreen'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
@@ -18,9 +19,18 @@ import type { TabNavigationEventMap, TabNavigationProp } from './TabNavigationPr
 type NavigatorProps = DefaultNavigatorOptions<
   ParamListBase, undefined, TabNavigationState<ParamListBase>,
   TabNavigationOptions, TabNavigationEventMap, TabNavigationProp<ParamListBase>
-> & TabRouterOptions
+> & TabRouterOptions & {
+  /** Renders a custom tab bar in place of the native tab bar. */
+  tabBar?: (props: BottomTabBarProps) => React.ReactElement
+}
 
-function BottomTabNavigator(props: NavigatorProps) {
+export type BottomTabBarProps = {
+  state: TabNavigationState<ParamListBase>
+  navigation: NavigationHelpers<ParamListBase, TabNavigationEventMap> & TabActionHelpers<ParamListBase>
+  descriptors: Record<string, { options: TabNavigationOptions }>
+}
+
+function BottomTabNavigator({ tabBar, ...props }: NavigatorProps) {
   const { state, navigation, descriptors, render } = useNavigationBuilder<
     TabNavigationState<ParamListBase>, TabRouterOptions,
     TabActionHelpers<ParamListBase>, TabNavigationOptions, TabNavigationEventMap
@@ -63,7 +73,7 @@ function BottomTabNavigator(props: NavigatorProps) {
     throw new Error(`Missing descriptor for ${focusedRoute.name}`)
   }
   const { tabBarActiveTintColor, tabBarInactiveTintColor, tabBarBackgroundColor, tabBarActiveIndicatorColor } = focusedDescriptor.options
-
+  const customTabBar = tabBar?.({ state: state, navigation: navigation, descriptors: descriptors })
   const screens = state.routes.map((route) => {
     const descriptor = descriptors[route.key]
     if (descriptor === undefined) {
@@ -72,7 +82,7 @@ function BottomTabNavigator(props: NavigatorProps) {
     const title = descriptor.options.title ?? route.name
     const { lazy = true } = descriptor.options
     const element = lazy && !loaded.includes(route.key) ? null : descriptor.render()
-    const icon = descriptor.options.tabBarIcon
+    const icon = customTabBar ? undefined : descriptor.options.tabBarIcon
     let tabBarImage: TabBarImage | undefined
     let tabBarSFSymbol: string | undefined
     if (icon !== undefined && 'sfSymbol' in icon) tabBarSFSymbol = icon.sfSymbol
@@ -86,7 +96,14 @@ function BottomTabNavigator(props: NavigatorProps) {
       </StackScreen>
     )
   })
-  const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} tabBarActiveTintColor={tabBarActiveTintColor} tabBarInactiveTintColor={tabBarInactiveTintColor} tabBarBackgroundColor={tabBarBackgroundColor} tabBarActiveIndicatorColor={tabBarActiveIndicatorColor} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
+  const content = (
+    <View layout={{ flex: 1 }}>
+      <NativeTabsHost tabs={tabs} selectedIndex={state.index} tabBarHidden={!!customTabBar} tabBarActiveTintColor={tabBarActiveTintColor} tabBarInactiveTintColor={tabBarInactiveTintColor} tabBarBackgroundColor={tabBarBackgroundColor} tabBarActiveIndicatorColor={tabBarActiveIndicatorColor} layout={{ flex: 1 }}>
+        {screens}
+      </NativeTabsHost>
+      {customTabBar}
+    </View>
+  )
   return render(content)
 }
 

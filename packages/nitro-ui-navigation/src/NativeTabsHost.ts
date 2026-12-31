@@ -4,6 +4,7 @@ import type { NavigationTabs } from './specs/NavigationTabs.nitro'
 interface NativeTabsHostProps extends SharedViewProps {
   tabs: NavigationTabs
   selectedIndex: number
+  tabBarHidden: boolean
   tabBarActiveTintColor: ColorValue | undefined
   tabBarInactiveTintColor: ColorValue | undefined
   tabBarBackgroundColor: ColorValue | undefined
@@ -19,6 +20,7 @@ declare module 'nitro-ui-renderer' {
 export const NativeTabsHost = registerView('NavigationTabs', (props) => props.tabs, {
   ...viewPropsSetters,
   selectedIndex: (tabs, index) => { tabs.selectedIndex = index },
+  tabBarHidden: (tabs, hidden) => { tabs.tabBarHidden = hidden },
   tabBarActiveTintColor: (tabs, color) => { tabs.tabBarActiveTintColor = color === undefined ? undefined : processColor(color) },
   tabBarInactiveTintColor: (tabs, color) => { tabs.tabBarInactiveTintColor = color === undefined ? undefined : processColor(color) },
   tabBarBackgroundColor: (tabs, color) => { tabs.tabBarBackgroundColor = color === undefined ? undefined : processColor(color) },

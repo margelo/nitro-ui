@@ -24,6 +24,10 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     didSet { updateSelection() }
   }
 
+  var tabBarHidden = false {
+    didSet { updateTabBarVisibility() }
+  }
+
   var tabBarActiveTintColor: Double? {
     didSet { needsColorsUpdate = true }
   }
@@ -102,6 +106,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
   }
 
   func attachTo(parent: any HybridViewControllerSpec) throws {
+    updateTabBarVisibility()
     let parentController = parent.viewController
     parentController.addChild(tabBarController)
     tabBarController.view.frame = view.bounds
@@ -161,6 +166,17 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
     tabBarController.setViewControllers(controllers, animated: false)
     try updateColors()
     updateSelection()
+  }
+
+  private func updateTabBarVisibility() {
+    // Hiding the bar before installing screens can leave its bottom inset in place.
+    guard !screens.isEmpty else { return }
+
+    if #available(iOS 18, *) {
+      tabBarController.setTabBarHidden(tabBarHidden, animated: false)
+    } else {
+      tabBarController.tabBar.isHidden = tabBarHidden
+    }
   }
 
   private func updateSelection() {

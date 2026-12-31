@@ -21,6 +21,8 @@ export declare class NavigationTabs extends View {
   removeFromParent(): void
   /** The index of the selected tab. */
   selectedIndex: number
+  /** Whether to hide the native tab bar. */
+  tabBarHidden: boolean
   /** The selected icon and label color, or `undefined` for the platform default. */
   tabBarActiveTintColor: number | undefined
   /** The unselected icon and label color, or `undefined` for the platform default. */
