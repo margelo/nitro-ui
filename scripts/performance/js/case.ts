@@ -2,6 +2,8 @@
 export interface JsPerformanceCase<Module> {
   /** Shown in the report. Unique within its area. */
   name: string
+  /** Include only in the full matrix of sizes and controls. */
+  extended?: boolean
   /** Calls of the operation per run. Fixed, so both revisions do the same work. */
   calls: number
   /** Builds the input and returns the operation. Only the calls of the operation should cost time. */

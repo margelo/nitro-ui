@@ -6,7 +6,7 @@ import { spawn } from 'bun'
 import { z } from 'zod'
 import { bundle } from '../../../packages/bundler/src/bundle'
 import { compilerFlags } from '../../../packages/bundler/src/release'
-import { areas } from './cases'
+import { loadAreas } from './cases'
 
 // JS performance tests. Compares the cost of framework JavaScript between two
 // checkouts. Both are compiled to native code by Static Hermes with the Release
@@ -20,6 +20,7 @@ const { values } = parseArgs({
     base: { type: 'string' },
     /** A host shermes that can link executables, from a Hermes build tree. */
     shermes: { type: 'string' },
+    full: { type: 'boolean', default: false },
     /** Runs of each binary. The medians are compared. */
     rounds: { type: 'string', default: '9' },
     /** Largest accepted increase of a case, in percent. */
@@ -113,13 +114,18 @@ function summarize(error: unknown): string {
 
 const directory = await mkdtemp(join(tmpdir(), 'js-performance-'))
 try {
-  const pending = Object.entries(areas).flatMap(([areaName, area]) => area.cases.map((benchmark) => ({
-    areaName: areaName,
-    module: area.module,
-    caseName: benchmark.name,
-    calls: benchmark.calls,
-  })))
-  const cases = await Promise.all(pending.map(async (benchmark, index) => {
+  const areas = await loadAreas()
+  const pending = Object.entries(areas).flatMap(([areaName, area]) => area.cases
+    .filter((benchmark) => values.full || !benchmark.extended)
+    .map((benchmark) => ({
+      areaName: areaName,
+      module: area.module,
+      caseName: benchmark.name,
+      calls: benchmark.calls,
+    })))
+  // Limit concurrent linkers on small CI machines, including when running the full matrix.
+  const cases = []
+  for (const [index, benchmark] of pending.entries()) {
     const target = { areaName: benchmark.areaName, module: benchmark.module, caseName: benchmark.caseName }
     const headBinary = await build({ ...target, id: `head-${index}`, checkout: head }, directory)
     // A case for code that is new on the head cannot build or run on the base.
@@ -135,7 +141,7 @@ try {
     }
     const headSamples: number[] = []
     const baseSamples: number[] = []
-    return {
+    cases.push({
       name: `${benchmark.areaName}: ${benchmark.caseName}`,
       calls: benchmark.calls,
       headBinary: headBinary,
@@ -143,8 +149,8 @@ try {
       baseFailure: baseFailure,
       headSamples: headSamples,
       baseSamples: baseSamples,
-    }
-  }))
+    })
+  }
   for (let round = 0; round < rounds; round++) {
     for (const benchmark of cases) {
       const sides = [{ binary: benchmark.headBinary, samples: benchmark.headSamples }]
