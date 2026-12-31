@@ -1,6 +1,6 @@
 # NitroUI MMKV
 
-Use `nitro-mmkv` to persist settings and cached data across app launches. The module uses MMKV on iOS and 64-bit Android.
+Use `nitro-mmkv` to persist settings and cached data across app launches. The module uses MMKV on iOS and Android.
 
 Install the package as an app dependency.
 
@@ -16,6 +16,11 @@ On iOS, the generated `NitroUIApp` Swift package links the module and adds it to
 On Android, `NitroActivity` initializes MMKV before the JavaScript bundle runs.
 If you host the runtime outside `NitroActivity`, call
 `StorageModule.initialize(applicationContext)` before evaluating JavaScript.
+
+The Android library is `io.github.zhongwuzw:mmkv`, a fork of Tencent's MMKV that
+also supports 32-bit phones. If your app declares `com.tencent:mmkv-shared` or
+`com.tencent:mmkv` itself, replace it with `io.github.zhongwuzw:mmkv:2.4.2`. Both
+contain the same classes, so the build fails with duplicates otherwise.
 
 Open the default store with `new MMKV()` or pass a stable ID for a separate
 store. Reopening the same ID reads the same data.
