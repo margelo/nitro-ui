@@ -31,6 +31,7 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& JHybridNavigationTabsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &JHybridNavigationTabsSpec::getSelectedIndex, &JHybridNavigationTabsSpec::setSelectedIndex);
+      clazz.registerHybridProperty("tabBarHidden", &JHybridNavigationTabsSpec::getTabBarHidden, &JHybridNavigationTabsSpec::setTabBarHidden);
       clazz.registerHybridProperty("tabBarActiveTintColor", &JHybridNavigationTabsSpec::getTabBarActiveTintColor, &JHybridNavigationTabsSpec::setTabBarActiveTintColor);
       clazz.registerHybridProperty("tabBarInactiveTintColor", &JHybridNavigationTabsSpec::getTabBarInactiveTintColor, &JHybridNavigationTabsSpec::setTabBarInactiveTintColor);
       clazz.registerHybridProperty("tabBarBackgroundColor", &JHybridNavigationTabsSpec::getTabBarBackgroundColor, &JHybridNavigationTabsSpec::setTabBarBackgroundColor);
@@ -85,6 +86,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationTabsSpec::setSelectedIndex(jdouble selectedIndex) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* selectedIndex */)>("setSelectedIndex");
     __method(_javaPart, CxxPart::getClass(), selectedIndex);
+  }
+  jboolean JHybridNavigationTabsSpec::getTabBarHidden() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getTabBarHidden");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationTabsSpec::setTabBarHidden(jboolean tabBarHidden) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* tabBarHidden */)>("setTabBarHidden");
+    __method(_javaPart, CxxPart::getClass(), tabBarHidden);
   }
   jni::local_ref<JOptional<jni::JDouble>> JHybridNavigationTabsSpec::getTabBarActiveTintColor() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getTabBarActiveTintColor");

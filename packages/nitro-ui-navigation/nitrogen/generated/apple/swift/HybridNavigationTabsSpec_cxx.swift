@@ -144,6 +144,15 @@ public final class HybridNavigationTabsSpec_cxx: HybridViewSpec_cxx {
     __implementation.selectedIndex = selectedIndex
   }
 
+  public final func getTabBarHidden() -> Bool {
+    let value = __implementation.tabBarHidden
+    return value
+  }
+
+  public final func setTabBarHidden(tabBarHidden: Bool) -> Void {
+    __implementation.tabBarHidden = tabBarHidden
+  }
+
   public final func getTabBarActiveTintColor() -> Double? {
     let value = __implementation.tabBarActiveTintColor
     return value

@@ -1,6 +1,6 @@
 ---
 title: Tab.Navigator
-description: Switch between top-level destinations with a native bottom tab bar.
+description: Switch between top-level destinations with a native or custom bottom tab bar.
 ---
 
 import { TabNavigatorExample } from '@/components/figures/navigation-examples'
@@ -55,12 +55,52 @@ Set colors in `screenOptions` to theme the native bar at runtime. The bar uses t
 
 The active indicator color applies only on Android. On iOS 26 and later, the system keeps its glass background and unselected icon color, and may ignore the unselected label color.
 
+## Custom tab bar
+
+To use a custom tab bar, add `tabBar={props => <TabBar {...props} />}` to `Tab.Navigator`. Emit `tabPress` on every tap, even when the tab is already selected.
+
+```tsx
+import { useMemo } from 'react'
+import type { BottomTabBarProps } from 'nitro-ui-navigation'
+import { TapGestureRecognizer, Text, useSafeAreaInsets, View } from 'nitro-ui-renderer'
+
+function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const { bottom } = useSafeAreaInsets()
+  const tabs = useMemo(() => state.routes.map((route, index) => {
+    const focused = state.index === index
+    const tap = new TapGestureRecognizer()
+    tap.onTap = () => {
+      navigation.emit({ type: 'tabPress', target: route.key })
+      if (!focused) navigation.jumpTo(route.name)
+    }
+    return (
+      <Text
+        key={route.key}
+        gestureRecognizers={[tap]}
+        layout={{ flex: 1, padding: 16 }}
+        textAlign="center"
+        color={focused ? '#0369a1' : '#64748b'}
+      >
+        {descriptors[route.key]?.options.title ?? route.name}
+      </Text>
+    )
+  }), [state, descriptors, navigation])
+
+  return <View layout={{ flexDirection: 'row', paddingBottom: bottom }}>{tabs}</View>
+}
+```
+
+The bar sits below the screens by default. To float it over the content, use absolute positioning and add bottom padding to each screen.
+
+On iPhone, use up to five tabs to avoid UIKit's **More** header.
+
 ## Props
 
 | Prop | Type | Use |
 | --- | --- | --- |
 | `children` | `ReactNode` | Required. Declare screens and groups here. Fragments can wrap either. |
 | `initialRouteName` | Route name | Select the first route to open. Defaults to the first declared route. |
+| `tabBar` | `(props: BottomTabBarProps) => React.ReactElement` | Render a [custom tab bar](#custom-tab-bar). Omit it to show the native bar. |
 | `backBehavior` | `BackBehavior` | Select how Back moves between tabs. Choose `firstRoute` (default), `initialRoute`, `order`, `history`, `fullHistory`, or `none`. |
 | `screenOptions` | `TabNavigationOptions` or callback | Set defaults for all screens. A callback receives the route, navigation and theme. [Tab screen options](/docs/navigation/components/tab-screen#screen-options) |
 | `screenListeners` | Listeners or callback | Subscribe to screen events, such as `tabPress`, `focus`, `blur`, `state`, and `beforeRemove`. [Events](#events) |
@@ -73,4 +113,4 @@ The active indicator color applies only on Android. On iOS 26 and later, the sys
 
 | Event | Fires when |
 | --- | --- |
-| `tabPress` | The user taps a tab in the tab bar, including the tab that is already open. It fires after the tab bar has switched, so it can't be prevented. Switching tabs from code, such as with `navigation.jumpTo()`, doesn't emit it. |
+| `tabPress` | The native bar emits `tabPress` after selection, even when the user taps the selected tab again. The event can't be prevented. [Custom bars](#custom-tab-bar) emit it explicitly because `navigation.jumpTo()` doesn't. |

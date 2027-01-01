@@ -15,6 +15,7 @@ public protocol HybridNavigationTabsSpec_protocol: HybridNavigationTabsSpec_base
 
   // Properties
   var selectedIndex: Double { get set }
+  var tabBarHidden: Bool { get set }
   var tabBarActiveTintColor: Double? { get set }
   var tabBarInactiveTintColor: Double? { get set }
   var tabBarBackgroundColor: Double? { get set }

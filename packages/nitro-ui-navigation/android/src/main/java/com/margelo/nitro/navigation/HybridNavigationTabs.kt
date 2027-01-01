@@ -32,6 +32,14 @@ private constructor(
   private var originalBackgroundTint = bar.backgroundTintList
   private var originalIndicator = bar.itemActiveIndicatorColor
 
+  override var tabBarHidden: Boolean
+    get() = bar.visibility == View.GONE
+    set(value) {
+      if (value == tabBarHidden) return
+      bar.visibility = if (value) View.GONE else View.VISIBLE
+      if (!value) updateMenu()
+    }
+
   override var tabBarActiveTintColor: Double? = null
     set(value) {
       field = value
@@ -99,7 +107,7 @@ private constructor(
       val index = value.toInt()
       if (index == selected) return
       selected = index
-      updateBarSelection()
+      if (!tabBarHidden) updateBarSelection()
       updateScreens()
     }
 
@@ -154,6 +162,7 @@ private constructor(
   // Switching dark mode recreates the Activity but keeps these tabs, so the bar is built again from the new theme.
   override fun onActivityAttached(activity: FragmentActivity) {
     val replacement = makeBar(AndroidHost.context)
+    replacement.visibility = bar.visibility
     container.removeView(bar)
     container.addView(replacement, bar.layoutParams)
     bar = replacement
@@ -242,6 +251,7 @@ private constructor(
   }
 
   private fun updateMenu() {
+    if (tabBarHidden) return
     val menu = bar.menu
     // Adding or removing an item inflates every item view again, so keep the existing items
     // (item IDs are tab indices) and only update their title, icon and badge.

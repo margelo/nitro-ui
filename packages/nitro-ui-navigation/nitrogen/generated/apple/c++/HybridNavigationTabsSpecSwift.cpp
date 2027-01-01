@@ -26,6 +26,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setSelectedIndex(selectedIndex);
   }
 
+  bool HybridNavigationTabsSpecSwift::getTabBarHidden() {
+    return _swiftPart.getTabBarHidden();
+  }
+
+  void HybridNavigationTabsSpecSwift::setTabBarHidden(bool tabBarHidden) {
+    return _swiftPart.setTabBarHidden(tabBarHidden);
+  }
+
   swift::Optional<double> HybridNavigationTabsSpecSwift::getTabBarActiveTintColor() {
     return _swiftPart.getTabBarActiveTintColor();
   }
@@ -99,6 +107,7 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& HybridNavigationTabsSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &HybridNavigationTabsSpecSwift::getSelectedIndex, &HybridNavigationTabsSpecSwift::setSelectedIndex);
+      clazz.registerHybridProperty("tabBarHidden", &HybridNavigationTabsSpecSwift::getTabBarHidden, &HybridNavigationTabsSpecSwift::setTabBarHidden);
       clazz.registerHybridProperty("tabBarActiveTintColor", &HybridNavigationTabsSpecSwift::getTabBarActiveTintColor, &HybridNavigationTabsSpecSwift::setTabBarActiveTintColor);
       clazz.registerHybridProperty("tabBarInactiveTintColor", &HybridNavigationTabsSpecSwift::getTabBarInactiveTintColor, &HybridNavigationTabsSpecSwift::setTabBarInactiveTintColor);
       clazz.registerHybridProperty("tabBarBackgroundColor", &HybridNavigationTabsSpecSwift::getTabBarBackgroundColor, &HybridNavigationTabsSpecSwift::setTabBarBackgroundColor);

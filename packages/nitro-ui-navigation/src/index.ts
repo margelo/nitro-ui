@@ -1,5 +1,5 @@
 export { BaseNavigationContainer as NavigationContainer, useNavigation, useRoute } from '@react-navigation/core'
-export { createBottomTabNavigator } from './createBottomTabNavigator'
+export { createBottomTabNavigator, type BottomTabBarProps } from './createBottomTabNavigator'
 export { createSplitNavigator } from './createSplitNavigator'
 export { createStackNavigator } from './createStackNavigator'
 export { defaultBackTransition, zoomBackTransition } from './androidBackTransitions'

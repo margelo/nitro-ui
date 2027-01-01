@@ -74,6 +74,8 @@ namespace margelo::nitro::navigation {
     // Properties
     jdouble getSelectedIndex();
     void setSelectedIndex(jdouble selectedIndex);
+    jboolean getTabBarHidden();
+    void setTabBarHidden(jboolean tabBarHidden);
     jni::local_ref<JOptional<jni::JDouble>> getTabBarActiveTintColor();
     void setTabBarActiveTintColor(const jni::local_ref<JOptional<jni::JDouble>>& tabBarActiveTintColor);
     jni::local_ref<JOptional<jni::JDouble>> getTabBarInactiveTintColor();
