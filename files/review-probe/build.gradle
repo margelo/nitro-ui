@@ -1,0 +1,8 @@
+import com.margelo.nitroui.gradle.NitroUIImages
+file('in').listFiles().findAll { it.isDirectory() }.each { dir ->
+  def n = dir.name
+  tasks.register("images_" + n, NitroUIImages) { t ->
+    t.inputDirectory.set(dir)
+    t.outputDirectory.set(file("build/probe/out/" + n))
+  }
+}
