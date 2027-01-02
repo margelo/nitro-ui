@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; bun run review_probe/probe.ts 2>&1 | tee "$EVIDENCE_DIR/probe.log"; echo EXIT=${PIPESTATUS[0]}
