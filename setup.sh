@@ -1,0 +1,1 @@
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"; yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > /dev/null; chmod +x review-probe/run.sh packages/nitro-ui-cli/android/project/gradlew; packages/nitro-ui-cli/android/project/gradlew -p review-probe testClasses --no-daemon --console=plain | tail -5
