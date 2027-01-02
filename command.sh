@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd apps/example && (bun run android --build-only > "$EVIDENCE_DIR/android-build.log" 2>&1; echo "EXIT=$?" >> "$EVIDENCE_DIR/android-build.log"); echo '--- kotlin errors ---'; grep -E '^e: |is not abstract|does not implement' "$EVIDENCE_DIR/android-build.log" | head -20; echo '--- tail ---'; tail -15 "$EVIDENCE_DIR/android-build.log"
